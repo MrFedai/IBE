@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
-import { ChartColumn, Columns3, Moon, Pause, Play, Projector, RotateCcw, Sun } from "lucide-react";
+import { ChartColumn, Columns3, FolderOpen, Moon, Pause, Play, Projector, RotateCcw, Sun } from "lucide-react";
 import { useLab } from "../olcum/baglam";
 import { TASARIM_ADI, onerilenSira, sonlandi } from "../olcum/durum";
 import { GOREV } from "../veri/menu";
@@ -30,7 +30,7 @@ async function projektor() {
   }
 }
 
-export function UstBar({ sonucta }: { sonucta: boolean }) {
+export function UstBar({ sayfa }: { sayfa: "lab" | "sonuclar" | "projeler" }) {
   const { d, gonder } = useLab();
   const git = useNavigate();
   const [tema, temaDegis] = useTema();
@@ -54,16 +54,16 @@ export function UstBar({ sonucta }: { sonucta: boolean }) {
           <span className="block font-medium text-text">Katılımcı {d.katilimciNo}</span>
           {d.aktif ? `${TASARIM_ADI[d.aktif]} ${calisiyor ? "sürüyor" : "duraklatıldı"}` : siradaki ? `Sırada ${TASARIM_ADI[siradaki]}` : "Üç görev de bitti"}
         </p>
-        {!sonucta && (
+        {sayfa === "lab" && (
           <button type="button" className={`dgm ${calisiyor ? "" : "dgm-ana"}`} onClick={() => gonder({ tip: calisiyor ? "duraklat" : "etkinlikBaslat", simdi: Date.now() })}>
             {calisiyor ? <Pause aria-hidden /> : <Play aria-hidden />}
             {calisiyor ? "Duraklat" : d.etkinlik === "duraklatildi" ? "Sürdür" : "Etkinliği başlat"}
           </button>
         )}
         <button type="button" className="dgm" onClick={() => onay.current?.showModal()}><RotateCcw aria-hidden />Sıfırla</button>
-        <button type="button" className={`dgm ${sonucta ? "dgm-ana" : ""}`} onClick={() => git(sonucta ? "/" : "/sonuclar")}>
-          {sonucta ? <Columns3 aria-hidden /> : <ChartColumn aria-hidden />}{sonucta ? "Tasarımlara dön" : "Sonuçlar"}
-        </button>
+        {sayfa !== "sonuclar" && <button type="button" className="dgm" onClick={() => git("/sonuclar")}><ChartColumn aria-hidden />Sonuçlar</button>}
+        {sayfa !== "projeler" && <button type="button" className="dgm" onClick={() => git("/projeler")}><FolderOpen aria-hidden />Projeler</button>}
+        {sayfa !== "lab" && <button type="button" className="dgm dgm-ana" onClick={() => git("/")}><Columns3 aria-hidden />Tasarımlara dön</button>}
         <button type="button" className="dgm dgm-ikon max-[899px]:hidden" aria-label="Projektör modu: tarayıcı çubuklarını gizle ya da göster" onClick={projektor}><Projector aria-hidden /></button>
         <button type="button" className="dgm dgm-ikon" aria-label={tema === "dark" ? "Açık temaya geç" : "Koyu temaya geç"} onClick={temaDegis}>{tema === "dark" ? <Sun aria-hidden /> : <Moon aria-hidden />}</button>
       </div>

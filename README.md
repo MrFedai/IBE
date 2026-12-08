@@ -56,6 +56,14 @@ ekranda "simülasyon değeri" diye belirtilir. Ölçümler yalnız bu tarayıcı
 - Şifre kuralları sonlu ve birlikte sağlanabilir (ör. `Pilav25!`); üç başarısız denemede gizli kural açıklanır.
 - Ad, öğrenci numarası ve şifre hiçbir yere yazılmaz; tarayıcının şifre kaydetme sorusu da tetiklenmez.
 
+## Sunum ve proje ekleme
+
+Davet edilen kişi `public/projeler/<adı>/` klasörünü GitHub'a yükler; adımlar: [public/projeler/OKU.md](public/projeler/OKU.md).
+Eklenenler uygulamanın **Projeler** sayfasında açılır. Bu bilgisayara almak için `git pull`.
+
+- Davet ve izin kaldırma: https://github.com/MrFedai/IBE/settings/access
+- Yazma izni bütün depoyu kapsar. Çekmeden önce yabancı değişiklik var mı bak: `git fetch && git diff --stat HEAD origin/dev`
+
 ## Yapı
 
 ```
@@ -64,9 +72,10 @@ src/
   olcum/     durum.ts (saf indirgeyici, özet, saklama) · baglam.tsx (React bağı, useSite)
   lab/       üst çubuk, paneller, görev kartı, kavram paneli
   siteler/   selale/ · spiral/ · cevik/  (her biri kendi görünümüyle)
+  projeler/  davetlilerin projelerini gösteren sayfa
   sonuc/     grafikler ve karşılaştırma tablosu
 e2e/         uçtan uca akışlar
 ```
 
 Siteler laboratuvarı yalnız `useSite()` ile tanır: `adim`, `hata`, `geriBildirim`, `etkin`.
-Adresler: `#/`, `#/tasarim/selale`, `#/tasarim/spiral`, `#/tasarim/cevik`, `#/sonuclar`.
+Adresler: `#/`, `#/tasarim/selale`, `#/tasarim/spiral`, `#/tasarim/cevik`, `#/sonuclar`, `#/projeler`.

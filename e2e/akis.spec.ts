@@ -310,3 +310,32 @@ test.describe("Ekran boyutları", () => {
     });
   }
 });
+
+test.describe("Projeler", () => {
+  test("eklenen projeler listelenir; web projesi yalıtılmış açılır", async ({ page }) => {
+    await page.route(/virtual:projeler/, (r) => r.fulfill({ contentType: "text/javascript", body: 'export default [{"klasor":"ayse-yilmaz","dosyalar":["index.html","baglanti.txt","sunum.pptx"]},{"klasor":"irem-kaya","dosyalar":["afis.svg"]}]' }));
+    await page.route("**/projeler/ayse-yilmaz/index.html", (r) => r.fulfill({ contentType: "text/html; charset=utf-8", body: "<h1>Kampüs Haritası</h1><script>try{localStorage.x=1;document.body.append('ERİŞTİ')}catch{document.body.append('yalıtık')}</script>" }));
+    await page.route("**/projeler/irem-kaya/afis.svg", (r) => r.fulfill({ contentType: "image/svg+xml", body: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10" fill="teal"/></svg>' }));
+    await page.reload();
+    await dugme(page, "Projeler").click();
+    const icerik = page.frameLocator("#proje-gosterim iframe");
+    await expect(icerik.getByRole("heading", { name: "Kampüs Haritası" })).toBeVisible();
+    await expect(icerik.getByText("yalıtık")).toBeVisible();
+    await cek(page, "80-projeler");
+    await page.route("**/ayse-yilmaz/baglanti.txt", (r) => r.fulfill({ contentType: "text/plain", body: "Gösterim: https://example.com/video" }));
+    await dugme(page, "baglanti.txt").click();
+    await expect(page.getByText("Gösterim:")).toBeVisible();
+    await expect(page.getByRole("link", { name: "https://example.com/video" })).toBeVisible();
+    await dugme(page, "sunum.pptx").click();
+    await expect(page.getByText("Bu dosya türü tarayıcıda açılmaz.", { exact: false })).toBeVisible();
+    await dugme(page, "İrem Kaya").click();
+    await expect(page.getByRole("img", { name: "afis.svg" })).toBeVisible();
+  });
+
+  test("proje yokken nasıl ekleneceğini gösterir", async ({ page }) => {
+    await page.route(/virtual:projeler/, (r) => r.fulfill({ contentType: "text/javascript", body: "export default []" }));
+    await page.reload();
+    await dugme(page, "Projeler").click();
+    await expect(page.getByRole("link", { name: "Proje ekle" })).toHaveAttribute("href", /upload\/dev\/public\/projeler/);
+  });
+});
