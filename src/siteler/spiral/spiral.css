@@ -1,0 +1,57 @@
+.sp {
+  --sp-zemin: #f5f3fa;
+  --sp-kagit: #ffffff;
+  --sp-murekkep: #231a3d;
+  --sp-soluk: #645a80;
+  --sp-cizgi: #d9d2ea;
+  --sp-vurgu: #6a41bf;
+  --sp-vurgu-acik: #ece5fa;
+  --sp-dusuk: #17794a;
+  --sp-orta: #8a5a00;
+  --sp-yuksek: #bb2430;
+  --sp-dusuk-dolgu: #2ba568;
+  --sp-orta-dolgu: #e9b020;
+  --sp-yuksek-dolgu: #d93a45;
+  background: var(--sp-zemin);
+  color: var(--sp-murekkep);
+  color-scheme: light;
+}
+.sp :focus-visible {
+  outline: 2px solid var(--sp-vurgu);
+  outline-offset: 2px;
+}
+.sp-dugme {
+  background: var(--sp-vurgu);
+  color: #fff;
+  border-radius: 0.375rem;
+  font-weight: 600;
+  padding: 0.55rem 1rem;
+  transition: background 120ms;
+}
+.sp-dugme:hover {
+  background: #57339f;
+}
+.sp-dugme[disabled] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.sp-ikincil {
+  border: 1px solid var(--sp-vurgu);
+  color: var(--sp-vurgu);
+  background: var(--sp-kagit);
+  border-radius: 0.375rem;
+  font-weight: 600;
+  padding: 0.55rem 1rem;
+}
+.sp-kart {
+  background: var(--sp-kagit);
+  border: 1px solid var(--sp-cizgi);
+  border-radius: 0.5rem;
+}
+.sp-girdi {
+  width: 100%;
+  background: var(--sp-kagit);
+  border: 1px solid #a99fc2;
+  border-radius: 0.375rem;
+  padding: 0.5rem 0.65rem;
+}

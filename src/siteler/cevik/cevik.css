@@ -1,0 +1,105 @@
+/* Yazılar em: ayardaki yazı boyutu bütün siteyi birlikte büyütür. */
+.cv {
+  --cv-zemin: #ffffff;
+  --cv-yuzey: #eef6f4;
+  --cv-yazi: #10211e;
+  --cv-soluk: #52665f;
+  --cv-cizgi: #d3e2de;
+  --cv-ana: #0b7668;
+  --cv-ana-ust: #ffffff;
+  --cv-hata: #b3261e;
+  --cv-boy: 0.9rem;
+  background: var(--cv-zemin);
+  color: var(--cv-yazi);
+  color-scheme: light;
+  font-size: var(--cv-boy);
+  transition: background 220ms, color 220ms;
+}
+.cv[data-palet="mavi"] {
+  --cv-yuzey: #eef2fc;
+  --cv-yazi: #121a30;
+  --cv-soluk: #535e7a;
+  --cv-cizgi: #d4dcf0;
+  --cv-ana: #2a50c8;
+}
+.cv[data-palet="karsitlik"] {
+  --cv-yuzey: #f1f1f1;
+  --cv-yazi: #000000;
+  --cv-soluk: #333333;
+  --cv-cizgi: #6e6e6e;
+  --cv-ana: #000000;
+}
+.cv[data-tema="koyu"] {
+  --cv-zemin: #0e1a18;
+  --cv-yuzey: #172826;
+  --cv-yazi: #e8f3f0;
+  --cv-soluk: #9db5af;
+  --cv-cizgi: #2a403c;
+  --cv-ana: #4fd0bb;
+  --cv-ana-ust: #06231e;
+  --cv-hata: #ff9d94;
+  color-scheme: dark;
+}
+.cv[data-tema="koyu"][data-palet="mavi"] {
+  --cv-zemin: #0f1526;
+  --cv-yuzey: #19213a;
+  --cv-yazi: #e8ecf8;
+  --cv-soluk: #a2adca;
+  --cv-cizgi: #2d3858;
+  --cv-ana: #8fabff;
+  --cv-ana-ust: #0a1535;
+}
+.cv[data-tema="koyu"][data-palet="karsitlik"] {
+  --cv-zemin: #000000;
+  --cv-yuzey: #191919;
+  --cv-yazi: #ffffff;
+  --cv-soluk: #d6d6d6;
+  --cv-cizgi: #8a8a8a;
+  --cv-ana: #ffe14d;
+  --cv-ana-ust: #000000;
+}
+.cv[data-yazi="1"] {
+  --cv-boy: 1.06rem;
+}
+.cv[data-yazi="2"] {
+  --cv-boy: 1.24rem;
+}
+.cv :focus-visible {
+  outline: 3px solid var(--cv-ana);
+  outline-offset: 2px;
+}
+.cv-ana {
+  background: var(--cv-ana);
+  color: var(--cv-ana-ust);
+  border-radius: 0.75rem;
+  font-weight: 600;
+  min-height: 2.75rem;
+  padding: 0.6em 1.2em;
+  transition: filter 120ms;
+}
+.cv-ana:hover {
+  filter: brightness(1.1);
+}
+.cv-sade {
+  border: 1.5px solid var(--cv-cizgi);
+  border-radius: 0.75rem;
+  font-weight: 600;
+  min-height: 2.75rem;
+  padding: 0.55em 1.1em;
+}
+.cv-sade:hover {
+  border-color: var(--cv-ana);
+}
+.cv-secili {
+  background: var(--cv-ana);
+  border-color: var(--cv-ana);
+  color: var(--cv-ana-ust);
+}
+.cv-girdi {
+  width: 100%;
+  min-height: 2.75rem;
+  background: var(--cv-zemin);
+  border: 1.5px solid var(--cv-soluk);
+  border-radius: 0.75rem;
+  padding: 0.5em 0.8em;
+}

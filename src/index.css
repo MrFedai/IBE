@@ -1,0 +1,153 @@
+@import "tailwindcss";
+
+/* Laboratuvar kabuğu. Sitelerin kendi görünümleri kendi klasörlerinde. */
+:root {
+  --bg: #070d1c;
+  --surface: #0c1528;
+  --surface2: #101c33;
+  --line: #1a2843;
+  --line2: #2d4063;
+  --text: #e7ecf6;
+  --muted: #93a0b8;
+  --primary: #2f6fe4;
+  --primary-ink: #7fa8f5;
+  --primary-soft: rgb(47 111 228 / 0.16);
+  --pos: #2bc48a;
+  --neg: #f0565e;
+  --warn: #f2a93b;
+  /* Yöntem renkleri: dataviz doğrulayıcısından geçti (koyu yüzey #0C1528) */
+  --selale: #d9622b;
+  --spiral: #8a63d2;
+  --cevik: #12a08a;
+  color-scheme: dark;
+}
+:root[data-theme="light"] {
+  --bg: #f3f5f9;
+  --surface: #ffffff;
+  --surface2: #f1f4f9;
+  --line: #e0e5ee;
+  --line2: #c3ccdb;
+  --text: #0e1626;
+  --muted: #566178;
+  --primary: #2563d6;
+  --primary-ink: #1f55be;
+  --primary-soft: rgb(37 99 214 / 0.1);
+  --pos: #0e8a5c;
+  --neg: #cf3039;
+  --warn: #a86300;
+  --selale: #c2521c;
+  --spiral: #7a52c7;
+  --cevik: #0c8f7b;
+  color-scheme: light;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface2: var(--surface2);
+  --color-line: var(--line);
+  --color-line2: var(--line2);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-primary: var(--primary);
+  --color-primary-ink: var(--primary-ink);
+  --color-primary-soft: var(--primary-soft);
+  --color-pos: var(--pos);
+  --color-neg: var(--neg);
+  --color-warn: var(--warn);
+  --font-sans: "IBM Plex Sans", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+
+@layer base {
+  /* Projektörde (1920) 18 px, dizüstünde ~16 px: arka sıradan da okunur */
+  html {
+    font-size: clamp(15px, 0.42vw + 10px, 21px);
+  }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+  button,
+  [role="button"],
+  select,
+  label {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--primary-ink);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* type=password yerine: tarayıcı "şifre kaydedilsin mi" diye sormasın */
+.sifre-gizli {
+  -webkit-text-security: disc;
+}
+
+@layer components {
+  .dgm {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    min-height: 2.25rem;
+    padding: 0 0.8rem;
+    border: 1px solid var(--line2);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--text);
+    font-weight: 500;
+    white-space: nowrap;
+    transition: background 120ms, border-color 120ms;
+  }
+  .dgm:hover {
+    background: var(--surface2);
+    border-color: var(--muted);
+  }
+  .dgm svg {
+    width: 1.05rem;
+    height: 1.05rem;
+    flex: none;
+  }
+  .dgm-ana {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+  }
+  .dgm-ana:hover {
+    background: color-mix(in srgb, var(--primary) 86%, #000);
+    border-color: transparent;
+  }
+  .dgm-ikon {
+    width: 2.25rem;
+    padding: 0;
+  }
+  .kart {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+  }
+}
+@media (pointer: coarse) {
+  .dgm {
+    min-height: 44px;
+  }
+  .dgm-ikon {
+    width: 44px;
+  }
+}

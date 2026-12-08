@@ -1,0 +1,87 @@
+import { describe, expect, it } from "vitest";
+import { ilkDurum, indirge, onerilenSira, ozetle, sureMs, type Durum, type Eylem } from "./durum";
+
+const oynat = (eylemler: Eylem[], d: Durum = ilkDurum()) => eylemler.reduce(indirge, d);
+
+describe("görev saati", () => {
+  it("duraklatılan süreyi saymaz", () => {
+    const d = oynat([
+      { tip: "gorevBaslat", id: "selale", simdi: 1000 },
+      { tip: "duraklat", simdi: 4000 },
+      { tip: "etkinlikBaslat", simdi: 60_000 },
+    ]);
+    expect(sureMs(d.olcumler.selale, 62_000)).toBe(5000);
+  });
+
+  it("başka tasarım başlayınca öncekini askıya alır, dönünce kaldığı yerden sürer", () => {
+    const d = oynat([
+      { tip: "gorevBaslat", id: "selale", simdi: 0 },
+      { tip: "gorevBaslat", id: "cevik", simdi: 2000 },
+    ]);
+    expect(d.olcumler.selale.durum).toBe("askida");
+    expect(sureMs(d.olcumler.selale, 9000)).toBe(2000);
+    const e = oynat([{ tip: "gorevBaslat", id: "selale", simdi: 9000 }], d);
+    expect(e.olcumler.cevik.durum).toBe("askida");
+    expect(sureMs(e.olcumler.selale, 10_000)).toBe(3000);
+  });
+
+  it("duraklatılmışken başka göreve geçiş bekleme süresini eklemez", () => {
+    const d = oynat([
+      { tip: "gorevBaslat", id: "selale", simdi: 0 },
+      { tip: "duraklat", simdi: 1000 },
+      { tip: "gorevBaslat", id: "spiral", simdi: 50_000 },
+    ]);
+    expect(d.olcumler.selale.birikenMs).toBe(1000);
+  });
+
+  it("altıncı adım görevi bitirir; sonrası ölçüme girmez", () => {
+    const d = oynat([
+      { tip: "gorevBaslat", id: "cevik", simdi: 0 },
+      { tip: "tik", id: "cevik", yanlis: true },
+      { tip: "adim", id: "cevik", no: 6, simdi: 7000 },
+      { tip: "tik", id: "cevik", yanlis: true },
+      { tip: "hata", id: "cevik", neden: "geç" },
+    ]);
+    expect(d.olcumler.cevik).toMatchObject({ durum: "bitti", birikenMs: 7000, yanlisTiklama: 1, hatalar: [] });
+    expect(d.aktif).toBeNull();
+  });
+});
+
+describe("özet", () => {
+  it("ölçüm yoksa her değer null, uydurma sıfır yok", () => {
+    const o = ozetle([ilkDurum().olcumler.selale]);
+    expect(o).toMatchObject({ deneyen: 0, sure: null, hata: null, memnuniyet: null, tamamlamaOrani: null });
+  });
+
+  it("bırakılan görev oranı düşürür, süre ortalamasına girmez", () => {
+    const biten = oynat([
+      { tip: "gorevBaslat", id: "selale", simdi: 0 },
+      { tip: "adim", id: "selale", no: 6, simdi: 10_000 },
+    ]).olcumler.selale;
+    const birakilan = oynat([
+      { tip: "gorevBaslat", id: "selale", simdi: 0 },
+      { tip: "birak", id: "selale", simdi: 90_000 },
+    ]).olcumler.selale;
+    expect(ozetle([biten, birakilan])).toMatchObject({ deneyen: 2, tamamlayan: 1, tamamlamaOrani: 0.5, sure: 10_000 });
+  });
+});
+
+describe("katılımcılar", () => {
+  it("yeni katılımcı ölçümleri geçmişe taşır ve siteleri baştan kurar", () => {
+    const d = oynat([
+      { tip: "gorevBaslat", id: "cevik", simdi: 0 },
+      { tip: "adim", id: "cevik", no: 6, simdi: 1000 },
+      { tip: "yeniKatilimci" },
+    ]);
+    expect(d.gecmis).toHaveLength(1);
+    expect(d.katilimciNo).toBe(2);
+    expect(d.olcumler.cevik.durum).toBe("hazir");
+    expect(d.kurulum.cevik).toBe(1);
+  });
+
+  it("sıra üç katılımcıda her tasarımı her konuma bir kez getirir", () => {
+    const ilkler = [1, 2, 3].map((n) => onerilenSira(n)[0]);
+    expect(new Set(ilkler).size).toBe(3);
+    expect(onerilenSira(4)).toEqual(onerilenSira(1));
+  });
+});

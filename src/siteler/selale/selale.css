@@ -1,0 +1,73 @@
+/* Bilinçli tutarsızlık: beş yazı ailesi, dört düğme biçimi, üç mavi.
+   Yanıp sönen ya da hızlı değişen hiçbir öğe yok (fotosensitif güvenlik). */
+.sl {
+  background: #d9dccb;
+  color: #1c1c1c;
+  color-scheme: light;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 0.8rem;
+  line-height: 1.3;
+}
+.sl :focus-visible {
+  outline: 2px solid #000;
+  outline-offset: 1px;
+}
+.sl-ust {
+  background: linear-gradient(#1b4f8f, #0d2c57);
+  color: #fff;
+  border-bottom: 4px ridge #c9a227;
+}
+.sl-baslik {
+  font-family: "Times New Roman", Times, serif;
+  font-weight: 700;
+}
+.sl-komik {
+  font-family: "Comic Sans MS", "Comic Neue", cursive;
+}
+.sl-dakt {
+  font-family: "Courier New", Courier, monospace;
+}
+.sl-kutu {
+  background: #fffef2;
+  border: 1px solid #8d8d73;
+}
+.sl-gri {
+  background: #e4e4e4;
+  border: 2px outset #f4f4f4;
+  color: #111;
+  padding: 0.15rem 0.5rem;
+}
+.sl-gri:active {
+  border-style: inset;
+}
+.sl-yesil {
+  background: linear-gradient(#69b53b, #2f7a12);
+  border: 1px solid #1d5208;
+  border-radius: 999px;
+  color: #fff;
+  font-weight: 700;
+  padding: 0.55rem 1.1rem;
+  text-shadow: 0 1px 0 #1d5208;
+}
+.sl-mavi {
+  background: #2d7dd2;
+  color: #fff;
+  border-radius: 0.5rem;
+  padding: 0.35rem 0.9rem;
+}
+.sl-bag {
+  color: #5a5a7a;
+  text-decoration: underline;
+  font-size: 0.68rem;
+}
+.sl input[type="text"],
+.sl input[type="number"],
+.sl textarea {
+  background: #fff;
+  border: 2px inset #ccc;
+  padding: 0.15rem 0.3rem;
+}
+.sl select {
+  background: #fff;
+  border: 1px solid #777;
+}

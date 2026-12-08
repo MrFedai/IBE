@@ -1,0 +1,258 @@
+/** Ölçüm durumu: saf indirgeyici. Zaman dışarıdan (`simdi`) gelir, testte sabitlenebilir. */
+export const TASARIMLAR = ["selale", "spiral", "cevik"] as const;
+export type TasarimId = (typeof TASARIMLAR)[number];
+
+export const TASARIM_ADI: Record<TasarimId, string> = { selale: "Şelale", spiral: "Spiral", cevik: "Çevik" };
+export const TASARIM_ALT: Record<TasarimId, string> = { selale: "Waterfall", spiral: "Spiral Model", cevik: "Agile" };
+
+export const ADIMLAR = [
+  "Siteyi aç",
+  "Yemek kategorisini bul",
+  "Bir yemek seç",
+  "Ürün detaylarını incele",
+  "Sepete ekle",
+  "Siparişi tamamla",
+] as const;
+export type AdimNo = 1 | 2 | 3 | 4 | 5 | 6;
+
+/** askida: kullanıcı başka tasarıma geçti, saati durdu. */
+export type GorevDurumu = "hazir" | "suruyor" | "askida" | "bitti" | "birakildi";
+
+export interface Olcum {
+  durum: GorevDurumu;
+  /** Kapanmış zaman dilimlerinin toplamı; süren dilim `dilimBasi`'ndan hesaplanır. */
+  birikenMs: number;
+  dilimBasi: number | null;
+  /** adım no → o adıma varıldığındaki görev süresi (ms) */
+  adimlar: Partial<Record<AdimNo, number>>;
+  tiklama: number;
+  yanlisTiklama: number;
+  hatalar: string[];
+  geriBildirimler: string[];
+  memnuniyet: number | null;
+}
+
+export type Olcumler = Record<TasarimId, Olcum>;
+
+export interface Kayit {
+  no: number;
+  olcumler: Olcumler;
+}
+
+export interface Durum {
+  etkinlik: "hazir" | "calisiyor" | "duraklatildi";
+  aktif: TasarimId | null;
+  katilimciNo: number;
+  olcumler: Olcumler;
+  /** Artınca ilgili site baştan kurulur. */
+  kurulum: Record<TasarimId, number>;
+  gecmis: Kayit[];
+}
+
+export const bosOlcum = (): Olcum => ({
+  durum: "hazir",
+  birikenMs: 0,
+  dilimBasi: null,
+  adimlar: {},
+  tiklama: 0,
+  yanlisTiklama: 0,
+  hatalar: [],
+  geriBildirimler: [],
+  memnuniyet: null,
+});
+
+export const bosOlcumler = (): Olcumler => ({ selale: bosOlcum(), spiral: bosOlcum(), cevik: bosOlcum() });
+
+export const ilkDurum = (): Durum => ({
+  etkinlik: "hazir",
+  aktif: null,
+  katilimciNo: 1,
+  olcumler: bosOlcumler(),
+  kurulum: { selale: 0, spiral: 0, cevik: 0 },
+  gecmis: [],
+});
+
+export const sonlandi = (o: Olcum) => o.durum === "bitti" || o.durum === "birakildi";
+export const sureMs = (o: Olcum, simdi: number) => o.birikenMs + (o.dilimBasi === null ? 0 : Math.max(0, simdi - o.dilimBasi));
+
+/** Öğrenme etkisini dengelemek için sıra katılımcıya göre döner (3×3 Latin kare). */
+export const onerilenSira = (no: number): TasarimId[] => {
+  const k = (no - 1) % 3;
+  return [...TASARIMLAR.slice(k), ...TASARIMLAR.slice(0, k)];
+};
+
+export type Eylem =
+  | { tip: "etkinlikBaslat"; simdi: number }
+  | { tip: "duraklat"; simdi: number }
+  | { tip: "gorevBaslat"; id: TasarimId; simdi: number }
+  | { tip: "birak"; id: TasarimId; simdi: number }
+  | { tip: "adim"; id: TasarimId; no: AdimNo; simdi: number }
+  | { tip: "tik"; id: TasarimId; yanlis: boolean }
+  | { tip: "hata"; id: TasarimId; neden: string }
+  | { tip: "geriBildirim"; id: TasarimId; metin: string }
+  | { tip: "puan"; id: TasarimId; puan: number }
+  | { tip: "yenidenDene"; id: TasarimId }
+  | { tip: "sifirla" }
+  | { tip: "hepsiniSil" }
+  | { tip: "yeniKatilimci" };
+
+const durdur = (o: Olcum, simdi: number): Olcum => ({ ...o, birikenMs: sureMs(o, simdi), dilimBasi: null });
+
+const degis = (d: Durum, id: TasarimId, f: (o: Olcum) => Olcum): Durum => ({
+  ...d,
+  olcumler: { ...d.olcumler, [id]: f(d.olcumler[id]) },
+});
+
+const temizTur = (d: Durum): Durum => ({
+  ...d,
+  etkinlik: "hazir",
+  aktif: null,
+  olcumler: bosOlcumler(),
+  kurulum: { selale: d.kurulum.selale + 1, spiral: d.kurulum.spiral + 1, cevik: d.kurulum.cevik + 1 },
+});
+
+export function indirge(d: Durum, e: Eylem): Durum {
+  switch (e.tip) {
+    case "etkinlikBaslat": {
+      const y: Durum = { ...d, etkinlik: "calisiyor" };
+      if (!d.aktif || d.etkinlik === "calisiyor") return y;
+      return degis(y, d.aktif, (o) => ({ ...o, dilimBasi: e.simdi }));
+    }
+    case "duraklat": {
+      if (d.etkinlik !== "calisiyor") return d;
+      const y: Durum = { ...d, etkinlik: "duraklatildi" };
+      return d.aktif ? degis(y, d.aktif, (o) => durdur(o, e.simdi)) : y;
+    }
+    case "gorevBaslat": {
+      const hedef = d.olcumler[e.id];
+      if (sonlandi(hedef) || (d.aktif === e.id && d.etkinlik === "calisiyor")) return d;
+      let y = d;
+      if (d.aktif && d.aktif !== e.id) y = degis(y, d.aktif, (o) => ({ ...durdur(o, e.simdi), durum: "askida" }));
+      y = degis(y, e.id, (o) => ({ ...o, durum: "suruyor", dilimBasi: e.simdi, adimlar: { 1: 0, ...o.adimlar } }));
+      return { ...y, etkinlik: "calisiyor", aktif: e.id };
+    }
+    case "birak": {
+      const o = d.olcumler[e.id];
+      if (o.durum !== "suruyor" && o.durum !== "askida") return d;
+      const y = degis(d, e.id, (x) => ({ ...durdur(x, e.simdi), durum: "birakildi" }));
+      // Duraklatılmış başka bir görev varsa onu kendiliğinden sürdürme.
+      return d.aktif === e.id ? { ...y, etkinlik: "calisiyor", aktif: null } : y;
+    }
+    case "adim": {
+      const o = d.olcumler[e.id];
+      if (o.durum !== "suruyor" || o.adimlar[e.no] !== undefined) return d;
+      const adimlar = { ...o.adimlar, [e.no]: sureMs(o, e.simdi) };
+      if (e.no < 6) return degis(d, e.id, (x) => ({ ...x, adimlar }));
+      return { ...degis(d, e.id, (x) => ({ ...durdur(x, e.simdi), adimlar, durum: "bitti" })), aktif: null };
+    }
+    case "tik":
+      if (d.olcumler[e.id].durum !== "suruyor") return d;
+      return degis(d, e.id, (o) => ({ ...o, tiklama: o.tiklama + 1, yanlisTiklama: o.yanlisTiklama + (e.yanlis ? 1 : 0) }));
+    case "hata":
+      if (d.olcumler[e.id].durum !== "suruyor") return d;
+      return degis(d, e.id, (o) => ({ ...o, hatalar: [...o.hatalar, e.neden] }));
+    case "geriBildirim":
+      // Görev bittikten sonra verilen geri bildirim de sayılır; süreyi etkilemez.
+      if (d.olcumler[e.id].durum === "hazir") return d;
+      return degis(d, e.id, (o) => ({ ...o, geriBildirimler: [...o.geriBildirimler, e.metin] }));
+    case "puan":
+      if (!sonlandi(d.olcumler[e.id])) return d;
+      return degis(d, e.id, (o) => ({ ...o, memnuniyet: Math.min(5, Math.max(1, Math.round(e.puan))) }));
+    case "yenidenDene":
+      return {
+        ...d,
+        aktif: d.aktif === e.id ? null : d.aktif,
+        olcumler: { ...d.olcumler, [e.id]: bosOlcum() },
+        kurulum: { ...d.kurulum, [e.id]: d.kurulum[e.id] + 1 },
+      };
+    case "sifirla":
+      return temizTur(d);
+    case "hepsiniSil":
+      return { ...temizTur(d), gecmis: [], katilimciNo: 1 };
+    case "yeniKatilimci": {
+      const olculdu = TASARIMLAR.some((t) => sonlandi(d.olcumler[t]));
+      if (!olculdu) return temizTur(d);
+      return {
+        ...temizTur(d),
+        gecmis: [...d.gecmis, { no: d.katilimciNo, olcumler: yalnizSonlanan(d.olcumler) }],
+        katilimciNo: d.katilimciNo + 1,
+      };
+    }
+  }
+}
+
+export const yalnizSonlanan = (o: Olcumler): Olcumler => ({
+  selale: sonlandi(o.selale) ? o.selale : bosOlcum(),
+  spiral: sonlandi(o.spiral) ? o.spiral : bosOlcum(),
+  cevik: sonlandi(o.cevik) ? o.cevik : bosOlcum(),
+});
+
+/* ---------- Özet (sonuç ekranı) ---------- */
+
+export interface Ozet {
+  /** Görevi bitiren ya da bırakan katılımcı sayısı */
+  deneyen: number;
+  tamamlayan: number;
+  /** null = ölçülmedi. Hiçbir değer tahminle doldurulmaz. */
+  sure: number | null;
+  yanlisTiklama: number | null;
+  tiklama: number | null;
+  hata: number | null;
+  geriBildirim: number | null;
+  memnuniyet: number | null;
+  tamamlamaOrani: number | null;
+  adim: number | null;
+}
+
+const ort = (x: number[]) => (x.length ? x.reduce((a, b) => a + b, 0) / x.length : null);
+
+export function ozetle(olcumler: Olcum[]): Ozet {
+  const denenen = olcumler.filter(sonlandi);
+  const biten = denenen.filter((o) => o.durum === "bitti");
+  return {
+    deneyen: denenen.length,
+    tamamlayan: biten.length,
+    sure: ort(biten.map((o) => o.birikenMs)), // yarım kalan görevin süresi ortalamaya girmez
+    yanlisTiklama: ort(denenen.map((o) => o.yanlisTiklama)),
+    tiklama: ort(denenen.map((o) => o.tiklama)),
+    hata: ort(denenen.map((o) => o.hatalar.length)),
+    geriBildirim: ort(denenen.map((o) => o.geriBildirimler.length)),
+    memnuniyet: ort(denenen.flatMap((o) => (o.memnuniyet === null ? [] : [o.memnuniyet]))),
+    tamamlamaOrani: denenen.length ? biten.length / denenen.length : null,
+    adim: ort(denenen.map((o) => Object.keys(o.adimlar).length)),
+  };
+}
+
+export const sureYaz = (ms: number) => {
+  const s = Math.floor(ms / 1000);
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+};
+
+/* ---------- Kalıcılık ---------- */
+
+const ANAHTAR = "ibe-lab-v1";
+
+export function kaydet(d: Durum) {
+  try {
+    localStorage.setItem(
+      ANAHTAR,
+      JSON.stringify({ katilimciNo: d.katilimciNo, olcumler: yalnizSonlanan(d.olcumler), gecmis: d.gecmis }),
+    );
+  } catch {
+    /* depolama kapalıysa ölçümler yalnız bu oturumda kalır */
+  }
+}
+
+export function yukle(): Durum {
+  const bos = ilkDurum();
+  try {
+    const ham = localStorage.getItem(ANAHTAR);
+    if (!ham) return bos;
+    const k = JSON.parse(ham) as Pick<Durum, "katilimciNo" | "olcumler" | "gecmis">;
+    const olcumler = yalnizSonlanan(k.olcumler);
+    const suren = TASARIMLAR.some((t) => sonlandi(olcumler[t]));
+    return { ...bos, katilimciNo: k.katilimciNo, gecmis: k.gecmis, olcumler, etkinlik: suren ? "duraklatildi" : "hazir" };
+  } catch {
+    return bos;
+  }
+}
