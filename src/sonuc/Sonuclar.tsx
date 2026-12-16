@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
 import { UserPlus } from "lucide-react";
+import { GozSonuclari } from "../goz/GozSonuclari";
 import { useLab } from "../olcum/baglam";
 import { TASARIMLAR, TASARIM_ADI, ozetle, sonlandi, sureYaz, type Olcum, type Ozet, type TasarimId } from "../olcum/durum";
 import { Sembol } from "../ortak/Sembol";
@@ -106,6 +107,8 @@ export function Sonuclar() {
           </section>
         </div>
       </div>
+
+      <GozSonuclari />
     </main>
   );
 }

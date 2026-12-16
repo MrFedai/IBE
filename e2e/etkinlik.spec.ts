@@ -133,7 +133,7 @@ test("telefon: yatay taşma yok, site ölçümsüz denenir", async ({ page }) =>
   expect(await tasma(page)).toBeLessThanOrEqual(0);
   await cek(page, "98-test-390");
   await dugme(site(page), "Sepete ekle: Bez ayakkabı").click();
-  await expect(page.locator('[data-test="kur-sonuc"]').getByText("Ölçülmedi")).toHaveCount(2);
+  await expect(page.locator('[data-test="kur-sonuc"]').getByText("Ölçülmedi")).toHaveCount(3); // süre, yanlış tıklama, bakış
   await dugme(page, "Tasarımımı düzelt").click();
   await dugme(page, "Düzeltmeyi bitir").click();
   await expect(page.getByRole("heading", { name: "Tasarımını değiştirmedin" })).toBeVisible();

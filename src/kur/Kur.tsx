@@ -1,15 +1,23 @@
 import { useEffect, useRef, useState, type Dispatch, type ReactNode } from "react";
 import { useNavigate } from "react-router";
-import { ArrowRight, Check, Flag, House, Play, RotateCcw, Undo2, UserRound } from "lucide-react";
+import { ArrowRight, Check, EyeOff, Flag, House, Play, RotateCcw, Undo2, UserRound } from "lucide-react";
+import { IsiHaritasi, OlcumNotu, PayTablosu } from "../goz/BakisSonucu";
+import { Kalibrasyon } from "../goz/Kalibrasyon";
+import { kayitSil, sahneleri, useKayitlar, type BakisKaydi } from "../goz/kayit";
+import { Onay, type OnayCevabi } from "../goz/Onay";
+import { GozOturumu } from "../goz/oturum";
 import { sureYaz } from "../olcum/durum";
 import { yanlisTik } from "../olcum/tik";
+import { SilDugmesi } from "../ortak/SilDugmesi";
 import { useTelefon } from "../ortak/telefon";
 import type { Asama, KurDurum, KurEylem, TestSonucu } from "./durum";
 import "./fontlar";
-import { ModulerSite } from "./ModulerSite";
+import { ACILIS, ModulerSite } from "./ModulerSite";
 import { KONULAR, RENKLER, YAZILAR, YERLESIMLER, kimlikler, type Secim, type YerlesimId } from "./secenekler";
 
 type Ozellik = { d: KurDurum; gonder: Dispatch<KurEylem> };
+/** Süren göz takibi; akışların sahibi oturumdur */
+interface Goz { oturum: GozOturumu; acilis: Promise<void>; ad: string }
 
 const ADIMLAR: { ad: string; asamalar: Asama[] }[] = [
   { ad: "Kur", asamalar: ["kur"] },
@@ -21,6 +29,9 @@ const ADIMLAR: { ad: string; asamalar: Asama[] }[] = [
 /** Etkinlik 3: siteyi kuran değil başkası dener (ders: tasarımcı kendi test deneği olmamalı). */
 export function Kur({ d, gonder }: Ozellik) {
   const onay = useRef<HTMLDialogElement>(null);
+  const [goz, setGoz] = useState<Goz | null>(null);
+  /** Bakışın neden ölçülmediği; yalnız bu oturumda bilinir */
+  const [gozNotu, setGozNotu] = useState<string | null>(null);
   const simdiki = ADIMLAR.findIndex((a) => a.asamalar.includes(d.asama));
 
   // Adım değişince klavye ve ekran okuyucu yeni adımın başlığından sürsün.
@@ -29,6 +40,24 @@ export function Kur({ d, gonder }: Ozellik) {
     if (onceki.current !== d.asama) document.getElementById("kur-baslik")?.focus();
     onceki.current = d.asama;
   }, [d.asama]);
+
+  // Test bitince, vazgeçilince ya da sayfadan çıkılınca kamera ve ekran akışı kapanır.
+  useEffect(() => () => goz?.oturum.kapat(), [goz]);
+
+  const gozBirak = (neden: string | null) => { setGoz(null); setGozNotu(neden); };
+  const olc = ({ ad, ekran }: OnayCevabi) => {
+    const oturum = new GozOturumu();
+    oturum.kameraKesildi = () => gozBirak("Kamera kapandı, bakış ölçümü bırakıldı.");
+    setGozNotu(null);
+    setGoz({ oturum, ad, acilis: oturum.ac(ekran) });
+  };
+  const testBaslat = (olculur: boolean) => gonder({ tip: "testBaslat", simdi: Date.now(), olculur });
+  const testBitir = (bitti: boolean) => {
+    const simdi = Date.now();
+    const kisi = goz?.oturum.bitir({ ad: goz.ad, konu: d.secim.konu }) ?? null;
+    if (goz) gozBirak(kisi ? null : "Test boyunca yüzün yeterince görünmedi.");
+    gonder({ tip: "testBitir", simdi, bitti, kisi });
+  };
 
   return (
     <main className="flex min-h-0 flex-1 flex-col">
@@ -47,14 +76,15 @@ export function Kur({ d, gonder }: Ozellik) {
         {d.asama !== "kur" && d.asama !== "test" && <button type="button" className="dgm" onClick={() => onay.current?.showModal()}><RotateCcw aria-hidden />Yeni site</button>}
       </div>
 
-      {(d.asama === "kur" || d.asama === "duzelt" || d.asama === "sonuc") && <Masa d={d} gonder={gonder} />}
-      {d.asama === "devret" && <Devret d={d} gonder={gonder} />}
-      {d.asama === "test" && <Test d={d} gonder={gonder} />}
+      {(d.asama === "kur" || d.asama === "duzelt" || d.asama === "sonuc") && <Masa d={d} gonder={gonder} gozNotu={gozNotu} />}
+      {d.asama === "devret" && <Devret d={d} gonder={gonder} gozNotu={gozNotu} olc={olc} basla={(olculur) => { setGozNotu(null); testBaslat(olculur); }} />}
+      {d.asama === "devret" && goz && <Kalibrasyon oturum={goz.oturum} acilis={goz.acilis} hazir={() => testBaslat(true)} vazgec={gozBirak} />}
+      {d.asama === "test" && <Test d={d} gonder={gonder} goz={goz?.oturum ?? null} bitir={testBitir} gozBirak={() => gozBirak("Deneyen ölçümden vazgeçti, bakış verisi silindi.")} />}
       {d.asama === "karsilastir" && <Karsilastir d={d} />}
 
       <dialog ref={onay} aria-labelledby="bastan-baslik" className="kart m-auto w-[min(28rem,92vw)] rounded-[14px] p-5 text-text backdrop:bg-black/60">
         <h2 id="bastan-baslik" className="text-[1.05rem] font-bold">Yeni site kurulsun mu?</h2>
-        <p className="mt-1 text-muted">Bu site ve test sonucu silinir. Etkinlik 2 ölçümleri kalır.</p>
+        <p className="mt-1 text-muted">Bu site ve test sonucu silinir. Etkinlik 2 ölçümleri ve Sonuçlar sayfasındaki bakış kayıtları kalır.</p>
         <div className="mt-4 flex flex-wrap justify-end gap-2">
           <button type="button" className="dgm" onClick={() => onay.current?.close()}>Vazgeç</button>
           <button type="button" className="dgm dgm-ana" onClick={() => { onay.current?.close(); gonder({ tip: "bastan" }); }}>Sil ve yeniden kur</button>
@@ -67,8 +97,10 @@ export function Kur({ d, gonder }: Ozellik) {
 const Baslik = ({ children }: { children: ReactNode }) => <h3 id="kur-baslik" tabIndex={-1} className="text-[1.15rem] font-bold outline-none">{children}</h3>;
 
 /** Solda seçimler ya da test sonucu, sağda canlı önizleme */
-function Masa({ d, gonder }: Ozellik) {
+function Masa({ d, gonder, gozNotu }: Ozellik & { gozNotu: string | null }) {
   const { secim } = d;
+  const bakis = useKayitlar().find((k) => k.id === d.test?.kisi);
+  const harita = d.asama === "sonuc" && bakis && sahneleri(bakis.id).length > 0;
   const sec = (s: Partial<Secim>) => gonder({ tip: "sec", secim: s });
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3 p-3 min-[900px]:grid min-[900px]:grid-cols-[23rem_minmax(0,1fr)]">
@@ -79,8 +111,8 @@ function Masa({ d, gonder }: Ozellik) {
               <Baslik>Bilgisayarı siteyi kurana geri ver</Baslik>
               <p className="mt-1 text-muted">Kurana: sitende "{KONULAR[secim.konu].gorev}" görevi denendi.</p>
             </div>
-            <Sonuc test={d.test!} />
-            <p>Deneyen kişi nerede durakladı, neyi aradı? Sor, sonra tasarımını bir kez düzelt.</p>
+            <Sonuc test={d.test!} bakis={bakis} gozNotu={gozNotu} />
+            <p>{bakis ? "Göreve götüren yere bakıldı mı, gözü başka ne oyaladı? Deneyene de sor, sonra tasarımını bir kez düzelt." : "Deneyen kişi nerede durakladı, neyi aradı? Sor, sonra tasarımını bir kez düzelt."}</p>
             <button type="button" className="dgm dgm-ana mt-auto" onClick={() => gonder({ tip: "duzelt" })}>Tasarımımı düzelt<ArrowRight aria-hidden /></button>
           </>
         ) : (
@@ -115,9 +147,14 @@ function Masa({ d, gonder }: Ozellik) {
           </>
         )}
       </div>
-      <section aria-label="Önizleme" inert={d.asama === "sonuc"} className="kart min-w-0 overflow-hidden max-[899px]:sticky max-[899px]:top-0 max-[899px]:z-10 max-[899px]:order-first max-[899px]:h-[44dvh] min-[900px]:min-h-0">
+      {harita ? (
+        <div className="kart min-w-0 space-y-3 overflow-y-auto p-3">
+          <IsiHaritasi kayit={bakis} />
+          <OlcumNotu kayit={bakis} />
+        </div>
+      ) : <section aria-label="Önizleme" inert={d.asama === "sonuc"} className="kart min-w-0 overflow-hidden max-[899px]:sticky max-[899px]:top-0 max-[899px]:z-10 max-[899px]:order-first max-[899px]:h-[44dvh] min-[900px]:min-h-0">
         <ModulerSite key={secim.konu} secim={secim} />
-      </section>
+      </section>}
     </div>
   );
 }
@@ -150,19 +187,20 @@ function Kroki({ id }: { id: YerlesimId }) {
   );
 }
 
-function Devret({ d, gonder }: Ozellik) {
+function Devret({ d, gonder, gozNotu, olc, basla }: Ozellik & { gozNotu: string | null; olc: (c: OnayCevabi) => void; basla: (olculur: boolean) => void }) {
   const telefon = useTelefon();
   return (
-    <div className="grid flex-1 place-items-center p-4">
-      <div className="w-full max-w-[38rem]">
+    <div className="grid min-h-0 flex-1 place-items-center overflow-y-auto p-4">
+      <div className={`w-full ${telefon ? "max-w-[38rem]" : "max-w-[64rem]"}`}>
         {d.yarim && <p role="status" className="mb-4 font-medium text-warn">Önceki deneme yarıda kaldı ve sayılmadı. Yeniden başlat.</p>}
         <h3 id="kur-baslik" tabIndex={-1} className="text-[1.8rem] font-bold leading-tight outline-none">Yerini başka birine bırak</h3>
         <p className="mt-2 text-[1.05rem]">Siteyi kuran, her şeyin yerini zaten biliyor. Kendi denerse sorunları göremez.</p>
-        <div className="kart mt-5 p-4">
+        <div className="kart mt-4 p-4">
           <p className="text-muted">Deneyecek kişiye</p>
           <p className="mt-1 text-[1.25rem] font-semibold">{KONULAR[d.secim.konu].gorev}</p>
-          <p className="mt-2">{telefon ? "Telefonda ölçüm yapılmaz; siteyi yine de deneyebilirsin." : "Başlatınca süre işler, yanlış tıklamalar sayılır. Ölçülen sen değilsin, tasarım."}</p>
-          <button type="button" className="dgm dgm-ana mt-4 w-full" onClick={() => gonder({ tip: "testBaslat", simdi: Date.now(), olculur: !telefon })}><Play aria-hidden />Siteyi ben kurmadım, başlat</button>
+          <p className="mt-1">{telefon ? "Telefonda ölçüm yapılmaz; siteyi yine de deneyebilirsin." : "Başlatınca süre işler, yanlış tıklamalar sayılır. Ölçülen sen değilsin, tasarım."}</p>
+          {telefon ? <button type="button" className="dgm dgm-ana mt-4 w-full" onClick={() => basla(false)}><Play aria-hidden />Siteyi ben kurmadım, başlat</button>
+            : <Onay not={gozNotu} basla={() => basla(true)} olc={olc} />}
         </div>
         <button type="button" className="dgm mt-3" onClick={() => gonder({ tip: "kurmayaDon" })}><Undo2 aria-hidden />Kurmaya dön</button>
       </div>
@@ -170,23 +208,25 @@ function Devret({ d, gonder }: Ozellik) {
   );
 }
 
-function Test({ d, gonder }: Ozellik) {
+function Test({ d, gonder, goz, bitir, gozBirak }: Ozellik & { goz: GozOturumu | null; bitir: (bitti: boolean) => void; gozBirak: () => void }) {
   const { basi, olculur } = d.suren!;
   const [simdi, setSimdi] = useState(basi);
   useEffect(() => {
     const t = setInterval(() => setSimdi(Date.now()), 250);
     return () => clearInterval(t);
   }, []);
-  const bitir = (bitti: boolean) => gonder({ tip: "testBitir", simdi: Date.now(), bitti });
+  const site = useRef<HTMLDivElement>(null);
+  useEffect(() => goz?.testBasla(site.current!, ACILIS), [goz]);
   return (
     <>
       <div className="sticky top-0 z-10 flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-line bg-surface px-4 py-2">
         <h3 id="kur-baslik" tabIndex={-1} className="min-w-0 flex-1 basis-60 text-[1.05rem] font-semibold outline-none"><span className="font-normal text-muted">Görevin: </span>{KONULAR[d.secim.konu].gorev}</h3>
         {olculur ? <p className="font-mono text-[1.4rem] font-semibold leading-none" aria-label="Görev süresi" data-test="kur-sure">{sureYaz(Math.max(0, simdi - basi))}</p> : <p className="text-muted">Ölçülmüyor</p>}
+        {goz && <button type="button" className="dgm" onClick={gozBirak}><EyeOff aria-hidden />Ölçümden vazgeç</button>}
         <button type="button" className="dgm" onClick={() => bitir(false)}><Flag aria-hidden />Görevi bırak</button>
       </div>
-      <div className="min-h-[70dvh] flex-1 min-[900px]:min-h-0" data-test="kur-site" onClick={(e) => gonder({ tip: "tik", yanlis: yanlisTik(e.target as Element) })}>
-        <ModulerSite secim={d.secim} gorevde tamam={() => bitir(true)} />
+      <div ref={site} className="min-h-[70dvh] flex-1 min-[900px]:min-h-0" data-test="kur-site" onClick={(e) => gonder({ tip: "tik", yanlis: yanlisTik(e.target as Element) })}>
+        <ModulerSite secim={d.secim} gorevde tamam={() => bitir(true)} bolumAcildi={(ad) => goz?.bolumDegisti(ad)} />
       </div>
     </>
   );
@@ -195,18 +235,27 @@ function Test({ d, gonder }: Ozellik) {
 const kisaSonuc = (t: TestSonucu) =>
   `${t.bitti ? "görev tamamlandı" : "görev bırakıldı"}, ${t.sureMs === null ? "süre ve yanlış tıklama ölçülmedi" : `${sureYaz(t.sureMs)} süre, ${t.yanlis} yanlış tıklama`}`;
 
-function Sonuc({ test }: { test: TestSonucu }) {
+function Sonuc({ test, bakis, gozNotu }: { test: TestSonucu; bakis: BakisKaydi | undefined; gozNotu: string | null }) {
+  const olcutler: [string, string | number | null][] = [["Süre", test.sureMs === null ? null : sureYaz(test.sureMs)], ["Yanlış tıklama", test.yanlis]];
+  if (!bakis) olcutler.push(["Bakış", null]);
   return (
     <div data-test="kur-sonuc">
       <p className={`font-semibold ${test.bitti ? "text-pos" : "text-neg"}`}>{test.bitti ? "Görev tamamlandı" : "Görev bırakıldı"}</p>
       <dl className="mt-2 grid grid-cols-2 gap-3">
-        {[["Süre", test.sureMs === null ? null : sureYaz(test.sureMs)], ["Yanlış tıklama", test.yanlis]].map(([ad, deger]) => (
-          <div key={ad} className="flex flex-col-reverse justify-end rounded-[8px] bg-surface2 p-3">
+        {olcutler.map(([ad, deger]) => (
+          <div key={ad} className="flex flex-col-reverse justify-end last:odd:col-span-2 rounded-[8px] bg-surface2 p-3">
             <dt className="text-[0.85rem] text-muted">{ad}</dt>
             <dd className={deger === null ? "text-[1.1rem] font-semibold" : "font-mono text-[2rem] font-semibold leading-tight"}>{deger ?? "Ölçülmedi"}</dd>
           </div>
         ))}
       </dl>
+      {bakis ? (
+        <div className="mt-3 space-y-2">
+          <PayTablosu paylar={bakis.paylar} baslik={`${bakis.ad} nereye baktı?`} />
+          {!sahneleri(bakis.id).length && <OlcumNotu kayit={bakis} />}
+          <SilDugmesi ad="Bakış verisini sil" baslik="Bakış verisi silinsin mi?" aciklama="Takma ad, bölge yüzdeleri ve ısı haritası geri getirilemez. Süre ve yanlış tıklama kalır." sil={() => kayitSil(bakis.id)} />
+        </div>
+      ) : gozNotu && <p className="mt-2 text-muted">{gozNotu}</p>}
     </div>
   );
 }

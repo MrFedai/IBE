@@ -8,6 +8,8 @@ export interface TestSonucu {
   /** null = ölçülmedi (telefon) */
   sureMs: number | null;
   yanlis: number | null;
+  /** Bakış kaydının kimliği (goz/kayit.ts); yoksa bakış ölçülmedi */
+  kisi?: string | null;
 }
 
 export interface KurDurum {
@@ -28,7 +30,7 @@ export type KurEylem =
   | { tip: "kurmayaDon" }
   | { tip: "testBaslat"; simdi: number; olculur: boolean }
   | { tip: "tik"; yanlis: boolean }
-  | { tip: "testBitir"; simdi: number; bitti: boolean }
+  | { tip: "testBitir"; simdi: number; bitti: boolean; kisi?: string | null }
   | { tip: "testIptal" }
   | { tip: "duzelt" }
   | { tip: "duzeltmeBitir" }
@@ -61,7 +63,7 @@ export function indirgeKur(d: KurDurum, e: KurEylem): KurDurum {
     case "testBitir": {
       if (!d.suren) return d;
       const { basi, yanlis, olculur } = d.suren;
-      return { ...d, asama: "sonuc", suren: null, ilk: d.secim, test: { bitti: e.bitti, sureMs: olculur ? Math.max(0, e.simdi - basi) : null, yanlis: olculur ? yanlis : null } };
+      return { ...d, asama: "sonuc", suren: null, ilk: d.secim, test: { bitti: e.bitti, sureMs: olculur ? Math.max(0, e.simdi - basi) : null, yanlis: olculur ? yanlis : null, kisi: e.kisi } };
     }
     case "testIptal":
       return d.suren ? { ...d, asama: "devret", suren: null, yarim: true } : d;

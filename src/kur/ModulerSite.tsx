@@ -6,8 +6,10 @@ import "./site.css";
 export const oneCikanlar = (k: Konu): Oge[] =>
   k.bolumler.filter((b) => !b.ogeler.some((o) => o.ad === k.hedef)).map((b) => b.ogeler[0]!);
 
+export const ACILIS = "Öne çıkanlar";
+
 /** Kurulan site. Yerleşimler yalnız CSS ile ayrılır (site.css), işaretleme ve `data-bolge` adları hep aynıdır. */
-export function ModulerSite({ secim, gorevde = false, tamam }: { secim: Secim; gorevde?: boolean; tamam?: () => void }) {
+export function ModulerSite({ secim, gorevde = false, tamam, bolumAcildi }: { secim: Secim; gorevde?: boolean; tamam?: () => void; bolumAcildi?: (ad: string) => void }) {
   const konu: Konu = KONULAR[secim.konu];
   const renk = RENKLER[secim.renk];
   const [bolum, setBolum] = useState<string | null>(null);
@@ -15,7 +17,7 @@ export function ModulerSite({ secim, gorevde = false, tamam }: { secim: Secim; g
   const acik = konu.bolumler.find((b) => b.ad === bolum);
   const ogeler = acik?.ogeler ?? oneCikanlar(konu);
 
-  const bolumAc = (ad: string) => { setBolum(ad); setSon(null); };
+  const bolumAc = (ad: string) => { setBolum(ad); setSon(null); bolumAcildi?.(ad); };
   const al = (ad: string) => { setSon(ad); if (ad === konu.hedef) tamam?.(); };
 
   return (
@@ -38,8 +40,8 @@ export function ModulerSite({ secim, gorevde = false, tamam }: { secim: Secim; g
           </div>
           <konu.Simge aria-hidden />
         </div>
-        <section className="ms-liste" aria-label={acik?.ad ?? "Öne çıkanlar"}>
-          <p className="ms-bolum">{acik?.ad ?? "Öne çıkanlar"}</p>
+        <section className="ms-liste" aria-label={acik?.ad ?? ACILIS}>
+          <p className="ms-bolum">{acik?.ad ?? ACILIS}</p>
           <p role="status" className="ms-durum">
             {son && `${son} ${konu.oldu}`}{son && gorevde && son !== konu.hedef && " Görevde istenen bu değil, aramayı sürdür."}
           </p>

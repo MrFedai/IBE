@@ -1,0 +1,198 @@
+import { sapmaHesapla, payHesapla, type Bolge, type Nokta, type Paylar } from "./hesap";
+import { durdur, ekranAl, kameraAl, IzinHatasi } from "./izin";
+import { kaynakKur, type Bakis } from "./kaynak";
+import { kayitEkle, type BakisKaydi, type Sahne } from "./kayit";
+
+const bekle = (ms: number) => new Promise((r) => setTimeout(r, ms));
+/** Yakalama akışının yeni bölümü göstermesi için pay */
+const KARE_GECIKMESI = 300;
+const EN_COK_SAHNE = 20;
+const EN_AZ_BAKIS = 500;
+/** Nokta başına dolma süresi; düğmenin dolgusu da bunu kullanır */
+export const NOKTA_SURESI = 700;
+
+interface Olcum { kok: HTMLElement; basi: number; son: number; ms: Partial<Paylar>; bolum: string; sahne: Sahne | null; sahneler: Sahne[]; bekleyen?: number; birak: AbortController }
+
+/** Bir deneyenin izinden teste kadar süren göz takibi. Kamera ve ekran akışlarının tek sahibi budur; `kapat` ikisini de durdurur. */
+export class GozOturumu {
+  sapma: number | null = null;
+  /** Ekran karesi alınamıyorsa nedeni */
+  ekranNotu: string | null = null;
+  kamera: MediaStream | null = null;
+  /** Kullanıcı ya da aygıt kamerayı testin ortasında kapattı */
+  kameraKesildi: () => void = () => {};
+  yuzDegisti: (var_: boolean) => void = () => {};
+
+  private ekran: MediaStream | null = null;
+  private ekranVideo: HTMLVideoElement | null = null;
+  private kaynak = kaynakKur();
+  private kapandi = false;
+  private yuz = false;
+  private pencereDegisti = false;
+  private tahminler: Nokta[] | null = null;
+  private dogrulamalar: { hedef: Nokta; tahminler: Nokta[] }[] = [];
+  private olcum: Olcum | null = null;
+
+  /** Tıklama işlenirken çağrılmalı: tarayıcı ekran paylaşımını yalnız yeni bir tıklamayla açar, o yüzden kameradan önce istenir. */
+  async ac(ekranIste: boolean) {
+    try {
+      if (ekranIste) await this.ekraniPaylas();
+      this.kamera = this.sahiplen(await kameraAl());
+      this.kamera.getVideoTracks()[0]?.addEventListener("ended", () => { if (!this.kapandi) { this.kapat(); this.kameraKesildi(); } });
+      await this.kaynak.baslat(this.kamera, (b) => this.isle(b));
+    } catch (e) {
+      const vazgecildi = this.kapandi;
+      this.kapat();
+      if (vazgecildi || e instanceof IzinHatasi) throw e;
+      console.error(e);
+      throw new IzinHatasi("Göz takibi başlatılamadı.");
+    }
+  }
+
+  async ekraniPaylas() {
+    this.ekranNotu = null;
+    try {
+      const akis = this.sahiplen(await ekranAl());
+      const video = document.createElement("video");
+      video.muted = true;
+      video.srcObject = akis;
+      this.ekran = akis;
+      this.ekranVideo = video;
+      akis.getVideoTracks()[0]?.addEventListener("ended", () => { this.ekranVideo = null; });
+      video.play().catch(() => {}); // beklenmez: duran sayfada yeni kare gelmeyebilir
+    } catch (e) {
+      if (this.kapandi) throw e;
+      this.ekranVideo = null;
+      this.ekranNotu = e instanceof IzinHatasi ? e.message : "Ekran paylaşımı açılamadı.";
+    }
+  }
+
+  /** İzin penceresi açıkken vazgeçildiyse sonradan gelen akış açık kalmasın. */
+  private sahiplen(a: MediaStream): MediaStream {
+    if (!this.kapandi) return a;
+    durdur(a);
+    throw new IzinHatasi("Vazgeçildi.");
+  }
+
+  get yuzVar() { return this.yuz; }
+
+  private isle(b: Bakis) {
+    if (this.kapandi) return;
+    if (b.yuz !== this.yuz) { this.yuz = b.yuz; this.yuzDegisti(b.yuz); }
+    if (b.nokta) this.tahminler?.push(b.nokta);
+    if (this.olcum) this.bakisYaz(this.olcum, b.nokta);
+  }
+
+  // — kalibrasyon —
+  kalibrasyonaBasla() {
+    this.kaynak.sifirla();
+    this.sapma = null;
+    this.dogrulamalar = [];
+    this.pencereDegisti = false;
+    removeEventListener("resize", this.boyutDegisti);
+    addEventListener("resize", this.boyutDegisti);
+  }
+  private boyutDegisti = () => { this.pencereDegisti = true; };
+
+  /** Nokta dolarken beş örnek öğretir. Yüz yeterince görünmediyse false. */
+  async ogret(n: Nokta): Promise<boolean> {
+    let tutan = 0;
+    for (let i = 0; i < 5; i++) {
+      await bekle(NOKTA_SURESI / 5);
+      if (this.kaynak.ogret(n)) tutan++;
+    }
+    return tutan >= 3;
+  }
+
+  async dogrula(hedef: Nokta): Promise<boolean> {
+    this.tahminler = [];
+    await bekle(NOKTA_SURESI);
+    const tahminler = this.tahminler;
+    this.tahminler = null;
+    if (!tahminler.length) return false;
+    this.dogrulamalar.push({ hedef, tahminler });
+    this.sapma = sapmaHesapla(this.dogrulamalar);
+    return true;
+  }
+
+  // — test —
+  testBasla(kok: HTMLElement, bolum: string) {
+    this.olcum?.birak.abort();
+    clearTimeout(this.olcum?.bekleyen);
+    const simdi = performance.now();
+    const o: Olcum = (this.olcum = { kok, basi: simdi, son: simdi, ms: {}, bolum, sahne: null, sahneler: [], birak: new AbortController() });
+    // Kaydırma da görüneni değiştirir: durunca yeni kare alınır, yoksa bakışlar yanlış yere düşer.
+    kok.addEventListener("scroll", () => this.sahneBekle(o), { capture: true, passive: true, signal: o.birak.signal });
+    this.sahneBekle(o);
+  }
+
+  bolumDegisti(ad: string) {
+    if (!this.olcum) return;
+    this.olcum.bolum = ad;
+    this.sahneBekle(this.olcum);
+  }
+
+  private sahneBekle(o: Olcum) {
+    o.sahne = null;
+    clearTimeout(o.bekleyen);
+    o.bekleyen = window.setTimeout(() => {
+      const { width: en, height: boy } = o.kok.getBoundingClientRect();
+      const kaydirma = o.kok.firstElementChild?.scrollTop ?? 0;
+      const ayni = o.sahneler.find((s) => s.ad === o.bolum && s.en === en && s.boy === boy && Math.abs(s.kaydirma - kaydirma) < 8);
+      const kare = ayni || o.sahneler.length >= EN_COK_SAHNE ? null : this.kareAl(o.kok);
+      if (kare) o.sahneler.push({ ad: o.bolum, kaydirma, en, boy, kare, noktalar: [] });
+      o.sahne = ayni ?? (kare ? o.sahneler.at(-1)! : null);
+    }, KARE_GECIKMESI);
+  }
+
+  /** Paylaşılan sekmeden yalnız sitenin alanı, tek kare */
+  private kareAl(kok: HTMLElement): HTMLCanvasElement | null {
+    const v = this.ekranVideo;
+    if (!v?.videoWidth) return null;
+    const k = kok.getBoundingClientRect();
+    const olcek = v.videoWidth / innerWidth;
+    const kare = document.createElement("canvas");
+    const kucult = Math.min(1, 1600 / (k.width * olcek));
+    kare.width = Math.round(k.width * olcek * kucult);
+    kare.height = Math.round(k.height * olcek * kucult);
+    kare.getContext("2d")!.drawImage(v, k.x * olcek, k.y * olcek, k.width * olcek, k.height * olcek, 0, 0, kare.width, kare.height);
+    return kare;
+  }
+
+  private bakisYaz(o: Olcum, n: Nokta | null) {
+    const simdi = performance.now();
+    const ms = Math.min(simdi - o.son, 250); // sekme gizliyken geçen süre bakış sayılmaz
+    o.son = simdi;
+    if (!n) return;
+    const oge = document.elementFromPoint(n.x, n.y);
+    const bolge = (oge && o.kok.contains(oge) ? oge.closest<HTMLElement>("[data-bolge]")?.dataset.bolge : undefined) ?? "dis";
+    o.ms[bolge as Bolge] = (o.ms[bolge as Bolge] ?? 0) + ms;
+    const k = o.kok.getBoundingClientRect();
+    o.sahne?.noktalar.push({ x: n.x - k.x, y: n.y - k.y, ms });
+  }
+
+  /** Testi kapatır, akışları durdurur ve payları saklar. Bakış yakalanamadıysa null: ölçülmedi. */
+  bitir(bilgi: Pick<BakisKaydi, "ad" | "konu">): string | null {
+    const o = this.olcum;
+    const { sapma, pencereDegisti } = this;
+    this.kapat();
+    if (!o) return null;
+    const paylar = payHesapla(o.ms);
+    const toplam = Object.values(o.ms).reduce((a, b) => a + b, 0);
+    if (!paylar || toplam < EN_AZ_BAKIS) return null;
+    const yakalanan = Math.min(1, toplam / (performance.now() - o.basi));
+    return kayitEkle({ ...bilgi, paylar, sapma, pencereDegisti, yakalanan }, o.sahneler.filter((s) => s.noktalar.length));
+  }
+
+  kapat() {
+    this.kapandi = true;
+    this.kaynak.kapat();
+    durdur(this.kamera);
+    durdur(this.ekran);
+    this.ekranVideo = null;
+    this.olcum?.birak.abort();
+    clearTimeout(this.olcum?.bekleyen);
+    this.olcum = null;
+    removeEventListener("resize", this.boyutDegisti);
+  }
+}
