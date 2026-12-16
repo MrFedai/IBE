@@ -64,6 +64,7 @@
 /* Yeri hep ayrılır: ileti çıkınca düğmeler kaymasın, yanlış tıklama doğmasın. */
 .ms-durum {
   min-height: 1.5em;
+  margin: 0.15em 0 0.6em;
   color: var(--ms-ana);
   font-weight: 700;
 }
@@ -231,9 +232,9 @@
 .ms[data-yerlesim="yan"] .ms-ana {
   margin-top: 0.6em;
 }
-@container (min-width: 44rem) {
+@container (min-width: 36rem) {
   .ms[data-yerlesim="yan"] .ms-ic {
-    grid-template: "logo tanitim" auto "menu liste" 1fr / 13em minmax(0, 1fr);
+    grid-template: "logo tanitim" auto "menu liste" 1fr / clamp(9.5em, 22cqi, 13em) minmax(0, 1fr);
   }
   .ms[data-yerlesim="yan"] .ms-logo {
     padding: 1em 0.85em;
@@ -253,6 +254,8 @@
   .ms[data-yerlesim="yan"] .ms-liste {
     padding-inline: 2em;
   }
+}
+@container (min-width: 52rem) {
   .ms[data-yerlesim="yan"] li {
     grid-template: "gorsel baslik fiyat dugme" "gorsel aciklama fiyat dugme" / 9em minmax(0, 1fr) 8em 12em;
     align-items: center;

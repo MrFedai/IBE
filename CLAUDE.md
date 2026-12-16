@@ -1,7 +1,7 @@
 # İBE Laboratuvarı
 
 İnsan-Bilgisayar Etkileşimi dersi için etkileşimli web simülasyonu (React + Vite + Tailwind, statik; sunucu ve hesap yok).
-Aynı yemekhane siparişi Şelale, Spiral ve Çevik arayüzlerinde verilir; süre, yanlış tıklama, hata ve memnuniyet ölçülüp karşılaştırılır.
+Üç etkinlik: Tasarım Pusulası · Şelale / Spiral / Çevik · Kendi siteni kur (`src/kur/`). İkincide aynı yemekhane siparişi Şelale, Spiral ve Çevik arayüzlerinde verilir; süre, yanlış tıklama, hata ve memnuniyet ölçülüp karşılaştırılır.
 Ortak kurallar (yanıt tarzı, çalışma, kesin kurallar, model / işçi): `~/.claude/CLAUDE.md` (`~/PROJECTS/claude-ortak`).
 Burada yalnız bu projenin farkı. Tasarım: `DESIGN.md`; ortak temel `~/PROJECTS/claude-ortak/tasarim/TEMEL.md` web dosyasına
 dokununca kendiliğinden yüklenir. Kullanım, ölçüm tanımları ve klasör yapısı: `README.md`.

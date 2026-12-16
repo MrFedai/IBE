@@ -13,37 +13,37 @@ export function BoyutSorusu({ secili, kayitlar }: { secili: Kayit | null; kayitl
   const { d } = useLab();
   const git = useNavigate();
   const [duzenle, setDuzenle] = useState(false);
-  const simdiki = secili?.no === d.katilimciNo;
+  const simdiki = secili !== null && secili.no === d.katilimciNo;
   const bitti = TASARIMLAR.every((t) => sonlandi(d.olcumler[t]));
 
   return (
     <section aria-labelledby="boyut-baslik" className="kart shrink-0 p-4" data-test="boyut-sorusu">
-      <h3 id="boyut-baslik" className="text-[1.05rem] font-semibold">Küçük, orta ve büyük projede hangi yöntem daha uygun?</h3>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 id="boyut-baslik" className="text-[1.05rem] font-semibold">Küçük, orta ve büyük projede hangi yöntem daha uygun?</h3>
+        {simdiki && secili.boyut && !duzenle && (
+          <div className="flex flex-wrap gap-2">
+            <button type="button" className="dgm" onClick={() => setDuzenle(true)}>Yanıtı değiştir</button>
+            <button type="button" className="dgm" onClick={() => git("/kur")}>Sıradaki: Etkinlik 3<ArrowRight aria-hidden /></button>
+          </div>
+        )}
+      </div>
       {!secili ? (
         <Dagilim kayitlar={kayitlar} />
       ) : simdiki && bitti && (!secili.boyut || duzenle) ? (
         <Form ilk={secili.boyut ?? bosTaslak()} bitti={() => setDuzenle(false)} />
       ) : secili.boyut ? (
-        <>
-          <dl className="mt-2 grid gap-x-6 gap-y-3 min-[900px]:grid-cols-3">
-            {BOYUTLAR.map((b) => {
-              const { yontem, gerekce } = secili.boyut![b];
-              return (
-                <div key={b} className="min-w-0">
-                  <dt className="text-[0.85rem] text-muted">{BOYUT_ADI[b]}</dt>
-                  <dd className="flex items-center gap-2 text-[1.1rem] font-semibold"><Sembol id={yontem} className="size-6" />{TASARIM_ADI[yontem]}</dd>
-                  {gerekce && <dd className="break-words text-[0.9rem]">{gerekce}</dd>}
-                </div>
-              );
-            })}
-          </dl>
-          {simdiki && (
-            <div className="mt-3 flex flex-wrap gap-2">
-              <button type="button" className="dgm" onClick={() => setDuzenle(true)}>Yanıtı değiştir</button>
-              <button type="button" className="dgm" onClick={() => git("/kur")}>Sıradaki: Etkinlik 3<ArrowRight aria-hidden /></button>
-            </div>
-          )}
-        </>
+        <dl className="mt-2 grid gap-x-6 gap-y-3 min-[900px]:grid-cols-3">
+          {BOYUTLAR.map((b) => {
+            const { yontem, gerekce } = secili.boyut![b];
+            return (
+              <div key={b} className="min-w-0">
+                <dt className="text-[0.85rem] text-muted">{BOYUT_ADI[b]}</dt>
+                <dd className="flex items-center gap-2 text-[1.1rem] font-semibold"><Sembol id={yontem} className="size-6" />{TASARIM_ADI[yontem]}</dd>
+                {gerekce && <dd className="break-words text-[0.9rem]">{gerekce}</dd>}
+              </div>
+            );
+          })}
+        </dl>
       ) : (
         <p className="mt-1 text-muted">{simdiki ? "Üç görev de bitince burada yanıtlayabilirsin." : "Bu katılımcı yanıtlamadı."}</p>
       )}

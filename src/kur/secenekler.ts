@@ -1,9 +1,9 @@
 import {
   Apple, Armchair, Baby, BookOpen, Bot, Building2, Bus, CakeSlice, Calculator, Camera, ChartPie, Citrus, Clapperboard, CodeXml, Coffee,
-  Cookie, CupSoda, Database, Dumbbell, Eye, Fish, FlaskConical, Footprints, Glasses, Globe, GraduationCap, Headphones, HeartPulse,
+  CupSoda, Database, Dessert, Dumbbell, Eye, Fish, FlaskConical, Footprints, Glasses, Globe, GraduationCap, Headphones, HeartPulse,
   IceCreamCone, Keyboard, Lamp, Landmark, Languages, MessageCircle, Milk, Mountain, Music, Newspaper, Palette, PenTool, Pizza, Ruler,
-  Salad, Sandwich, Scale, ScanEye, Shirt, ShoppingBag, Sigma, Smile, Snowflake, Soup, Sparkles, Speaker, Syringe, Telescope, TreePine,
-  Trophy, Umbrella, UtensilsCrossed, Volleyball, Wallet, Wheat, type LucideIcon,
+  Salad, Sandwich, ScanEye, Shirt, ShoppingBag, Sigma, Smile, Snowflake, Soup, Sparkles, Speaker, Sprout, Syringe, Telescope, Timer,
+  Trophy, Umbrella, UtensilsCrossed, Volleyball, Wallet, Weight, Wheat, type LucideIcon,
 } from "lucide-react";
 
 /** Isı haritası bölgeye göre ortalanacak: her konu ve yerleşim bu adların hepsini taşır (kur.test.ts). */
@@ -34,7 +34,7 @@ export const KONULAR = {
     dugme: "Sepete ekle", oldu: "sepete eklendi.", gorev: "Ayakkabılar arasından en ucuz olanı bul ve sepete ekle.", hedef: "Bez ayakkabı",
     bolumler: [
       { ad: "Giyim", ogeler: [o("Pamuklu tişört", "Düz renk, bol kesim", "349 ₺", Shirt), o("Yağmurluk", "Su geçirmez, kapüşonlu", "1.190 ₺", Umbrella), o("Kar beresi", "Yün karışımı", "229 ₺", Snowflake)] },
-      { ad: "Ayakkabı", ogeler: [o("Koşu ayakkabısı", "Hafif taban, file yüzey", "1.890 ₺", Dumbbell), o("Bez ayakkabı", "Günlük, yıkanabilir", "690 ₺", Footprints), o("Yürüyüş botu", "Kaymaz taban, bilek destekli", "2.450 ₺", Mountain)] },
+      { ad: "Ayakkabı", ogeler: [o("Koşu ayakkabısı", "Hafif taban, file yüzey", "1.890 ₺", Timer), o("Bez ayakkabı", "Günlük, yıkanabilir", "690 ₺", Footprints), o("Yürüyüş botu", "Kaymaz taban, bilek destekli", "2.450 ₺", Mountain)] },
       { ad: "Elektronik", ogeler: [o("Kulaklık", "Kablosuz, 30 saat pil", "1.290 ₺", Headphones), o("Klavye", "Türkçe Q, sessiz tuş", "840 ₺", Keyboard), o("Hoparlör", "Cep boyu, suya dayanıklı", "990 ₺", Speaker)] },
       { ad: "Ev", ogeler: [o("Masa lambası", "Üç parlaklık ayarı", "460 ₺", Lamp), o("Okuma koltuğu", "Keten kumaş", "5.200 ₺", Armchair), o("Termos bardak", "Altı saat sıcak tutar", "310 ₺", Coffee)] },
     ],
@@ -45,7 +45,7 @@ export const KONULAR = {
     bolumler: [
       { ad: "Çorbalar", ogeler: [o("Mercimek çorbası", "Limon ve pul biberle", "70 ₺", Soup), o("Yayla çorbası", "Yoğurtlu, naneli", "75 ₺", Wheat), o("Balık çorbası", "Levrekli, sebzeli", "130 ₺", Fish)] },
       { ad: "Ana yemek", ogeler: [o("Karışık pizza", "Orta boy, ince hamur", "260 ₺", Pizza), o("Tavuklu sandviç", "Ekşi maya ekmekte", "170 ₺", Sandwich), o("Mevsim salata", "Nar ekşili", "140 ₺", Salad)] },
-      { ad: "Tatlılar", ogeler: [o("Çikolatalı pasta", "Bir dilim", "145 ₺", CakeSlice), o("Maraş dondurması", "İki top", "110 ₺", IceCreamCone), o("Fırın sütlaç", "Üstü kızarmış", "85 ₺", Cookie)] },
+      { ad: "Tatlılar", ogeler: [o("Çikolatalı pasta", "Bir dilim", "145 ₺", CakeSlice), o("Maraş dondurması", "İki top", "110 ₺", IceCreamCone), o("Fırın sütlaç", "Üstü kızarmış", "85 ₺", Dessert)] },
       { ad: "İçecekler", ogeler: [o("Ayran", "300 ml", "30 ₺", Milk), o("Limonata", "Taze sıkılmış", "60 ₺", Citrus), o("Şalgam", "Acılı ya da acısız", "40 ₺", CupSoda)] },
     ],
   },
@@ -75,8 +75,8 @@ export const KONULAR = {
     bolumler: [
       { ad: "Diş", ogeler: [o("Diş kontrolü", "En erken yarın 09.30", "Ücretsiz", Smile), o("Diş taşı temizliği", "En erken salı 11.00", "900 ₺", Sparkles), o("Diş teli görüşmesi", "En erken cuma 15.30", "650 ₺", Ruler)] },
       { ad: "Göz", ogeler: [o("Göz muayenesi", "En erken yarın 14.00", "800 ₺", Eye), o("Gözlük reçetesi", "En erken çarşamba 10.00", "450 ₺", Glasses), o("Göz tansiyonu ölçümü", "En erken perşembe 09.00", "Ücretsiz", ScanEye)] },
-      { ad: "Çocuk", ogeler: [o("Bebek izlemi", "En erken yarın 10.30", "Ücretsiz", Baby), o("Aşı", "En erken pazartesi 13.00", "Ücretsiz", Syringe), o("Gelişim görüşmesi", "En erken perşembe 16.00", "850 ₺", TreePine)] },
-      { ad: "Beslenme", ogeler: [o("Diyetisyen görüşmesi", "En erken salı 14.30", "700 ₺", Apple), o("Kilo takibi", "En erken yarın 12.00", "300 ₺", Scale), o("Bütçe dostu beslenme", "En erken cuma 10.00", "Ücretsiz", Wallet)] },
+      { ad: "Çocuk", ogeler: [o("Bebek izlemi", "En erken yarın 10.30", "Ücretsiz", Baby), o("Aşı", "En erken pazartesi 13.00", "Ücretsiz", Syringe), o("Gelişim görüşmesi", "En erken perşembe 16.00", "850 ₺", Sprout)] },
+      { ad: "Beslenme", ogeler: [o("Diyetisyen görüşmesi", "En erken salı 14.30", "700 ₺", Apple), o("Kilo takibi", "En erken yarın 12.00", "300 ₺", Weight), o("Bütçe dostu beslenme", "En erken cuma 10.00", "Ücretsiz", Wallet)] },
     ],
   },
 } satisfies Record<string, Konu>;

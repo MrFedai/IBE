@@ -104,6 +104,17 @@ test("kur → devret → test → düzelt → önce / sonra; Etkinlik 2 ölçüm
   await expect(page.getByRole("radio", { name: "E-Ticaret" })).toBeChecked();
 });
 
+for (const [g, y] of [[1366, 768], [1280, 720], [1024, 768]])
+  test(`${g}x${y}: kurma ekranı kaydırmadan sığar, yan menü solda kalır`, async ({ page }) => {
+    await page.setViewportSize({ width: g!, height: y! });
+    await page.goto("/#/kur");
+    await sec(page, "Sayfa yerleşimi", "Yan menü");
+    await expect(dugme(page, "Sırayı başkasına ver")).toBeInViewport({ ratio: 1 });
+    const [menu, liste] = await Promise.all([".ms-menu", ".ms-liste"].map(async (s) => (await page.locator(s).boundingBox())!));
+    expect(menu!.x + menu!.width).toBeLessThanOrEqual(liste!.x + 1);
+    await cek(page, `91-kur-${g}`);
+  });
+
 test("telefon: yatay taşma yok, site ölçümsüz denenir", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await cek(page, "96-giris-390");

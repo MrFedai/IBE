@@ -6,9 +6,11 @@ tasarım kapısı). Web dosyasına dokununca kendiliğinden yüklenir. Burada ya
 Kit: FAI ailesi `kit/tokens/fai.tokens.json`; kodda `src/index.css`.
 
 ## Kimlik
-- İki katman: **kabuk** (üst bar, paneller, sonuçlar, projeler) TEMEL'e uyar; **üç site** kendi görünümünü taşır ve TEMEL dışıdır.
+- İki katman: **kabuk** (üst bar, paneller, sonuçlar, projeler) TEMEL'e uyar; **üç site** ve Etkinlik 3'te kurulan site kendi görünümünü taşır, TEMEL dışıdır.
 - Şelale bilinçli kötüdür: beş yazı ailesi, dört düğme biçimi, gradyan. Tutarlı hale getirilmez (`src/siteler/selale/selale.css`).
 - Spiral ve Çevik kendi değişkenleriyle çalışır (`--sp-*`, `--cv-*`); kabuk tokenları sitelere, siteninkiler kabuğa taşınmaz.
+- Kurulan site (`src/kur/site.css`) yalnız `--ms-*` kullanır; renkler `secenekler.ts`'te, karşıtlık ≥ 4.5 birim testinde. Yerleşimler tek
+  işaretlemenin CSS biçimleridir: `data-bolge` adları değişmez.
 - Tema koyu + açık, varsayılan koyu, sistem temasını izlemez (seçim `localStorage` `ibe-tema`). Kabuğun teması sitelerinkini değiştirmez;
   Çevik'in kendi tema ve palet ayarı vardır.
 - Vurgu (mavi): birincil düğme, süren panelin kenarı, seçili segment, odak.
@@ -24,8 +26,9 @@ Kit: FAI ailesi `kit/tokens/fai.tokens.json`; kodda `src/index.css`.
 - Siteler pencereye değil panele göre uyarlanır (`@container`). Tam ekranda ≥ 1500'de site 1.35 büyür.
 
 ## Navigasyon
-- Ayrı sekme çubuğu yok: ana ekran üç tasarım; **Sonuçlar** ve **Projeler** üst bar düğmesi, dönüş **Tasarımlara dön**.
-- Adresler: `#/`, `#/tasarim/<selale|spiral|cevik>`, `#/sonuclar`, `#/projeler`. Siteler hep bağlı kalır, yarım sipariş kaybolmaz.
+- Ayrı sekme çubuğu yok: ana ekran üç etkinlik kartı; sıradakinin düğmesi dolu. **Etkinlikler**, **Sonuçlar**, **Projeler** üst bar düğmesi.
+  Sonuçlar'dan **Tasarımlara dön**. Görev, katılımcı ve Sıfırla yalnız Etkinlik 2 ekranlarında.
+- Adresler: `#/`, `#/pusula`, `#/tasarimlar`, `#/kur`, `#/tasarim/<selale|spiral|cevik>`, `#/sonuclar`, `#/projeler`. Siteler hep bağlı kalır, yarım sipariş kaybolmaz; Pusula da ilk açılıştan sonra öyle.
 
 ## Davranış
 - Aynı anda tek görevin saati işler; tasarım değiştirmek, Kavramlar, Sonuçlar ve Projeler saati durdurur.

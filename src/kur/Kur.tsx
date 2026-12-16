@@ -72,7 +72,7 @@ function Masa({ d, gonder }: Ozellik) {
   const sec = (s: Partial<Secim>) => gonder({ tip: "sec", secim: s });
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3 p-3 min-[900px]:grid min-[900px]:grid-cols-[23rem_minmax(0,1fr)]">
-      <div className="kart flex min-h-0 flex-col gap-4 overflow-y-auto p-4">
+      <div className="kart flex min-h-0 flex-col gap-4 overflow-y-auto p-4 [@media(max-height:850px)]:gap-2.5 [@media(max-height:850px)]:py-3">
         {d.asama === "sonuc" ? (
           <>
             <div>
@@ -94,7 +94,7 @@ function Masa({ d, gonder }: Ozellik) {
               </div>
             )}
             {d.asama === "kur" && (
-              <Secenekler ad="Konu" sutun="grid-cols-2" secili={secim.konu} sec={(konu) => sec({ konu })} kimlikler={kimlikler(KONULAR)}
+              <Secenekler ad="Konu" sutun="grid-cols-2 min-[900px]:grid-cols-3" secili={secim.konu} sec={(konu) => sec({ konu })} kimlikler={kimlikler(KONULAR)}
                 ciz={(k) => { const { Simge, ad } = KONULAR[k]; return <><Simge aria-hidden className="size-4 shrink-0" />{ad}</>; }} />
             )}
             <Secenekler ad="Yazı tipi" sutun="grid-cols-2" secili={secim.yazi} sec={(yazi) => sec({ yazi })} kimlikler={kimlikler(YAZILAR)}
@@ -103,7 +103,7 @@ function Masa({ d, gonder }: Ozellik) {
               ciz={(k) => <><span className="h-7 w-full rounded-[5px]" style={{ background: RENKLER[k].ana }} /><span className="text-[0.75rem]">{RENKLER[k].ad}</span></>} />
             <Secenekler ad="Sayfa yerleşimi" sutun="grid-cols-3" dikey secili={secim.yerlesim} sec={(yerlesim) => sec({ yerlesim })} kimlikler={kimlikler(YERLESIMLER)}
               ciz={(k) => <><Kroki id={k} /><span className="text-[0.85rem]">{YERLESIMLER[k].ad}</span></>} />
-            <p className="text-[0.85rem] text-muted">{YERLESIMLER[secim.yerlesim].aciklama}.</p>
+            <p className="text-[0.85rem] text-muted [@media(min-width:900px)_and_(max-height:850px)]:hidden">{YERLESIMLER[secim.yerlesim].aciklama}.</p>
             {d.asama === "kur" ? (
               <>
                 <p className="mt-auto text-[0.9rem]"><span className="text-muted">Deneyecek kişinin görevi: </span>{KONULAR[secim.konu].gorev}</p>
@@ -128,7 +128,7 @@ function Secenekler<T extends string>({ ad, kimlikler, secili, sec, ciz, sutun, 
       <legend className="mb-1.5 font-semibold">{ad}</legend>
       <div className={`grid gap-1.5 ${sutun}`}>
         {kimlikler.map((k) => (
-          <label key={k} className={`dgm relative min-w-0 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primary-ink ${dikey ? "flex-col !gap-1 !p-1.5" : "!justify-start"} ${k === secili ? "!border-primary-ink !bg-primary-soft font-semibold" : ""}`}>
+          <label key={k} className={`dgm relative min-w-0 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primary-ink ${dikey ? "flex-col !gap-1 !p-1.5" : "!justify-start !px-2.5"} ${k === secili ? "!border-primary-ink !bg-primary-soft font-semibold" : ""}`}>
             <input type="radio" name={ad} value={k} checked={k === secili} onChange={() => sec(k)} className="absolute inset-0 size-full cursor-pointer opacity-0" />
             {ciz(k)}
           </label>
