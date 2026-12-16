@@ -3,11 +3,14 @@ import { BOLGELER } from "../kur/secenekler";
 export interface Nokta { x: number; y: number }
 /** "dis": hiçbir `data-bolge`nin içine düşmeyen bakış (boşluk, görev çubuğu, ekran dışı) */
 export type Bolge = (typeof BOLGELER)[number] | "dis";
-export type Paylar = Record<Bolge, number>;
+/** null = bölge o sitede yok (modülü kapalı); bakılmamış bölge 0'dır. */
+export type Paylar = Record<Bolge, number | null>;
 
 export const BOLGE_ADI: Record<Bolge, string> = {
   logo: "Logo",
   menu: "Menü",
+  arama: "Arama kutusu",
+  kampanya: "Kampanya bandı",
   tanitim: "Tanıtım alanı",
   gorsel: "Görseller",
   baslik: "Başlıklar",
@@ -18,17 +21,24 @@ export const BOLGE_ADI: Record<Bolge, string> = {
 };
 export const TUM_BOLGELER = Object.keys(BOLGE_ADI) as Bolge[];
 
-const herBolge = (f: (b: Bolge) => number) => Object.fromEntries(TUM_BOLGELER.map((b) => [b, f(b)])) as Paylar;
+const herBolge = <T>(f: (b: Bolge) => T) => Object.fromEntries(TUM_BOLGELER.map((b) => [b, f(b)])) as Record<Bolge, T>;
 
-/** Bölge başına bakış süresinden pay (toplam 1). Hiç bakış yoksa null: ölçülmedi. */
-export function payHesapla(ms: Partial<Paylar>): Paylar | null {
+/** Bölge başına bakış süresinden pay (toplam 1). `sitede`: o sitede bulunan bölgeler. Hiç bakış yoksa null: ölçülmedi. */
+export function payHesapla(ms: Partial<Record<Bolge, number>>, sitede: readonly Bolge[]): Paylar | null {
   const toplam = TUM_BOLGELER.reduce((t, b) => t + (ms[b] ?? 0), 0);
-  return toplam > 0 ? herBolge((b) => (ms[b] ?? 0) / toplam) : null;
+  return toplam > 0 ? herBolge((b) => (b === "dis" || sitede.includes(b) ? (ms[b] ?? 0) / toplam : null)) : null;
 }
 
-/** Kişilerin ortalaması: testi uzun süren daha ağır basmasın diye süre değil pay ortalanır. */
-export const payOrtala = (kisiler: Paylar[]): Paylar | null =>
-  kisiler.length ? herBolge((b) => kisiler.reduce((t, p) => t + p[b], 0) / kisiler.length) : null;
+/** Kişilerin ortalaması: testi uzun süren daha ağır basmasın diye süre değil pay ortalanır.
+    Her bölge yalnız onu sitesinde gören kişilerle; `kisi` onların sayısı, kimse görmediyse pay null. */
+export function payOrtala(kisiler: Paylar[]): { paylar: Paylar; kisi: Record<Bolge, number> } | null {
+  if (!kisiler.length) return null;
+  const goren = herBolge((b) => kisiler.map((p) => p[b]).filter((v) => v !== null));
+  return {
+    paylar: herBolge((b) => (goren[b].length ? goren[b].reduce((t, v) => t + v, 0) / goren[b].length : null)),
+    kisi: herBolge((b) => goren[b].length),
+  };
+}
 
 /** Doğrulama noktalarında tahminin hedefe ortalama uzaklığı (piksel). Noktalar eşit ağırlıktadır; tahmin yoksa null. */
 export function sapmaHesapla(olcumler: { hedef: Nokta; tahminler: Nokta[] }[]): number | null {

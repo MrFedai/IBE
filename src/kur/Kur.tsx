@@ -13,7 +13,8 @@ import { useTelefon } from "../ortak/telefon";
 import type { Asama, KurDurum, KurEylem, TestSonucu } from "./durum";
 import "./fontlar";
 import { ACILIS, ModulerSite } from "./ModulerSite";
-import { KONULAR, RENKLER, YAZILAR, YERLESIMLER, kimlikler, type Secim, type YerlesimId } from "./secenekler";
+import { Kroki } from "./Kroki";
+import { KONULAR, MODULLER, RENKLER, YAZILAR, bolgeleri, kimlikler, modulAdi, type ModulId, type Secim } from "./secenekler";
 
 type Ozellik = { d: KurDurum; gonder: Dispatch<KurEylem> };
 /** Süren göz takibi; akışların sahibi oturumdur */
@@ -54,7 +55,7 @@ export function Kur({ d, gonder }: Ozellik) {
   const testBaslat = (olculur: boolean) => gonder({ tip: "testBaslat", simdi: Date.now(), olculur });
   const testBitir = (bitti: boolean) => {
     const simdi = Date.now();
-    const kisi = goz?.oturum.bitir({ ad: goz.ad, konu: d.secim.konu }) ?? null;
+    const kisi = goz?.oturum.bitir({ ad: goz.ad, konu: d.secim.konu }, bolgeleri(d.secim)) ?? null;
     if (goz) gozBirak(kisi ? null : "Test boyunca yüzün yeterince görünmedi.");
     gonder({ tip: "testBitir", simdi, bitti, kisi });
   };
@@ -103,8 +104,8 @@ function Masa({ d, gonder, gozNotu }: Ozellik & { gozNotu: string | null }) {
   const harita = d.asama === "sonuc" && bakis && sahneleri(bakis.id).length > 0;
   const sec = (s: Partial<Secim>) => gonder({ tip: "sec", secim: s });
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-3 p-3 min-[900px]:grid min-[900px]:grid-cols-[23rem_minmax(0,1fr)]">
-      <div className="kart flex min-h-0 flex-col gap-4 overflow-y-auto p-4 [@media(max-height:850px)]:gap-2.5 [@media(max-height:850px)]:py-3">
+    <div className="flex min-h-0 flex-1 flex-col gap-3 p-3 min-[900px]:grid min-[900px]:grid-cols-[26rem_minmax(0,1fr)]">
+      <div className={`kart flex min-h-0 flex-col ${d.asama === "sonuc" ? "gap-4 overflow-y-auto p-4" : "overflow-hidden"}`}>
         {d.asama === "sonuc" ? (
           <>
             <div>
@@ -117,33 +118,41 @@ function Masa({ d, gonder, gozNotu }: Ozellik & { gozNotu: string | null }) {
           </>
         ) : (
           <>
-            {d.asama === "kur" ? (
-              <Baslik>Siteni kur</Baslik>
-            ) : (
-              <div>
-                <Baslik>Tasarımını düzelt</Baslik>
-                <p className="mt-0.5 text-[0.85rem] text-muted">İlk test: {kisaSonuc(d.test!)}. Konu sabit kalır, görev değişmesin.</p>
-              </div>
-            )}
-            {d.asama === "kur" && (
-              <Secenekler ad="Konu" sutun="grid-cols-2 min-[900px]:grid-cols-3" secili={secim.konu} sec={(konu) => sec({ konu })} kimlikler={kimlikler(KONULAR)}
-                ciz={(k) => { const { Simge, ad } = KONULAR[k]; return <><Simge aria-hidden className="size-4 shrink-0" />{ad}</>; }} />
-            )}
-            <Secenekler ad="Yazı tipi" sutun="grid-cols-2" secili={secim.yazi} sec={(yazi) => sec({ yazi })} kimlikler={kimlikler(YAZILAR)}
-              ciz={(k) => <span className="text-[1.05rem]" style={{ fontFamily: YAZILAR[k].aile }}>{YAZILAR[k].ad}</span>} />
-            <Secenekler ad="Tema rengi" sutun="grid-cols-5" dikey secili={secim.renk} sec={(renk) => sec({ renk })} kimlikler={kimlikler(RENKLER)}
-              ciz={(k) => <><span className="h-7 w-full rounded-[5px]" style={{ background: RENKLER[k].ana }} /><span className="text-[0.75rem]">{RENKLER[k].ad}</span></>} />
-            <Secenekler ad="Sayfa yerleşimi" sutun="grid-cols-3" dikey secili={secim.yerlesim} sec={(yerlesim) => sec({ yerlesim })} kimlikler={kimlikler(YERLESIMLER)}
-              ciz={(k) => <><Kroki id={k} /><span className="text-[0.85rem]">{YERLESIMLER[k].ad}</span></>} />
-            <p className="text-[0.85rem] text-muted [@media(min-width:900px)_and_(max-height:850px)]:hidden">{YERLESIMLER[secim.yerlesim].aciklama}.</p>
-            {d.asama === "kur" ? (
-              <>
-                <p className="mt-auto text-[0.9rem]"><span className="text-muted">Deneyecek kişinin görevi: </span>{KONULAR[secim.konu].gorev}</p>
-                <button type="button" className="dgm dgm-ana" onClick={() => gonder({ tip: "devret" })}><UserRound aria-hidden />Sırayı başkasına ver</button>
-              </>
-            ) : (
-              <button type="button" className="dgm dgm-ana mt-auto" onClick={() => gonder({ tip: "duzeltmeBitir" })}><Check aria-hidden />Düzeltmeyi bitir</button>
-            )}
+            <div className="flex min-h-0 flex-1 flex-col justify-between gap-3 overflow-y-auto p-4 [@media(max-height:850px)]:gap-1.5 [@media(max-height:850px)]:px-3 [@media(max-height:850px)]:py-2">
+              {d.asama === "kur" ? (
+                <Baslik>Siteni kur</Baslik>
+              ) : (
+                <div>
+                  <Baslik>Tasarımını düzelt</Baslik>
+                  <p className="mt-0.5 text-[0.85rem] text-muted">İlk test: {kisaSonuc(d.test!)}. Konu sabit kalır, görev değişmesin.</p>
+                </div>
+              )}
+              <Grup ad="Görünüm" ilk>
+                {d.asama === "kur" && (
+                  <Secenekler ad="Konu" sutun="grid-cols-5" dikey secili={secim.konu} sec={(konu) => sec({ konu })} kimlikler={kimlikler(KONULAR)}
+                    ciz={(k) => { const { Simge, ad } = KONULAR[k]; return <><Simge aria-hidden className="size-4 shrink-0" />{ad}</>; }} />
+                )}
+                <Secenekler ad="Yazı tipi" sutun="grid-cols-4" secili={secim.yazi} sec={(yazi) => sec({ yazi })} kimlikler={kimlikler(YAZILAR)}
+                  ciz={(k) => <span style={{ fontFamily: YAZILAR[k].aile }}>{YAZILAR[k].ad}</span>} />
+                <Secenekler ad="Tema rengi" sutun="grid-cols-5" dikey secili={secim.renk} sec={(renk) => sec({ renk })} kimlikler={kimlikler(RENKLER)}
+                  ciz={(k) => <><span className="h-3.5 w-full rounded-[4px]" style={{ background: RENKLER[k].ana }} />{RENKLER[k].ad}</>} />
+              </Grup>
+              <Grup ad="Sayfa">
+                {(["menu", "tanitim"] as const).map((m) => <Modul key={m} modul={m} secim={secim} sec={sec} />)}
+                <div className="grid gap-2 min-[900px]:grid-cols-2">{(["arama", "kampanya"] as const).map((m) => <Modul key={m} modul={m} secim={secim} sec={sec} />)}</div>
+              </Grup>
+              <Grup ad="Ürünler">{(["duzen", "kart", "dugme"] as const).map((m) => <Modul key={m} modul={m} secim={secim} sec={sec} />)}</Grup>
+            </div>
+            <div className="flex flex-col gap-2 border-t border-line p-4 [@media(max-height:850px)]:px-3 [@media(max-height:850px)]:py-2">
+              {d.asama === "kur" ? (
+                <>
+                  <p className="text-[0.9rem]"><span className="text-muted">Deneyecek kişinin görevi: </span>{KONULAR[secim.konu].gorev}</p>
+                  <button type="button" className="dgm dgm-ana" onClick={() => gonder({ tip: "devret" })}><UserRound aria-hidden />Sırayı başkasına ver</button>
+                </>
+              ) : (
+                <button type="button" className="dgm dgm-ana" onClick={() => gonder({ tip: "duzeltmeBitir" })}><Check aria-hidden />Düzeltmeyi bitir</button>
+              )}
+            </div>
           </>
         )}
       </div>
@@ -159,31 +168,37 @@ function Masa({ d, gonder, gozNotu }: Ozellik & { gozNotu: string | null }) {
   );
 }
 
+function Grup({ ad, ilk, children }: { ad: string; ilk?: boolean; children: ReactNode }) {
+  return (
+    <section aria-label={ad} className="flex flex-col gap-1.5 border-t border-line pt-1.5 [@media(max-height:850px)]:gap-1">
+      <h4 className={`text-[0.95rem] font-bold ${ilk ? "[@media(max-height:850px)]:hidden" : ""}`}>{ad}</h4>
+      {children}
+    </section>
+  );
+}
+
+/** Solda adı, sağda seçenekleri: on seçim tek ekrana sığsın */
 function Secenekler<T extends string>({ ad, kimlikler, secili, sec, ciz, sutun, dikey }: { ad: string; kimlikler: T[]; secili: T; sec: (k: T) => void; ciz: (k: T) => ReactNode; sutun: string; dikey?: boolean }) {
   return (
-    <fieldset className="min-w-0">
-      <legend className="mb-1.5 font-semibold">{ad}</legend>
-      <div className={`grid gap-1.5 ${sutun}`}>
+    <div role="radiogroup" aria-label={ad} className="grid grid-cols-[4.75rem_minmax(0,1fr)] items-center gap-2">
+      <span aria-hidden className="text-[0.85rem] leading-tight">{ad}</span>
+      <div className={`grid gap-1 ${sutun}`}>
         {kimlikler.map((k) => (
-          <label key={k} className={`dgm relative min-w-0 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primary-ink ${dikey ? "flex-col !gap-1 !p-1.5" : "!justify-start !px-2.5"} ${k === secili ? "!border-primary-ink !bg-primary-soft font-semibold" : ""}`}>
+          <label key={k} className={`dgm relative min-w-0 !gap-1 !px-0.5 leading-tight ${kimlikler.length > 4 ? "text-[0.75rem]" : "text-[0.8rem]"} [@media(min-width:900px)_and_(max-height:850px)]:!min-h-8 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primary-ink ${dikey ? "flex-col !gap-0.5 !py-1 [@media(max-height:850px)]:!py-0.5" : ""} ${k === secili ? "!border-primary-ink !bg-primary-soft font-semibold" : ""}`}>
             <input type="radio" name={ad} value={k} checked={k === secili} onChange={() => sec(k)} className="absolute inset-0 size-full cursor-pointer opacity-0" />
             {ciz(k)}
           </label>
         ))}
       </div>
-    </fieldset>
+    </div>
   );
 }
 
-/** Yerleşimin küçük krokisi: dolu alan menü / tanıtım, açık alan içerik */
-function Kroki({ id }: { id: YerlesimId }) {
-  const dolu = { fill: "var(--primary-ink)" }, acik = { fill: "var(--line2)" };
+function Modul({ modul, secim, sec }: { modul: ModulId; secim: Secim; sec: (s: Partial<Secim>) => void }) {
+  const { ad, secenekler } = MODULLER[modul];
   return (
-    <svg viewBox="0 0 48 32" className="h-10 w-full" aria-hidden>
-      {id === "vitrin" && <><rect {...acik} x="2" y="1" width="44" height="3" /><rect {...dolu} x="2" y="6" width="44" height="11" />{[2, 17.5, 33].map((x) => <rect key={x} {...acik} x={x} y="19" width="13" height="12" />)}</>}
-      {id === "yan" && <><rect {...dolu} x="2" y="1" width="11" height="30" />{[1, 11.5, 22].map((y) => <rect key={y} {...acik} x="16" y={y} width="30" height="9" />)}</>}
-      {id === "akis" && <><rect {...dolu} x="14" y="1" width="20" height="3" /><rect {...acik} x="14" y="6" width="20" height="14" /><rect {...acik} x="14" y="22" width="20" height="9" /></>}
-    </svg>
+    <Secenekler ad={ad} sutun={kimlikler(secenekler).length === 2 ? "grid-cols-2" : "grid-cols-3"} dikey secili={secim[modul]} sec={(k) => sec({ [modul]: k })} kimlikler={kimlikler(secenekler) as Secim[ModulId][]}
+      ciz={(k) => <><Kroki modul={modul} deger={k} className="!h-7 !w-auto max-w-[85%] [@media(max-height:850px)]:!h-[1.15rem]" />{(secenekler as Record<string, string>)[k]}</>} />
   );
 }
 
@@ -266,13 +281,13 @@ function Karsilastir({ d }: { d: KurDurum }) {
   const satirlar = [
     { ad: "Yazı tipi", once: YAZILAR[ilk.yazi].ad, sonra: YAZILAR[d.secim.yazi].ad },
     { ad: "Tema rengi", once: RENKLER[ilk.renk].ad, sonra: RENKLER[d.secim.renk].ad },
-    { ad: "Sayfa yerleşimi", once: YERLESIMLER[ilk.yerlesim].ad, sonra: YERLESIMLER[d.secim.yerlesim].ad },
+    ...kimlikler(MODULLER).map((m) => ({ ad: MODULLER[m].ad, once: modulAdi(m, ilk), sonra: modulAdi(m, d.secim) })),
   ];
-  const degisen = satirlar.filter((s) => s.once !== s.sonra).length;
+  const degisen = satirlar.filter((s) => s.once !== s.sonra), ayni = satirlar.filter((s) => s.once === s.sonra);
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-3">
       <div className="px-1">
-        <Baslik>{degisen === 0 ? "Tasarımını değiştirmedin" : `${degisen} seçimini değiştirdin`}</Baslik>
+        <Baslik>{degisen.length === 0 ? "Tasarımını değiştirmedin" : `${degisen.length} seçimini değiştirdin`}</Baslik>
         <p className="text-muted">İlk test: {kisaSonuc(d.test!)}. Düzeltilmiş tasarım test edilmedi; işe yarayıp yaramadığını ancak yeni bir deneme gösterir.</p>
       </div>
       <div className="grid flex-1 gap-3 min-[900px]:min-h-72 min-[900px]:grid-cols-2" data-test="kur-once-sonra">
@@ -284,19 +299,18 @@ function Karsilastir({ d }: { d: KurDurum }) {
         ))}
       </div>
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <div className="kart min-w-0 overflow-x-auto">
-          <table className="text-[0.95rem] [&_td]:px-4 [&_td]:py-1.5 [&_th]:px-4 [&_th]:py-1.5 [&_th]:text-left" data-test="kur-secimler">
-            <thead><tr className="border-b border-line text-muted"><th className="font-medium">Seçim</th><th className="font-medium">Önce</th><th className="font-medium">Sonra</th></tr></thead>
-            <tbody>
-              {satirlar.map((s) => (
-                <tr key={s.ad}>
-                  <th scope="row" className="font-normal">{s.ad}</th>
-                  <td>{s.once}</td>
-                  <td className={s.once === s.sonra ? "text-muted" : "font-semibold text-primary-ink"}>{s.once === s.sonra ? "Aynı kaldı" : s.sonra}</td>
-                </tr>
+        <div className="min-w-0 flex-1 space-y-2" data-test="kur-secimler">
+          {degisen.length > 0 && (
+            <dl className="flex flex-wrap gap-2">
+              {degisen.map((s) => (
+                <div key={s.ad} className="kart px-3 py-1.5">
+                  <dt className="text-[0.85rem] text-muted">{s.ad}</dt>
+                  <dd className="flex items-center gap-1.5">{s.once}<ArrowRight role="img" aria-label="yerine" className="size-4 shrink-0 text-muted" /><span className="font-semibold text-primary-ink">{s.sonra}</span></dd>
+                </div>
               ))}
-            </tbody>
-          </table>
+            </dl>
+          )}
+          {ayni.length > 0 && <p className="px-1 text-[0.9rem] text-muted">Aynı kaldı: {ayni.map((s) => s.ad.toLocaleLowerCase("tr")).join(", ")}.</p>}
         </div>
         <button type="button" className="dgm dgm-ana" onClick={() => git("/")}><House aria-hidden />Etkinliklere dön</button>
       </div>

@@ -1,4 +1,4 @@
-import { KONULAR, RENKLER, YAZILAR, YERLESIMLER, type Secim } from "./secenekler";
+import { ESKI_YERLESIMLER, KONULAR, MODULLER, RENKLER, YAZILAR, kimlikler, type Secim } from "./secenekler";
 
 /** Etkinlik 3 durumu: saf indirgeyici. Etkinlik 2 ölçümlerinden (olcum/durum.ts) ve saklama anahtarından ayrıdır. */
 export type Asama = "kur" | "devret" | "test" | "sonuc" | "duzelt" | "karsilastir";
@@ -38,7 +38,7 @@ export type KurEylem =
 
 export const ilkKur = (): KurDurum => ({
   asama: "kur",
-  secim: { konu: "eticaret", yazi: "duz", renk: "mavi", yerlesim: "vitrin" },
+  secim: { konu: "eticaret", yazi: "duz", renk: "mavi", ...ESKI_YERLESIMLER.vitrin! },
   ilk: null,
   test: null,
   suren: null,
@@ -82,11 +82,20 @@ export function kaydetKur(d: KurDurum) {
   try { localStorage.setItem(ANAHTAR, JSON.stringify(d)); } catch { /* depolama kapalıysa yalnız bu oturumda kalır */ }
 }
 
-const gecerli = (s: Secim | null) => !!s && s.konu in KONULAR && s.yazi in YAZILAR && s.renk in RENKLER && s.yerlesim in YERLESIMLER;
+const gecerli = (s: Secim | null) =>
+  !!s && s.konu in KONULAR && s.yazi in YAZILAR && s.renk in RENKLER && kimlikler(MODULLER).every((m) => s[m] in MODULLER[m].secenekler);
+
+/** Modüllerden önce saklanan seçimde yedi modül yerine tek `yerlesim` vardır. */
+function cevir(s: (Secim & { yerlesim?: string }) | null): Secim | null {
+  if (!s?.yerlesim) return s;
+  const { yerlesim, ...kalan } = s;
+  return { ...kalan, ...ESKI_YERLESIMLER[yerlesim] };
+}
 
 export function yukleKur(): KurDurum {
   try {
-    const k = JSON.parse(localStorage.getItem(ANAHTAR) ?? "null") as KurDurum | null;
+    const ham = JSON.parse(localStorage.getItem(ANAHTAR) ?? "null") as KurDurum | null;
+    const k = ham && { ...ham, secim: cevir(ham.secim)!, ilk: cevir(ham.ilk) };
     if (!k || !gecerli(k.secim) || (k.ilk && !gecerli(k.ilk))) return ilkKur();
     return indirgeKur(k, { tip: "testIptal" }); // yenilenen sayfada süren test sayılmaz
   } catch {

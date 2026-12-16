@@ -1,25 +1,30 @@
 import { useEffect, useRef, useState } from "react";
-import { BOLGE_ADI, TUM_BOLGELER, sapmaBuyuk, yogunluk, type Paylar } from "./hesap";
+import { BOLGE_ADI, TUM_BOLGELER, sapmaBuyuk, yogunluk, type Bolge, type Paylar } from "./hesap";
 import { sahneleri, type BakisKaydi, type Sahne } from "./kayit";
 
 const yuzde = (n: number) => `%${Math.round(n * 100)}`;
 /** Tek renk, açıktan koyuya; seyrek bakış saydam kalır */
 const ACIK = [255, 170, 90], KOYU = [190, 30, 10];
 
-/** Bölge payları: çoktan aza, "Bölge dışı" sonda */
-export function PayTablosu({ paylar, baslik }: { paylar: Paylar; baslik: string }) {
-  const sirali = TUM_BOLGELER.filter((b) => b !== "dis").sort((a, b) => paylar[b] - paylar[a]);
-  const enCok = Math.max(...Object.values(paylar));
+/** Bölge payları: çoktan aza, sonra "Bölge dışı", en sonda olmayan bölgeler. `kisi` verilirse ortalamadır ve her bölgeyi kaç kişinin gördüğü yazar. */
+export function PayTablosu({ paylar, baslik, kisi }: { paylar: Paylar; baslik: string; kisi?: Record<Bolge, number> }) {
+  const sira = (b: Bolge) => (paylar[b] === null ? -2 : b === "dis" ? -1 : paylar[b]);
+  const enCok = Math.max(...Object.values(paylar).map((p) => p ?? 0));
   return (
     <table className="w-full text-[0.9rem]" data-test="bakis-tablosu">
       <caption className="pb-1 text-left font-semibold">{baslik}</caption>
-      <thead className="sr-only"><tr><th>Bölge</th><th>Grafik</th><th>Pay</th></tr></thead>
+      <thead className="sr-only"><tr><th>Bölge</th><th>Grafik</th><th>Pay</th>{kisi && <th>Kişi</th>}</tr></thead>
       <tbody>
-        {[...sirali, "dis" as const].map((b) => (
-          <tr key={b} className={b === "dis" ? "text-muted" : ""}>
+        {[...TUM_BOLGELER].sort((a, b) => sira(b) - sira(a)).map((b) => (
+          <tr key={b} className={sira(b) < 0 ? "text-muted" : ""}>
             <th scope="row" className="whitespace-nowrap py-0.5 pr-3 text-left font-normal">{BOLGE_ADI[b]}</th>
-            <td className="w-full py-0.5"><div aria-hidden className={`h-3 min-w-px rounded-r-[4px] ${b === "dis" ? "bg-line2" : "bg-primary"}`} style={{ width: `${(paylar[b] / enCok) * 100}%` }} /></td>
-            <td className="py-0.5 pl-3 text-right font-mono font-semibold">{yuzde(paylar[b])}</td>
+            {paylar[b] === null ? <td colSpan={2} className="py-0.5 text-right">{kisi ? "Ölçülmedi" : "Bu sitede yok"}</td> : (
+              <>
+                <td className="w-full py-0.5"><div aria-hidden className={`h-3 min-w-px rounded-r-[4px] ${b === "dis" ? "bg-line2" : "bg-primary"}`} style={{ width: `${(paylar[b] / enCok) * 100}%` }} /></td>
+                <td className="py-0.5 pl-3 text-right font-mono font-semibold">{yuzde(paylar[b])}</td>
+              </>
+            )}
+            {kisi && <td className="whitespace-nowrap py-0.5 pl-3 text-right text-muted">{kisi[b]} kişi</td>}
           </tr>
         ))}
       </tbody>

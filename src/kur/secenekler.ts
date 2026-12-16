@@ -1,13 +1,14 @@
 import {
-  Apple, Armchair, Baby, BookOpen, Bot, Building2, Bus, CakeSlice, Calculator, Camera, ChartPie, Citrus, Clapperboard, CodeXml, Coffee,
-  CupSoda, Database, Dessert, Dumbbell, Eye, Fish, FlaskConical, Footprints, Glasses, Globe, GraduationCap, Headphones, HeartPulse,
-  IceCreamCone, Keyboard, Lamp, Landmark, Languages, MessageCircle, Milk, Mountain, Music, Newspaper, Palette, PenTool, Pizza, Ruler,
-  Salad, Sandwich, ScanEye, Shirt, ShoppingBag, Sigma, Smile, Snowflake, Soup, Sparkles, Speaker, Sprout, Syringe, Telescope, Timer,
-  Trophy, Umbrella, UtensilsCrossed, Volleyball, Wallet, Weight, Wheat, type LucideIcon,
+  Apple, Armchair, Baby, BookOpen, BookPlus, BookmarkPlus, Bot, Building2, Bus, CakeSlice, Calculator, CalendarPlus, Camera, ChartPie,
+  Citrus, Clapperboard, CodeXml, Coffee, CupSoda, Database, Dessert, Dumbbell, Eye, Fish, FlaskConical, Footprints, Glasses, Globe,
+  GraduationCap, Headphones, HeartPulse, IceCreamCone, Keyboard, Lamp, Landmark, Languages, MessageCircle, Milk, Mountain, Music,
+  Newspaper, Palette, PenTool, Pizza, Ruler, Salad, Sandwich, ScanEye, Shirt, ShoppingBag, ShoppingBasket, ShoppingCart, Sigma, Smile,
+  Snowflake, Soup, Sparkles, Speaker, Sprout, Syringe, Telescope, Timer, Trophy, Umbrella, UtensilsCrossed, Volleyball, Wallet, Weight,
+  Wheat, type LucideIcon,
 } from "lucide-react";
 
-/** Isı haritası bölgeye göre ortalanacak: her konu ve yerleşim bu adların hepsini taşır (kur.test.ts). */
-export const BOLGELER = ["logo", "menu", "tanitim", "gorsel", "baslik", "aciklama", "fiyat", "ana-dugme"] as const;
+/** Isı haritası bölgeye göre ortalanır. Hangi sitede hangisinin olduğunu `bolgeleri` söyler (kur.test.ts). */
+export const BOLGELER = ["logo", "menu", "arama", "kampanya", "tanitim", "gorsel", "baslik", "aciklama", "fiyat", "ana-dugme"] as const;
 
 export interface Oge { ad: string; aciklama: string; fiyat: string; Simge: LucideIcon }
 export interface Konu {
@@ -18,12 +19,16 @@ export interface Konu {
   slogan: string;
   tanitim: string;
   dugme: string;
+  /** "Yalnız simge" düğmede yazının yerini tutar */
+  DugmeSimge: LucideIcon;
   /** "<öğe> …" biçiminde geri bildirim */
   oldu: string;
   gorev: string;
   /** Görevi bitiren öğenin adı */
   hedef: string;
-  bolumler: { ad: string; ogeler: Oge[] }[];
+  /** Görevle ilgisiz bant; tıklanınca koşul yazar */
+  kampanya: { ad: string; kosul: string };
+  bolumler: { ad: string; Simge: LucideIcon; ogeler: Oge[] }[];
 }
 
 const o = (ad: string, aciklama: string, fiyat: string, Simge: LucideIcon): Oge => ({ ad, aciklama, fiyat, Simge });
@@ -31,52 +36,57 @@ const o = (ad: string, aciklama: string, fiyat: string, Simge: LucideIcon): Oge 
 export const KONULAR = {
   eticaret: {
     ad: "E-Ticaret", Simge: ShoppingBag, site: "Çarşı", slogan: "Kış indirimi başladı", tanitim: "Ayakkabıdan kulaklığa, kampüs için ne lazımsa.",
-    dugme: "Sepete ekle", oldu: "sepete eklendi.", gorev: "Ayakkabılar arasından en ucuz olanı bul ve sepete ekle.", hedef: "Bez ayakkabı",
+    dugme: "Sepete ekle", DugmeSimge: ShoppingCart, oldu: "sepete eklendi.", gorev: "Ayakkabılar arasından en ucuz olanı bul ve sepete ekle.", hedef: "Bez ayakkabı",
+    kampanya: { ad: "Ev ürünlerinde üç al, iki öde", kosul: "Koşul: yalnız hafta sonu geçerli." },
     bolumler: [
-      { ad: "Giyim", ogeler: [o("Pamuklu tişört", "Düz renk, bol kesim", "349 ₺", Shirt), o("Yağmurluk", "Su geçirmez, kapüşonlu", "1.190 ₺", Umbrella), o("Kar beresi", "Yün karışımı", "229 ₺", Snowflake)] },
-      { ad: "Ayakkabı", ogeler: [o("Koşu ayakkabısı", "Hafif taban, file yüzey", "1.890 ₺", Timer), o("Bez ayakkabı", "Günlük, yıkanabilir", "690 ₺", Footprints), o("Yürüyüş botu", "Kaymaz taban, bilek destekli", "2.450 ₺", Mountain)] },
-      { ad: "Elektronik", ogeler: [o("Kulaklık", "Kablosuz, 30 saat pil", "1.290 ₺", Headphones), o("Klavye", "Türkçe Q, sessiz tuş", "840 ₺", Keyboard), o("Hoparlör", "Cep boyu, suya dayanıklı", "990 ₺", Speaker)] },
-      { ad: "Ev", ogeler: [o("Masa lambası", "Üç parlaklık ayarı", "460 ₺", Lamp), o("Okuma koltuğu", "Keten kumaş", "5.200 ₺", Armchair), o("Termos bardak", "Altı saat sıcak tutar", "310 ₺", Coffee)] },
+      { ad: "Giyim", Simge: Shirt, ogeler: [o("Pamuklu tişört", "Düz renk, bol kesim", "349 ₺", Shirt), o("Yağmurluk", "Su geçirmez, kapüşonlu", "1.190 ₺", Umbrella), o("Kar beresi", "Yün karışımı", "229 ₺", Snowflake)] },
+      { ad: "Ayakkabı", Simge: Footprints, ogeler: [o("Koşu ayakkabısı", "Hafif taban, file yüzey", "1.890 ₺", Timer), o("Bez ayakkabı", "Günlük, yıkanabilir", "690 ₺", Footprints), o("Yürüyüş botu", "Kaymaz taban, bilek destekli", "2.450 ₺", Mountain)] },
+      { ad: "Elektronik", Simge: Headphones, ogeler: [o("Kulaklık", "Kablosuz, 30 saat pil", "1.290 ₺", Headphones), o("Klavye", "Türkçe Q, sessiz tuş", "840 ₺", Keyboard), o("Hoparlör", "Cep boyu, suya dayanıklı", "990 ₺", Speaker)] },
+      { ad: "Ev", Simge: Armchair, ogeler: [o("Masa lambası", "Üç parlaklık ayarı", "460 ₺", Lamp), o("Okuma koltuğu", "Keten kumaş", "5.200 ₺", Armchair), o("Termos bardak", "Altı saat sıcak tutar", "310 ₺", Coffee)] },
     ],
   },
   yemek: {
     ad: "Yemek", Simge: UtensilsCrossed, site: "Sofra", slogan: "Yarım saatte kapında", tanitim: "Mahallenin mutfakları tek listede.",
-    dugme: "Sipariş ver", oldu: "siparişi alındı.", gorev: "Tatlılar arasından en ucuz olanı bul ve sipariş ver.", hedef: "Fırın sütlaç",
+    dugme: "Sipariş ver", DugmeSimge: ShoppingBasket, oldu: "siparişi alındı.", gorev: "Tatlılar arasından en ucuz olanı bul ve sipariş ver.", hedef: "Fırın sütlaç",
+    kampanya: { ad: "İlk siparişe içecek bizden", kosul: "Koşul: 200 ₺ üstü siparişte geçerli." },
     bolumler: [
-      { ad: "Çorbalar", ogeler: [o("Mercimek çorbası", "Limon ve pul biberle", "70 ₺", Soup), o("Yayla çorbası", "Yoğurtlu, naneli", "75 ₺", Wheat), o("Balık çorbası", "Levrekli, sebzeli", "130 ₺", Fish)] },
-      { ad: "Ana yemek", ogeler: [o("Karışık pizza", "Orta boy, ince hamur", "260 ₺", Pizza), o("Tavuklu sandviç", "Ekşi maya ekmekte", "170 ₺", Sandwich), o("Mevsim salata", "Nar ekşili", "140 ₺", Salad)] },
-      { ad: "Tatlılar", ogeler: [o("Çikolatalı pasta", "Bir dilim", "145 ₺", CakeSlice), o("Maraş dondurması", "İki top", "110 ₺", IceCreamCone), o("Fırın sütlaç", "Üstü kızarmış", "85 ₺", Dessert)] },
-      { ad: "İçecekler", ogeler: [o("Ayran", "300 ml", "30 ₺", Milk), o("Limonata", "Taze sıkılmış", "60 ₺", Citrus), o("Şalgam", "Acılı ya da acısız", "40 ₺", CupSoda)] },
+      { ad: "Çorbalar", Simge: Soup, ogeler: [o("Mercimek çorbası", "Limon ve pul biberle", "70 ₺", Soup), o("Yayla çorbası", "Yoğurtlu, naneli", "75 ₺", Wheat), o("Balık çorbası", "Levrekli, sebzeli", "130 ₺", Fish)] },
+      { ad: "Ana yemek", Simge: Pizza, ogeler: [o("Karışık pizza", "Orta boy, ince hamur", "260 ₺", Pizza), o("Tavuklu sandviç", "Ekşi maya ekmekte", "170 ₺", Sandwich), o("Mevsim salata", "Nar ekşili", "140 ₺", Salad)] },
+      { ad: "Tatlılar", Simge: CakeSlice, ogeler: [o("Çikolatalı pasta", "Bir dilim", "145 ₺", CakeSlice), o("Maraş dondurması", "İki top", "110 ₺", IceCreamCone), o("Fırın sütlaç", "Üstü kızarmış", "85 ₺", Dessert)] },
+      { ad: "İçecekler", Simge: CupSoda, ogeler: [o("Ayran", "300 ml", "30 ₺", Milk), o("Limonata", "Taze sıkılmış", "60 ₺", Citrus), o("Şalgam", "Acılı ya da acısız", "40 ₺", CupSoda)] },
     ],
   },
   haber: {
     ad: "Haber", Simge: Newspaper, site: "Günlük", slogan: "Kampüste bugün", tanitim: "Üniversiteden ve şehirden kısa haberler.",
-    dugme: "Haberi kaydet", oldu: "kaydedildi.", gorev: "Spor haberleri arasından ücretsiz okunabileni bul ve kaydet.", hedef: "Voleybolda final heyecanı",
+    dugme: "Haberi kaydet", DugmeSimge: BookmarkPlus, oldu: "kaydedildi.", gorev: "Spor haberleri arasından ücretsiz okunabileni bul ve kaydet.", hedef: "Voleybolda final heyecanı",
+    kampanya: { ad: "İlk ay abonelik yarı fiyatına", kosul: "Koşul: yalnız yeni aboneler için." },
     bolumler: [
-      { ad: "Gündem", ogeler: [o("Kütüphane gece de açık", "Sınav haftasında 24 saat", "Ücretsiz", Landmark), o("Kampüse yeni otobüs hattı", "İlk sefer sabah yedide", "Ücretsiz", Bus), o("Yurt binası yenilendi", "Üç katta yeni çalışma odası", "Abonelere özel", Building2)] },
-      { ad: "Spor", ogeler: [o("Basketbolda yeni sezon", "Takımın kadrosu belli oldu", "Abonelere özel", Trophy), o("Salon saatleri değişti", "Akşam seansı eklendi", "Abonelere özel", Dumbbell), o("Voleybolda final heyecanı", "Maç cuma akşamı oynanacak", "Ücretsiz", Volleyball)] },
-      { ad: "Kültür", ogeler: [o("Bahar konseri programı", "Dört grup sahne alacak", "Ücretsiz", Music), o("Öğrenci sergisi açıldı", "Kırk resim, iki salon", "Abonelere özel", Palette), o("Kısa film gecesi", "Gösterim açık havada", "Ücretsiz", Clapperboard)] },
-      { ad: "Bilim", ogeler: [o("Laboratuvarda açık gün", "Deneyler ziyaretçiye açık", "Ücretsiz", FlaskConical), o("Gökyüzü gözlem gecesi", "Teleskoplar çatıda", "Abonelere özel", Telescope), o("Robot takımı yarışıyor", "On iki üniversite katılıyor", "Ücretsiz", Bot)] },
+      { ad: "Gündem", Simge: Landmark, ogeler: [o("Kütüphane gece de açık", "Sınav haftasında 24 saat", "Ücretsiz", Landmark), o("Kampüse yeni otobüs hattı", "İlk sefer sabah yedide", "Ücretsiz", Bus), o("Yurt binası yenilendi", "Üç katta yeni çalışma odası", "Abonelere özel", Building2)] },
+      { ad: "Spor", Simge: Volleyball, ogeler: [o("Basketbolda yeni sezon", "Takımın kadrosu belli oldu", "Abonelere özel", Trophy), o("Salon saatleri değişti", "Akşam seansı eklendi", "Abonelere özel", Dumbbell), o("Voleybolda final heyecanı", "Maç cuma akşamı oynanacak", "Ücretsiz", Volleyball)] },
+      { ad: "Kültür", Simge: Music, ogeler: [o("Bahar konseri programı", "Dört grup sahne alacak", "Ücretsiz", Music), o("Öğrenci sergisi açıldı", "Kırk resim, iki salon", "Abonelere özel", Palette), o("Kısa film gecesi", "Gösterim açık havada", "Ücretsiz", Clapperboard)] },
+      { ad: "Bilim", Simge: FlaskConical, ogeler: [o("Laboratuvarda açık gün", "Deneyler ziyaretçiye açık", "Ücretsiz", FlaskConical), o("Gökyüzü gözlem gecesi", "Teleskoplar çatıda", "Abonelere özel", Telescope), o("Robot takımı yarışıyor", "On iki üniversite katılıyor", "Ücretsiz", Bot)] },
     ],
   },
   egitim: {
     ad: "Eğitim", Simge: GraduationCap, site: "Derslik", slogan: "Bu dönem yeni bir şey öğren", tanitim: "Kısa dersler, kendi hızında.",
-    dugme: "Derse kaydol", oldu: "dersine kaydoldun.", gorev: "Yazılım dersleri arasından ücretsiz olanı bul ve derse kaydol.", hedef: "Web'e giriş",
+    dugme: "Derse kaydol", DugmeSimge: BookPlus, oldu: "dersine kaydoldun.", gorev: "Yazılım dersleri arasından ücretsiz olanı bul ve derse kaydol.", hedef: "Web'e giriş",
+    kampanya: { ad: "Arkadaşını getir, bir ders hediye", kosul: "Koşul: ikiniz de kaydolunca geçerli." },
     bolumler: [
-      { ad: "Tasarım", ogeler: [o("Çizim temelleri", "8 ders, başlangıç", "420 ₺", PenTool), o("Fotoğrafçılık", "6 ders, uygulamalı", "380 ₺", Camera), o("Renk bilgisi", "4 ders, başlangıç", "Ücretsiz", Palette)] },
-      { ad: "Yazılım", ogeler: [o("Python ile başla", "12 ders, başlangıç", "540 ₺", CodeXml), o("Web'e giriş", "10 ders, başlangıç", "Ücretsiz", Globe), o("Veri tabanı", "9 ders, orta düzey", "610 ₺", Database)] },
-      { ad: "Dil", ogeler: [o("İngilizce konuşma", "Haftada iki oturum", "750 ₺", MessageCircle), o("İspanyolca A1", "16 ders, başlangıç", "690 ₺", Languages), o("Akademik yazma", "5 ders, orta düzey", "Ücretsiz", BookOpen)] },
-      { ad: "Matematik", ogeler: [o("Olasılık", "7 ders, orta düzey", "390 ₺", Calculator), o("İstatistik", "11 ders, orta düzey", "480 ₺", ChartPie), o("Analiz tekrarı", "6 ders, sınava hazırlık", "Ücretsiz", Sigma)] },
+      { ad: "Tasarım", Simge: PenTool, ogeler: [o("Çizim temelleri", "8 ders, başlangıç", "420 ₺", PenTool), o("Fotoğrafçılık", "6 ders, uygulamalı", "380 ₺", Camera), o("Renk bilgisi", "4 ders, başlangıç", "Ücretsiz", Palette)] },
+      { ad: "Yazılım", Simge: CodeXml, ogeler: [o("Python ile başla", "12 ders, başlangıç", "540 ₺", CodeXml), o("Web'e giriş", "10 ders, başlangıç", "Ücretsiz", Globe), o("Veri tabanı", "9 ders, orta düzey", "610 ₺", Database)] },
+      { ad: "Dil", Simge: Languages, ogeler: [o("İngilizce konuşma", "Haftada iki oturum", "750 ₺", MessageCircle), o("İspanyolca A1", "16 ders, başlangıç", "690 ₺", Languages), o("Akademik yazma", "5 ders, orta düzey", "Ücretsiz", BookOpen)] },
+      { ad: "Matematik", Simge: Sigma, ogeler: [o("Olasılık", "7 ders, orta düzey", "390 ₺", Calculator), o("İstatistik", "11 ders, orta düzey", "480 ₺", ChartPie), o("Analiz tekrarı", "6 ders, sınava hazırlık", "Ücretsiz", Sigma)] },
     ],
   },
   saglik: {
     ad: "Sağlık", Simge: HeartPulse, site: "Şifa", slogan: "Randevun iki dakikada hazır", tanitim: "Bölümünü seç, sana uyan hizmeti bul.",
-    dugme: "Randevu al", oldu: "için randevu alındı.", gorev: "Göz bölümünden ücretsiz olan hizmeti bul ve randevu al.", hedef: "Göz tansiyonu ölçümü",
+    dugme: "Randevu al", DugmeSimge: CalendarPlus, oldu: "için randevu alındı.", gorev: "Göz bölümünden ücretsiz olan hizmeti bul ve randevu al.", hedef: "Göz tansiyonu ölçümü",
+    kampanya: { ad: "Ücretsiz sağlık bülteni", kosul: "Koşul: haftada bir e-posta gelir." },
     bolumler: [
-      { ad: "Diş", ogeler: [o("Diş kontrolü", "En erken yarın 09.30", "Ücretsiz", Smile), o("Diş taşı temizliği", "En erken salı 11.00", "900 ₺", Sparkles), o("Diş teli görüşmesi", "En erken cuma 15.30", "650 ₺", Ruler)] },
-      { ad: "Göz", ogeler: [o("Göz muayenesi", "En erken yarın 14.00", "800 ₺", Eye), o("Gözlük reçetesi", "En erken çarşamba 10.00", "450 ₺", Glasses), o("Göz tansiyonu ölçümü", "En erken perşembe 09.00", "Ücretsiz", ScanEye)] },
-      { ad: "Çocuk", ogeler: [o("Bebek izlemi", "En erken yarın 10.30", "Ücretsiz", Baby), o("Aşı", "En erken pazartesi 13.00", "Ücretsiz", Syringe), o("Gelişim görüşmesi", "En erken perşembe 16.00", "850 ₺", Sprout)] },
-      { ad: "Beslenme", ogeler: [o("Diyetisyen görüşmesi", "En erken salı 14.30", "700 ₺", Apple), o("Kilo takibi", "En erken yarın 12.00", "300 ₺", Weight), o("Bütçe dostu beslenme", "En erken cuma 10.00", "Ücretsiz", Wallet)] },
+      { ad: "Diş", Simge: Smile, ogeler: [o("Diş kontrolü", "En erken yarın 09.30", "Ücretsiz", Smile), o("Diş taşı temizliği", "En erken salı 11.00", "900 ₺", Sparkles), o("Diş teli görüşmesi", "En erken cuma 15.30", "650 ₺", Ruler)] },
+      { ad: "Göz", Simge: Eye, ogeler: [o("Göz muayenesi", "En erken yarın 14.00", "800 ₺", Eye), o("Gözlük reçetesi", "En erken çarşamba 10.00", "450 ₺", Glasses), o("Göz tansiyonu ölçümü", "En erken perşembe 09.00", "Ücretsiz", ScanEye)] },
+      { ad: "Çocuk", Simge: Baby, ogeler: [o("Bebek izlemi", "En erken yarın 10.30", "Ücretsiz", Baby), o("Aşı", "En erken pazartesi 13.00", "Ücretsiz", Syringe), o("Gelişim görüşmesi", "En erken perşembe 16.00", "850 ₺", Sprout)] },
+      { ad: "Beslenme", Simge: Apple, ogeler: [o("Diyetisyen görüşmesi", "En erken salı 14.30", "700 ₺", Apple), o("Kilo takibi", "En erken yarın 12.00", "300 ₺", Weight), o("Bütçe dostu beslenme", "En erken cuma 10.00", "Ücretsiz", Wallet)] },
     ],
   },
 } satisfies Record<string, Konu>;
@@ -97,18 +107,37 @@ export const RENKLER = {
   turuncu: { ad: "Turuncu", ana: "#b04300", acik: "#fdeadd" },
 };
 export const METIN = { ana: "#15171c", soluk: "#525a66" };
+/** Kampanya bandı her temada aynı sarıdır, dikkati görevden çeker. */
+export const BANT = "#ffd02e";
 
-export const YERLESIMLER = {
-  vitrin: { ad: "Vitrin", aciklama: "Menü üstte, büyük tanıtım" },
-  yan: { ad: "Yan menü", aciklama: "Menü solda, satır satır liste" },
-  akis: { ad: "Akış", aciklama: "Tek sütun, büyük görseller" },
-};
+/** Site bu parçalardan kurulur; her biri ayrı seçilir. */
+export const MODULLER = {
+  menu: { ad: "Menü", secenekler: { ust: "Üstte", yan: "Solda", simge: "Simgeli" } },
+  tanitim: { ad: "Tanıtım alanı", secenekler: { buyuk: "Büyük", ince: "İnce", yok: "Yok" } },
+  arama: { ad: "Arama kutusu", secenekler: { var: "Var", yok: "Yok" } },
+  kampanya: { ad: "Kampanya bandı", secenekler: { var: "Var", yok: "Yok" } },
+  duzen: { ad: "Düzen", secenekler: { izgara: "Izgara", liste: "Liste", tek: "Tek sütun" } },
+  kart: { ad: "Ürün kartı", secenekler: { buyuk: "Büyük görsel", kucuk: "Küçük görsel", yazi: "Yalnız yazı" } },
+  dugme: { ad: "Düğme", secenekler: { dolu: "Dolu", cerceve: "Çerçeveli", simge: "Yalnız simge" } },
+} as const;
 
 export type KonuId = keyof typeof KONULAR;
 export type YaziId = keyof typeof YAZILAR;
 export type RenkId = keyof typeof RENKLER;
-export type YerlesimId = keyof typeof YERLESIMLER;
-
-export interface Secim { konu: KonuId; yazi: YaziId; renk: RenkId; yerlesim: YerlesimId }
+export type ModulId = keyof typeof MODULLER;
+export type Moduller = { [M in ModulId]: keyof (typeof MODULLER)[M]["secenekler"] };
+export type Secim = { konu: KonuId; yazi: YaziId; renk: RenkId } & Moduller;
 
 export const kimlikler = <T extends object>(t: T) => Object.keys(t) as (keyof T & string)[];
+export const modulAdi = (m: ModulId, s: Secim) => (MODULLER[m].secenekler as Record<string, string>)[s[m]]!;
+
+/** Modüllerden önceki üç hazır yerleşim; saklı eski seçimler bununla açılır (durum.ts). */
+export const ESKI_YERLESIMLER: Record<string, Moduller> = {
+  vitrin: { menu: "ust", tanitim: "buyuk", arama: "yok", kampanya: "yok", duzen: "izgara", kart: "buyuk", dugme: "dolu" },
+  yan: { menu: "yan", tanitim: "ince", arama: "yok", kampanya: "yok", duzen: "liste", kart: "kucuk", dugme: "dolu" },
+  akis: { menu: "ust", tanitim: "ince", arama: "yok", kampanya: "yok", duzen: "tek", kart: "buyuk", dugme: "dolu" },
+};
+
+/** Kurulan sitede bulunan bölgeler: kapatılan modülün bölgesi o sitede yoktur. */
+export const bolgeleri = (s: Secim) =>
+  BOLGELER.filter((b) => (b === "gorsel" ? s.kart !== "yazi" : b === "tanitim" || b === "arama" || b === "kampanya" ? s[b] !== "yok" : true));

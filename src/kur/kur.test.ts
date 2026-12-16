@@ -1,22 +1,53 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
-import { ilkKur, indirgeKur, type KurDurum, type KurEylem } from "./durum";
-import { ModulerSite, oneCikanlar } from "./ModulerSite";
-import { BOLGELER, KONULAR, METIN, RENKLER, YAZILAR, YERLESIMLER, kimlikler, type Konu } from "./secenekler";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { ilkKur, indirgeKur, yukleKur, type KurDurum, type KurEylem } from "./durum";
+import { ModulerSite, ara, oneCikanlar } from "./ModulerSite";
+import { BANT, BOLGELER, KONULAR, METIN, MODULLER, RENKLER, YAZILAR, bolgeleri, kimlikler, type Konu, type Moduller, type Secim } from "./secenekler";
 
 const oynat = (eylemler: KurEylem[], d: KurDurum = ilkKur()) => eylemler.reduce(indirgeKur, d);
 const devret: KurEylem[] = [{ tip: "sec", secim: { konu: "yemek", renk: "mor" } }, { tip: "devret" }];
 
+/** Yedi modülün bütün birleşimleri (972) */
+const birlesimler = kimlikler(MODULLER).reduce<Partial<Moduller>[]>(
+  (liste, m) => liste.flatMap((s) => kimlikler(MODULLER[m].secenekler).map((k) => ({ ...s, [m]: k }))), [{}]) as Moduller[];
+const ciz = (secim: Secim) => renderToStaticMarkup(createElement(ModulerSite, { secim }));
+
 describe("modüler site", () => {
-  for (const konu of kimlikler(KONULAR))
-    for (const yerlesim of kimlikler(YERLESIMLER))
-      it(`${konu} · ${yerlesim}: çizilir ve aynı bölgeleri taşır`, () => {
-        const html = renderToStaticMarkup(createElement(ModulerSite, { secim: { konu, yerlesim, yazi: "duz", renk: "mavi" } }));
-        expect(html).toContain(KONULAR[konu].site);
-        expect(html).toContain(`data-yerlesim="${yerlesim}"`);
-        expect(new Set([...html.matchAll(/data-bolge="([^"]+)"/g)].map((m) => m[1]))).toEqual(new Set(BOLGELER));
-      });
+  it.each(kimlikler(KONULAR))("%s: her modül birleşimi çizilir ve yalnız kendi bölgelerini taşır", (konu) => {
+    expect(birlesimler).toHaveLength(972);
+    for (const m of birlesimler) {
+      const secim: Secim = { konu, yazi: "duz", renk: "mavi", ...m };
+      const html = ciz(secim);
+      const beklenen = new Set<string>(BOLGELER);
+      if (m.tanitim === "yok") beklenen.delete("tanitim");
+      if (m.arama === "yok") beklenen.delete("arama");
+      if (m.kampanya === "yok") beklenen.delete("kampanya");
+      if (m.kart === "yazi") beklenen.delete("gorsel");
+      const ad = JSON.stringify(m);
+      expect(new Set([...html.matchAll(/data-bolge="([^"]+)"/g)].map((e) => e[1])), ad).toEqual(beklenen);
+      expect(new Set<string>(bolgeleri(secim)), ad).toEqual(beklenen);
+      for (const d of ["menu", "tanitim", "duzen", "kart", "dugme"] as const) expect(html).toContain(`data-${d}="${m[d]}"`);
+    }
+  });
+
+  it("simgeli menüde ve düğmede yazı yoktur, erişilebilir ad vardır", () => {
+    const html = ciz({ ...ilkKur().secim, menu: "simge", dugme: "simge" });
+    const dugmeler = [...html.matchAll(/<button([^>]*)>(.*?)<\/button>/g)];
+    expect(dugmeler).toHaveLength(7);
+    for (const [, oz, ic] of dugmeler) {
+      expect(oz).toMatch(/aria-label="[^"]+"/);
+      expect(ic!.replace(/<[^>]+>/g, "")).toBe("");
+    }
+  });
+
+  it("arama öğeleri ada göre süzer; büyük harf ve Türkçe harf fark etmez", () => {
+    const adlar = (s: string) => ara(KONULAR.eticaret, s).map((o) => o.ad);
+    expect(adlar("AYAKKABI")).toEqual(["Koşu ayakkabısı", "Bez ayakkabı"]);
+    expect(adlar(" ayakkabi ")).toEqual(adlar("AYAKKABI"));
+    expect(adlar("İ")).toContain("Pamuklu tişört");
+    expect(adlar("file yüzey")).toEqual([]); // açıklamada geçer, adda geçmez
+  });
 
   it("her konuda görevin hedefi tektir, açılışta görünmez ve bölümünün en ucuzudur", () => {
     const tutar = (f: string) => (f === "Ücretsiz" ? 0 : Number(f.replace(/\D/g, "")) || Infinity);
@@ -31,8 +62,8 @@ describe("modüler site", () => {
     }
   });
 
-  it("en az 3 yazı tipi, 5 renk, 3 yerleşim; her renk okunur karşıtlıkta", () => {
-    expect([YAZILAR, RENKLER, YERLESIMLER].map((s) => Object.keys(s).length)).toEqual([4, 5, 3]);
+  it("4 yazı tipi, 5 renk; her renk ve kampanya bandı okunur karşıtlıkta", () => {
+    expect([YAZILAR, RENKLER].map((s) => Object.keys(s).length)).toEqual([4, 5]);
     const isik = (h: string) => {
       const [r, g, b] = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
       return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
@@ -41,6 +72,7 @@ describe("modüler site", () => {
     for (const { ana, acik } of Object.values(RENKLER))
       for (const [m, z] of [["#ffffff", ana], [ana, acik], [METIN.ana, acik], [METIN.soluk, acik], [METIN.soluk, "#ffffff"]] as const)
         expect(oran(m, z), `${m} / ${z}`).toBeGreaterThanOrEqual(4.5);
+    expect(oran(METIN.ana, BANT)).toBeGreaterThanOrEqual(4.5);
   });
 });
 
@@ -64,5 +96,36 @@ describe("kur → devret → test → düzelt", () => {
 
   it("yarıda kalan test sayılmaz, devretme adımına döner", () => {
     expect(oynat([...devret, { tip: "testBaslat", simdi: 0, olculur: true }, { tip: "testIptal" }])).toMatchObject({ asama: "devret", test: null, suren: null, yarim: true });
+  });
+});
+
+describe("saklı eski seçim", () => {
+  const depo = new Map<string, string>();
+  beforeEach(() => {
+    depo.clear();
+    vi.stubGlobal("localStorage", { getItem: (a: string) => depo.get(a) ?? null });
+  });
+  const sakla = (d: object) => depo.set("ibe-kur-v1", JSON.stringify(d));
+  const eski = (yerlesim: string) => ({ konu: "haber", yazi: "tirnakli", renk: "mor", yerlesim });
+
+  it("üç eski yerleşim modül karşılığıyla açılır, test sonucu korunur", () => {
+    const test = { bitti: true, sureMs: 4200, yanlis: 2, kisi: null };
+    sakla({ asama: "duzelt", secim: eski("yan"), ilk: eski("akis"), test, suren: null, yarim: false });
+    expect(yukleKur()).toEqual({
+      asama: "duzelt", test, suren: null, yarim: false,
+      secim: { konu: "haber", yazi: "tirnakli", renk: "mor", menu: "yan", tanitim: "ince", duzen: "liste", kart: "kucuk", dugme: "dolu", arama: "yok", kampanya: "yok" },
+      ilk: { konu: "haber", yazi: "tirnakli", renk: "mor", menu: "ust", tanitim: "ince", duzen: "tek", kart: "buyuk", dugme: "dolu", arama: "yok", kampanya: "yok" },
+    });
+    sakla({ asama: "kur", secim: eski("vitrin"), ilk: null, test: null, suren: null, yarim: false });
+    expect(yukleKur().secim).toMatchObject({ menu: "ust", tanitim: "buyuk", duzen: "izgara" });
+  });
+  it("yeni seçim olduğu gibi, bozuk seçim baştan açılır", () => {
+    const d = { ...ilkKur(), secim: { ...ilkKur().secim, menu: "simge", arama: "var" } };
+    sakla(d);
+    expect(yukleKur()).toEqual(d);
+    for (const bozuk of [eski("yok-boyle"), { ...d.secim, kart: "dev" }]) {
+      sakla({ ...d, secim: bozuk });
+      expect(yukleKur()).toEqual(ilkKur());
+    }
   });
 });

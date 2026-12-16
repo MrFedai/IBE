@@ -43,10 +43,11 @@ export function GozSonuclari() {
         </div>
       ) : ortalama && (
         <div className="mt-3 grid items-start gap-5 min-[1100px]:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-          <PayTablosu paylar={ortalama} baslik="Bölgeye göre bakış, kişilerin ortalaması" />
+          <PayTablosu {...ortalama} baslik="Bölgeye göre bakış, kişilerin ortalaması" />
           <ul className="list-disc space-y-1 pl-5 text-[0.9rem] text-muted">
             <li>Her kişi eşit ağırlıkta; testi uzun süren daha çok sayılmaz.</li>
-            <li>Herkesin yerleşimi farklı olduğu için ekran noktası değil bölge karşılaştırılır.</li>
+            <li>Herkesin sitesi farklı olduğu için ekran noktası değil bölge karşılaştırılır.</li>
+            <li>Bir bölgenin ortalamasına yalnız onu sitesinde gören kişiler girer; sayıları satırın sonunda. Bu yüzden yüzdelerin toplamı 100 olmayabilir.</li>
             <li>İzin vermeyenler ortalamada yok.</li>
           </ul>
         </div>

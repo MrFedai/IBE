@@ -115,6 +115,7 @@ test("onay → izin → kalibrasyon → test → ısı haritası → düzelt; So
   await expect(sonuc(page)).toContainText("Görev tamamlandı");
   expect(await izler(page)).toEqual(["ended", "ended"]);
   await expect(sonuc(page).getByRole("row").nth(1)).toHaveText(/^Fiyatlar%[5-9]\d$/);
+  await expect(sonuc(page).getByRole("row", { name: "Arama kutusu" })).toHaveText("Arama kutusuBu sitede yok");
   const harita = page.locator('[data-test="isi-haritasi"]');
   await expect(harita.getByRole("button")).toHaveText(["Öne çıkanlar", "Ayakkabı"]);
   await expect(page.locator('[data-test="olcum-notu"]')).toContainText("Sapma ortalama 60 piksel.");
@@ -135,6 +136,7 @@ test("onay → izin → kalibrasyon → test → ısı haritası → düzelt; So
   // İkinci kişi aynı adla; ekran paylaşmadan
   await dugme(page, "Yeni site").click();
   await dugme(page, "Sil ve yeniden kur").click();
+  await page.getByRole("radiogroup", { name: "Arama kutusu" }).getByRole("radio", { name: "Var" }).check();
   await dugme(page, "Sırayı başkasına ver").click();
   await expect(goz(page)).not.toBeChecked();
   await goz(page).check();
@@ -157,6 +159,9 @@ test("onay → izin → kalibrasyon → test → ısı haritası → düzelt; So
   await bolum.scrollIntoViewIfNeeded();
   await expect(bolum.getByRole("option")).toHaveText(["Herkes, ortalama (2 kişi)", "Ada", "Ada 2"]);
   await expect(page.getByText("Henüz ölçüm yok.", { exact: false })).toBeVisible(); // Etkinlik 2'ye karışmaz
+  await expect(bolum.getByRole("row", { name: "Logo" })).toContainText("2 kişi");
+  await expect(bolum.getByRole("row", { name: "Arama kutusu" })).toHaveText("Arama kutusu%01 kişi"); // yalnız ikinci sitede vardı, hiç bakılmadı
+  await expect(bolum.getByRole("row", { name: "Kampanya bandı" })).toHaveText("Kampanya bandıÖlçülmedi0 kişi");
   await cek(page, "b1-sonuclar-ortalama");
   await bolum.getByLabel("Göster").selectOption({ label: "Ada" });
   await expect(bolum.locator('[data-test="isi-haritasi"]')).toBeVisible();

@@ -1,62 +1,103 @@
 import { useState, type CSSProperties } from "react";
-import { KONULAR, METIN, RENKLER, YAZILAR, type Konu, type Oge, type Secim } from "./secenekler";
+import { Search } from "lucide-react";
+import { BANT, KONULAR, METIN, RENKLER, YAZILAR, type Konu, type Oge, type Secim } from "./secenekler";
 import "./site.css";
 
-/** Açılışta görevdeki bölümden ürün gösterilmez: kullanıcı menüden geçmek zorunda kalır. */
+/** Açılışta görevdeki bölümden ürün gösterilmez: kullanıcı menüden ya da aramadan geçmek zorunda kalır. */
 export const oneCikanlar = (k: Konu): Oge[] =>
   k.bolumler.filter((b) => !b.ogeler.some((o) => o.ad === k.hedef)).map((b) => b.ogeler[0]!);
 
 export const ACILIS = "Öne çıkanlar";
 
-/** Kurulan site. Yerleşimler yalnız CSS ile ayrılır (site.css), işaretleme ve `data-bolge` adları hep aynıdır. */
-export function ModulerSite({ secim, gorevde = false, tamam, bolumAcildi }: { secim: Secim; gorevde?: boolean; tamam?: () => void; bolumAcildi?: (ad: string) => void }) {
+/** Türkçe harf yazılamayan klavyede de bulunsun: "ayakkabi" = "Ayakkabı" */
+const sade = (s: string) => s.toLocaleLowerCase("tr").normalize("NFD").replace(/\p{M}/gu, "").replace(/ı/g, "i").trim();
+export const ara = (k: Konu, aranan: string): Oge[] => k.bolumler.flatMap((b) => b.ogeler).filter((o) => sade(o.ad).includes(sade(aranan)));
+
+interface Ozellik {
+  secim: Secim;
+  gorevde?: boolean;
+  tamam?: () => void;
+  /** Listede görünen değişti: bölüm adı ya da arama */
+  bolumAcildi?: (ad: string) => void;
+}
+
+/** Kurulan site. Açılıp kapanan modül (tanıtım, arama, bant, görsel) işaretlemeden çıkar; ötekiler yalnız CSS ile ayrılır (site.css). */
+export function ModulerSite({ secim, gorevde = false, tamam, bolumAcildi }: Ozellik) {
   const konu: Konu = KONULAR[secim.konu];
   const renk = RENKLER[secim.renk];
   const [bolum, setBolum] = useState<string | null>(null);
-  const [son, setSon] = useState<string | null>(null);
-  const acik = konu.bolumler.find((b) => b.ad === bolum);
-  const ogeler = acik?.ogeler ?? oneCikanlar(konu);
+  const [aranan, setAranan] = useState("");
+  const [durum, setDurum] = useState<string | null>(null);
+  const araniyor = secim.arama === "var" && sade(aranan) !== "";
+  const acik = araniyor ? undefined : konu.bolumler.find((b) => b.ad === bolum);
+  const ogeler = araniyor ? ara(konu, aranan) : acik?.ogeler ?? oneCikanlar(konu);
+  const baslik = araniyor ? `"${aranan.trim()}" için ${ogeler.length ? `${ogeler.length} sonuç` : "sonuç yok"}` : acik?.ad ?? ACILIS;
 
-  const bolumAc = (ad: string) => { setBolum(ad); setSon(null); bolumAcildi?.(ad); };
-  const al = (ad: string) => { setSon(ad); if (ad === konu.hedef) tamam?.(); };
+  const bolumAc = (ad: string) => { setBolum(ad); setAranan(""); setDurum(null); bolumAcildi?.(ad); };
+  const arat = (yeni: string) => { setAranan(yeni); setDurum(null); bolumAcildi?.(sade(yeni) ? `Arama: ${yeni.trim()}` : bolum ?? ACILIS); };
+  const al = (ad: string) => { bildir(`${ad} ${konu.oldu}`, ad === konu.hedef); if (ad === konu.hedef) tamam?.(); };
+  const bildir = (ileti: string, istenen: boolean) => setDurum(gorevde && !istenen ? `${ileti} Görevde istenen bu değil, aramayı sürdür.` : ileti);
 
   return (
     <div
       className="ms"
-      data-yerlesim={secim.yerlesim}
-      style={{ "--ms-ana": renk.ana, "--ms-acik": renk.acik, "--ms-metin": METIN.ana, "--ms-soluk": METIN.soluk, fontFamily: `${YAZILAR[secim.yazi].aile}, system-ui, sans-serif` } as CSSProperties}
+      data-menu={secim.menu}
+      data-tanitim={secim.tanitim}
+      data-duzen={secim.duzen}
+      data-kart={secim.kart}
+      data-dugme={secim.dugme}
+      style={{ "--ms-ana": renk.ana, "--ms-acik": renk.acik, "--ms-metin": METIN.ana, "--ms-soluk": METIN.soluk, "--ms-bant": BANT, fontFamily: `${YAZILAR[secim.yazi].aile}, system-ui, sans-serif` } as CSSProperties}
     >
       <div className="ms-ic">
-        <p className="ms-logo" data-bolge="logo"><konu.Simge aria-hidden />{konu.site}</p>
-        <nav className="ms-menu" data-bolge="menu" aria-label={`${konu.site} menüsü`}>
-          {konu.bolumler.map((b) => (
-            <button key={b.ad} type="button" aria-pressed={b.ad === bolum} data-yanlis={b.ogeler.some((o) => o.ad === konu.hedef) ? undefined : "Görevde olmayan bölüm"} onClick={() => bolumAc(b.ad)}>{b.ad}</button>
-          ))}
-        </nav>
-        <div className="ms-tanitim" data-bolge="tanitim">
-          <div>
-            <p className="ms-slogan">{konu.slogan}</p>
-            <p>{konu.tanitim}</p>
-          </div>
-          <konu.Simge aria-hidden />
-        </div>
-        <section className="ms-liste" aria-label={acik?.ad ?? ACILIS}>
-          <p className="ms-bolum">{acik?.ad ?? ACILIS}</p>
-          <p role="status" className="ms-durum">
-            {son && `${son} ${konu.oldu}`}{son && gorevde && son !== konu.hedef && " Görevde istenen bu değil, aramayı sürdür."}
-          </p>
-          <ul>
-            {ogeler.map((o) => (
-              <li key={o.ad}>
-                <span className="ms-gorsel" data-bolge="gorsel"><o.Simge aria-hidden strokeWidth={1.4} /></span>
-                <p className="ms-baslik" data-bolge="baslik">{o.ad}</p>
-                <p className="ms-aciklama" data-bolge="aciklama">{o.aciklama}</p>
-                <p className="ms-fiyat" data-bolge="fiyat">{o.fiyat}</p>
-                <button type="button" className="ms-ana" data-bolge="ana-dugme" aria-label={`${konu.dugme}: ${o.ad}`} data-yanlis={o.ad === konu.hedef ? undefined : "Görevde olmayan öğe"} onClick={() => al(o.ad)}>{konu.dugme}</button>
-              </li>
+        {secim.kampanya === "var" && (
+          <button type="button" className="ms-kampanya" data-bolge="kampanya" data-yanlis="Görevle ilgisiz kampanya" onClick={() => bildir(konu.kampanya.kosul, false)}>{konu.kampanya.ad}</button>
+        )}
+        <div className="ms-bas">
+          <p className="ms-logo" data-bolge="logo"><konu.Simge aria-hidden />{konu.site}</p>
+          <nav className="ms-menu" data-bolge="menu" aria-label={`${konu.site} menüsü`}>
+            {konu.bolumler.map((b) => (
+              <button key={b.ad} type="button" aria-label={b.ad} aria-pressed={b === acik} data-yanlis={b.ogeler.some((o) => o.ad === konu.hedef) ? undefined : "Görevde olmayan bölüm"} onClick={() => bolumAc(b.ad)}>
+                {secim.menu === "simge" ? <b.Simge aria-hidden /> : b.ad}
+              </button>
             ))}
-          </ul>
-        </section>
+          </nav>
+        </div>
+        <div className="ms-govde">
+          {secim.arama === "var" && (
+            <label className="ms-arama" data-bolge="arama">
+              <Search aria-hidden />
+              <input type="search" aria-label={`${konu.site} içinde ara`} placeholder="Ara" autoComplete="off" value={aranan} onChange={(e) => arat(e.target.value)} />
+            </label>
+          )}
+          {secim.tanitim !== "yok" && (
+            <div className="ms-tanitim" data-bolge="tanitim">
+              <div>
+                <p className="ms-slogan">{konu.slogan}</p>
+                <p>{konu.tanitim}</p>
+              </div>
+              {secim.tanitim === "buyuk" && <konu.Simge aria-hidden />}
+            </div>
+          )}
+          <section className="ms-liste" aria-label={baslik}>
+            <p className="ms-bolum">{baslik}</p>
+            <p role="status" className="ms-durum">{durum}</p>
+            <ul>
+              {ogeler.map((o) => (
+                <li key={o.ad}>
+                  {secim.kart !== "yazi" && <span className="ms-gorsel" data-bolge="gorsel"><o.Simge aria-hidden strokeWidth={1.4} /></span>}
+                  <p className="ms-baslik" data-bolge="baslik">{o.ad}</p>
+                  <p className="ms-aciklama" data-bolge="aciklama">{o.aciklama}</p>
+                  <div className="ms-alt">
+                    <p className="ms-fiyat" data-bolge="fiyat">{o.fiyat}</p>
+                    <button type="button" className="ms-ana" data-bolge="ana-dugme" aria-label={`${konu.dugme}: ${o.ad}`} data-yanlis={o.ad === konu.hedef ? undefined : "Görevde olmayan öğe"} onClick={() => al(o.ad)}>
+                      {secim.dugme === "simge" ? <konu.DugmeSimge aria-hidden /> : konu.dugme}
+                    </button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </div>
       </div>
     </div>
   );

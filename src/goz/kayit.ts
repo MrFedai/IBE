@@ -29,8 +29,10 @@ export interface Sahne {
 
 const ANAHTAR = "ibe-goz-v1";
 const sayi = (n: unknown) => typeof n === "number" && Number.isFinite(n);
-const gecerli = (k: BakisKaydi | null) =>
-  !!k && typeof k.id === "string" && typeof k.ad === "string" && k.konu in KONULAR && sayi(k.yakalanan) && (k.sapma === null || sayi(k.sapma)) && !!k.paylar && TUM_BOLGELER.every((b) => sayi(k.paylar[b]));
+/** Arama ve kampanya modüllerinden önceki kayıtta bu iki bölge yazmaz: o sitelerde yoktu. */
+const tamamla = (k: BakisKaydi | null) => k && { ...k, paylar: k.paylar && { ...k.paylar, arama: k.paylar.arama ?? null, kampanya: k.paylar.kampanya ?? null } };
+const gecerli = (k: BakisKaydi | null): k is BakisKaydi =>
+  !!k && typeof k.id === "string" && typeof k.ad === "string" && k.konu in KONULAR && sayi(k.yakalanan) && (k.sapma === null || sayi(k.sapma)) && !!k.paylar && sayi(k.paylar.dis) && TUM_BOLGELER.every((b) => k.paylar[b] === null || sayi(k.paylar[b]));
 
 let kayitlar: BakisKaydi[] = [];
 const sahneler = new Map<string, Sahne[]>();
@@ -40,7 +42,7 @@ const dinleyenler = new Set<() => void>();
 function oku(): BakisKaydi[] {
   try {
     const k: unknown = JSON.parse(localStorage.getItem(ANAHTAR) ?? "[]");
-    return Array.isArray(k) ? k.filter(gecerli) : [];
+    return Array.isArray(k) ? k.map(tamamla).filter(gecerli) : [];
   } catch {
     return kayitlar; // depolama kapalıysa yalnız bu oturumda kalır
   }

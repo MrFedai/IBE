@@ -1,4 +1,4 @@
-import { sapmaHesapla, payHesapla, type Bolge, type Nokta, type Paylar } from "./hesap";
+import { sapmaHesapla, payHesapla, type Bolge, type Nokta } from "./hesap";
 import { durdur, ekranAl, kameraAl, IzinHatasi } from "./izin";
 import { kaynakKur, type Bakis } from "./kaynak";
 import { kayitEkle, type BakisKaydi, type Sahne } from "./kayit";
@@ -11,7 +11,7 @@ const EN_AZ_BAKIS = 500;
 /** Nokta başına dolma süresi; düğmenin dolgusu da bunu kullanır */
 export const NOKTA_SURESI = 700;
 
-interface Olcum { kok: HTMLElement; basi: number; son: number; ms: Partial<Paylar>; bolum: string; sahne: Sahne | null; sahneler: Sahne[]; bekleyen?: number; birak: AbortController }
+interface Olcum { kok: HTMLElement; basi: number; son: number; ms: Partial<Record<Bolge, number>>; bolum: string; sahne: Sahne | null; sahneler: Sahne[]; bekleyen?: number; birak: AbortController }
 
 /** Bir deneyenin izinden teste kadar süren göz takibi. Kamera ve ekran akışlarının tek sahibi budur; `kapat` ikisini de durdurur. */
 export class GozOturumu {
@@ -172,12 +172,12 @@ export class GozOturumu {
   }
 
   /** Testi kapatır, akışları durdurur ve payları saklar. Bakış yakalanamadıysa null: ölçülmedi. */
-  bitir(bilgi: Pick<BakisKaydi, "ad" | "konu">): string | null {
+  bitir(bilgi: Pick<BakisKaydi, "ad" | "konu">, sitede: readonly Bolge[]): string | null {
     const o = this.olcum;
     const { sapma, pencereDegisti } = this;
     this.kapat();
     if (!o) return null;
-    const paylar = payHesapla(o.ms);
+    const paylar = payHesapla(o.ms, sitede);
     const toplam = Object.values(o.ms).reduce((a, b) => a + b, 0);
     if (!paylar || toplam < EN_AZ_BAKIS) return null;
     const yakalanan = Math.min(1, toplam / (performance.now() - o.basi));

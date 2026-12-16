@@ -2,8 +2,16 @@ import { expect, test, type Page } from "@playwright/test";
 import { cek, dugme } from "./yardimci";
 
 const tasma = (p: Page) => p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
-const sec = (p: Page, grup: string, ad: string) => p.getByRole("group", { name: grup }).getByRole("radio", { name: ad }).check();
+const sec = (p: Page, grup: string, ad: string) => p.getByRole("radiogroup", { name: grup }).getByRole("radio", { name: ad }).check();
 const site = (p: Page) => p.locator('[data-test="kur-site"]');
+/** Dikey kaydırma çubuğu hariç: ne sayfa ne site yana taşar. */
+const siteTasmasi = (p: Page) => p.locator(".ms").first().evaluate((e) => e.scrollWidth - e.clientWidth);
+const hepsiniSec = async (p: Page, secim: Record<string, string>) => { for (const [grup, ad] of Object.entries(secim)) await sec(p, grup, ad); };
+const UCLAR = {
+  "en dolu": { secim: { Konu: "Yemek", Menü: "Solda", "Tanıtım alanı": "Büyük", "Arama kutusu": "Var", "Kampanya bandı": "Var", Düzen: "Izgara", "Ürün kartı": "Büyük görsel", Düğme: "Dolu" }, bolum: "Tatlılar", hedef: "Sipariş ver: Fırın sütlaç", bolge: 10 },
+  "en yalın": { secim: { Konu: "Sağlık", Menü: "Üstte", "Tanıtım alanı": "Yok", "Arama kutusu": "Yok", "Kampanya bandı": "Yok", Düzen: "Liste", "Ürün kartı": "Yalnız yazı", Düğme: "Çerçeveli" }, bolum: "Göz", hedef: "Randevu al: Göz tansiyonu ölçümü", bolge: 6 },
+  "hepsi simgeli": { secim: { Konu: "Haber", Menü: "Simgeli", "Tanıtım alanı": "İnce", "Arama kutusu": "Yok", "Kampanya bandı": "Yok", Düzen: "Tek sütun", "Ürün kartı": "Küçük görsel", Düğme: "Yalnız simge" }, bolum: "Spor", hedef: "Haberi kaydet: Voleybolda final heyecanı", bolge: 8 },
+};
 const GOREV = "Tatlılar arasından en ucuz olanı bul ve sipariş ver.";
 
 test.beforeEach(async ({ page }) => {
@@ -45,10 +53,11 @@ test("kur → devret → test → düzelt → önce / sonra; Etkinlik 2 ölçüm
   await expect(onizleme.getByText("Sofra")).toBeVisible();
   await sec(page, "Yazı tipi", "Tırnaklı");
   await sec(page, "Tema rengi", "Yeşil");
-  await sec(page, "Sayfa yerleşimi", "Yan menü");
-  await expect(onizleme.locator(".ms")).toHaveAttribute("data-yerlesim", "yan");
+  await sec(page, "Menü", "Solda");
+  await sec(page, "Düzen", "Liste");
+  await expect(onizleme.locator(".ms")).toHaveAttribute("data-menu", "yan");
   expect(await onizleme.locator(".ms").evaluate((e) => getComputedStyle(e).fontFamily)).toContain("Lora");
-  await expect(onizleme.locator(".ms-menu")).toHaveCSS("background-color", "rgb(10, 117, 70)");
+  await expect(onizleme.locator(".ms-bas")).toHaveCSS("background-color", "rgb(10, 117, 70)");
   await cek(page, "91-kur");
 
   await dugme(page, "Sırayı başkasına ver").click();
@@ -81,18 +90,19 @@ test("kur → devret → test → düzelt → önce / sonra; Etkinlik 2 ölçüm
   await expect(sonuc).toContainText("Görev tamamlandı");
 
   await dugme(page, "Tasarımımı düzelt").click();
-  await expect(page.getByRole("group", { name: "Konu" })).toHaveCount(0);
+  await expect(page.getByRole("radiogroup", { name: "Konu" })).toHaveCount(0);
   await sec(page, "Tema rengi", "Mor");
-  await sec(page, "Sayfa yerleşimi", "Vitrin");
+  await sec(page, "Menü", "Üstte");
+  await sec(page, "Arama kutusu", "Var");
   await dugme(page, "Düzeltmeyi bitir").click();
 
   const secimler = page.locator('[data-test="kur-secimler"]');
-  await expect(secimler.getByRole("row", { name: /Yazı tipi/ })).toContainText("TırnaklıAynı kaldı");
-  await expect(secimler.getByRole("row", { name: /Tema rengi/ })).toContainText("YeşilMor");
-  await expect(secimler.getByRole("row", { name: /Sayfa yerleşimi/ })).toContainText("Yan menüVitrin");
+  await expect(secimler.getByRole("term")).toHaveText(["Tema rengi", "Menü", "Arama kutusu"]);
+  await expect(secimler.getByRole("definition")).toHaveText(["YeşilMor", "SoldaÜstte", "YokVar"]);
+  await expect(secimler).toContainText("Aynı kaldı: yazı tipi, tanıtım alanı, kampanya bandı, düzen, ürün kartı, düğme.");
   const ikisi = page.locator('[data-test="kur-once-sonra"] .ms');
-  await expect(ikisi.first()).toHaveAttribute("data-yerlesim", "yan");
-  await expect(ikisi.last()).toHaveAttribute("data-yerlesim", "vitrin");
+  await expect(ikisi.first()).toHaveAttribute("data-menu", "yan");
+  await expect(ikisi.last()).toHaveAttribute("data-menu", "ust");
   await cek(page, "95-once-sonra");
 
   await page.goto("/#/sonuclar");
@@ -104,28 +114,73 @@ test("kur → devret → test → düzelt → önce / sonra; Etkinlik 2 ölçüm
   await expect(page.getByRole("radio", { name: "E-Ticaret" })).toBeChecked();
 });
 
-for (const [g, y] of [[1366, 768], [1280, 720], [1024, 768]])
-  test(`${g}x${y}: kurma ekranı kaydırmadan sığar, yan menü solda kalır`, async ({ page }) => {
+for (const [g, y] of [[1920, 1080], [1366, 768], [1280, 720], [1024, 768]])
+  test(`${g}x${y}: seçimler ve devretme düğmesi sığar, sol menü solda kalır`, async ({ page }) => {
     await page.setViewportSize({ width: g!, height: y! });
     await page.goto("/#/kur");
-    await sec(page, "Sayfa yerleşimi", "Yan menü");
+    await sec(page, "Menü", "Solda");
     await expect(dugme(page, "Sırayı başkasına ver")).toBeInViewport({ ratio: 1 });
+    if (y! >= 768) for (const r of await page.getByRole("radio").all()) await expect(r).toBeInViewport({ ratio: 1 });
     const [menu, liste] = await Promise.all([".ms-menu", ".ms-liste"].map(async (s) => (await page.locator(s).boundingBox())!));
     expect(menu!.x + menu!.width).toBeLessThanOrEqual(liste!.x + 1);
     await cek(page, `91-kur-${g}`);
   });
+
+for (const [ad, { secim, bolum, hedef, bolge }] of Object.entries(UCLAR))
+  test(`uç birleşim, ${ad}: yana taşmaz, görev menüden baştan sona biter`, async ({ page }) => {
+    await page.goto("/#/kur");
+    await hepsiniSec(page, secim);
+    for (const [g, y] of [[390, 844], [1920, 1080], [1366, 768]]) {
+      await page.setViewportSize({ width: g!, height: y! });
+      expect(await tasma(page)).toBeLessThanOrEqual(0);
+      expect(await siteTasmasi(page)).toBeLessThanOrEqual(0);
+      await cek(page, `70-${ad}-${g}`);
+    }
+    expect(new Set(await page.locator("[data-bolge]").evaluateAll((e) => e.map((x) => (x as HTMLElement).dataset.bolge))).size).toBe(bolge);
+    await dugme(page, "Sırayı başkasına ver").click();
+    await dugme(page, "Siteyi ben kurmadım, başlat").click();
+    await cek(page, `71-${ad}-test`);
+    await dugme(site(page), bolum).click();
+    expect(await siteTasmasi(page)).toBeLessThanOrEqual(0);
+    await dugme(site(page), hedef).click();
+    const sonuc = page.locator('[data-test="kur-sonuc"]');
+    await expect(sonuc).toContainText("Görev tamamlandı");
+    await expect(sonuc.getByRole("definition").nth(1)).toHaveText("0");
+  });
+
+test("arama çalışır ve yanlış tıklama sayılmaz; kampanya bandı sayılır", async ({ page }) => {
+  await page.goto("/#/kur");
+  await sec(page, "Arama kutusu", "Var");
+  await sec(page, "Kampanya bandı", "Var");
+  await dugme(page, "Sırayı başkasına ver").click();
+  await dugme(page, "Siteyi ben kurmadım, başlat").click();
+  await dugme(site(page), "Ev ürünlerinde üç al, iki öde").click(); // tek yanlış
+  await expect(site(page).getByRole("status")).toHaveText("Koşul: yalnız hafta sonu geçerli. Görevde istenen bu değil, aramayı sürdür.");
+  const kutu = site(page).getByRole("searchbox", { name: "Çarşı içinde ara" });
+  await kutu.click();
+  await kutu.fill("uçak");
+  await expect(site(page).getByText('"uçak" için sonuç yok')).toBeVisible();
+  await kutu.fill("AYAKKABI");
+  await expect(site(page).getByRole("listitem")).toHaveCount(2);
+  await cek(page, "72-arama");
+  await dugme(site(page), "Sepete ekle: Bez ayakkabı").click();
+  await expect(page.locator('[data-test="kur-sonuc"]').getByRole("definition").nth(1)).toHaveText("1");
+});
 
 test("telefon: yatay taşma yok, site ölçümsüz denenir", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await cek(page, "96-giris-390");
   expect(await tasma(page)).toBeLessThanOrEqual(0);
   await page.goto("/#/kur");
-  for (const y of ["Vitrin", "Yan menü", "Akış"]) {
-    await sec(page, "Sayfa yerleşimi", y);
-    expect(await tasma(page)).toBeLessThanOrEqual(0);
-    expect(await page.locator(".ms").evaluate((e) => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(0);
-    await cek(page, `97-kur-390-${y}`);
-  }
+  await hepsiniSec(page, { "Yazı tipi": "Daktilo", "Arama kutusu": "Var", "Kampanya bandı": "Var" }); // en geniş yazı
+  for (const menu of ["Üstte", "Solda", "Simgeli"])
+    for (const duzen of ["Izgara", "Liste", "Tek sütun"])
+      for (const kart of ["Büyük görsel", "Küçük görsel", "Yalnız yazı"]) {
+        await hepsiniSec(page, { Menü: menu, Düzen: duzen, "Ürün kartı": kart });
+        expect(await tasma(page)).toBeLessThanOrEqual(0);
+        expect(await siteTasmasi(page), `${menu} ${duzen} ${kart}`).toBeLessThanOrEqual(0);
+      }
+  await cek(page, "97-kur-390");
   await dugme(page, "Sırayı başkasına ver").click();
   await expect(page.getByText("Telefonda ölçüm yapılmaz", { exact: false })).toBeVisible();
   await dugme(page, "Siteyi ben kurmadım, başlat").click();

@@ -1,23 +1,33 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { DOGRULAMA, KALIBRASYON, TUM_BOLGELER, payHesapla, payOrtala, sapmaBuyuk, sapmaHesapla, yogunluk, type Paylar } from "./hesap";
+import { DOGRULAMA, KALIBRASYON, TUM_BOLGELER, payHesapla, payOrtala, sapmaBuyuk, sapmaHesapla, yogunluk, type Bolge } from "./hesap";
 import { BOLGELER } from "../kur/secenekler";
 
-const pay = (p: Partial<Paylar>) => payHesapla(p)!;
+const pay = (p: Partial<Record<Bolge, number>>, sitede: readonly Bolge[] = BOLGELER) => payHesapla(p, sitede)!;
 
 describe("bölge payı", () => {
   it("sitenin bütün bölgelerini ve bölge dışını kapsar, toplamı 1'dir", () => {
     expect(new Set(TUM_BOLGELER)).toEqual(new Set([...BOLGELER, "dis"]));
     const p = pay({ menu: 3000, fiyat: 1000, dis: 1000 });
     expect(p).toMatchObject({ menu: 0.6, fiyat: 0.2, dis: 0.2, logo: 0 });
-    expect(Object.values(p).reduce((a, b) => a + b, 0)).toBeCloseTo(1);
+    expect(Object.values(p).reduce<number>((a, b) => a + b!, 0)).toBeCloseTo(1);
   });
   it("bakış yoksa uydurulmaz", () => {
-    expect(payHesapla({})).toBeNull();
+    expect(payHesapla({}, BOLGELER)).toBeNull();
     expect(payOrtala([])).toBeNull();
   });
   it("ortalamada her kişi eşit ağırlıktadır, testi uzun süren baskın çıkmaz", () => {
     const uzun = pay({ menu: 90_000, logo: 10_000 }), kisa = pay({ menu: 100, logo: 900 });
-    expect(payOrtala([uzun, kisa])).toMatchObject({ menu: 0.5, logo: 0.5 });
+    expect(payOrtala([uzun, kisa])!.paylar).toMatchObject({ menu: 0.5, logo: 0.5 });
+  });
+  it("sitede olmayan bölge 0 değil null'dur; ortalamaya yalnız onu gören kişiler girer", () => {
+    const aramasiz = BOLGELER.filter((b) => b !== "arama" && b !== "kampanya"), bantsiz = BOLGELER.filter((b) => b !== "kampanya");
+    const a = pay({ menu: 1000 }, aramasiz), b = pay({ menu: 600, arama: 400 }, bantsiz), c = pay({ menu: 800, dis: 200 }, bantsiz);
+    expect(a).toMatchObject({ menu: 1, logo: 0, arama: null, kampanya: null });
+    const o = payOrtala([a, b, c])!;
+    expect(o.paylar.arama).toBeCloseTo(0.2); // 0,4 ve 0; a'nın sitesinde arama yok
+    expect(o.paylar.menu).toBeCloseTo(0.8);
+    expect(o.paylar.kampanya).toBeNull();
+    expect(o.kisi).toMatchObject({ menu: 3, arama: 2, kampanya: 0, dis: 3 });
   });
 });
 
@@ -72,6 +82,13 @@ describe("kayıt", () => {
     const { kayitEkle } = await import("./kayit");
     for (const ad of ["Ada", " Ada ", "", "  "]) kayitEkle({ ...ornek, ad }, []);
     expect(saklanan().map((k) => k.ad)).toEqual(["Ada", "Ada 2", "Deneyen 3", "Deneyen 4"]);
+  });
+  it("arama ve kampanyadan önce saklanan kayıt açılır; iki bölge yok sayılır, 0 sayılmaz", async () => {
+    const { arama: _a, kampanya: _k, ...paylar } = ornek.paylar;
+    depo.set("ibe-goz-v1", JSON.stringify([{ ...ornek, id: "eski", zaman: 1, paylar }]));
+    const { kayitEkle } = await import("./kayit");
+    kayitEkle({ ...ornek, ad: "Ece" }, []);
+    expect(JSON.parse(depo.get("ibe-goz-v1")!)).toMatchObject([{ id: "eski", ad: "Ada", paylar: { menu: 1, logo: 0, arama: null, kampanya: null } }, { ad: "Ece" }]);
   });
   it("başka sekmede silinen kayıt yeni kayıtla geri gelmez, bozuk kayıt atlanır", async () => {
     const { kayitEkle } = await import("./kayit");

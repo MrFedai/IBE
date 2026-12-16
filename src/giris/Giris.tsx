@@ -59,7 +59,7 @@ export function Giris({ kur }: { kur: KurDurum }) {
           </ul>
         </Etkinlik>
         <Etkinlik no={3} ad="Kendi siteni kur" adres="/kur" siradaki={siradaki} durum={`${KONULAR[kur.secim.konu].ad}: ${KUR_DURUMU[kur.asama]}`}
-          metin="Konu, yazı tipi, renk ve yerleşim seç. Siteni başkası denesin; gördüğüne göre bir kez düzelt.">
+          metin="Konusunu, rengini, menüden düğmeye her parçasını seç. Siteni başkası denesin; gördüğüne göre bir kez düzelt.">
           <div inert aria-hidden className="h-full w-full [zoom:.6]"><ModulerSite key={kur.secim.konu} secim={kur.secim} /></div>
         </Etkinlik>
       </ol>

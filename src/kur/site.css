@@ -1,6 +1,8 @@
 /* Etkinlik 3'te kurulan site. Kabuk tokenları buraya girmez; renk ve yazı tipi seçimden `--ms-*` ile gelir.
-   Tek işaretleme, üç yerleşim: vitrin · yan · akis. Panele göre uyarlanır (@container). */
+   Her modül kendi `data-*` özniteliğiyle biçimlenir, ötekini bilmez. Panele göre uyarlanır (@container). */
 .ms {
+  --kenar: clamp(1rem, 3.5cqi, 2.5rem);
+  --cizgi: #d9dde4;
   container-type: inline-size;
   height: 100%;
   overflow-y: auto;
@@ -12,6 +14,7 @@
 }
 .ms-ic {
   display: grid;
+  grid-template: "bant" "bas" "govde" 1fr / minmax(0, 1fr);
   min-height: 100%;
 }
 .ms button {
@@ -23,11 +26,21 @@
 .ms :focus-visible {
   outline-color: var(--ms-metin);
 }
+.ms-bas {
+  grid-area: bas;
+}
+.ms-govde {
+  grid-area: govde;
+  display: grid;
+  grid-template: "arama" "tanitim" "liste" 1fr / minmax(0, 1fr);
+  min-width: 0;
+}
 .ms-logo {
   grid-area: logo;
   display: flex;
   align-items: center;
   gap: 0.4em;
+  padding: 0.4em var(--kenar);
   font-size: 1.4em;
   font-weight: 700;
   color: var(--ms-ana);
@@ -41,25 +54,16 @@
   display: flex;
   flex-wrap: wrap;
 }
-.ms-tanitim {
-  grid-area: tanitim;
-  min-width: 0;
-}
-.ms-tanitim svg {
-  display: none;
-}
-.ms-slogan {
-  font-weight: 700;
-  line-height: 1.15;
-  text-wrap: balance;
-}
 .ms-liste {
   grid-area: liste;
+  container-type: inline-size;
   min-width: 0;
+  padding: 1em var(--kenar) 1.5em;
 }
 .ms-bolum {
   font-size: 1.2em;
   font-weight: 700;
+  overflow-wrap: anywhere;
 }
 /* Yeri hep ayrılır: ileti çıkınca düğmeler kaymasın, yanlış tıklama doğmasın. */
 .ms-durum {
@@ -68,270 +72,388 @@
   color: var(--ms-ana);
   font-weight: 700;
 }
-.ms-gorsel {
-  display: grid;
-  place-items: center;
-  background: var(--ms-acik);
+
+/* ---------- Menü: ust · yan · simge ---------- */
+.ms[data-menu="ust"] .ms-menu {
+  padding: 0.2em calc(var(--kenar) - 1em);
+}
+.ms[data-menu="ust"] .ms-menu button:hover {
   color: var(--ms-ana);
 }
-.ms-gorsel svg {
-  width: 4em;
-  height: 4em;
-}
-.ms-baslik {
-  font-size: 1.08em;
-  font-weight: 700;
-  line-height: 1.25;
-}
-.ms-aciklama {
-  color: var(--ms-soluk);
-  font-size: 0.92em;
-}
-.ms-fiyat {
-  font-size: 1.15em;
-  font-weight: 700;
-}
-.ms-ana {
-  background: var(--ms-ana);
-  color: #fff;
-}
-.ms-ana:hover {
-  background: color-mix(in srgb, var(--ms-ana) 85%, #000);
-}
-
-/* ---------- Vitrin: menü üstte, büyük renkli tanıtım, yan yana kartlar ---------- */
-.ms[data-yerlesim="vitrin"] .ms-ic {
-  grid-template: "logo" "menu" "tanitim" "liste" 1fr / minmax(0, 1fr);
-}
-.ms[data-yerlesim="vitrin"] .ms-logo {
-  padding: 0.5em 1em 0;
-}
-.ms[data-yerlesim="vitrin"] .ms-menu {
-  padding: 0.2em 0.6em;
-}
-.ms[data-yerlesim="vitrin"] .ms-menu button[aria-pressed="true"] {
+.ms[data-menu="ust"] .ms-menu button[aria-pressed="true"] {
   color: var(--ms-ana);
   box-shadow: inset 0 -3px var(--ms-ana);
 }
-.ms[data-yerlesim="vitrin"] .ms-menu button:hover {
+@container (min-width: 44rem) {
+  .ms[data-menu="ust"] .ms-ic {
+    grid-template: "bant bant bant" "logo menu arama" "tanitim tanitim tanitim" "liste liste liste" 1fr / auto minmax(0, 1fr) auto;
+  }
+  .ms[data-menu="ust"] :is(.ms-bas, .ms-govde) {
+    display: contents;
+  }
+  .ms[data-menu="ust"] .ms-menu {
+    align-items: center;
+    justify-content: flex-end;
+  }
+}
+
+.ms[data-menu="yan"] .ms-bas {
+  background: var(--ms-ana);
+  color: #fff;
+}
+.ms[data-menu="yan"] .ms-logo {
+  padding-inline: 0.75em;
+  color: #fff;
+}
+.ms[data-menu="yan"] .ms-menu {
+  padding-bottom: 0.5em;
+}
+.ms[data-menu="yan"] .ms-menu button {
+  text-align: left;
+}
+.ms[data-menu="yan"] .ms-menu button:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+.ms[data-menu="yan"] .ms-menu button[aria-pressed="true"] {
+  background: #fff;
   color: var(--ms-ana);
 }
-.ms[data-yerlesim="vitrin"] .ms-tanitim {
+.ms[data-menu="yan"] .ms-menu :focus-visible {
+  outline-color: #fff;
+}
+@container (min-width: 36rem) {
+  .ms[data-menu="yan"] .ms-ic {
+    grid-template: "bant bant" "bas govde" 1fr / clamp(9.5em, 22cqi, 13em) minmax(0, 1fr);
+  }
+  .ms[data-menu="yan"] .ms-logo {
+    padding-block: 0.8em;
+  }
+  .ms[data-menu="yan"] .ms-menu {
+    flex-flow: column nowrap;
+    padding: 0;
+  }
+  .ms[data-menu="yan"] .ms-menu button {
+    min-height: 3em;
+    padding: 0 1.05em;
+  }
+}
+
+.ms[data-menu="simge"] .ms-menu {
+  gap: 0.35em;
+  padding: 0.35em calc(var(--kenar) - 0.3em);
+  background: var(--ms-acik);
+  color: var(--ms-ana);
+}
+.ms[data-menu="simge"] .ms-menu button {
+  display: grid;
+  place-items: center;
+  width: 3.1em;
+  height: 3.1em;
+  padding: 0;
+  border-radius: 8px;
+}
+.ms[data-menu="simge"] .ms-menu svg {
+  width: 1.6em;
+  height: 1.6em;
+}
+.ms[data-menu="simge"] .ms-menu button:hover {
+  background: #fff;
+}
+.ms[data-menu="simge"] .ms-menu button[aria-pressed="true"] {
+  background: var(--ms-ana);
+  color: #fff;
+}
+@container (min-width: 36rem) {
+  .ms[data-menu="simge"] .ms-ic {
+    grid-template: "bant bant bant" "logo logo arama" "menu tanitim tanitim" "menu liste liste" 1fr / auto minmax(0, 1fr) auto;
+  }
+  .ms[data-menu="simge"] :is(.ms-bas, .ms-govde) {
+    display: contents;
+  }
+  .ms[data-menu="simge"] .ms-menu {
+    flex-flow: column nowrap;
+    padding: 0.6em;
+    border-right: 1px solid color-mix(in srgb, var(--ms-ana) 25%, #fff);
+  }
+}
+
+/* ---------- Kampanya bandı: her temada aynı sarı; hareket etmez ---------- */
+.ms .ms-kampanya {
+  grid-area: bant;
+  width: 100%;
+  background: var(--ms-bant);
+  color: var(--ms-metin);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+}
+.ms .ms-kampanya:hover {
+  text-decoration-thickness: 2px;
+}
+.ms .ms-kampanya:focus-visible {
+  outline-offset: -4px;
+}
+
+/* ---------- Arama kutusu ---------- */
+.ms-arama {
+  grid-area: arama;
+  display: flex;
+  align-items: center;
+  align-self: center;
+  gap: 0.5em;
+  min-width: 0;
+  min-height: 2.75em;
+  margin: 0.5em var(--kenar);
+  padding: 0 0.75em;
+  border: 1.5px solid var(--ms-soluk);
+  border-radius: 8px;
+  background: #fff;
+}
+.ms-arama:focus-within {
+  border-color: var(--ms-ana);
+  outline: 2px solid var(--ms-ana);
+}
+.ms-arama svg {
+  flex: none;
+  width: 1.2em;
+  height: 1.2em;
+  color: var(--ms-soluk);
+}
+.ms-arama input {
+  flex: 1;
+  width: 13em;
+  min-width: 0;
+  min-height: 2.5em;
+  font: inherit;
+  color: inherit;
+  outline: none;
+}
+.ms-arama input::placeholder {
+  color: var(--ms-soluk);
+}
+@container (min-width: 44rem) {
+  .ms[data-menu="ust"] .ms-arama,
+  .ms[data-menu="simge"] .ms-arama {
+    margin-left: 0;
+  }
+}
+
+/* ---------- Tanıtım alanı: buyuk · ince ---------- */
+.ms-tanitim {
+  grid-area: tanitim;
+  min-width: 0;
+}
+.ms-slogan {
+  font-weight: 700;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+.ms[data-tanitim="buyuk"] .ms-tanitim {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 1.5em;
-  padding: clamp(1.25rem, 4cqi, 2.75rem) clamp(1.25rem, 5cqi, 3.5rem);
+  padding: clamp(1.25rem, 4cqi, 2.75rem) var(--kenar);
   background: var(--ms-ana);
   color: #fff;
 }
-.ms[data-yerlesim="vitrin"] .ms-tanitim svg {
-  display: block;
+/* Dolu renkli yan menüyle tek parça görünmesin */
+.ms[data-tanitim="buyuk"][data-menu="yan"] .ms-tanitim {
+  background: color-mix(in srgb, var(--ms-ana) 78%, #000);
+}
+.ms[data-tanitim="buyuk"] .ms-tanitim svg {
   flex: none;
   width: clamp(4rem, 14cqi, 8rem);
   height: auto;
   stroke-width: 1.2;
 }
-.ms[data-yerlesim="vitrin"] .ms-slogan {
+.ms[data-tanitim="buyuk"] .ms-slogan {
   margin-bottom: 0.3em;
   font-size: clamp(1.6rem, 4.6cqi, 2.9rem);
 }
-.ms[data-yerlesim="vitrin"] .ms-liste {
-  padding: 1em clamp(1.25rem, 5cqi, 3.5rem) 1.5em;
-}
-.ms[data-yerlesim="vitrin"] ul {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr));
-  gap: 1.25em;
-  margin-top: 0.25em;
-}
-.ms[data-yerlesim="vitrin"] li {
-  display: grid;
-  grid-template: "gorsel gorsel" 8.5em "baslik baslik" "aciklama aciklama" 1fr "fiyat dugme" / minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 0.3em 0.75em;
-}
-.ms[data-yerlesim="vitrin"] .ms-gorsel {
-  height: 100%;
-  border-radius: 6px;
-}
-.ms[data-yerlesim="vitrin"] .ms-aciklama {
-  align-self: start;
-}
-.ms[data-yerlesim="vitrin"] .ms-ana {
-  border-radius: 6px;
-}
-@container (min-width: 44rem) {
-  .ms[data-yerlesim="vitrin"] .ms-ic {
-    grid-template: "logo menu" "tanitim tanitim" "liste liste" 1fr / auto minmax(0, 1fr);
-  }
-  .ms[data-yerlesim="vitrin"] .ms-logo {
-    padding: 0.4em clamp(1.25rem, 5cqi, 3.5rem);
-  }
-  .ms[data-yerlesim="vitrin"] .ms-menu {
-    align-items: center;
-    justify-content: flex-end;
-    padding-right: calc(clamp(1.25rem, 5cqi, 3.5rem) - 1em);
-  }
-}
-
-/* ---------- Yan menü: dolu renkli sütun, satır satır liste ---------- */
-.ms[data-yerlesim="yan"] .ms-ic {
-  grid-template: "logo" "menu" "tanitim" "liste" 1fr / minmax(0, 1fr);
-}
-.ms[data-yerlesim="yan"] .ms-logo {
-  padding: 0.6em 0.85em 0.2em;
-  background: var(--ms-ana);
-  color: #fff;
-}
-.ms[data-yerlesim="yan"] .ms-menu {
-  align-content: flex-start;
-  padding: 0 0.2em 0.5em;
-  background: var(--ms-ana);
-  color: #fff;
-}
-.ms[data-yerlesim="yan"] .ms-menu button {
-  text-align: left;
-}
-.ms[data-yerlesim="yan"] .ms-menu button:hover {
-  text-decoration: underline;
-  text-underline-offset: 0.25em;
-}
-.ms[data-yerlesim="yan"] .ms-menu button[aria-pressed="true"] {
-  background: #fff;
-  color: var(--ms-ana);
-}
-.ms[data-yerlesim="yan"] .ms-menu :focus-visible {
-  outline-color: #fff;
-}
-.ms[data-yerlesim="yan"] .ms-tanitim {
-  padding: 1.1em 1.25em 0.6em;
-  color: var(--ms-soluk);
-}
-.ms[data-yerlesim="yan"] .ms-slogan {
-  color: var(--ms-metin);
-  font-size: 1.6em;
-}
-.ms[data-yerlesim="yan"] .ms-liste {
-  padding: 0.6em 1.25em 1.5em;
-}
-.ms[data-yerlesim="yan"] li {
-  display: grid;
-  grid-template: "gorsel baslik" "gorsel aciklama" 1fr "gorsel fiyat" "dugme dugme" / 6em minmax(0, 1fr);
-  gap: 0.15em 1em;
-  padding: 1em 0;
-  border-top: 1px solid #d9dde4;
-}
-.ms[data-yerlesim="yan"] .ms-gorsel {
-  min-height: 6em;
-}
-.ms[data-yerlesim="yan"] .ms-gorsel svg {
-  width: 3.2em;
-  height: 3.2em;
-}
-.ms[data-yerlesim="yan"] .ms-ana {
-  margin-top: 0.6em;
-}
-@container (min-width: 36rem) {
-  .ms[data-yerlesim="yan"] .ms-ic {
-    grid-template: "logo tanitim" auto "menu liste" 1fr / clamp(9.5em, 22cqi, 13em) minmax(0, 1fr);
-  }
-  .ms[data-yerlesim="yan"] .ms-logo {
-    padding: 1em 0.85em;
-    align-items: flex-start;
-  }
-  .ms[data-yerlesim="yan"] .ms-menu {
-    flex-flow: column nowrap;
-    padding: 0;
-  }
-  .ms[data-yerlesim="yan"] .ms-menu button {
-    padding: 0 1.2em;
-    min-height: 3em;
-  }
-  .ms[data-yerlesim="yan"] .ms-tanitim {
-    padding-inline: 2em;
-  }
-  .ms[data-yerlesim="yan"] .ms-liste {
-    padding-inline: 2em;
-  }
-}
-@container (min-width: 52rem) {
-  .ms[data-yerlesim="yan"] li {
-    grid-template: "gorsel baslik fiyat dugme" "gorsel aciklama fiyat dugme" / 9em minmax(0, 1fr) 8em 12em;
-    align-items: center;
-  }
-  .ms[data-yerlesim="yan"] .ms-baslik {
-    align-self: end;
-  }
-  .ms[data-yerlesim="yan"] .ms-aciklama {
-    align-self: start;
-  }
-  .ms[data-yerlesim="yan"] .ms-ana {
-    margin: 0;
-  }
-}
-
-/* ---------- Akış: ortada tek sütun, büyük görseller ---------- */
-.ms[data-yerlesim="akis"] {
+.ms[data-tanitim="ince"] .ms-tanitim {
+  padding: 0.6em var(--kenar);
   background: var(--ms-acik);
 }
-.ms[data-yerlesim="akis"] .ms-ic {
-  grid-template: "logo" "menu" "tanitim" "liste" 1fr / min(34rem, 100%);
-  justify-content: center;
-  padding: 1em 1em 2em;
+.ms[data-tanitim="ince"] .ms-tanitim > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.1em 0.8em;
 }
-.ms[data-yerlesim="akis"] .ms-logo {
-  justify-content: center;
-}
-.ms[data-yerlesim="akis"] .ms-menu {
-  justify-content: center;
-  gap: 0.5em;
-  padding: 0.75em 0;
-}
-.ms[data-yerlesim="akis"] .ms-menu button {
-  border-radius: 999px;
-  background: #fff;
-}
-.ms[data-yerlesim="akis"] .ms-menu button:hover {
+.ms[data-tanitim="ince"] .ms-slogan {
   color: var(--ms-ana);
-}
-.ms[data-yerlesim="akis"] .ms-menu button[aria-pressed="true"] {
-  background: var(--ms-ana);
-  color: #fff;
-}
-.ms[data-yerlesim="akis"] .ms-tanitim {
-  padding: 0.5em 0 1em;
-  text-align: center;
-}
-.ms[data-yerlesim="akis"] .ms-slogan {
-  font-size: 1.7em;
-}
-.ms[data-yerlesim="akis"] li {
-  display: grid;
-  grid-template: "gorsel gorsel" 13em "baslik fiyat" "aciklama aciklama" "dugme dugme" / minmax(0, 1fr) auto;
-  gap: 0.25em 1em;
-  margin-top: 0.75em;
-  padding: 0.75em;
-  border-radius: 16px;
-  background: #fff;
-}
-.ms[data-yerlesim="akis"] .ms-gorsel {
-  margin-bottom: 0.5em;
-  border-radius: 10px;
-  background: var(--ms-ana);
-  color: #fff;
-}
-.ms[data-yerlesim="akis"] .ms-gorsel svg {
-  width: 6em;
-  height: 6em;
-}
-.ms[data-yerlesim="akis"] .ms-ana {
-  margin-top: 0.5em;
-  border-radius: 10px;
+  font-size: 1.15em;
 }
 
-.ms li .ms-gorsel { grid-area: gorsel; }
-.ms li .ms-baslik { grid-area: baslik; }
-.ms li .ms-aciklama { grid-area: aciklama; }
-.ms li .ms-fiyat { grid-area: fiyat; }
-.ms li .ms-ana { grid-area: dugme; }
+/* ---------- Öğe: görsel, başlık, açıklama, altta fiyat + düğme ---------- */
+.ms li {
+  display: grid;
+  gap: 0.2em 1em;
+  min-width: 0;
+}
+.ms-gorsel {
+  grid-area: gorsel;
+  display: grid;
+  overflow: hidden;
+  border-radius: var(--kose);
+  background: var(--ms-acik);
+  color: var(--ms-ana);
+}
+.ms-gorsel svg {
+  width: 100%;
+  height: 100%;
+}
+.ms-baslik {
+  grid-area: baslik;
+  font-size: 1.08em;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.ms-aciklama {
+  grid-area: aciklama;
+  color: var(--ms-soluk);
+  font-size: 0.92em;
+}
+.ms-alt {
+  grid-area: alt;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35em 0.75em;
+}
+.ms-fiyat {
+  font-size: 1.15em;
+  font-weight: 700;
+}
+
+/* ---------- Düzen: izgara · liste · tek   ×   Kart: buyuk · kucuk · yazi ---------- */
+.ms[data-duzen="izgara"] {
+  --kose: 6px;
+}
+.ms[data-duzen="izgara"] ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, max(13rem, 30%)), 1fr));
+  gap: 1.25em;
+}
+.ms[data-duzen="tek"] {
+  --kose: 10px;
+}
+.ms[data-duzen="tek"] .ms-liste {
+  background: var(--ms-acik);
+}
+.ms[data-duzen="tek"] :is(ul, .ms-bolum, .ms-durum) {
+  max-width: 34rem;
+  margin-inline: auto;
+}
+.ms[data-duzen="tek"] li {
+  margin-bottom: 0.9em;
+  padding: 0.9em;
+  border-radius: 14px;
+  background: #fff;
+}
+.ms:is([data-duzen="izgara"], [data-duzen="tek"])[data-kart="buyuk"] li {
+  grid-template: "gorsel" var(--boy) "baslik" "aciklama" 1fr "alt" / minmax(0, 1fr);
+}
+.ms[data-duzen="izgara"][data-kart="buyuk"] {
+  --boy: 9.5em;
+}
+.ms[data-duzen="tek"][data-kart="buyuk"] {
+  --boy: 13em;
+}
+.ms[data-kart="buyuk"]:not([data-duzen="liste"]) .ms-gorsel {
+  margin-bottom: 0.4em;
+}
+.ms:is([data-duzen="izgara"], [data-duzen="tek"])[data-kart="kucuk"] li {
+  grid-template: "gorsel baslik" "gorsel aciklama" 1fr "alt alt" / 4.5em minmax(0, 1fr);
+}
+.ms[data-kart="kucuk"] .ms-gorsel {
+  align-self: start;
+  height: 4.5em;
+}
+.ms[data-kart="kucuk"]:not([data-duzen="liste"]) .ms-alt {
+  margin-top: 0.4em;
+}
+.ms:is([data-duzen="izgara"], [data-duzen="tek"])[data-kart="yazi"] li {
+  grid-template: "baslik" "aciklama" 1fr "alt" / minmax(0, 1fr);
+}
+.ms[data-duzen="izgara"]:not([data-kart="buyuk"]) li {
+  padding: 0.9em;
+  border: 1px solid var(--cizgi);
+  border-radius: var(--kose);
+}
+
+.ms[data-duzen="liste"] {
+  --kose: 4px;
+}
+.ms[data-duzen="liste"] li {
+  padding: 0.9em 0;
+  border-top: 1px solid var(--cizgi);
+}
+.ms[data-duzen="liste"]:not([data-kart="yazi"]) li {
+  grid-template: "gorsel baslik" "gorsel aciklama" 1fr "gorsel alt" / var(--en) minmax(0, 1fr);
+}
+.ms[data-duzen="liste"][data-kart="kucuk"] {
+  --en: 4.5em;
+}
+.ms[data-duzen="liste"][data-kart="buyuk"] {
+  --en: 6.5em;
+}
+.ms[data-duzen="liste"][data-kart="buyuk"] .ms-gorsel {
+  min-height: 6.5em;
+}
+.ms[data-duzen="liste"][data-kart="yazi"] li {
+  grid-template: "baslik" "aciklama" "alt" / minmax(0, 1fr);
+}
+@container (min-width: 40rem) {
+  .ms[data-duzen="liste"]:not([data-kart="yazi"]) li {
+    grid-template: "gorsel baslik alt" 1fr "gorsel aciklama alt" 1fr / var(--en) minmax(0, 1fr) auto;
+  }
+  .ms[data-duzen="liste"][data-kart="buyuk"] .ms-gorsel {
+    width: 11em;
+    height: 8em;
+  }
+  .ms[data-duzen="liste"][data-kart="buyuk"] li {
+    --en: 11em;
+  }
+  .ms[data-duzen="liste"][data-kart="yazi"] li {
+    grid-template: "baslik alt" "aciklama alt" / minmax(0, 1fr) auto;
+  }
+  .ms[data-duzen="liste"] .ms-baslik {
+    align-self: end;
+  }
+  .ms[data-duzen="liste"] .ms-alt {
+    display: grid;
+    grid-template-columns: 8em auto;
+  }
+}
+
+/* ---------- Düğme: dolu · cerceve · simge ---------- */
+.ms .ms-ana {
+  border-radius: var(--kose);
+  background: var(--ms-ana);
+  color: #fff;
+}
+.ms .ms-ana:hover {
+  background: color-mix(in srgb, var(--ms-ana) 85%, #000);
+}
+.ms[data-dugme="cerceve"] .ms-ana {
+  background: #fff;
+  box-shadow: inset 0 0 0 2px var(--ms-ana);
+  color: var(--ms-ana);
+}
+.ms[data-dugme="cerceve"] .ms-ana:hover {
+  background: var(--ms-acik);
+}
+.ms[data-dugme="simge"] .ms-ana {
+  display: grid;
+  place-items: center;
+  width: 2.75em;
+  padding: 0;
+}
+.ms[data-dugme="simge"] .ms-ana svg {
+  width: 1.35em;
+  height: 1.35em;
+}
