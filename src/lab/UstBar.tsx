@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { ChartColumn, Columns3, FolderOpen, House, Moon, Pause, Play, Projector, RotateCcw, Sun } from "lucide-react";
 import { useLab } from "../olcum/baglam";
+import { useTelefon } from "../ortak/telefon";
 import { TASARIM_ADI, onerilenSira, sonlandi } from "../olcum/durum";
 import { GOREV } from "../veri/menu";
 
@@ -35,6 +36,7 @@ export type Sayfa = "giris" | "pusula" | "lab" | "kur" | "sonuclar" | "projeler"
 export function UstBar({ sayfa }: { sayfa: Sayfa }) {
   const { d, gonder } = useLab();
   const git = useNavigate();
+  const telefon = useTelefon();
   const [tema, temaDegis] = useTema();
   const onay = useRef<HTMLDialogElement>(null);
   const siradaki = onerilenSira(d.katilimciNo).find((t) => !sonlandi(d.olcumler[t]));
@@ -63,7 +65,7 @@ export function UstBar({ sayfa }: { sayfa: Sayfa }) {
           </p>
         )}
         {sayfa === "lab" && (
-          <button type="button" className={`dgm ${calisiyor ? "" : "dgm-ana"}`} onClick={() => gonder({ tip: calisiyor ? "duraklat" : "etkinlikBaslat", simdi: Date.now() })}>
+          <button type="button" className={`dgm ${calisiyor ? "" : "dgm-ana"}`} onClick={() => { gonder({ tip: calisiyor ? "duraklat" : "etkinlikBaslat", simdi: Date.now() }); if (!calisiyor && d.aktif && !telefon) git(`/tasarim/${d.aktif}`); }}>
             {calisiyor ? <Pause aria-hidden /> : <Play aria-hidden />}
             {calisiyor ? "Duraklat" : d.etkinlik === "duraklatildi" ? "Sürdür" : "Etkinliği başlat"}
           </button>

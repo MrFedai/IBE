@@ -5,7 +5,9 @@ sırayla durur; her birine doğrudan da girilebilir.
 
 1. **Tasarım Pusulası:** gerçek sitelerin tasarım kararları, 16 kategoride sorularla. `public/projeler/tasarım-pusulası/`
    içeriği değiştirilmeden, yalıtılmış açılır. Biçimi ve yazı tipi internetten gelir.
-2. **Şelale, Spiral, Çevik:** aynı site (Üniversite Yemekhane Sipariş Sistemi) ve aynı görev üç geliştirme yöntemiyle yan yana.
+2. **Şelale, Spiral, Çevik:** aynı site (Üniversite Yemekhane Sipariş Sistemi) ve aynı görev üç geliştirme yöntemiyle.
+   Yan yana görünüm genel bakış ve karşılaştırma içindir; geniş ekranda görev tek sitede, tam genişlikte yapılır
+   (**Görevi başlat** siteyi tam ekran açar, **Sıradaki** bir sonrakini yine tam ekran açar).
    Öğrenci siparişi üçünde de verir; süre, yanlış tıklama, hata, geri bildirim ve memnuniyet ölçülüp karşılaştırılır. Sonunda
    "Küçük, orta ve büyük projede hangi yöntem daha uygun?" sorulur.
 3. **Kendi siteni kur:** konu, yazı tipi, renk ve yerleşim seçilir; siteyi başkası dener, kuran bir kez düzeltir.
@@ -69,6 +71,7 @@ Projektörde aç; üst çubuktaki projektör simgesi tarayıcı çubuklarını g
 
 Ölçülmeyen değer **Ölçülmedi** yazar; örnek veri üretilmez. Spiral'deki bütçe, hafta ve risk sayıları kurgudur ve
 ekranda "simülasyon değeri" diye belirtilir. Ölçümler yalnız bu tarayıcıda (`localStorage`) durur.
+Görevler artık tam genişlikte yapılır; eski yan yana ölçümlerle karşılaştırırken bunu hesaba kat (eski ölçümler silinmez).
 Etkinlik 3'ün süresi ve yanlış tıklaması ayrı saklanır (`ibe-kur-v1`), Etkinlik 2 ortalamalarına girmez.
 
 ## Güvenlik sınırları

@@ -42,8 +42,8 @@ export function Panel({ id, gizli, tamEkran, telefon, gecis }: { id: TasarimId; 
   const sonrakineGec = (t: TasarimId) => {
     setKavram(null);
     gonder({ tip: "gorevBaslat", id: t, simdi: Date.now() });
-    if (tamEkran) git(`/tasarim/${t}`);
-    else if (telefon) gecis(t);
+    if (telefon) gecis(t);
+    else git(`/tasarim/${t}`);
   };
 
   return (
@@ -52,12 +52,12 @@ export function Panel({ id, gizli, tamEkran, telefon, gecis }: { id: TasarimId; 
       data-tasarim={id}
       className={`min-h-0 min-w-0 flex-col ${gizli ? "hidden" : "flex"} ${tamEkran || telefon ? "" : "kart overflow-hidden"} ${d.aktif === id && !tamEkran && !telefon ? "!border-primary-ink" : ""}`}
     >
-      <header className={`border-b border-line bg-surface px-3 py-2 ${tamEkran ? "flex flex-wrap items-center gap-x-8 gap-y-1" : ""}`}>
+      <header className={`@container border-b border-line bg-surface px-3 py-2 ${tamEkran ? "flex flex-wrap items-center gap-x-8 gap-y-1" : ""}`}>
         <div className={`flex items-center gap-2 ${tamEkran ? "" : "justify-between"}`}>
           <h2 className="flex min-w-0 items-center gap-2">
             <Sembol id={id} className="size-7 shrink-0" />
             <span className="text-[1.15rem] font-bold">{TASARIM_ADI[id]}</span>
-            <span className="truncate text-[0.8rem] text-muted">{TASARIM_ALT[id]}</span>
+            <span className="hidden truncate text-[0.8rem] text-muted @[26rem]:inline">{TASARIM_ALT[id]}</span>
           </h2>
           <div className="flex shrink-0 gap-1.5">
             <button type="button" className="dgm !px-2.5 text-[0.8rem]" onClick={kavram ? kavramKapat : kavramAc} aria-pressed={!!kavram}><Lightbulb aria-hidden />Kavramlar</button>

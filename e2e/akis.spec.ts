@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { cek, cevikSiparis, dugme, panel, sayac, selaleSiparis, spiralKapi, spiralSiparis } from "./yardimci";
+import { cek, cevikSiparis, dugme, panel, sayac, selaleSiparis, spiralKapi, spiralSiparis, yanYana } from "./yardimci";
 
 test.beforeEach(async ({ page }) => {
   page.on("pageerror", (e) => { throw e; });
@@ -22,11 +22,14 @@ test("uçtan uca: üç sipariş, puanlar, sonuç tablosu, yeni katılımcı, sı
   await dugme(panel(page, "selale"), "2 Kötü").click();
   for (const k of ["Doğrusal geliştirme", "Geç kullanıcı testi", "Değişiklik maliyeti", "İletişim eksikliği"]) await expect(panel(page, "selale").getByText(k, { exact: true })).toBeVisible();
   await cek(page, "03-selale-kavram");
-  await dugme(panel(page, "selale"), "Sitede serbest gez").click();
-  await spiralSiparis(page);
+  // Sıradaki sitenin görevi yine tam genişlikte açılır; yan yana görünüme dönmek gerekmez.
+  await dugme(panel(page, "selale"), "Sıradaki: Spiral").click();
+  await expect(page).toHaveURL(/tasarim\/spiral/);
+  await spiralSiparis(page, false);
   await dugme(panel(page, "spiral"), "3 Orta").click();
-  await dugme(panel(page, "spiral"), "Sitede serbest gez").click();
-  await cevikSiparis(page);
+  await dugme(panel(page, "spiral"), "Sıradaki: Çevik").click();
+  await expect(page).toHaveURL(/tasarim\/cevik/);
+  await cevikSiparis(page, false);
   await dugme(panel(page, "cevik"), "5 Çok iyi").click();
   await dugme(panel(page, "cevik"), "Sonuçları göster").click();
 
@@ -75,6 +78,28 @@ test("uçtan uca: üç sipariş, puanlar, sonuç tablosu, yeni katılımcı, sı
   await expect(page.getByText("Katılımcı 1", { exact: true })).toBeVisible();
 });
 
+test("Görevi başlat siteyi tam genişlikte açar; önerilen sıradakinin düğmesi dolu", async ({ page }) => {
+  await expect(dugme(panel(page, "selale"), "Görevi başlat")).toHaveClass(/dgm-ana/);
+  await expect(dugme(panel(page, "spiral"), "Görevi başlat")).not.toHaveClass(/dgm-ana/);
+  await dugme(panel(page, "spiral"), "Görevi başlat").click();
+  await expect(page).toHaveURL(/tasarim\/spiral/);
+  await expect(panel(page, "selale")).toBeHidden();
+  expect((await panel(page, "spiral").boundingBox())!.width).toBe(1920);
+  await page.waitForTimeout(1200);
+  await expect(page.locator('[data-test="sure-spiral"]')).not.toHaveText("0:00");
+});
+
+test("1024 pikselde panel başlığında kesik yazı yok", async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await page.evaluate(() => document.fonts.ready); // yazı tipi geç yüklenince ölçü değişmesin
+  for (const t of ["selale", "spiral", "cevik"]) {
+    const kesik = await panel(page, t).locator("header *").evaluateAll((l) =>
+      l.filter((e) => e.getClientRects().length && e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent));
+    expect(kesik, t).toEqual([]);
+  }
+  await cek(page, "01-ana-1024");
+});
+
 test("ölçüm yokken sonuç uydurulmaz", async ({ page }) => {
   await page.goto("/#/sonuclar");
   await expect(page.getByText("Henüz ölçüm yok.", { exact: false })).toBeVisible();
@@ -106,6 +131,7 @@ test.describe("Şelale", () => {
   });
 
   test("bildirim düğmesi en çok üç kez kaçar; Esc ve klavye kapatır", async ({ page }) => {
+    await page.setViewportSize({ width: 1400, height: 800 }); // ≥ 1500'de tam ekran 1.35 yakınlaşır; fare mesafesi o ölçekte başka ölçülür
     await page.clock.install();
     const s = panel(page, "selale");
     await dugme(s, "Görevi başlat").click();
@@ -196,7 +222,7 @@ test.describe("Spiral", () => {
     await cek(page, "22-spiral-karar");
     await dugme(k, "Yeniden değerlendir").click();
     await spiralKapi(page, /^Küçük kapsam/);
-    await expect(s.getByText("35/200").first()).toBeVisible();
+    await expect(s.locator("b:visible", { hasText: "35/200" }).first()).toBeVisible(); // dar ve geniş düzende iki ayrı gösterge var
     expect((await sayac(page, "spiral")).bildirim).toBe(2);
     await expect(s.getByRole("heading", { name: "Çorbalar" })).toBeVisible();
   });
@@ -275,14 +301,28 @@ test.describe("Etkinlik yönetimi", () => {
     await page.waitForTimeout(1500);
     await expect(page.locator('[data-test="sure-cevik"]')).toHaveText(sure!);
     await dugme(s, "Sürdür").click();
-    await dugme(s, "Tam ekran").click();
     await expect(page).toHaveURL(/tasarim\/cevik/);
     await expect(panel(page, "selale")).toBeHidden();
     await expect(s.getByRole("heading", { name: "Izgara köfte" })).toBeVisible();
     expect((await s.boundingBox())!.width).toBe(1920);
     await cek(page, "40-cevik-tam");
-    await dugme(s, "Yan yana").click();
+  });
+
+  test("görev sürerken Yan yana'ya dönünce saat durur; devamda aynı site tam genişlikte, sipariş korunur", async ({ page }) => {
+    const s = panel(page, "cevik");
+    await dugme(s, "Görevi başlat").click();
+    await dugme(s, /Izgara köfte/, false).click();
+    await page.waitForTimeout(1200);
+    await yanYana(page);
+    const sure = await page.locator('[data-test="sure-cevik"]').textContent();
+    expect(sure).not.toBe("0:00");
+    await page.waitForTimeout(1500);
+    await expect(page.locator('[data-test="sure-cevik"]')).toHaveText(sure!);
+    await dugme(s, "Sürdür").click();
+    await expect(page).toHaveURL(/tasarim\/cevik/);
+    expect((await s.boundingBox())!.width).toBe(1920);
     await expect(s.getByRole("heading", { name: "Izgara köfte" })).toBeVisible();
+    await expect(page.locator('[data-test="sure-cevik"]')).not.toHaveText(sure!, { timeout: 3000 });
   });
 
   test("görev bırakılabilir ve öyle raporlanır", async ({ page }) => {
@@ -308,16 +348,18 @@ test.describe("Etkinlik yönetimi", () => {
 });
 
 test.describe("Ekran boyutları", () => {
-  for (const [g, y] of [[1366, 768], [1280, 720], [390, 844]]) {
+  for (const [g, y] of [[1920, 1080], [1366, 768], [1280, 720], [390, 844]]) {
     test(`${g}x${y}: yatay taşma yok, sipariş verilebilir`, async ({ page }) => {
       await page.setViewportSize({ width: g, height: y });
       await cek(page, `50-ana-${g}`);
       for (const [id, siparis, ad] of [["selale", selaleSiparis, "Şelale"], ["spiral", spiralSiparis, "Spiral"], ["cevik", cevikSiparis, "Çevik"]] as const) {
         if (g < 900) await dugme(page.getByRole("group", { name: "Tasarım seç" }), ad).click();
         await siparis(page);
+        if (g >= 900) expect((await panel(page, id).boundingBox())!.width).toBe(g); // görev tam genişlikte
         await cek(page, `51-${id}-${g}`);
         await dugme(panel(page, id), "4 İyi").click();
         await dugme(panel(page, id), "Sitede serbest gez").click();
+        if (g >= 900) await yanYana(page);
         expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
       }
       await dugme(page, "Sonuçlar").click();

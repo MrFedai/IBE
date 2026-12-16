@@ -11,10 +11,10 @@ export function Lab({ gizli, tamEkran }: { gizli: boolean; tamEkran: TasarimId |
   const [sekme, setSekme] = useState<TasarimId>("selale");
   const gorunen = tamEkran ?? (telefon ? sekme : null);
 
-  // Görevi süren site ekrandan çıkarsa saati dursun.
+  // Görevi süren site ekrandan çıkarsa (başka siteye ya da Yan yana'ya geçilirse) saati dursun.
   const { aktif } = d;
   useEffect(() => {
-    if (aktif && gorunen && gorunen !== aktif) gonder({ tip: "duraklat", simdi: Date.now() });
+    if (aktif && gorunen !== aktif) gonder({ tip: "duraklat", simdi: Date.now() });
     // `aktif` bilerek bağımlılık değil: yalnız görünüm değişince bakılır
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [gorunen, gonder]);

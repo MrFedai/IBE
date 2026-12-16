@@ -8,13 +8,16 @@ export const sayac = async (p: Page, id: string) => {
 };
 
 /** Ekran görüntüsü yalnız EKRAN=<klasör> verilirse alınır. */
+/** Geniş ekranda görev tam ekran açılır; Yan yana genel bakışa döner. */
+export const yanYana = async (p: Page) => { await p.getByRole("button", { name: "Yan yana", exact: true }).click(); await expect(p).toHaveURL(/tasarimlar/); };
+
 export const cek = async (p: Page, ad: string) => {
   if (process.env.EKRAN) { await p.waitForTimeout(450); await p.screenshot({ path: `${process.env.EKRAN}/${ad}.png` }); }
 };
 
-export async function selaleSiparis(p: Page) {
+export async function selaleSiparis(p: Page, basla = true) {
   const s = panel(p, "selale");
-  await dugme(s, "Görevi başlat").click();
+  if (basla) await dugme(s, "Görevi başlat").click();
   await s.getByRole("navigation").getByRole("button", { name: "Gıda Talep İşlemleri" }).click();
   await s.getByLabel("Hizmet kalemi:").selectOption("ana");
   await dugme(s, "seçimi onayla").click();
@@ -42,9 +45,9 @@ export async function spiralKapi(p: Page, karar: RegExp) {
   await dugme(k, "Git, devam et").click();
 }
 
-export async function spiralSiparis(p: Page) {
+export async function spiralSiparis(p: Page, basla = true) {
   const s = panel(p, "spiral");
-  await dugme(s, "Görevi başlat").click();
+  if (basla) await dugme(s, "Görevi başlat").click();
   await dugme(s, /Ana yemekler/, false).click();
   await spiralKapi(p, /^Küçük kapsam/);
   await dugme(s, "Izgara köfte detayı").click();
@@ -58,9 +61,9 @@ export async function spiralSiparis(p: Page) {
   await expect(s.getByText("Siparişin alındı")).toBeVisible();
 }
 
-export async function cevikSiparis(p: Page) {
+export async function cevikSiparis(p: Page, basla = true) {
   const s = panel(p, "cevik");
-  await dugme(s, "Görevi başlat").click();
+  if (basla) await dugme(s, "Görevi başlat").click();
   await dugme(s, "Ana yemekler").click();
   await dugme(s, /Izgara köfte/, false).click();
   await dugme(s, "Sepete ekle").click();

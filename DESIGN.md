@@ -31,6 +31,10 @@ Kit: FAI ailesi `kit/tokens/fai.tokens.json`; kodda `src/index.css`.
 - Adresler: `#/`, `#/pusula`, `#/tasarimlar`, `#/kur`, `#/tasarim/<selale|spiral|cevik>`, `#/sonuclar`, `#/projeler`. Siteler hep bağlı kalır, yarım sipariş kaybolmaz; Pusula da ilk açılıştan sonra öyle.
 
 ## Davranış
+- Geniş ekranda (≥ 900) **Görevi başlat**, **Sürdür** ve **Sıradaki** siteyi tam ekranda (`#/tasarim/<id>`) açar; görev tek sitede, tam genişlikte yapılır.
+  Üçlü görünüm genel bakıştır: önerilen sıradaki sitenin **Görevi başlat** düğmesi dolu, ötekiler çerçeveli. Telefon (< 900) değişmez.
+  Görev sürerken **Yan yana**'ya dönülürse saat durur; devam edince aynı site tam ekranda açılır, yarım sipariş korunur.
+- Panel başlığında sığmayan ikincil yazı (İngilizce ad) gizlenir, kesilip "…" ile bırakılmaz.
 - Aynı anda tek görevin saati işler; tasarım değiştirmek, Kavramlar, Sonuçlar ve Projeler saati durdurur.
 - Göreve götürmeyen öğe `data-yanlis`, tıklanamayan ama geçerli yer `data-gecerli` taşır; arayüz değişince ölçüm bozulmasın.
 - Silme geri alınmaz, önce onay penceresi sorar (Sıfırla).

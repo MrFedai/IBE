@@ -1,8 +1,10 @@
 import type { ReactNode } from "react";
+import { useLocation, useNavigate } from "react-router";
 import { motion } from "framer-motion";
 import { Play } from "lucide-react";
 import { useLab } from "../olcum/baglam";
 import { ADIMLAR, TASARIM_ADI, onerilenSira, sonlandi, sureYaz, type TasarimId } from "../olcum/durum";
+import { useTelefon } from "../ortak/telefon";
 
 const PUANLAR = ["Çok kötü", "Kötü", "Orta", "İyi", "Çok iyi"];
 
@@ -12,10 +14,15 @@ export function GorevKarti({ id, puanlandi }: { id: TasarimId; puanlandi: () => 
   const o = d.olcumler[id];
   const sira = onerilenSira(d.katilimciNo);
   const siradaki = sira.find((t) => !sonlandi(d.olcumler[t]));
-  const baslat = () => gonder({ tip: "gorevBaslat", id, simdi: Date.now() });
+  const git = useNavigate();
+  const { pathname } = useLocation();
+  const telefon = useTelefon();
+  /** Geniş ekranda görev tek sitede, tam genişlikte yapılır; yan yana görünüm yalnız genel bakıştır. */
+  const tamAc = (t: TasarimId) => { if (!telefon && pathname !== `/tasarim/${t}`) git(`/tasarim/${t}`); };
+  const baslat = () => { gonder({ tip: "gorevBaslat", id, simdi: Date.now() }); tamAc(id); };
 
   if (o.durum === "hazir") {
-    const oneri = d.etkinlik === "calisiyor" && d.aktif === null && siradaki === id;
+    const oneri = d.aktif === null && siradaki === id;
     return (
       <Kart>
         <p className="font-semibold">Yemekhaneden bir yemek sipariş et</p>
@@ -56,7 +63,7 @@ export function GorevKarti({ id, puanlandi }: { id: TasarimId; puanlandi: () => 
         <p className="mt-0.5 text-[0.8rem] text-muted">{sonlandi(o) ? "Sürdürünce bu sitede serbestçe gezebilirsin." : "Saat durdu, site olduğu gibi bekliyor."}</p>
         <div className="mt-3 flex gap-2">
           {!sonlandi(o) && <button type="button" className="dgm" onClick={() => gonder({ tip: "birak", id, simdi: Date.now() })}>Görevi bırak</button>}
-          <button type="button" className="dgm dgm-ana flex-1" onClick={() => gonder({ tip: "etkinlikBaslat", simdi: Date.now() })}><Play aria-hidden />Sürdür</button>
+          <button type="button" className="dgm dgm-ana flex-1" onClick={() => { gonder({ tip: "etkinlikBaslat", simdi: Date.now() }); tamAc(d.aktif ?? id); }}><Play aria-hidden />Sürdür</button>
         </div>
       </Kart>
     );
