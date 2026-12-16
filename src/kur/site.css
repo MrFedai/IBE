@@ -440,6 +440,7 @@
 
 /* ---------- Düğme: dolu · cerceve · simge ---------- */
 .ms .ms-ana {
+  margin-left: auto; /* uzun fiyat alta kaydırsa da düğmeler aynı yerde: hedef öğe yerinden belli olmasın */
   border-radius: var(--kose);
   background: var(--ms-ana);
   color: #fff;

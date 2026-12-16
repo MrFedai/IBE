@@ -10,7 +10,7 @@ sırayla durur; her birine doğrudan da girilebilir.
    (**Görevi başlat** siteyi tam ekran açar, **Sıradaki** bir sonrakini yine tam ekran açar).
    Öğrenci siparişi üçünde de verir; süre, yanlış tıklama, hata, geri bildirim ve memnuniyet ölçülüp karşılaştırılır. Sonunda
    "Küçük, orta ve büyük projede hangi yöntem daha uygun?" sorulur.
-3. **Kendi siteni kur:** konu, yazı tipi, renk ve yerleşim seçilir; siteyi başkası dener, kuran bir kez düzeltir. Deneyen izin
+3. **Kendi siteni kur:** konu, yazı tipi, renk ve sitenin yedi parçası (menüden düğmeye) ayrı ayrı seçilir; siteyi başkası dener, kuran bir kez düzeltir. Deneyen izin
    verirse nereye baktığı da ölçülür (kamerayla göz takibi, ısı haritası).
 
 Etkinlik 2'deki arayüzlerin kusurları bilinçlidir. Her birinin hangi kavramı anlattığı panel başlığındaki **Kavramlar** düğmesinde yazar.
@@ -53,14 +53,25 @@ Projektörde aç; üst çubuktaki projektör simgesi tarayıcı çubuklarını g
 
 ### Etkinlik 3: Kendi siteni kur
 
-1. **Kur:** 5 konu, 4 yazı tipi, 5 renk, 3 yerleşim; önizleme anında değişir.
+1. **Kur:** 5 konu, 4 yazı tipi, 5 renk ve yedi modül; önizleme anında değişir.
+
+   | Modül | Seçenekler |
+   |---|---|
+   | Menü | Üstte · Solda · Simgeli (yalnız simge) |
+   | Tanıtım alanı | Büyük (çizimli) · İnce · Yok |
+   | Arama kutusu | Var · Yok (bütün öğelerde ada göre arar) |
+   | Kampanya bandı | Var · Yok (görevle ilgisizdir, tıklaması yanlış tıklama sayılır) |
+   | Düzen | Izgara · Liste · Tek sütun |
+   | Ürün kartı | Büyük görsel · Küçük görsel · Yalnız yazı |
+   | Düğme | Dolu · Çerçeveli · Yalnız simge |
+
 2. **Sırayı başkasına ver:** siteyi kuran değil, başka biri aynı bilgisayarda konuya uygun kısa görevi yapar. Tasarımcı kendi
    test deneği olursa sorunları göremez.
    - **İsterse** göz takibine ve ekran paylaşımına ayrı ayrı izin verir (kutular işaretsiz gelir), takma ad yazar. Yüzünü ortalar,
      9 noktaya bakıp tıklar, 3 noktayla sapma ölçülür. Sapma büyükse yeniden ayar önerilir. Görev saati bundan sonra işler.
    - İzin vermezse siteyi yine dener; bakış "Ölçülmedi" yazar. Test sürerken **Ölçümden vazgeç** kamerayı ve paylaşımı kapatır, veriyi atar.
-3. **Düzelt:** kuran, süreyi, yanlış tıklamayı, varsa ısı haritasını ve bölge paylarını görür; yazı tipini, rengi ve yerleşimi bir kez değiştirir (konu sabit).
-4. **Önce / sonra:** iki tasarım ve seçimler yan yana. **Yeni site** yeni kuran için baştan başlatır.
+3. **Düzelt:** kuran, süreyi, yanlış tıklamayı, varsa ısı haritasını ve bölge paylarını görür; yazı tipini, rengi ve modülleri bir kez değiştirir (konu sabit).
+4. **Önce / sonra:** iki tasarım yan yana, altında değişen bütün seçimler. **Yeni site** yeni kuran için baştan başlatır.
 
 - Test sürerken sayfadan çıkılır ya da sayfa yenilenirse deneme sayılmaz, yeniden başlatılır.
 - Telefonda (900 pikselden dar) site denenir ama ölçülmez, izin de istenmez.
@@ -76,7 +87,7 @@ Projektörde aç; üst çubuktaki projektör simgesi tarayıcı çubuklarını g
 | Hata | Kullanıcıya gösterilen her hata iletisi, nedeniyle |
 | Görev tamamlama | Tamamlayan / deneyen |
 | Memnuniyet | Görev sonunda 1–5 |
-| Bakış payı (Etkinlik 3) | Bakışın her `data-bolge`de geçen süresi / bütün bakış süresi. Hiçbirine düşmeyen "Bölge dışı". Ortalamada her kişi eşit ağırlıkta |
+| Bakış payı (Etkinlik 3) | Bakışın her `data-bolge`de geçen süresi / bütün bakış süresi. Hiçbirine düşmeyen "Bölge dışı". Ortalamada her kişi eşit ağırlıkta; kapatılan modülün bölgesi o sitede yoktur, bölgenin ortalamasına yalnız onu gören kişiler girer ve sayıları yazar |
 | Sapma (Etkinlik 3) | 3 doğrulama noktasında hesaplanan bakışın noktaya ortalama uzaklığı, piksel. Pencere genişliğinin %12'sini aşarsa "büyük" |
 | Geri bildirim | Şelale'de talep ve bildirim, Spiral'de prototip görüşü, Çevik'te geri bildirim |
 
@@ -123,7 +134,8 @@ src/
   lab/       üst çubuk, paneller, görev kartı, kavram paneli
   siteler/   selale/ · spiral/ · cevik/  (her biri kendi görünümüyle)
   giris/     üç etkinlikli giriş, Tasarım Pusulası sayfası
-  kur/       Etkinlik 3: secenekler.ts (konu, yazı, renk, yerleşim) · durum.ts (saf indirgeyici) · ModulerSite.tsx + site.css · Kur.tsx
+  kur/       Etkinlik 3: secenekler.ts (konu, yazı, renk, modüller, bölgeler) · durum.ts (saf indirgeyici) ·
+             ModulerSite.tsx + site.css · Kroki.tsx (seçenek krokileri) · Kur.tsx · cizim/ (konu başına 12 öğe + 1 tanıtım çizimi)
   goz/       Etkinlik 3 göz takibi: kaynak.ts (kütüphanenin arkasında durduğu arayüz) · webgazer.ts · izin.ts (kamera, yalnız bu sekme) ·
              oturum.ts (akışların tek sahibi) · hesap.ts (pay, ortalama, sapma) · kayit.ts (saklama) · onay, kalibrasyon, ısı haritası ekranları
   projeler/  davetlilerin projelerini gösteren sayfa
@@ -132,6 +144,7 @@ e2e/         uçtan uca akışlar
 ```
 
 Siteler laboratuvarı yalnız `useSite()` ile tanır: `adim`, `hata`, `geriBildirim`, `etkin`.
-Modüler sitenin bölgeleri (`logo`, `menu`, `tanitim`, `gorsel`, `baslik`, `aciklama`, `fiyat`, `ana-dugme`) her konu ve
-yerleşimde aynı `data-bolge` adını taşır; birim testi denetler.
+Modüler sitenin bölgeleri (`logo`, `menu`, `arama`, `kampanya`, `tanitim`, `gorsel`, `baslik`, `aciklama`, `fiyat`, `ana-dugme`) her
+konuda aynı `data-bolge` adını taşır; hangi sitede hangisinin bulunduğunu `bolgeleri()` söyler, birim testi bütün birleşimlerde denetler.
+Modüllerden önce saklanan seçim (üç hazır yerleşim) ve göz kaydı silinmez, karşılığıyla açılır.
 Adresler: `#/` (giriş), `#/pusula`, `#/tasarimlar`, `#/kur`, `#/tasarim/selale`, `#/tasarim/spiral`, `#/tasarim/cevik`, `#/sonuclar`, `#/projeler`.

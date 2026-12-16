@@ -9,8 +9,11 @@ Kit: FAI ailesi `kit/tokens/fai.tokens.json`; kodda `src/index.css`.
 - İki katman: **kabuk** (üst bar, paneller, sonuçlar, projeler) TEMEL'e uyar; **üç site** ve Etkinlik 3'te kurulan site kendi görünümünü taşır, TEMEL dışıdır.
 - Şelale bilinçli kötüdür: beş yazı ailesi, dört düğme biçimi, gradyan. Tutarlı hale getirilmez (`src/siteler/selale/selale.css`).
 - Spiral ve Çevik kendi değişkenleriyle çalışır (`--sp-*`, `--cv-*`); kabuk tokenları sitelere, siteninkiler kabuğa taşınmaz.
-- Kurulan site (`src/kur/site.css`) yalnız `--ms-*` kullanır; renkler `secenekler.ts`'te, karşıtlık ≥ 4.5 birim testinde. Yerleşimler tek
-  işaretlemenin CSS biçimleridir: `data-bolge` adları değişmez.
+- Kurulan site (`src/kur/site.css`) yalnız `--ms-*` kullanır; renkler `secenekler.ts`'te, karşıtlık ≥ 4.5 birim testinde. Her modül kendi
+  `data-*` özniteliğiyle biçimlenir, ötekini bilmez; `data-bolge` adları değişmez, kapatılan modülün bölgesi işaretlemeden çıkar.
+- Öğe çizimleri (`src/kur/cizim/`): düz renk, çizgisiz, en az üç doygun renk, 120 birim kare; zemin rengi çizimin kendindedir, temadan renk
+  almaz. Yemeğin bir bölümü Etkinlik 2'nin `Tabak` çizimidir. Fotoğraf ve dış kaynak yok.
+- Kampanya bandı her temada aynı sarıdır (`BANT`): dikkati görevden bilerek çeker, hareket etmez. Simgeli menü ve düğmede erişilebilir ad hep var.
 - Tema koyu + açık, varsayılan koyu, sistem temasını izlemez (seçim `localStorage` `ibe-tema`). Kabuğun teması sitelerinkini değiştirmez;
   Çevik'in kendi tema ve palet ayarı vardır.
 - Vurgu (mavi): birincil düğme, süren panelin kenarı, seçili segment, odak.
@@ -40,6 +43,9 @@ Kit: FAI ailesi `kit/tokens/fai.tokens.json`; kodda `src/index.css`.
 - Silme geri alınmaz, önce onay penceresi sorar (Sıfırla, bakış kayıtları: `SilDugmesi`).
 - Göz takibi izinleri (Etkinlik 3): kutular işaretsiz gelir, reddetmek de düğmeye tek tıktır; ekran izni göz takibi seçilmeden açılmaz.
   Ayar tam ekran pencerededir (Esc = vazgeç), tek hareket öğretilir: bak ve tıkla.
+- Etkinlik 3 seçim paneli üç gruptur (Görünüm, Sayfa, Ürünler): solda ad, sağda seçenek; modüllerde küçük kroki (dolu = modülün kendisi).
+  1024 × 768 ve üstünde hepsi kaydırmadan sığar; ana düğme kaydırma alanının dışındadır, daha kısa ekranda da görünür.
+- Bölge tablosunda sitede olmayan bölge "Bu sitede yok", ortalamada kimsenin görmediği "Ölçülmedi" yazar; %0 yalnız vardı ama bakılmadı demektir.
 - Isı haritası tek renk (turuncudan koyu kırmızıya, seyrekte saydam), lekenin yarıçapı ölçülen sapma kadardır (50–250 piksel); sayılar yanındaki
   bölge tablosunda, sapma hep görünür. Turuncu yalnız haritada, yöntem rengi sayılmaz.
 

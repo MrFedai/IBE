@@ -299,7 +299,7 @@ function Karsilastir({ d }: { d: KurDurum }) {
         ))}
       </div>
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <div className="min-w-0 flex-1 space-y-2" data-test="kur-secimler">
+        <div className="min-w-full flex-1 space-y-2 min-[900px]:min-w-0" data-test="kur-secimler">
           {degisen.length > 0 && (
             <dl className="flex flex-wrap gap-2">
               {degisen.map((s) => (
