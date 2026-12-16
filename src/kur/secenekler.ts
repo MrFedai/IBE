@@ -1,16 +1,17 @@
 import {
   Apple, Armchair, Baby, BookOpen, BookPlus, BookmarkPlus, Bot, Building2, Bus, CakeSlice, Calculator, CalendarPlus, Camera, ChartPie,
-  Citrus, Clapperboard, CodeXml, Coffee, CupSoda, Database, Dessert, Dumbbell, Eye, Fish, FlaskConical, Footprints, Glasses, Globe,
-  GraduationCap, Headphones, HeartPulse, IceCreamCone, Keyboard, Lamp, Landmark, Languages, MessageCircle, Milk, Mountain, Music,
-  Newspaper, Palette, PenTool, Pizza, Ruler, Salad, Sandwich, ScanEye, Shirt, ShoppingBag, ShoppingBasket, ShoppingCart, Sigma, Smile,
-  Snowflake, Soup, Sparkles, Speaker, Sprout, Syringe, Telescope, Timer, Trophy, Umbrella, UtensilsCrossed, Volleyball, Wallet, Weight,
-  Wheat, type LucideIcon,
+  Citrus, Clapperboard, CodeXml, CupSoda, Database, Dessert, Dumbbell, Eye, Fish, FlaskConical, Footprints, Glasses, Globe,
+  GraduationCap, Headphones, HeartPulse, IceCreamCone, Landmark, Languages, MessageCircle, Milk, Music, Newspaper, Palette, PenTool,
+  Pizza, Ruler, Salad, Sandwich, ScanEye, Shirt, ShoppingBag, ShoppingBasket, ShoppingCart, Sigma, Smile, Soup, Sparkles, Sprout,
+  Syringe, Telescope, Trophy, UtensilsCrossed, Volleyball, Wallet, Weight, Wheat, type LucideIcon,
 } from "lucide-react";
+import { ETICARET } from "./cizim/eticaret";
+import type { Cizim } from "./cizim/Resim";
 
 /** Isı haritası bölgeye göre ortalanır. Hangi sitede hangisinin olduğunu `bolgeleri` söyler (kur.test.ts). */
 export const BOLGELER = ["logo", "menu", "arama", "kampanya", "tanitim", "gorsel", "baslik", "aciklama", "fiyat", "ana-dugme"] as const;
 
-export interface Oge { ad: string; aciklama: string; fiyat: string; Simge: LucideIcon }
+export interface Oge { ad: string; aciklama: string; fiyat: string; cizim: Cizim | LucideIcon }
 export interface Konu {
   ad: string;
   Simge: LucideIcon;
@@ -28,21 +29,24 @@ export interface Konu {
   hedef: string;
   /** Görevle ilgisiz bant; tıklanınca koşul yazar */
   kampanya: { ad: string; kosul: string };
+  /** Büyük tanıtım alanının çizimi */
+  resim?: Cizim;
   bolumler: { ad: string; Simge: LucideIcon; ogeler: Oge[] }[];
 }
 
-const o = (ad: string, aciklama: string, fiyat: string, Simge: LucideIcon): Oge => ({ ad, aciklama, fiyat, Simge });
+const o = (ad: string, aciklama: string, fiyat: string, cizim: Cizim | LucideIcon): Oge => ({ ad, aciklama, fiyat, cizim });
 
 export const KONULAR = {
   eticaret: {
     ad: "E-Ticaret", Simge: ShoppingBag, site: "Çarşı", slogan: "Kış indirimi başladı", tanitim: "Ayakkabıdan kulaklığa, kampüs için ne lazımsa.",
     dugme: "Sepete ekle", DugmeSimge: ShoppingCart, oldu: "sepete eklendi.", gorev: "Ayakkabılar arasından en ucuz olanı bul ve sepete ekle.", hedef: "Bez ayakkabı",
+    resim: ETICARET.tanitim,
     kampanya: { ad: "Ev ürünlerinde üç al, iki öde", kosul: "Koşul: yalnız hafta sonu geçerli." },
     bolumler: [
-      { ad: "Giyim", Simge: Shirt, ogeler: [o("Pamuklu tişört", "Düz renk, bol kesim", "349 ₺", Shirt), o("Yağmurluk", "Su geçirmez, kapüşonlu", "1.190 ₺", Umbrella), o("Kar beresi", "Yün karışımı", "229 ₺", Snowflake)] },
-      { ad: "Ayakkabı", Simge: Footprints, ogeler: [o("Koşu ayakkabısı", "Hafif taban, file yüzey", "1.890 ₺", Timer), o("Bez ayakkabı", "Günlük, yıkanabilir", "690 ₺", Footprints), o("Yürüyüş botu", "Kaymaz taban, bilek destekli", "2.450 ₺", Mountain)] },
-      { ad: "Elektronik", Simge: Headphones, ogeler: [o("Kulaklık", "Kablosuz, 30 saat pil", "1.290 ₺", Headphones), o("Klavye", "Türkçe Q, sessiz tuş", "840 ₺", Keyboard), o("Hoparlör", "Cep boyu, suya dayanıklı", "990 ₺", Speaker)] },
-      { ad: "Ev", Simge: Armchair, ogeler: [o("Masa lambası", "Üç parlaklık ayarı", "460 ₺", Lamp), o("Okuma koltuğu", "Keten kumaş", "5.200 ₺", Armchair), o("Termos bardak", "Altı saat sıcak tutar", "310 ₺", Coffee)] },
+      { ad: "Giyim", Simge: Shirt, ogeler: [o("Pamuklu tişört", "Düz renk, bol kesim", "349 ₺", ETICARET.tisort), o("Yağmurluk", "Su geçirmez, kapüşonlu", "1.190 ₺", ETICARET.yagmurluk), o("Kar beresi", "Yün karışımı", "229 ₺", ETICARET.bere)] },
+      { ad: "Ayakkabı", Simge: Footprints, ogeler: [o("Koşu ayakkabısı", "Hafif taban, file yüzey", "1.890 ₺", ETICARET.kosu), o("Bez ayakkabı", "Günlük, yıkanabilir", "690 ₺", ETICARET.bez), o("Yürüyüş botu", "Kaymaz taban, bilek destekli", "2.450 ₺", ETICARET.bot)] },
+      { ad: "Elektronik", Simge: Headphones, ogeler: [o("Kulaklık", "Kablosuz, 30 saat pil", "1.290 ₺", ETICARET.kulaklik), o("Klavye", "Türkçe Q, sessiz tuş", "840 ₺", ETICARET.klavye), o("Hoparlör", "Cep boyu, suya dayanıklı", "990 ₺", ETICARET.hoparlor)] },
+      { ad: "Ev", Simge: Armchair, ogeler: [o("Masa lambası", "Üç parlaklık ayarı", "460 ₺", ETICARET.lamba), o("Okuma koltuğu", "Keten kumaş", "5.200 ₺", ETICARET.koltuk), o("Termos bardak", "Altı saat sıcak tutar", "310 ₺", ETICARET.termos)] },
     ],
   },
   yemek: {

@@ -250,23 +250,32 @@
   text-wrap: balance;
 }
 .ms[data-tanitim="buyuk"] .ms-tanitim {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1.5em;
-  padding: clamp(1.25rem, 4cqi, 2.75rem) var(--kenar);
+  display: grid;
+  grid-template: auto 8rem / minmax(0, 1fr);
   background: var(--ms-ana);
   color: #fff;
+}
+.ms[data-tanitim="buyuk"] .ms-tanitim > div {
+  align-self: center;
+  padding: clamp(1.25rem, 4cqi, 2.75rem) var(--kenar);
+}
+.ms-resim {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  overflow: hidden;
+}
+.ms-resim svg {
+  width: 100%;
+  height: 100%;
+}
+@container (min-width: 36rem) {
+  .ms[data-tanitim="buyuk"] .ms-tanitim {
+    grid-template: minmax(clamp(9rem, 19cqi, 15rem), auto) / minmax(0, 1fr) 42%;
+  }
 }
 /* Dolu renkli yan menüyle tek parça görünmesin */
 .ms[data-tanitim="buyuk"][data-menu="yan"] .ms-tanitim {
   background: color-mix(in srgb, var(--ms-ana) 78%, #000);
-}
-.ms[data-tanitim="buyuk"] .ms-tanitim svg {
-  flex: none;
-  width: clamp(4rem, 14cqi, 8rem);
-  height: auto;
-  stroke-width: 1.2;
 }
 .ms[data-tanitim="buyuk"] .ms-slogan {
   margin-bottom: 0.3em;
@@ -296,6 +305,7 @@
 .ms-gorsel {
   grid-area: gorsel;
   display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   overflow: hidden;
   border-radius: var(--kose);
   background: var(--ms-acik);

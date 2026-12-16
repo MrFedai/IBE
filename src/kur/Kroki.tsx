@@ -20,7 +20,7 @@ const KROKI: { [M in ModulId]: Record<Moduller[M], ReactNode> } = {
     yok: <Uclu y={1} h={25} />,
   },
   arama: {
-    var: <><rect x={2} y={8.5} width={44} height={10} rx={5} fill="none" stroke="var(--primary-ink)" strokeWidth={2} /><circle cx={9} cy={13} r={2} fill="none" stroke="var(--primary-ink)" strokeWidth={1.5} /><path d="M10.500 14.500l2 2" stroke="var(--primary-ink)" strokeWidth={1.5} /></>,
+    var: <><rect x={2} y={8.5} width={44} height={10} rx={5} fill="none" stroke="var(--primary-ink)" strokeWidth={2} /><circle cx={9} cy={13} r={2} fill="none" stroke="var(--primary-ink)" strokeWidth={1.5} /><path d="M10.5 14.500l2 2" stroke="var(--primary-ink)" strokeWidth={1.5} /></>,
     yok: <A x={1} y={1} w={46} h={25} />,
   },
   kampanya: {
@@ -40,7 +40,7 @@ const KROKI: { [M in ModulId]: Record<Moduller[M], ReactNode> } = {
   dugme: {
     dolu: <><D x={7} y={7} w={34} h={13} r={3} /><rect x={14} y={12} width={20} height={3} rx={1} fill="var(--surface)" /></>,
     cerceve: <><rect x={8} y={8} width={32} height={11} rx={3} fill="none" stroke="var(--primary-ink)" strokeWidth={2} /><D x={14} y={12} w={20} h={3} /></>,
-    simge: <><D x={17.5} y={7} w={13} h={13} r={3} /><path d="M24 10v7M20.500 13.500h7" stroke="var(--surface)" strokeWidth={2} /></>,
+    simge: <><D x={17.5} y={7} w={13} h={13} r={3} /><path d="M24 10v7M20.5 13.500h7" stroke="var(--surface)" strokeWidth={2} /></>,
   },
 };
 
