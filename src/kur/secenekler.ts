@@ -1,12 +1,12 @@
 import {
-  Apple, Armchair, Baby, BookOpen, BookPlus, BookmarkPlus, Bot, Building2, Bus, CakeSlice, Calculator, CalendarPlus, Camera, ChartPie,
-  Clapperboard, CodeXml, CupSoda, Database, Dumbbell, Eye, FlaskConical, Footprints, Glasses, Globe, GraduationCap, Headphones,
-  HeartPulse, Landmark, Languages, MessageCircle, Music, Newspaper, Palette, PenTool, Pizza, Ruler, ScanEye, Shirt, ShoppingBag,
-  ShoppingBasket, ShoppingCart, Sigma, Smile, Soup, Sparkles, Sprout, Syringe, Telescope, Trophy, UtensilsCrossed, Volleyball, Wallet,
-  Weight, type LucideIcon,
+  Apple, Armchair, Baby, BookOpen, BookPlus, BookmarkPlus, CakeSlice, Calculator, CalendarPlus, Camera, ChartPie, CodeXml, CupSoda,
+  Database, Eye, FlaskConical, Footprints, Glasses, Globe, GraduationCap, Headphones, HeartPulse, Landmark, Languages, MessageCircle,
+  Music, Newspaper, Palette, PenTool, Pizza, Ruler, ScanEye, Shirt, ShoppingBag, ShoppingBasket, ShoppingCart, Sigma, Smile, Soup,
+  Sparkles, Sprout, Syringe, UtensilsCrossed, Volleyball, Wallet, Weight, type LucideIcon,
 } from "lucide-react";
 import { ETICARET } from "./cizim/eticaret";
 import { YEMEK } from "./cizim/yemek";
+import { HABER } from "./cizim/haber";
 import type { Cizim } from "./cizim/Resim";
 
 /** Isı haritası bölgeye göre ortalanır. Hangi sitede hangisinin olduğunu `bolgeleri` söyler (kur.test.ts). */
@@ -65,12 +65,13 @@ export const KONULAR = {
   haber: {
     ad: "Haber", Simge: Newspaper, site: "Günlük", slogan: "Kampüste bugün", tanitim: "Üniversiteden ve şehirden kısa haberler.",
     dugme: "Haberi kaydet", DugmeSimge: BookmarkPlus, oldu: "kaydedildi.", gorev: "Spor haberleri arasından ücretsiz okunabileni bul ve kaydet.", hedef: "Voleybolda final heyecanı",
+    resim: HABER.tanitim,
     kampanya: { ad: "İlk ay abonelik yarı fiyatına", kosul: "Koşul: yalnız yeni aboneler için." },
     bolumler: [
-      { ad: "Gündem", Simge: Landmark, ogeler: [o("Kütüphane gece de açık", "Sınav haftasında 24 saat", "Ücretsiz", Landmark), o("Kampüse yeni otobüs hattı", "İlk sefer sabah yedide", "Ücretsiz", Bus), o("Yurt binası yenilendi", "Üç katta yeni çalışma odası", "Abonelere özel", Building2)] },
-      { ad: "Spor", Simge: Volleyball, ogeler: [o("Basketbolda yeni sezon", "Takımın kadrosu belli oldu", "Abonelere özel", Trophy), o("Salon saatleri değişti", "Akşam seansı eklendi", "Abonelere özel", Dumbbell), o("Voleybolda final heyecanı", "Maç cuma akşamı oynanacak", "Ücretsiz", Volleyball)] },
-      { ad: "Kültür", Simge: Music, ogeler: [o("Bahar konseri programı", "Dört grup sahne alacak", "Ücretsiz", Music), o("Öğrenci sergisi açıldı", "Kırk resim, iki salon", "Abonelere özel", Palette), o("Kısa film gecesi", "Gösterim açık havada", "Ücretsiz", Clapperboard)] },
-      { ad: "Bilim", Simge: FlaskConical, ogeler: [o("Laboratuvarda açık gün", "Deneyler ziyaretçiye açık", "Ücretsiz", FlaskConical), o("Gökyüzü gözlem gecesi", "Teleskoplar çatıda", "Abonelere özel", Telescope), o("Robot takımı yarışıyor", "On iki üniversite katılıyor", "Ücretsiz", Bot)] },
+      { ad: "Gündem", Simge: Landmark, ogeler: [o("Kütüphane gece de açık", "Sınav haftasında 24 saat", "Ücretsiz", HABER.kutuphane), o("Kampüse yeni otobüs hattı", "İlk sefer sabah yedide", "Ücretsiz", HABER.otobus), o("Yurt binası yenilendi", "Üç katta yeni çalışma odası", "Abonelere özel", HABER.yurt)] },
+      { ad: "Spor", Simge: Volleyball, ogeler: [o("Basketbolda yeni sezon", "Takımın kadrosu belli oldu", "Abonelere özel", HABER.basketbol), o("Salon saatleri değişti", "Akşam seansı eklendi", "Abonelere özel", HABER.salon), o("Voleybolda final heyecanı", "Maç cuma akşamı oynanacak", "Ücretsiz", HABER.voleybol)] },
+      { ad: "Kültür", Simge: Music, ogeler: [o("Bahar konseri programı", "Dört grup sahne alacak", "Ücretsiz", HABER.konser), o("Öğrenci sergisi açıldı", "Kırk resim, iki salon", "Abonelere özel", HABER.sergi), o("Kısa film gecesi", "Gösterim açık havada", "Ücretsiz", HABER.film)] },
+      { ad: "Bilim", Simge: FlaskConical, ogeler: [o("Laboratuvarda açık gün", "Deneyler ziyaretçiye açık", "Ücretsiz", HABER.lab), o("Gökyüzü gözlem gecesi", "Teleskoplar çatıda", "Abonelere özel", HABER.gozlem), o("Robot takımı yarışıyor", "On iki üniversite katılıyor", "Ücretsiz", HABER.robot)] },
     ],
   },
   egitim: {
