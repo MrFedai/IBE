@@ -109,7 +109,7 @@ test("tarayıcı tam ekrana izin vermezse yazı yine büyür; telefonda saklı t
 });
 
 test("siteler bütün olarak büyür: her yazı aynı oranda", async ({ page }) => {
-  const boylar = (secici: string) => page.locator(secici).first().evaluate((k) => [k, ...k.querySelectorAll(":not(svg, svg *)")].map((e) => parseFloat(getComputedStyle(e).fontSize) * e.currentCSSZoom));
+  const boylar = (secici: string) => page.locator(secici).first().evaluate((k) => [k, ...k.querySelectorAll(":not(svg, svg *)")].map((e) => parseFloat(getComputedStyle(e).fontSize) * k.currentCSSZoom)); // gizli öğenin kendi zoom'u okunmaz
   for (const [adres, secici] of [["tasarim/selale", ".sl"], ["tasarim/spiral", ".sp"], ["tasarim/cevik", ".cv"]]) {
     await page.goto(`/#/${adres}`);
     const once = await boylar(secici!);

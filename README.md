@@ -38,7 +38,9 @@ Sunucu ve hesap gerekmez; internet yalnız paket kurulumunda ve Tasarım Pusulas
 
 ## Derste kullanım
 
-Projektörde aç; üst çubuktaki projektör simgesi tarayıcı çubuklarını gizler. Girişe **Etkinlikler** ile dönülür.
+Projektörde aç; üst çubuktaki projektör simgesi **sunum modunu** açar ve kapatır: yazılar arka sıradan okunacak kadar büyür, tarayıcı tam
+ekran olur (sayfa yenilenince yazı büyük kalır, tam ekran için F11). Sunum modunda ve normal modda yapılan ölçümler birbiriyle karşılaştırılmaz:
+ekranda daha az şey görünür, daha çok kaydırılır. Girişe **Etkinlikler** ile dönülür.
 
 ### Etkinlik 2: Şelale, Spiral, Çevik
 

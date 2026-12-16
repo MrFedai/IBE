@@ -72,7 +72,7 @@ export function AdimGrafigi({ olcumler }: { olcumler: Olcumler }) {
               </li>
             ))}
           </ul>
-          <svg viewBox={`0 0 ${G} ${Y}`} className="mt-1 min-h-0 w-full flex-1" role="img" aria-label="Adımlara varış süreleri; değerler tabloda da var">
+          <svg viewBox={`0 0 ${G} ${Y}`} className="mt-1 min-h-0 w-full flex-1 sunum:max-h-[60vh]" role="img" aria-label="Adımlara varış süreleri; değerler tabloda da var">
             {ADIMLAR.map((a, i) => (
               <g key={a}>
                 <line x1={SOL} x2={G - SAG} y1={y(i + 1)} y2={y(i + 1)} stroke="var(--line)" />

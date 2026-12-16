@@ -18,7 +18,7 @@ Kit: FAI ailesi `kit/tokens/fai.tokens.json`; kodda `src/index.css`.
   Çevik'in kendi tema ve palet ayarı vardır.
 - Vurgu (mavi): birincil düğme, süren panelin kenarı, seçili segment, odak.
 - Yöntem renkleri `--selale`, `--spiral`, `--cevik`: simge, adım çubuğu, grafik serisi. Anlam ya da etkileşim rengi olarak kullanılmaz.
-- Yazı boyu `rem`; kök `clamp(15px, 0.42vw + 10px, 21px)`: projektörde arka sıradan okunur.
+- Yazı boyu `rem`; kök `clamp(15px, 0.42vw + 10px, 21px)`: masaüstünde. Projektör için sunum modu (aşağıda).
 
 ## Yerleşim
 | Kırılım | Genişlik | Düzen | Kaydırma |
@@ -26,7 +26,19 @@ Kit: FAI ailesi `kit/tokens/fai.tokens.json`; kodda `src/index.css`.
 | Geniş | ≥ 900 | Üst bar + üç panel yan yana; görev metni ≥ 1200'de üst barla aynı satırda | Sayfa kaymaz |
 | Telefon | < 900 | Üst bar + üstte yapışkan Şelale / Spiral / Çevik segmenti + tek site | Sayfa kayar |
 
-- Siteler pencereye değil panele göre uyarlanır (`@container`). Tam ekranda ≥ 1500'de site 1.35 büyür.
+- Siteler pencereye değil panele göre uyarlanır (`@container`). Tam ekranda ≥ 1500'de site 1.35 büyür (normal mod).
+
+### Sunum modu
+Üst bardaki projektör simgesi (`aria-pressed`, `localStorage` `ibe-sunum`) `<html data-sunum>` yazar; yalnız ≥ 900'de etkilidir.
+- **Ölçü:** slayt puntosu = yazı boyu px × üst öğelerin `zoom`'u / pencere yüksekliği × 540. Ana yazı (başlık, görev metni, düğme, seçenek,
+  sonuç değeri) ≥ 18, öteki ≥ 12. `--punto` bir puntonun pikselidir; 4:3'ten dar pencerede genişliğe bağlanır.
+- **Kabuk** `rem` ile büyür (kök 14.2 punto). Yeni ana yazı 1.27rem'den küçükse `s18`, ikincil yazı 0.85rem'den küçükse `s12` sınıfını alır;
+  `.dgm` kendiliğinden 18'dir. Yalnız bu moda özgü düzen `sunum:` önekiyle yazılır, normal mod değişmez.
+- **Siteler** tek `zoom` ile, kendi oranları bozulmadan büyür: Şelale / Spiral / Çevik 1.64 (üçü aynı), kurulan site 1.27. Şelale'nin kötü yazıları
+  tabandan muaftır. Genel bakıştaki ve giriş kartındaki önizlemeler (`data-onizleme`) de muaf; yanlarındaki ad, durum ve düğmeler değil.
+- Pusula'nın içeriğine dokunulmaz, çerçevesi `zoom` ile büyür (1 piksel = 1 punto): en küçük yazısı 12, düğmeleri 14 punto.
+- Gizlenen ikincil bilgi: alt başlıklar, giriş kartındaki kategori listesi, Etkinlik 2 ekranlarında gezinme düğmelerinin adı (simge ve erişilebilir ad kalır).
+- Sığmayan dikey kayar. Kur'da "Solda" ve "Simgeli" menü önizlemede ≥ 24rem'de yanda durur; 4:3 ekranda önizleme bundan dardır, menü üstte görünür.
 
 ## Navigasyon
 - Ayrı sekme çubuğu yok: ana ekran üç etkinlik kartı; sıradakinin düğmesi dolu. **Etkinlikler**, **Sonuçlar**, **Projeler** üst bar düğmesi.
@@ -75,6 +87,8 @@ Kod 16.12.2026. Hedef = kit v1.2.0, yalnız farklıysa yazılı.
 
 ## Doğrulama
 - E2e'nin baktığı boyutlar: 1920×1080, 1366×768, 1280×720, 390×844 (yatay taşma + sipariş verilebilirliği).
+- Sunum modu (`e2e/sunum.spec.ts`): 1920×1080, 1366×768, 1280×800, 1024×768'de her ekranın puntosu, yatay taşması, ana düğmelerine ulaşılması.
+  Ekran başına en küçük punto: `PUNTO=1 npm run e2e -- sunum`.
 - Çekim: `EKRAN=<klasör> npm run e2e`.
 
 ## TEMEL'den fark ve geçmiş kararlar
