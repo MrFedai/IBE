@@ -79,6 +79,18 @@ describe("katılımcılar", () => {
     expect(d.kurulum.cevik).toBe(1);
   });
 
+  it("proje boyutu yanıtı katılımcıyla geçmişe geçer, yenisine kalmaz", () => {
+    const yanit = { kucuk: { yontem: "selale", gerekce: "" }, orta: { yontem: "spiral", gerekce: "" }, buyuk: { yontem: "cevik", gerekce: "değişir" } } as const;
+    const d = oynat([
+      { tip: "gorevBaslat", id: "cevik", simdi: 0 },
+      { tip: "adim", id: "cevik", no: 6, simdi: 1000 },
+      { tip: "boyut", yanit },
+      { tip: "yeniKatilimci" },
+    ]);
+    expect(d.gecmis[0]!.boyut).toEqual(yanit);
+    expect(d.boyut).toBeNull();
+  });
+
   it("sıra üç katılımcıda her tasarımı her konuma bir kez getirir", () => {
     const ilkler = [1, 2, 3].map((n) => onerilenSira(n)[0]);
     expect(new Set(ilkler).size).toBe(3);

@@ -1,30 +1,47 @@
-import { useEffect } from "react";
+import { useEffect, useReducer, useState } from "react";
 import { Navigate, Route, Routes, useLocation, useMatch } from "react-router";
+import { Giris } from "./giris/Giris";
+import { Pusula } from "./giris/Pusula";
+import { Kur } from "./kur/Kur";
+import { indirgeKur, kaydetKur, yukleKur } from "./kur/durum";
 import { Lab } from "./lab/Lab";
-import { UstBar } from "./lab/UstBar";
+import { UstBar, type Sayfa } from "./lab/UstBar";
 import { useLab } from "./olcum/baglam";
 import { TASARIMLAR, type TasarimId } from "./olcum/durum";
 import { Projeler } from "./projeler/Projeler";
 import { Sonuclar } from "./sonuc/Sonuclar";
 
+const SAYFALAR: Record<string, Sayfa> = { "/": "giris", "/pusula": "pusula", "/kur": "kur", "/sonuclar": "sonuclar", "/projeler": "projeler" };
+
 export function App() {
   const { gonder } = useLab();
+  const [kur, kurGonder] = useReducer(indirgeKur, undefined, yukleKur);
   const { pathname } = useLocation();
   const tekli = useMatch("/tasarim/:id")?.params.id;
-  const sayfa = pathname === "/sonuclar" ? "sonuclar" : pathname === "/projeler" ? "projeler" : "lab";
+  const sayfa = SAYFALAR[pathname] ?? "lab";
   const tamEkran = TASARIMLAR.find((t) => t === tekli) as TasarimId | undefined;
+  const [pusulaAcildi, setPusulaAcildi] = useState(false);
 
-  // Sonuçlara ya da projelere bakarken görev saati işlemesin.
-  useEffect(() => { if (sayfa !== "lab") gonder({ tip: "duraklat", simdi: Date.now() }); }, [sayfa, gonder]);
+  useEffect(() => kaydetKur(kur), [kur]);
+  useEffect(() => {
+    // Başka sayfadayken görev saati işlemesin; Etkinlik 3'te yarıda bırakılan test sayılmaz.
+    if (sayfa !== "lab") gonder({ tip: "duraklat", simdi: Date.now() });
+    if (sayfa !== "kur") kurGonder({ tip: "testIptal" });
+    if (sayfa === "pusula") setPusulaAcildi(true);
+  }, [sayfa, gonder]);
 
   return (
     <div className="flex min-h-dvh flex-col min-[900px]:h-dvh">
       <UstBar sayfa={sayfa} />
-      {/* Siteler hep bağlı kalır: tam ekrana ya da sonuçlara geçince yarım sipariş kaybolmaz. */}
+      {/* Siteler hep bağlı kalır: tam ekrana ya da sonuçlara geçince yarım sipariş kaybolmaz. Pusula da ilk açılıştan sonra öyle. */}
       <Lab gizli={sayfa !== "lab"} tamEkran={tamEkran ?? null} />
+      {pusulaAcildi && <Pusula gizli={sayfa !== "pusula"} />}
       <Routes>
-        <Route path="/" element={null} />
+        <Route path="/" element={<Giris kur={kur} />} />
+        <Route path="/pusula" element={null} />
+        <Route path="/tasarimlar" element={null} />
         {TASARIMLAR.map((t) => <Route key={t} path={`/tasarim/${t}`} element={null} />)}
+        <Route path="/kur" element={<Kur d={kur} gonder={kurGonder} />} />
         <Route path="/sonuclar" element={<Sonuclar />} />
         <Route path="/projeler" element={<Projeler />} />
         <Route path="*" element={<Navigate to="/" replace />} />

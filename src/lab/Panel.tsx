@@ -61,7 +61,7 @@ export function Panel({ id, gizli, tamEkran, telefon, gecis }: { id: TasarimId; 
           </h2>
           <div className="flex shrink-0 gap-1.5">
             <button type="button" className="dgm !px-2.5 text-[0.8rem]" onClick={kavram ? kavramKapat : kavramAc} aria-pressed={!!kavram}><Lightbulb aria-hidden />Kavramlar</button>
-            <button type="button" className="dgm !px-2.5 text-[0.8rem]" onClick={() => git(tamEkran ? "/" : `/tasarim/${id}`)}>
+            <button type="button" className="dgm !px-2.5 text-[0.8rem]" onClick={() => git(tamEkran ? "/tasarimlar" : `/tasarim/${id}`)}>
               {tamEkran ? <Minimize2 aria-hidden /> : <Maximize2 aria-hidden />}{tamEkran ? "Yan yana" : "Tam ekran"}
             </button>
           </div>

@@ -5,7 +5,7 @@ import projeler from "virtual:projeler";
 const YUKLE = "https://github.com/MrFedai/IBE/upload/dev/public/projeler";
 const REHBER = "https://github.com/MrFedai/IBE/blob/dev/public/projeler/OKU.md";
 
-const adres = (klasor: string, dosya: string) => `./projeler/${[klasor, ...dosya.split("/")].map(encodeURIComponent).join("/")}`;
+export const adres = (klasor: string, dosya: string) => `./projeler/${[klasor, ...dosya.split("/")].map(encodeURIComponent).join("/")}`;
 const baslik = (klasor: string) => klasor.replace(/[-_]+/g, " ").replace(/(^|\s)\p{L}/gu, (h) => h.toLocaleUpperCase("tr"));
 
 /** Davetlilerin depoya eklediği sunum ve projeler */
@@ -61,7 +61,7 @@ export function Projeler() {
   );
 }
 
-function Gosterim({ yol, dosya }: { yol: string; dosya: string }) {
+export function Gosterim({ yol, dosya }: { yol: string; dosya: string }) {
   const sinif = "h-full min-h-[60dvh] w-full min-[900px]:min-h-0";
   if (/\.(png|jpe?g|webp|gif|svg)$/i.test(dosya)) return <img src={yol} alt={dosya} className={`${sinif} object-contain`} />;
   if (/\.(mp4|webm)$/i.test(dosya)) return <video src={yol} controls className={sinif} />;

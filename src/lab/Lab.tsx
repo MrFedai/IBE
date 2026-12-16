@@ -1,15 +1,9 @@
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useState } from "react";
 import { useLab } from "../olcum/baglam";
 import { TASARIMLAR, TASARIM_ADI, type TasarimId } from "../olcum/durum";
 import { Sembol } from "../ortak/Sembol";
+import { useTelefon } from "../ortak/telefon";
 import { Panel } from "./Panel";
-
-const telefonSorgu = matchMedia("(max-width: 899px)");
-const useTelefon = () =>
-  useSyncExternalStore(
-    (f) => { telefonSorgu.addEventListener("change", f); return () => telefonSorgu.removeEventListener("change", f); },
-    () => telefonSorgu.matches,
-  );
 
 export function Lab({ gizli, tamEkran }: { gizli: boolean; tamEkran: TasarimId | null }) {
   const { d, gonder } = useLab();

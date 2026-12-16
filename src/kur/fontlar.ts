@@ -1,0 +1,10 @@
+import "@fontsource/lora/latin-400.css";
+import "@fontsource/lora/latin-ext-400.css";
+import "@fontsource/lora/latin-700.css";
+import "@fontsource/lora/latin-ext-700.css";
+import "@fontsource/nunito/latin-400.css";
+import "@fontsource/nunito/latin-ext-400.css";
+import "@fontsource/nunito/latin-700.css";
+import "@fontsource/nunito/latin-ext-700.css";
+import "@fontsource/ibm-plex-mono/latin-700.css";
+import "@fontsource/ibm-plex-mono/latin-ext-700.css";

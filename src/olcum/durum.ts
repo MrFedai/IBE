@@ -34,9 +34,16 @@ export interface Olcum {
 
 export type Olcumler = Record<TasarimId, Olcum>;
 
+export const BOYUTLAR = ["kucuk", "orta", "buyuk"] as const;
+export type Boyut = (typeof BOYUTLAR)[number];
+export const BOYUT_ADI: Record<Boyut, string> = { kucuk: "Küçük proje", orta: "Orta proje", buyuk: "Büyük proje" };
+/** "Hangi projeye hangi yöntem?" sorusunun yanıtı. Görüştür: doğrusu yok, puanlanmaz. */
+export type BoyutYaniti = Record<Boyut, { yontem: TasarimId; gerekce: string }>;
+
 export interface Kayit {
   no: number;
   olcumler: Olcumler;
+  boyut: BoyutYaniti | null;
 }
 
 export interface Durum {
@@ -44,6 +51,7 @@ export interface Durum {
   aktif: TasarimId | null;
   katilimciNo: number;
   olcumler: Olcumler;
+  boyut: BoyutYaniti | null;
   /** Artınca ilgili site baştan kurulur. */
   kurulum: Record<TasarimId, number>;
   gecmis: Kayit[];
@@ -68,6 +76,7 @@ export const ilkDurum = (): Durum => ({
   aktif: null,
   katilimciNo: 1,
   olcumler: bosOlcumler(),
+  boyut: null,
   kurulum: { selale: 0, spiral: 0, cevik: 0 },
   gecmis: [],
 });
@@ -92,6 +101,7 @@ export type Eylem =
   | { tip: "geriBildirim"; id: TasarimId; metin: string }
   | { tip: "puan"; id: TasarimId; puan: number }
   | { tip: "yenidenDene"; id: TasarimId }
+  | { tip: "boyut"; yanit: BoyutYaniti }
   | { tip: "sifirla" }
   | { tip: "hepsiniSil" }
   | { tip: "yeniKatilimci" };
@@ -108,6 +118,7 @@ const temizTur = (d: Durum): Durum => ({
   etkinlik: "hazir",
   aktif: null,
   olcumler: bosOlcumler(),
+  boyut: null,
   kurulum: { selale: d.kurulum.selale + 1, spiral: d.kurulum.spiral + 1, cevik: d.kurulum.cevik + 1 },
 });
 
@@ -165,6 +176,8 @@ export function indirge(d: Durum, e: Eylem): Durum {
         olcumler: { ...d.olcumler, [e.id]: bosOlcum() },
         kurulum: { ...d.kurulum, [e.id]: d.kurulum[e.id] + 1 },
       };
+    case "boyut":
+      return { ...d, boyut: e.yanit };
     case "sifirla":
       return temizTur(d);
     case "hepsiniSil":
@@ -174,7 +187,7 @@ export function indirge(d: Durum, e: Eylem): Durum {
       if (!olculdu) return temizTur(d);
       return {
         ...temizTur(d),
-        gecmis: [...d.gecmis, { no: d.katilimciNo, olcumler: yalnizSonlanan(d.olcumler) }],
+        gecmis: [...d.gecmis, { no: d.katilimciNo, olcumler: yalnizSonlanan(d.olcumler), boyut: d.boyut }],
         katilimciNo: d.katilimciNo + 1,
       };
     }
@@ -236,7 +249,7 @@ export function kaydet(d: Durum) {
   try {
     localStorage.setItem(
       ANAHTAR,
-      JSON.stringify({ katilimciNo: d.katilimciNo, olcumler: yalnizSonlanan(d.olcumler), gecmis: d.gecmis }),
+      JSON.stringify({ katilimciNo: d.katilimciNo, olcumler: yalnizSonlanan(d.olcumler), boyut: d.boyut, gecmis: d.gecmis }),
     );
   } catch {
     /* depolama kapalıysa ölçümler yalnız bu oturumda kalır */
@@ -248,10 +261,10 @@ export function yukle(): Durum {
   try {
     const ham = localStorage.getItem(ANAHTAR);
     if (!ham) return bos;
-    const k = JSON.parse(ham) as Pick<Durum, "katilimciNo" | "olcumler" | "gecmis">;
+    const k = JSON.parse(ham) as Pick<Durum, "katilimciNo" | "olcumler" | "boyut" | "gecmis">;
     const olcumler = yalnizSonlanan(k.olcumler);
     const suren = TASARIMLAR.some((t) => sonlandi(olcumler[t]));
-    return { ...bos, katilimciNo: k.katilimciNo, gecmis: k.gecmis, olcumler, etkinlik: suren ? "duraklatildi" : "hazir" };
+    return { ...bos, katilimciNo: k.katilimciNo, gecmis: k.gecmis.map((g) => ({ ...g, boyut: g.boyut ?? null })), boyut: k.boyut ?? null, olcumler, etkinlik: suren ? "duraklatildi" : "hazir" };
   } catch {
     return bos;
   }

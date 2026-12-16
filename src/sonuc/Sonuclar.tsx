@@ -4,6 +4,7 @@ import { UserPlus } from "lucide-react";
 import { useLab } from "../olcum/baglam";
 import { TASARIMLAR, TASARIM_ADI, ozetle, sonlandi, sureYaz, type Olcum, type Ozet, type TasarimId } from "../olcum/durum";
 import { Sembol } from "../ortak/Sembol";
+import { BoyutSorusu } from "./BoyutSorusu";
 import { AdimGrafigi, CubukGrafik } from "./Grafikler";
 
 const sayi = (n: number) => n.toLocaleString("tr-TR", { maximumFractionDigits: 1 });
@@ -22,7 +23,7 @@ const OLCUTLER: { alan: SayiAlani; ad: string; yon: string; yaz: (n: number) => 
 export function Sonuclar() {
   const { d, gonder } = useLab();
   const git = useNavigate();
-  const kayitlar = [...d.gecmis, { no: d.katilimciNo, olcumler: d.olcumler }];
+  const kayitlar = [...d.gecmis, { no: d.katilimciNo, olcumler: d.olcumler, boyut: d.boyut }];
   const [secim, setSecim] = useState<number | "hepsi">(d.katilimciNo);
   const secili = kayitlar.find((k) => k.no === secim);
   const kapsam = secili ? [secili] : kayitlar;
@@ -50,10 +51,12 @@ export function Sonuclar() {
             </select>
           </label>
           {simdikiOlculdu && (
-            <button type="button" className="dgm" onClick={() => { gonder({ tip: "yeniKatilimci" }); git("/"); }}><UserPlus aria-hidden />Yeni katılımcı</button>
+            <button type="button" className="dgm" onClick={() => { gonder({ tip: "yeniKatilimci" }); git("/tasarimlar"); }}><UserPlus aria-hidden />Yeni katılımcı</button>
           )}
         </div>
       </div>
+
+      <BoyutSorusu secili={secili ?? null} kayitlar={kayitlar} />
 
       <div className="grid flex-1 gap-3 min-[1200px]:grid-cols-[1.5fr_1fr]">
         <div className="flex min-w-0 flex-col gap-3">

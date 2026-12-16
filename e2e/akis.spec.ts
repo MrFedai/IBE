@@ -4,7 +4,7 @@ import { cek, cevikSiparis, dugme, panel, sayac, selaleSiparis, spiralKapi, spir
 test.beforeEach(async ({ page }) => {
   page.on("pageerror", (e) => { throw e; });
   page.on("console", (m) => { if (m.type() === "error") throw new Error(m.text()); });
-  await page.goto("/");
+  await page.goto("/#/tasarimlar");
 });
 
 test("üç site eşit genişlikte yan yana açılır, sayfa kaymaz", async ({ page }) => {
@@ -46,6 +46,21 @@ test("uçtan uca: üç sipariş, puanlar, sonuç tablosu, yeni katılımcı, sı
   const depo = await page.evaluate(() => JSON.stringify({ ...localStorage, ...sessionStorage }));
   for (const gizli of ["Pilav25!", "deneme123", "Deniz", "202612345"]) expect(depo).not.toContain(gizli);
 
+  // Kapanış sorusu: eksik yanıt kaydedilmez, kaydedilen sonuç ekranında görünür ve kalıcıdır
+  const soru = page.locator('[data-test="boyut-sorusu"]');
+  await soru.getByRole("group", { name: "Küçük proje" }).getByRole("radio", { name: "Şelale" }).check();
+  await dugme(soru, "Yanıtı kaydet").click();
+  await expect(soru.getByRole("alert")).toHaveText("Her proje boyutu için bir yöntem seç.");
+  await soru.getByRole("group", { name: "Orta proje" }).getByRole("radio", { name: "Spiral" }).check();
+  await soru.getByRole("group", { name: "Büyük proje" }).getByRole("radio", { name: "Çevik" }).check();
+  await soru.getByRole("group", { name: "Büyük proje" }).getByRole("textbox").fill("İhtiyaçlar yolda değişir");
+  await cek(page, "06-boyut-form");
+  await dugme(soru, "Yanıtı kaydet").click();
+  await expect(soru.getByText("İhtiyaçlar yolda değişir")).toBeVisible();
+  await page.reload();
+  await expect(soru.getByRole("definition").filter({ hasText: "Spiral" })).toBeVisible();
+  await cek(page, "07-boyut-yanit");
+
   await dugme(page, "Yeni katılımcı").click();
   await expect(page.getByText("Katılımcı 2", { exact: true })).toBeVisible();
   await expect(page.getByText("Sırada Spiral")).toBeVisible();
@@ -53,6 +68,7 @@ test("uçtan uca: üç sipariş, puanlar, sonuç tablosu, yeni katılımcı, sı
   await expect(tablo.getByText("Ölçülmedi").first()).toBeVisible();
   await page.getByRole("combobox", { name: "Göster" }).selectOption("hepsi");
   await expect(tablo.getByRole("row", { name: /Memnuniyet/ })).toContainText("5 / 5");
+  await expect(soru.getByText("1 katılımcı yanıtladı.", { exact: false })).toBeVisible();
 
   await dugme(page, "Sıfırla").click();
   await dugme(page, /Bütün katılımcıları sil/, false).click();

@@ -89,7 +89,6 @@
 .ms-fiyat {
   font-size: 1.15em;
   font-weight: 700;
-  font-variant-numeric: tabular-nums;
 }
 .ms-ana {
   background: var(--ms-ana);
