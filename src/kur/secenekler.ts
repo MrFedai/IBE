@@ -1,0 +1,114 @@
+import {
+  Apple, Armchair, Baby, BookOpen, Bot, Building2, Bus, CakeSlice, Calculator, Camera, ChartPie, Citrus, Clapperboard, CodeXml, Coffee,
+  Cookie, CupSoda, Database, Dumbbell, Eye, Fish, FlaskConical, Footprints, Glasses, Globe, GraduationCap, Headphones, HeartPulse,
+  IceCreamCone, Keyboard, Lamp, Landmark, Languages, MessageCircle, Milk, Mountain, Music, Newspaper, Palette, PenTool, Pizza, Ruler,
+  Salad, Sandwich, Scale, ScanEye, Shirt, ShoppingBag, Sigma, Smile, Snowflake, Soup, Sparkles, Speaker, Syringe, Telescope, TreePine,
+  Trophy, Umbrella, UtensilsCrossed, Volleyball, Wallet, Wheat, type LucideIcon,
+} from "lucide-react";
+
+/** Isı haritası bölgeye göre ortalanacak: her konu ve yerleşim bu adların hepsini taşır (kur.test.ts). */
+export const BOLGELER = ["logo", "menu", "tanitim", "gorsel", "baslik", "aciklama", "fiyat", "ana-dugme"] as const;
+
+export interface Oge { ad: string; aciklama: string; fiyat: string; Simge: LucideIcon }
+export interface Konu {
+  ad: string;
+  Simge: LucideIcon;
+  /** Kurgusal site adı */
+  site: string;
+  slogan: string;
+  tanitim: string;
+  dugme: string;
+  /** "<öğe> …" biçiminde geri bildirim */
+  oldu: string;
+  gorev: string;
+  /** Görevi bitiren öğenin adı */
+  hedef: string;
+  bolumler: { ad: string; ogeler: Oge[] }[];
+}
+
+const o = (ad: string, aciklama: string, fiyat: string, Simge: LucideIcon): Oge => ({ ad, aciklama, fiyat, Simge });
+
+export const KONULAR = {
+  eticaret: {
+    ad: "E-Ticaret", Simge: ShoppingBag, site: "Çarşı", slogan: "Kış indirimi başladı", tanitim: "Ayakkabıdan kulaklığa, kampüs için ne lazımsa.",
+    dugme: "Sepete ekle", oldu: "sepete eklendi.", gorev: "Ayakkabılar arasından en ucuz olanı bul ve sepete ekle.", hedef: "Bez ayakkabı",
+    bolumler: [
+      { ad: "Giyim", ogeler: [o("Pamuklu tişört", "Düz renk, bol kesim", "349 ₺", Shirt), o("Yağmurluk", "Su geçirmez, kapüşonlu", "1.190 ₺", Umbrella), o("Kar beresi", "Yün karışımı", "229 ₺", Snowflake)] },
+      { ad: "Ayakkabı", ogeler: [o("Koşu ayakkabısı", "Hafif taban, file yüzey", "1.890 ₺", Dumbbell), o("Bez ayakkabı", "Günlük, yıkanabilir", "690 ₺", Footprints), o("Yürüyüş botu", "Kaymaz taban, bilek destekli", "2.450 ₺", Mountain)] },
+      { ad: "Elektronik", ogeler: [o("Kulaklık", "Kablosuz, 30 saat pil", "1.290 ₺", Headphones), o("Klavye", "Türkçe Q, sessiz tuş", "840 ₺", Keyboard), o("Hoparlör", "Cep boyu, suya dayanıklı", "990 ₺", Speaker)] },
+      { ad: "Ev", ogeler: [o("Masa lambası", "Üç parlaklık ayarı", "460 ₺", Lamp), o("Okuma koltuğu", "Keten kumaş", "5.200 ₺", Armchair), o("Termos bardak", "Altı saat sıcak tutar", "310 ₺", Coffee)] },
+    ],
+  },
+  yemek: {
+    ad: "Yemek", Simge: UtensilsCrossed, site: "Sofra", slogan: "Yarım saatte kapında", tanitim: "Mahallenin mutfakları tek listede.",
+    dugme: "Sipariş ver", oldu: "siparişi alındı.", gorev: "Tatlılar arasından en ucuz olanı bul ve sipariş ver.", hedef: "Fırın sütlaç",
+    bolumler: [
+      { ad: "Çorbalar", ogeler: [o("Mercimek çorbası", "Limon ve pul biberle", "70 ₺", Soup), o("Yayla çorbası", "Yoğurtlu, naneli", "75 ₺", Wheat), o("Balık çorbası", "Levrekli, sebzeli", "130 ₺", Fish)] },
+      { ad: "Ana yemek", ogeler: [o("Karışık pizza", "Orta boy, ince hamur", "260 ₺", Pizza), o("Tavuklu sandviç", "Ekşi maya ekmekte", "170 ₺", Sandwich), o("Mevsim salata", "Nar ekşili", "140 ₺", Salad)] },
+      { ad: "Tatlılar", ogeler: [o("Çikolatalı pasta", "Bir dilim", "145 ₺", CakeSlice), o("Maraş dondurması", "İki top", "110 ₺", IceCreamCone), o("Fırın sütlaç", "Üstü kızarmış", "85 ₺", Cookie)] },
+      { ad: "İçecekler", ogeler: [o("Ayran", "300 ml", "30 ₺", Milk), o("Limonata", "Taze sıkılmış", "60 ₺", Citrus), o("Şalgam", "Acılı ya da acısız", "40 ₺", CupSoda)] },
+    ],
+  },
+  haber: {
+    ad: "Haber", Simge: Newspaper, site: "Günlük", slogan: "Kampüste bugün", tanitim: "Üniversiteden ve şehirden kısa haberler.",
+    dugme: "Haberi kaydet", oldu: "kaydedildi.", gorev: "Spor haberleri arasından ücretsiz okunabileni bul ve kaydet.", hedef: "Voleybolda final heyecanı",
+    bolumler: [
+      { ad: "Gündem", ogeler: [o("Kütüphane gece de açık", "Sınav haftasında 24 saat", "Ücretsiz", Landmark), o("Kampüse yeni otobüs hattı", "İlk sefer sabah yedide", "Ücretsiz", Bus), o("Yurt binası yenilendi", "Üç katta yeni çalışma odası", "Abonelere özel", Building2)] },
+      { ad: "Spor", ogeler: [o("Basketbolda yeni sezon", "Takımın kadrosu belli oldu", "Abonelere özel", Trophy), o("Salon saatleri değişti", "Akşam seansı eklendi", "Abonelere özel", Dumbbell), o("Voleybolda final heyecanı", "Maç cuma akşamı oynanacak", "Ücretsiz", Volleyball)] },
+      { ad: "Kültür", ogeler: [o("Bahar konseri programı", "Dört grup sahne alacak", "Ücretsiz", Music), o("Öğrenci sergisi açıldı", "Kırk resim, iki salon", "Abonelere özel", Palette), o("Kısa film gecesi", "Gösterim açık havada", "Ücretsiz", Clapperboard)] },
+      { ad: "Bilim", ogeler: [o("Laboratuvarda açık gün", "Deneyler ziyaretçiye açık", "Ücretsiz", FlaskConical), o("Gökyüzü gözlem gecesi", "Teleskoplar çatıda", "Abonelere özel", Telescope), o("Robot takımı yarışıyor", "On iki üniversite katılıyor", "Ücretsiz", Bot)] },
+    ],
+  },
+  egitim: {
+    ad: "Eğitim", Simge: GraduationCap, site: "Derslik", slogan: "Bu dönem yeni bir şey öğren", tanitim: "Kısa dersler, kendi hızında.",
+    dugme: "Derse kaydol", oldu: "dersine kaydoldun.", gorev: "Yazılım dersleri arasından ücretsiz olanı bul ve derse kaydol.", hedef: "Web'e giriş",
+    bolumler: [
+      { ad: "Tasarım", ogeler: [o("Çizim temelleri", "8 ders, başlangıç", "420 ₺", PenTool), o("Fotoğrafçılık", "6 ders, uygulamalı", "380 ₺", Camera), o("Renk bilgisi", "4 ders, başlangıç", "Ücretsiz", Palette)] },
+      { ad: "Yazılım", ogeler: [o("Python ile başla", "12 ders, başlangıç", "540 ₺", CodeXml), o("Web'e giriş", "10 ders, başlangıç", "Ücretsiz", Globe), o("Veri tabanı", "9 ders, orta düzey", "610 ₺", Database)] },
+      { ad: "Dil", ogeler: [o("İngilizce konuşma", "Haftada iki oturum", "750 ₺", MessageCircle), o("İspanyolca A1", "16 ders, başlangıç", "690 ₺", Languages), o("Akademik yazma", "5 ders, orta düzey", "Ücretsiz", BookOpen)] },
+      { ad: "Matematik", ogeler: [o("Olasılık", "7 ders, orta düzey", "390 ₺", Calculator), o("İstatistik", "11 ders, orta düzey", "480 ₺", ChartPie), o("Analiz tekrarı", "6 ders, sınava hazırlık", "Ücretsiz", Sigma)] },
+    ],
+  },
+  saglik: {
+    ad: "Sağlık", Simge: HeartPulse, site: "Şifa", slogan: "Randevun iki dakikada hazır", tanitim: "Bölümünü seç, sana uyan hizmeti bul.",
+    dugme: "Randevu al", oldu: "için randevu alındı.", gorev: "Göz bölümünden ücretsiz olan hizmeti bul ve randevu al.", hedef: "Göz tansiyonu ölçümü",
+    bolumler: [
+      { ad: "Diş", ogeler: [o("Diş kontrolü", "En erken yarın 09.30", "Ücretsiz", Smile), o("Diş taşı temizliği", "En erken salı 11.00", "900 ₺", Sparkles), o("Diş teli görüşmesi", "En erken cuma 15.30", "650 ₺", Ruler)] },
+      { ad: "Göz", ogeler: [o("Göz muayenesi", "En erken yarın 14.00", "800 ₺", Eye), o("Gözlük reçetesi", "En erken çarşamba 10.00", "450 ₺", Glasses), o("Göz tansiyonu ölçümü", "En erken perşembe 09.00", "Ücretsiz", ScanEye)] },
+      { ad: "Çocuk", ogeler: [o("Bebek izlemi", "En erken yarın 10.30", "Ücretsiz", Baby), o("Aşı", "En erken pazartesi 13.00", "Ücretsiz", Syringe), o("Gelişim görüşmesi", "En erken perşembe 16.00", "850 ₺", TreePine)] },
+      { ad: "Beslenme", ogeler: [o("Diyetisyen görüşmesi", "En erken salı 14.30", "700 ₺", Apple), o("Kilo takibi", "En erken yarın 12.00", "300 ₺", Scale), o("Bütçe dostu beslenme", "En erken cuma 10.00", "Ücretsiz", Wallet)] },
+    ],
+  },
+} satisfies Record<string, Konu>;
+
+export const YAZILAR = {
+  duz: { ad: "Düz", aile: '"IBM Plex Sans"' },
+  tirnakli: { ad: "Tırnaklı", aile: '"Lora"' },
+  yuvarlak: { ad: "Yuvarlak", aile: '"Nunito"' },
+  daktilo: { ad: "Daktilo", aile: '"IBM Plex Mono"' },
+};
+
+/** `ana` beyazla ve `acik` ile en az 4,5:1 (kur.test.ts). */
+export const RENKLER = {
+  mavi: { ad: "Mavi", ana: "#1b5fd0", acik: "#e4edfc" },
+  yesil: { ad: "Yeşil", ana: "#0a7546", acik: "#dff3e8" },
+  kirmizi: { ad: "Kırmızı", ana: "#c4202f", acik: "#fde7e8" },
+  mor: { ad: "Mor", ana: "#7438c8", acik: "#efe7fc" },
+  turuncu: { ad: "Turuncu", ana: "#b04300", acik: "#fdeadd" },
+};
+export const METIN = { ana: "#15171c", soluk: "#525a66" };
+
+export const YERLESIMLER = {
+  vitrin: { ad: "Vitrin", aciklama: "Menü üstte, büyük tanıtım" },
+  yan: { ad: "Yan menü", aciklama: "Menü solda, satır satır liste" },
+  akis: { ad: "Akış", aciklama: "Tek sütun, büyük görseller" },
+};
+
+export type KonuId = keyof typeof KONULAR;
+export type YaziId = keyof typeof YAZILAR;
+export type RenkId = keyof typeof RENKLER;
+export type YerlesimId = keyof typeof YERLESIMLER;
+
+export interface Secim { konu: KonuId; yazi: YaziId; renk: RenkId; yerlesim: YerlesimId }
+
+export const kimlikler = <T extends object>(t: T) => Object.keys(t) as (keyof T & string)[];

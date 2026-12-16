@@ -3,6 +3,7 @@ import { useNavigate } from "react-router";
 import { Lightbulb, Maximize2, Minimize2 } from "lucide-react";
 import { SiteSaglayici, siteEtkin, useLab, useSure } from "../olcum/baglam";
 import { ADIMLAR, TASARIM_ADI, TASARIM_ALT, onerilenSira, sonlandi, sureYaz, type TasarimId } from "../olcum/durum";
+import { yanlisTik } from "../olcum/tik";
 import { Sembol } from "../ortak/Sembol";
 import { CevikSite } from "../siteler/cevik/CevikSite";
 import { SelaleSite } from "../siteler/selale/SelaleSite";
@@ -11,7 +12,6 @@ import { GorevKarti } from "./GorevKarti";
 import { KavramPaneli } from "./KavramPaneli";
 
 const SITE = { selale: SelaleSite, spiral: SpiralSite, cevik: CevikSite };
-const ETKILESIMLI = "button, a, input, select, textarea, label, option, summary";
 
 export function Panel({ id, gizli, tamEkran, telefon, gecis }: { id: TasarimId; gizli: boolean; tamEkran: boolean; telefon: boolean; gecis: (t: TasarimId) => void }) {
   const { d, gonder } = useLab();
@@ -26,12 +26,7 @@ export function Panel({ id, gizli, tamEkran, telefon, gecis }: { id: TasarimId; 
   const varilan = Object.keys(o.adimlar).length;
 
   /* Yakalama (capture) evresinde dinlenmez: araya giren çizim, denetimli radyo / onay kutusunun seçimini geri alıyor. */
-  /** Yanlış tıklama: tıklanabilir olmayan yere ya da göreve götürmeyen öğeye (data-yanlis) tıklama. Üç sitede aynı kural. */
-  const tikla = (e: MouseEvent) => {
-    const hedef = e.target as Element;
-    const yanlis = !!hedef.closest("[data-yanlis]") || !(hedef.closest(ETKILESIMLI) || hedef.hasAttribute("data-gecerli"));
-    gonder({ tip: "tik", id, yanlis });
-  };
+  const tikla = (e: MouseEvent) => gonder({ tip: "tik", id, yanlis: yanlisTik(e.target as Element) });
 
   const kavramAc = () => {
     const suruyor = d.aktif === id && d.etkinlik === "calisiyor";

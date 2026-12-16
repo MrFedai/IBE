@@ -1,0 +1,335 @@
+/* Etkinlik 3'te kurulan site. Kabuk tokenları buraya girmez; renk ve yazı tipi seçimden `--ms-*` ile gelir.
+   Tek işaretleme, üç yerleşim: vitrin · yan · akis. Panele göre uyarlanır (@container). */
+.ms {
+  container-type: inline-size;
+  height: 100%;
+  overflow-y: auto;
+  background: #fff;
+  color: var(--ms-metin);
+  font-size: 1rem;
+  line-height: 1.4;
+  color-scheme: light;
+}
+.ms-ic {
+  display: grid;
+  min-height: 100%;
+}
+.ms button {
+  min-height: 2.75em;
+  padding: 0 1em;
+  font: inherit;
+  font-weight: 700;
+}
+.ms :focus-visible {
+  outline-color: var(--ms-metin);
+}
+.ms-logo {
+  grid-area: logo;
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  font-size: 1.4em;
+  font-weight: 700;
+  color: var(--ms-ana);
+}
+.ms-logo svg {
+  width: 1.2em;
+  height: 1.2em;
+}
+.ms-menu {
+  grid-area: menu;
+  display: flex;
+  flex-wrap: wrap;
+}
+.ms-tanitim {
+  grid-area: tanitim;
+  min-width: 0;
+}
+.ms-tanitim svg {
+  display: none;
+}
+.ms-slogan {
+  font-weight: 700;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+.ms-liste {
+  grid-area: liste;
+  min-width: 0;
+}
+.ms-bolum {
+  font-size: 1.2em;
+  font-weight: 700;
+}
+/* Yeri hep ayrılır: ileti çıkınca düğmeler kaymasın, yanlış tıklama doğmasın. */
+.ms-durum {
+  min-height: 1.5em;
+  color: var(--ms-ana);
+  font-weight: 700;
+}
+.ms-gorsel {
+  display: grid;
+  place-items: center;
+  background: var(--ms-acik);
+  color: var(--ms-ana);
+}
+.ms-gorsel svg {
+  width: 4em;
+  height: 4em;
+}
+.ms-baslik {
+  font-size: 1.08em;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.ms-aciklama {
+  color: var(--ms-soluk);
+  font-size: 0.92em;
+}
+.ms-fiyat {
+  font-size: 1.15em;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.ms-ana {
+  background: var(--ms-ana);
+  color: #fff;
+}
+.ms-ana:hover {
+  background: color-mix(in srgb, var(--ms-ana) 85%, #000);
+}
+
+/* ---------- Vitrin: menü üstte, büyük renkli tanıtım, yan yana kartlar ---------- */
+.ms[data-yerlesim="vitrin"] .ms-ic {
+  grid-template: "logo" "menu" "tanitim" "liste" 1fr / minmax(0, 1fr);
+}
+.ms[data-yerlesim="vitrin"] .ms-logo {
+  padding: 0.5em 1em 0;
+}
+.ms[data-yerlesim="vitrin"] .ms-menu {
+  padding: 0.2em 0.6em;
+}
+.ms[data-yerlesim="vitrin"] .ms-menu button[aria-pressed="true"] {
+  color: var(--ms-ana);
+  box-shadow: inset 0 -3px var(--ms-ana);
+}
+.ms[data-yerlesim="vitrin"] .ms-menu button:hover {
+  color: var(--ms-ana);
+}
+.ms[data-yerlesim="vitrin"] .ms-tanitim {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5em;
+  padding: clamp(1.25rem, 4cqi, 2.75rem) clamp(1.25rem, 5cqi, 3.5rem);
+  background: var(--ms-ana);
+  color: #fff;
+}
+.ms[data-yerlesim="vitrin"] .ms-tanitim svg {
+  display: block;
+  flex: none;
+  width: clamp(4rem, 14cqi, 8rem);
+  height: auto;
+  stroke-width: 1.2;
+}
+.ms[data-yerlesim="vitrin"] .ms-slogan {
+  margin-bottom: 0.3em;
+  font-size: clamp(1.6rem, 4.6cqi, 2.9rem);
+}
+.ms[data-yerlesim="vitrin"] .ms-liste {
+  padding: 1em clamp(1.25rem, 5cqi, 3.5rem) 1.5em;
+}
+.ms[data-yerlesim="vitrin"] ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr));
+  gap: 1.25em;
+  margin-top: 0.25em;
+}
+.ms[data-yerlesim="vitrin"] li {
+  display: grid;
+  grid-template: "gorsel gorsel" 8.5em "baslik baslik" "aciklama aciklama" 1fr "fiyat dugme" / minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.3em 0.75em;
+}
+.ms[data-yerlesim="vitrin"] .ms-gorsel {
+  height: 100%;
+  border-radius: 6px;
+}
+.ms[data-yerlesim="vitrin"] .ms-aciklama {
+  align-self: start;
+}
+.ms[data-yerlesim="vitrin"] .ms-ana {
+  border-radius: 6px;
+}
+@container (min-width: 44rem) {
+  .ms[data-yerlesim="vitrin"] .ms-ic {
+    grid-template: "logo menu" "tanitim tanitim" "liste liste" 1fr / auto minmax(0, 1fr);
+  }
+  .ms[data-yerlesim="vitrin"] .ms-logo {
+    padding: 0.4em clamp(1.25rem, 5cqi, 3.5rem);
+  }
+  .ms[data-yerlesim="vitrin"] .ms-menu {
+    align-items: center;
+    justify-content: flex-end;
+    padding-right: calc(clamp(1.25rem, 5cqi, 3.5rem) - 1em);
+  }
+}
+
+/* ---------- Yan menü: dolu renkli sütun, satır satır liste ---------- */
+.ms[data-yerlesim="yan"] .ms-ic {
+  grid-template: "logo" "menu" "tanitim" "liste" 1fr / minmax(0, 1fr);
+}
+.ms[data-yerlesim="yan"] .ms-logo {
+  padding: 0.6em 0.85em 0.2em;
+  background: var(--ms-ana);
+  color: #fff;
+}
+.ms[data-yerlesim="yan"] .ms-menu {
+  align-content: flex-start;
+  padding: 0 0.2em 0.5em;
+  background: var(--ms-ana);
+  color: #fff;
+}
+.ms[data-yerlesim="yan"] .ms-menu button {
+  text-align: left;
+}
+.ms[data-yerlesim="yan"] .ms-menu button:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+.ms[data-yerlesim="yan"] .ms-menu button[aria-pressed="true"] {
+  background: #fff;
+  color: var(--ms-ana);
+}
+.ms[data-yerlesim="yan"] .ms-menu :focus-visible {
+  outline-color: #fff;
+}
+.ms[data-yerlesim="yan"] .ms-tanitim {
+  padding: 1.1em 1.25em 0.6em;
+  color: var(--ms-soluk);
+}
+.ms[data-yerlesim="yan"] .ms-slogan {
+  color: var(--ms-metin);
+  font-size: 1.6em;
+}
+.ms[data-yerlesim="yan"] .ms-liste {
+  padding: 0.6em 1.25em 1.5em;
+}
+.ms[data-yerlesim="yan"] li {
+  display: grid;
+  grid-template: "gorsel baslik" "gorsel aciklama" 1fr "gorsel fiyat" "dugme dugme" / 6em minmax(0, 1fr);
+  gap: 0.15em 1em;
+  padding: 1em 0;
+  border-top: 1px solid #d9dde4;
+}
+.ms[data-yerlesim="yan"] .ms-gorsel {
+  min-height: 6em;
+}
+.ms[data-yerlesim="yan"] .ms-gorsel svg {
+  width: 3.2em;
+  height: 3.2em;
+}
+.ms[data-yerlesim="yan"] .ms-ana {
+  margin-top: 0.6em;
+}
+@container (min-width: 44rem) {
+  .ms[data-yerlesim="yan"] .ms-ic {
+    grid-template: "logo tanitim" auto "menu liste" 1fr / 13em minmax(0, 1fr);
+  }
+  .ms[data-yerlesim="yan"] .ms-logo {
+    padding: 1em 0.85em;
+    align-items: flex-start;
+  }
+  .ms[data-yerlesim="yan"] .ms-menu {
+    flex-flow: column nowrap;
+    padding: 0;
+  }
+  .ms[data-yerlesim="yan"] .ms-menu button {
+    padding: 0 1.2em;
+    min-height: 3em;
+  }
+  .ms[data-yerlesim="yan"] .ms-tanitim {
+    padding-inline: 2em;
+  }
+  .ms[data-yerlesim="yan"] .ms-liste {
+    padding-inline: 2em;
+  }
+  .ms[data-yerlesim="yan"] li {
+    grid-template: "gorsel baslik fiyat dugme" "gorsel aciklama fiyat dugme" / 9em minmax(0, 1fr) 8em 12em;
+    align-items: center;
+  }
+  .ms[data-yerlesim="yan"] .ms-baslik {
+    align-self: end;
+  }
+  .ms[data-yerlesim="yan"] .ms-aciklama {
+    align-self: start;
+  }
+  .ms[data-yerlesim="yan"] .ms-ana {
+    margin: 0;
+  }
+}
+
+/* ---------- Akış: ortada tek sütun, büyük görseller ---------- */
+.ms[data-yerlesim="akis"] {
+  background: var(--ms-acik);
+}
+.ms[data-yerlesim="akis"] .ms-ic {
+  grid-template: "logo" "menu" "tanitim" "liste" 1fr / min(34rem, 100%);
+  justify-content: center;
+  padding: 1em 1em 2em;
+}
+.ms[data-yerlesim="akis"] .ms-logo {
+  justify-content: center;
+}
+.ms[data-yerlesim="akis"] .ms-menu {
+  justify-content: center;
+  gap: 0.5em;
+  padding: 0.75em 0;
+}
+.ms[data-yerlesim="akis"] .ms-menu button {
+  border-radius: 999px;
+  background: #fff;
+}
+.ms[data-yerlesim="akis"] .ms-menu button:hover {
+  color: var(--ms-ana);
+}
+.ms[data-yerlesim="akis"] .ms-menu button[aria-pressed="true"] {
+  background: var(--ms-ana);
+  color: #fff;
+}
+.ms[data-yerlesim="akis"] .ms-tanitim {
+  padding: 0.5em 0 1em;
+  text-align: center;
+}
+.ms[data-yerlesim="akis"] .ms-slogan {
+  font-size: 1.7em;
+}
+.ms[data-yerlesim="akis"] li {
+  display: grid;
+  grid-template: "gorsel gorsel" 13em "baslik fiyat" "aciklama aciklama" "dugme dugme" / minmax(0, 1fr) auto;
+  gap: 0.25em 1em;
+  margin-top: 0.75em;
+  padding: 0.75em;
+  border-radius: 16px;
+  background: #fff;
+}
+.ms[data-yerlesim="akis"] .ms-gorsel {
+  margin-bottom: 0.5em;
+  border-radius: 10px;
+  background: var(--ms-ana);
+  color: #fff;
+}
+.ms[data-yerlesim="akis"] .ms-gorsel svg {
+  width: 6em;
+  height: 6em;
+}
+.ms[data-yerlesim="akis"] .ms-ana {
+  margin-top: 0.5em;
+  border-radius: 10px;
+}
+
+.ms li .ms-gorsel { grid-area: gorsel; }
+.ms li .ms-baslik { grid-area: baslik; }
+.ms li .ms-aciklama { grid-area: aciklama; }
+.ms li .ms-fiyat { grid-area: fiyat; }
+.ms li .ms-ana { grid-area: dugme; }
