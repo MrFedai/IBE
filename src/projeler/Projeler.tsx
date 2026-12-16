@@ -67,7 +67,8 @@ function Gosterim({ yol, dosya }: { yol: string; dosya: string }) {
   if (/\.(mp4|webm)$/i.test(dosya)) return <video src={yol} controls className={sinif} />;
   if (/\.pdf$/i.test(dosya)) return <iframe src={yol} title={dosya} className={sinif} />;
   // Başkasının kodu yalıtılmış çalışır: laboratuvarın ölçümlerine ve sayfasına erişemez.
-  if (/\.html?$/i.test(dosya)) return <iframe src={yol} title={dosya} sandbox="allow-scripts allow-forms" className={`${sinif} bg-white`} />;
+  // Bağlantılar yeni sekmede normal açılır; projenin kendi sayfası orada da yalıtık kalır (arac/projeler.ts, YALITIM).
+  if (/\.html?$/i.test(dosya)) return <iframe src={yol} title={dosya} sandbox="allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox" className={`${sinif} bg-white`} />;
   if (/\.(txt|md|csv)$/i.test(dosya)) return <Metin yol={yol} />;
   return (
     <div className="grid h-full min-h-[60dvh] place-items-center p-6 text-center min-[900px]:min-h-0">

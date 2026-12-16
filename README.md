@@ -62,6 +62,8 @@ Davet edilen kişi `public/projeler/<adı>/` klasörünü GitHub'a yükler; adı
 Eklenenler uygulamanın **Projeler** sayfasında açılır. Bu bilgisayara almak için `git pull`.
 
 - Davet ve izin kaldırma: https://github.com/MrFedai/IBE/settings/access
+- Eklenen proje yalıtık çalışır: yeni sekme açabilir, ölçümleri okuyamaz. Yeni sekmedeki yalıtımı `npm run dev` / `preview` sunucusu
+  başlıkla sağlar; `dist/` başka sunucuya konursa `/projeler/` için aynı başlık gerekir (`arac/projeler.ts`, `YALITIM`).
 - Yazma izni bütün depoyu kapsar. Çekmeden önce yabancı değişiklik var mı bak: `git fetch && git diff --stat HEAD origin/dev`
 
 ## Yapı

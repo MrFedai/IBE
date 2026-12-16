@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, expect, it } from "vitest";
-import { projeleriListele } from "./projeler";
+import { projeleriListele, yalitilir } from "./projeler";
 
 let kok: string;
 const yaz = (yol: string) => { mkdirSync(join(kok, yol, ".."), { recursive: true }); writeFileSync(join(kok, yol), "x"); };
@@ -19,3 +19,8 @@ it("klasör başına proje; açılacak dosya başta; rehber, gizli ve boş klas�
 });
 
 it("klasör hiç yoksa boş liste", () => expect(projeleriListele(join(kok, "yok"))).toEqual([]));
+
+it("laboratuvarın kendi sayfası ve PDF dışında her adres yalıtılır", () => {
+  for (const u of ["/", "/?x=1", "/index.html", "/projeler/ali/sunum.pdf"]) expect(yalitilir(u), u).toBe(false);
+  for (const u of ["/projeler/ali/index.html", "/projeler/ali/index.html?.pdf", "/public/projeler/ali/index.html", "/@fs/x/index.html", "//index.html", "/projeler/ali/a.svg"]) expect(yalitilir(u), u).toBe(true);
+});

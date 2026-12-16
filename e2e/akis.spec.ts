@@ -332,6 +332,21 @@ test.describe("Projeler", () => {
     await expect(page.getByRole("img", { name: "afis.svg" })).toBeVisible();
   });
 
+  test("projedeki bağlantı yeni sekmede normal açılır; yeni sekmedeki proje dosyası ölçümlere erişemez", async ({ page, context }) => {
+    await context.route("https://ornek.test/", (r) => r.fulfill({ contentType: "text/html", body: "<h1>Örnek</h1>" }));
+    await page.route(/virtual:projeler/, (r) => r.fulfill({ contentType: "text/javascript", body: 'export default [{"klasor":"ali","dosyalar":["index.html"]}]' }));
+    await page.route("**/projeler/ali/index.html", (r) => r.fulfill({ contentType: "text/html; charset=utf-8", body: '<a href="https://ornek.test/" target="_blank">Site</a> <a href="/projeler/OKU.md" target="_blank">Dosya</a>' }));
+    await page.reload();
+    await dugme(page, "Projeler").click();
+    const depoOkunur = async (ad: string) => {
+      const [sekme] = await Promise.all([context.waitForEvent("page"), page.frameLocator("#proje-gosterim iframe").getByRole("link", { name: ad }).click()]);
+      await sekme.waitForLoadState();
+      return sekme.evaluate(() => { try { return localStorage.length >= 0; } catch { return false; } });
+    };
+    expect(await depoOkunur("Site")).toBe(true);
+    expect(await depoOkunur("Dosya")).toBe(false);
+  });
+
   test("proje yokken nasıl ekleneceğini gösterir", async ({ page }) => {
     await page.route(/virtual:projeler/, (r) => r.fulfill({ contentType: "text/javascript", body: "export default []" }));
     await page.reload();

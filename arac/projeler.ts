@@ -1,6 +1,6 @@
 import { existsSync, readdirSync } from "node:fs";
 import { join, relative, sep } from "node:path";
-import type { Plugin } from "vite";
+import type { Connect, Plugin } from "vite";
 
 export interface Proje {
   /** Klasör adı; kişinin ya da grubun adı */
@@ -33,6 +33,17 @@ export function projeleriListele(kok: string): Proje[] {
     .sort((a, b) => a.klasor.localeCompare(b.klasor, "tr"));
 }
 
+/** Eklenen proje yeni sekmede de laboratuvarın ölçümlerine erişemesin diye sunucunun verdiği başlık. */
+export const YALITIM = "sandbox allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox";
+
+/** Laboratuvarın kendi sayfası dışındaki her adres yalıtılır (aynı dosyaya /public ve /@fs ile de ulaşılır). PDF hariç: tarayıcının görüntüleyicisi yalıtımda açılmaz. */
+export const yalitilir = (url: string) => !/^\/(index\.html)?$|\.pdf$/i.test(url.split(/[?#]/)[0]!);
+
+const yalit: Connect.NextHandleFunction = (istek, yanit, sonraki) => {
+  if (yalitilir(istek.url ?? "")) yanit.setHeader("Content-Security-Policy", YALITIM);
+  sonraki();
+};
+
 /** Listeyi `virtual:projeler` modülü olarak verir; klasör değişince sayfa tazelenir. */
 export function projelerEklentisi(kok: string): Plugin {
   const AD = "virtual:projeler";
@@ -40,7 +51,9 @@ export function projelerEklentisi(kok: string): Plugin {
     name: "projeler",
     resolveId: (id) => (id === AD ? `\0${AD}` : undefined),
     load: (id) => (id === `\0${AD}` ? `export default ${JSON.stringify(projeleriListele(kok))}` : undefined),
+    configurePreviewServer(s) { s.middlewares.use(yalit); },
     configureServer(s) {
+      s.middlewares.use(yalit);
       s.watcher.on("all", (olay, yol) => {
         if (!yol.startsWith(kok + sep) || olay === "change") return;
         const m = s.moduleGraph.getModuleById(`\0${AD}`);
