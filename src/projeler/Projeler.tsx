@@ -19,7 +19,7 @@ export function Projeler() {
       <main className="grid flex-1 place-items-center p-6">
         <div className="max-w-lg text-center">
           <FolderOpen aria-hidden className="mx-auto size-10 text-muted" />
-          <h2 className="mt-3 text-[1.25rem] font-bold">Henüz proje eklenmedi</h2>
+          <h2 className="mt-3 text-[1.25rem] font-bold s18">Henüz proje eklenmedi</h2>
           <p className="mt-1 text-muted">Davet edilenler kendi klasörünü GitHub'a yükler; bu bilgisayarda depo güncellenince burada görünür.</p>
           <Ekle className="mt-4 justify-center" />
         </div>
@@ -30,15 +30,15 @@ export function Projeler() {
   return (
     <main className="flex min-h-0 flex-1 flex-col gap-3 p-3 min-[900px]:grid min-[900px]:grid-cols-[20rem_1fr]">
       <nav aria-label="Projeler" className="kart flex min-h-0 flex-col p-3">
-        <h2 className="text-[1.15rem] font-bold">Projeler <span className="font-mono text-[0.9rem] text-muted">{projeler.length}</span></h2>
+        <h2 className="text-[1.15rem] font-bold s18">Projeler <span className="font-mono text-[0.9rem] text-muted">{projeler.length}</span></h2>
         <ul className="mt-2 min-h-0 flex-1 space-y-1 overflow-y-auto">
           {projeler.map((p, i) => (
             <li key={p.klasor}>
-              <button type="button" aria-pressed={i === secim.proje} onClick={() => setSecim({ proje: i, dosya: 0 })} className={`w-full rounded-[8px] px-3 py-2 text-left hover:bg-surface2 ${i === secim.proje ? "bg-primary-soft font-semibold" : ""}`}>{baslik(p.klasor)}</button>
+              <button type="button" aria-pressed={i === secim.proje} onClick={() => setSecim({ proje: i, dosya: 0 })} className={`w-full rounded-[8px] px-3 py-2 text-left hover:bg-surface2 s18 ${i === secim.proje ? "bg-primary-soft font-semibold" : ""}`}>{baslik(p.klasor)}</button>
               {i === secim.proje && p.dosyalar.length > 1 && (
                 <ul className="mb-2 ml-3 border-l border-line pl-2 text-[0.82rem]">
                   {p.dosyalar.map((d, n) => (
-                    <li key={d}><button type="button" aria-pressed={n === secim.dosya} onClick={() => setSecim({ proje: i, dosya: n })} className={`w-full break-all rounded-[8px] px-2 py-1.5 text-left hover:bg-surface2 ${n === secim.dosya ? "text-primary-ink" : "text-muted"}`}>{d}</button></li>
+                    <li key={d}><button type="button" aria-pressed={n === secim.dosya} onClick={() => setSecim({ proje: i, dosya: n })} className={`w-full break-all rounded-[8px] px-2 py-1.5 text-left hover:bg-surface2 s18 ${n === secim.dosya ? "text-primary-ink" : "text-muted"}`}>{d}</button></li>
                   ))}
                 </ul>
               )}
@@ -49,7 +49,7 @@ export function Projeler() {
       </nav>
       <section aria-label={`${baslik(proje.klasor)}: ${dosya}`} className="kart flex min-h-[70dvh] min-w-0 flex-col overflow-hidden min-[900px]:min-h-0">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-3 py-2">
-          <p className="min-w-0 truncate"><b>{baslik(proje.klasor)}</b> <span className="text-muted">{dosya}</span></p>
+          <p className="min-w-0 truncate"><b className="s18">{baslik(proje.klasor)}</b> <span className="text-muted">{dosya}</span></p>
           <div className="flex gap-2">
             <a className="dgm" href={yol} download><Download aria-hidden />İndir</a>
             <button type="button" className="dgm" onClick={() => document.getElementById("proje-gosterim")?.requestFullscreen?.().catch(() => {})}><Maximize2 aria-hidden />Tam ekran</button>

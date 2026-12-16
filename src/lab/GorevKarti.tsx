@@ -25,8 +25,8 @@ export function GorevKarti({ id, puanlandi }: { id: TasarimId; puanlandi: () => 
     const oneri = d.aktif === null && siradaki === id;
     return (
       <Kart>
-        <p className="font-semibold">Yemekhaneden bir yemek sipariş et</p>
-        <p className="mt-0.5 text-[0.8rem] text-muted">{ADIMLAR.length} adım. Bu katılımcı için önerilen sıra: {sira.indexOf(id) + 1}.</p>
+        <p className="font-semibold s18">Yemekhaneden bir yemek sipariş et</p>
+        <p className="mt-0.5 text-[0.8rem] text-muted s12">{ADIMLAR.length} adım. Bu katılımcı için önerilen sıra: {sira.indexOf(id) + 1}.</p>
         <button type="button" className={`dgm mt-3 w-full ${oneri ? "dgm-ana" : ""}`} onClick={baslat}><Play aria-hidden />Görevi başlat</button>
       </Kart>
     );
@@ -34,7 +34,7 @@ export function GorevKarti({ id, puanlandi }: { id: TasarimId; puanlandi: () => 
   if (o.durum === "askida")
     return (
       <Kart>
-        <p className="font-semibold">Görev {sureYaz(o.birikenMs)} süresinde askıda</p>
+        <p className="font-semibold s18">Görev {sureYaz(o.birikenMs)} süresinde askıda</p>
         <div className="mt-3 flex gap-2">
           <button type="button" className="dgm" onClick={() => gonder({ tip: "birak", id, simdi: Date.now() })}>Görevi bırak</button>
           <button type="button" className="dgm flex-1" onClick={baslat}><Play aria-hidden />Kaldığı yerden sürdür</button>
@@ -44,13 +44,13 @@ export function GorevKarti({ id, puanlandi }: { id: TasarimId; puanlandi: () => 
   if (sonlandi(o) && o.memnuniyet === null)
     return (
       <Kart>
-        <p className="font-semibold">{o.durum === "bitti" ? `Siparişi ${sureYaz(o.birikenMs)} sürede tamamladın.` : "Görevi bıraktın."}</p>
-        <p className="mt-0.5 text-[0.85rem]">{TASARIM_ADI[id]} tasarımını kullanmaktan ne kadar memnun kaldın?</p>
-        <div role="group" aria-label="Memnuniyet puanı" className="mt-3 grid grid-cols-5 gap-1.5">
+        <p className="font-semibold s18">{o.durum === "bitti" ? `Siparişi ${sureYaz(o.birikenMs)} sürede tamamladın.` : "Görevi bıraktın."}</p>
+        <p className="mt-0.5 text-[0.85rem] s18">{TASARIM_ADI[id]} tasarımını kullanmaktan ne kadar memnun kaldın?</p>
+        <div role="group" aria-label="Memnuniyet puanı" className="mt-3 grid grid-cols-5 gap-1.5 sunum:grid-cols-[repeat(auto-fit,minmax(4.6rem,1fr))]">
           {PUANLAR.map((ad, i) => (
             <button key={ad} type="button" className="dgm !h-auto flex-col !gap-0 !whitespace-normal !px-1 py-1.5" onClick={() => { gonder({ tip: "puan", id, puan: i + 1 }); puanlandi(); }}>
               <span className="font-mono text-[1.2rem] font-semibold">{i + 1}</span>
-              <span className="text-[0.7rem] text-muted">{ad}</span>
+              <span className="text-[0.7rem] text-muted s18">{ad}</span>
             </button>
           ))}
         </div>
@@ -59,8 +59,8 @@ export function GorevKarti({ id, puanlandi }: { id: TasarimId; puanlandi: () => 
   if (d.etkinlik !== "calisiyor")
     return (
       <Kart>
-        <p className="font-semibold">Etkinlik duraklatıldı</p>
-        <p className="mt-0.5 text-[0.8rem] text-muted">{sonlandi(o) ? "Sürdürünce bu sitede serbestçe gezebilirsin." : "Saat durdu, site olduğu gibi bekliyor."}</p>
+        <p className="font-semibold s18">Etkinlik duraklatıldı</p>
+        <p className="mt-0.5 text-[0.8rem] text-muted s12">{sonlandi(o) ? "Sürdürünce bu sitede serbestçe gezebilirsin." : "Saat durdu, site olduğu gibi bekliyor."}</p>
         <div className="mt-3 flex gap-2">
           {!sonlandi(o) && <button type="button" className="dgm" onClick={() => gonder({ tip: "birak", id, simdi: Date.now() })}>Görevi bırak</button>}
           <button type="button" className="dgm dgm-ana flex-1" onClick={() => { gonder({ tip: "etkinlikBaslat", simdi: Date.now() }); tamAc(d.aktif ?? id); }}><Play aria-hidden />Sürdür</button>
@@ -73,7 +73,7 @@ export function GorevKarti({ id, puanlandi }: { id: TasarimId; puanlandi: () => 
 function Kart({ children }: { children: ReactNode }) {
   return (
     <div className="absolute inset-0 z-40 flex items-end bg-gradient-to-t from-black/35 to-transparent to-60% p-4">
-      <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.22, ease: [0.2, 0.7, 0.2, 1] }} className="kart mx-auto w-full max-w-[32rem] p-4 shadow-xl">
+      <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.22, ease: [0.2, 0.7, 0.2, 1] }} className="kart mx-auto w-full max-w-[32rem] p-4 sunum:p-3 shadow-xl">
         {children}
       </motion.div>
     </div>

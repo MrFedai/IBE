@@ -1,0 +1,228 @@
+import { expect, type Page } from "@playwright/test";
+import { dugme, panel, selaleSiparis, spiralKapi, yanYana } from "./yardimci";
+
+/** Bir ekran göründüğünde çağrılır; `ad` tablo ve dosya adıdır. */
+export type Bak = (ad: string) => Promise<void>;
+
+/** Saat elle ilerler: süreler her çalıştırmada aynı çıkar, iki çekim karşılaştırılabilir. */
+export const saatKur = async (p: Page) => {
+  let simdi = Date.UTC(2026, 11, 22, 9);
+  await p.clock.setFixedTime(simdi);
+  return (sn: number) => p.clock.setFixedTime((simdi += sn * 1000));
+};
+
+/** Pusula dış kaynak yükler; test internete çıkmasın diye yerine aynı boydaki yazıları taşıyan sayfa konur. */
+export const pusulaYerine = (p: Page) =>
+  p.route(/\/projeler\/tasar.*\/index\.html/, (r) => r.fulfill({ contentType: "text/html; charset=utf-8", body: "<body style='margin:0;font:12px sans-serif'><p id=en-kucuk>En küçük yazı</p><button onclick=\"this.textContent='Seçildi'\">Pusula</button></body>" }));
+
+/** Giriş, Pusula kabuğu, Projeler */
+export async function genelEkranlar(p: Page, bak: Bak) {
+  await pusulaYerine(p);
+  await p.goto("/");
+  await expect(p.getByRole("heading", { level: 3 })).toHaveCount(3);
+  await bak("giriş");
+  await p.getByRole("link", { name: /Etkinlik 1/ }).click();
+  await expect(p.frameLocator('iframe[title="index.html"]').getByRole("button", { name: "Pusula" })).toBeVisible();
+  await bak("pusula kabuğu");
+  await dugme(p, "Projeler").click();
+  await expect(p.getByRole("navigation", { name: "Projeler" })).toBeVisible();
+  await bak("projeler");
+}
+
+/** Üçlü görünüm, üç sipariş (her sayfası), görev kartları, kavramlar, sonuçlar */
+export async function etkinlikIki(p: Page, bak: Bak) {
+  const ilerle = await saatKur(p);
+  await p.goto("/#/tasarimlar");
+  const [sl, sp, cv] = ["selale", "spiral", "cevik"].map((t) => panel(p, t)) as [ReturnType<typeof panel>, ReturnType<typeof panel>, ReturnType<typeof panel>];
+  await expect(dugme(sl, "Görevi başlat")).toBeVisible();
+  await bak("üçlü görünüm");
+  await dugme(p, "Sıfırla").click();
+  await bak("sıfırla penceresi");
+  await dugme(p, "Vazgeç").click();
+  await p.goto("/#/sonuclar");
+  await bak("sonuçlar boş");
+  await p.goto("/#/tasarim/selale");
+  await bak("görev kartı");
+
+  await dugme(sl, "Görevi başlat").click();
+  await bak("şelale ana");
+  await ilerle(12);
+  await dugme(p, "Duraklat").click();
+  await bak("görev duraklatıldı");
+  await dugme(sl, "Sürdür").click();
+  await ilerle(83);
+  await selaleSiparis(p, false);
+  await bak("görev puanı");
+  await dugme(sl, "2 Kötü").click();
+  await bak("kavramlar");
+
+  await dugme(sl, "Sıradaki: Spiral").click();
+  await bak("spiral kategoriler");
+  await ilerle(25);
+  await dugme(sp, /Çorbalar/, false).click();
+  const k = p.locator('[data-test="spiral-kapi"]');
+  await bak("spiral kapı, risk");
+  await k.getByRole("radio", { name: /^Tam kapsam/ }).check();
+  await dugme(k, "Kararı uygula").click();
+  await bak("spiral kapı, prototip");
+  await dugme(k, "Beğenmedim").click();
+  await bak("spiral kapı, karar");
+  await dugme(k, "Yeniden değerlendir").click();
+  await spiralKapi(p, /^Küçük kapsam/);
+  await bak("spiral liste");
+  await dugme(sp, "Mercimek çorbası detayı").click();
+  await bak("spiral detay");
+  await dugme(sp, "Sepete ekle").click();
+  await ilerle(31);
+  await spiralKapi(p, /^Küçük kapsam/);
+  await dugme(sp, "Siparişi tamamla").click();
+  await bak("spiral üyelik");
+  await sp.getByLabel("Ad soyad").fill("Deniz Test");
+  await sp.getByLabel("Öğrenci numarası").fill("202612345");
+  await sp.getByLabel("Şifre").fill("deneme123");
+  await dugme(sp, "Siparişi tamamla").click();
+  await k.getByRole("radio", { name: /^Küçük kapsam/ }).check();
+  await dugme(k, "Kararı uygula").click();
+  await dugme(k, "Bildirimi dene").click();
+  await bak("spiral kapı, bildirim");
+  await dugme(k, "Beğendim").click();
+  await dugme(k, "Git, devam et").click();
+  await dugme(sp, "3 Orta").click();
+  await dugme(sp, "Sitede serbest gez").click();
+  await bak("spiral bitti");
+  await dugme(sp, "Kavramlar").click();
+  await dugme(sp, "Sıradaki: Çevik").click();
+
+  await bak("çevik menü");
+  await ilerle(9);
+  await dugme(cv, "Tercihler").click();
+  await bak("çevik tercihler");
+  await p.keyboard.press("Escape");
+  await dugme(cv, "Geri bildirim").click();
+  await bak("çevik geri bildirim");
+  await dugme(cv, "Yazılar küçük.").click();
+  await bak("çevik önce / sonra");
+  await dugme(cv, "Eskisi kalsın").click();
+  await dugme(cv, /Sürümleri aç/, false).click();
+  await bak("çevik sürümler");
+  await p.keyboard.press("Escape");
+  await dugme(cv, "Ana yemekler").click();
+  await dugme(cv, /Izgara köfte/, false).click();
+  await bak("çevik detay");
+  await yanYana(p);
+  await bak("üçlü görünüm, askıda");
+  await dugme(cv, "Sürdür").click();
+  await dugme(cv, "Sepete ekle").click();
+  await cv.getByLabel("Adın").fill("Deniz Test");
+  await bak("çevik sepet");
+  await cv.getByLabel("Öğrenci numaran").fill("202612345");
+  await ilerle(27);
+  await dugme(cv, /Üye ol ve siparişi tamamla/, false).click();
+  await yanYana(p);
+  await bak("üçlü görünüm, puan");
+  await dugme(cv, "5 Çok iyi").click();
+  await bak("üçlü görünüm, kavramlar");
+  await dugme(cv, "Sonuçları göster").click();
+
+  const soru = p.locator('[data-test="boyut-sorusu"]');
+  for (const [b, y] of [["Küçük", "Şelale"], ["Orta", "Spiral"], ["Büyük", "Çevik"]] as const) await soru.getByRole("group", { name: `${b} proje` }).getByRole("radio", { name: y }).check();
+  await soru.getByRole("group", { name: "Büyük proje" }).getByRole("textbox").fill("İhtiyaçlar yolda değişir");
+  await bak("sonuçlar, soru");
+  await dugme(soru, "Yanıtı kaydet").click();
+  await bak("sonuçlar, kişi");
+  await dugme(p, "Yeni katılımcı").click();
+  await dugme(p, "Sonuçlar").click();
+  await p.getByRole("combobox", { name: "Göster" }).selectOption("hepsi");
+  await expect(soru.getByText("1 katılımcı yanıtladı.", { exact: false })).toBeVisible();
+  await bak("sonuçlar, herkes");
+}
+
+export const site = (p: Page) => p.locator('[data-test="kur-site"]');
+export const sonuc = (p: Page) => p.locator('[data-test="kur-sonuc"]');
+export const sec = (p: Page, grup: string, ad: string) => p.getByRole("radiogroup", { name: grup }).getByRole("radio", { name: ad }).check();
+
+type Pencere = Window & { __yuz: boolean; __kayma: number };
+/** Sahte bakış: fare neredeyse orada. Kamera ve sekme paylaşımı tarayıcı bayrağıyla sahtelenir. */
+export const sahteBakis = (p: Page) =>
+  p.addInitScript(() => {
+    const w = window as unknown as Pencere;
+    Object.assign(w, { __yuz: true, __kayma: 0 });
+    const fare = { x: 0, y: 0 };
+    addEventListener("mousemove", (e) => { fare.x = e.clientX; fare.y = e.clientY; }, true);
+    window.__ibeBakisKaynagi = () => {
+      let sayac = 0, ogrenildi = false;
+      return {
+        baslat: async (_kamera, dinle) => { sayac = window.setInterval(() => dinle({ yuz: w.__yuz, nokta: w.__yuz && ogrenildi ? { x: fare.x + w.__kayma, y: fare.y } : null }), 20); },
+        ogret: () => (ogrenildi = w.__yuz),
+        sifirla: () => { ogrenildi = false; },
+        kapat: () => clearInterval(sayac),
+      };
+    };
+  });
+
+async function ayarla(p: Page) {
+  for (let i = 1; i <= 12; i++) {
+    await dugme(p, `Nokta ${i}`).click();
+    await expect(dugme(p, `Nokta ${i}`)).toHaveCount(0);
+  }
+}
+
+/** Etkinlik 3'ün her adımı, göz takibiyle; sonunda Sonuçlar'daki bölümü */
+export async function etkinlikUc(p: Page, bak: Bak) {
+  const ilerle = await saatKur(p);
+  await sahteBakis(p);
+  await p.goto("/#/kur");
+  for (const [grup, ad] of [["Konu", "Yemek"], ["Menü", "Solda"], ["Arama kutusu", "Var"], ["Kampanya bandı", "Var"]] as const) await sec(p, grup, ad);
+  await p.locator(".ms").hover({ position: { x: 5, y: 5 } });
+  await bak("kur");
+  await dugme(p, "Sırayı başkasına ver").click();
+  await bak("devret");
+  await p.getByRole("checkbox", { name: /Göz takibine izin/ }).check();
+  await p.getByRole("checkbox", { name: /Ekran paylaşımına izin/ }).check();
+  await p.getByLabel("Takma ad").fill("Ada");
+  await bak("devret, onaylı");
+  await dugme(p, "Onaylıyorum, kamerayı aç").click();
+  await expect(p.getByText("Yüzün görünüyor")).toBeVisible();
+  await bak("kalibrasyon, yüz");
+  await dugme(p, "Ayara başla").click();
+  await p.evaluate(() => { (window as unknown as Pencere).__yuz = false; });
+  await dugme(p, "Nokta 1").click();
+  await expect(p.getByText("Aynı noktaya yeniden tıkla", { exact: false })).toBeVisible();
+  await bak("kalibrasyon, nokta");
+  await p.evaluate(() => Object.assign(window, { __yuz: true, __kayma: 400 }));
+  await ayarla(p);
+  await bak("kalibrasyon, sapma büyük");
+  await p.evaluate(() => Object.assign(window, { __kayma: 0 }));
+  await dugme(p, "Yeniden ayarla").click();
+  await ayarla(p);
+  await bak("kalibrasyon, sonuç");
+
+  await dugme(p, "Görevi başlat").click();
+  await expect(p.locator('[data-test="kur-sure"]')).toBeVisible();
+  await bak("test");
+  await dugme(site(p), "Tatlılar").click();
+  await site(p).locator('[data-bolge="fiyat"]').first().hover();
+  await p.waitForTimeout(1200);
+  await ilerle(14);
+  await dugme(site(p), "Sipariş ver: Maraş dondurması").click();
+  await bak("test, yanlış öğe");
+  await dugme(site(p), "Sipariş ver: Fırın sütlaç").click();
+  await expect(sonuc(p)).toContainText("Görev tamamlandı");
+  await expect(p.locator('[data-test="isi-haritasi"]')).toBeVisible();
+  await bak("ısı haritası");
+  await dugme(p, "Yeni site").click();
+  await bak("yeni site penceresi");
+  await dugme(p, "Vazgeç").click();
+  await dugme(p, "Tasarımımı düzelt").click();
+  await sec(p, "Tema rengi", "Mor");
+  await sec(p, "Menü", "Üstte");
+  await bak("düzelt");
+  await dugme(p, "Düzeltmeyi bitir").click();
+  await bak("önce / sonra");
+  await dugme(p, "Sonuçlar").click();
+  const bolum = p.locator('[data-test="goz-sonuclari"]');
+  await bolum.scrollIntoViewIfNeeded();
+  await bak("sonuçlar, bakış ortalaması");
+  await bolum.getByLabel("Göster").selectOption({ label: "Ada" });
+  await bak("sonuçlar, bakış kişi");
+}

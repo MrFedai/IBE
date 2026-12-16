@@ -63,11 +63,11 @@ export function Kur({ d, gonder }: Ozellik) {
   return (
     <main className="flex min-h-0 flex-1 flex-col">
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b border-line px-4 py-2">
-        <h2 className="text-[1.15rem] font-bold">Etkinlik 3: Kendi siteni kur</h2>
-        <ol aria-label="Adımlar" className="flex flex-wrap gap-x-5 gap-y-1 text-[0.9rem]">
+        <h2 className="text-[1.15rem] font-bold s18">Etkinlik 3: Kendi siteni kur</h2>
+        <ol aria-label="Adımlar" className="flex flex-wrap gap-x-5 gap-y-1 text-[0.9rem] s18">
           {ADIMLAR.map((a, i) => (
             <li key={a.ad} aria-current={i === simdiki ? "step" : undefined} className={`flex items-center gap-1.5 ${i === simdiki ? "font-semibold" : "text-muted"}`}>
-              <span className={`grid size-6 place-items-center rounded-full font-mono text-[0.8rem] ${i === simdiki ? "bg-primary text-white" : i < simdiki ? "bg-primary-soft text-primary-ink" : "border border-line2"}`}>
+              <span className={`grid size-6 place-items-center rounded-full font-mono text-[0.8rem] s12 ${i === simdiki ? "bg-primary text-white" : i < simdiki ? "bg-primary-soft text-primary-ink" : "border border-line2"}`}>
                 {i < simdiki ? <Check role="img" aria-label="Tamam" className="size-3.5" /> : i + 1}
               </span>
               {a.ad}
@@ -84,7 +84,7 @@ export function Kur({ d, gonder }: Ozellik) {
       {d.asama === "karsilastir" && <Karsilastir d={d} />}
 
       <dialog ref={onay} aria-labelledby="bastan-baslik" className="kart m-auto w-[min(28rem,92vw)] rounded-[14px] p-5 text-text backdrop:bg-black/60">
-        <h2 id="bastan-baslik" className="text-[1.05rem] font-bold">Yeni site kurulsun mu?</h2>
+        <h2 id="bastan-baslik" className="text-[1.05rem] font-bold s18">Yeni site kurulsun mu?</h2>
         <p className="mt-1 text-muted">Bu site ve test sonucu silinir. Etkinlik 2 ölçümleri ve Sonuçlar sayfasındaki bakış kayıtları kalır.</p>
         <div className="mt-4 flex flex-wrap justify-end gap-2">
           <button type="button" className="dgm" onClick={() => onay.current?.close()}>Vazgeç</button>
@@ -95,7 +95,7 @@ export function Kur({ d, gonder }: Ozellik) {
   );
 }
 
-const Baslik = ({ children }: { children: ReactNode }) => <h3 id="kur-baslik" tabIndex={-1} className="text-[1.15rem] font-bold outline-none">{children}</h3>;
+const Baslik = ({ children }: { children: ReactNode }) => <h3 id="kur-baslik" tabIndex={-1} className="text-[1.15rem] font-bold outline-none s18">{children}</h3>;
 
 /** Solda seçimler ya da test sonucu, sağda canlı önizleme */
 function Masa({ d, gonder, gozNotu }: Ozellik & { gozNotu: string | null }) {
@@ -146,7 +146,7 @@ function Masa({ d, gonder, gozNotu }: Ozellik & { gozNotu: string | null }) {
             <div className="flex flex-col gap-2 border-t border-line p-4 [@media(max-height:850px)]:px-3 [@media(max-height:850px)]:py-2">
               {d.asama === "kur" ? (
                 <>
-                  <p className="text-[0.9rem]"><span className="text-muted">Deneyecek kişinin görevi: </span>{KONULAR[secim.konu].gorev}</p>
+                  <p className="text-[0.9rem] s18"><span className="text-muted">Deneyecek kişinin görevi: </span>{KONULAR[secim.konu].gorev}</p>
                   <button type="button" className="dgm dgm-ana" onClick={() => gonder({ tip: "devret" })}><UserRound aria-hidden />Sırayı başkasına ver</button>
                 </>
               ) : (
@@ -171,7 +171,7 @@ function Masa({ d, gonder, gozNotu }: Ozellik & { gozNotu: string | null }) {
 function Grup({ ad, ilk, children }: { ad: string; ilk?: boolean; children: ReactNode }) {
   return (
     <section aria-label={ad} className="flex flex-col gap-1.5 border-t border-line pt-1.5 [@media(max-height:850px)]:gap-1">
-      <h4 className={`text-[0.95rem] font-bold ${ilk ? "[@media(max-height:850px)]:hidden" : ""}`}>{ad}</h4>
+      <h4 className={`text-[0.95rem] font-bold s18 ${ilk ? "[@media(max-height:850px)]:hidden" : ""}`}>{ad}</h4>
       {children}
     </section>
   );
@@ -181,7 +181,7 @@ function Grup({ ad, ilk, children }: { ad: string; ilk?: boolean; children: Reac
 function Secenekler<T extends string>({ ad, kimlikler, secili, sec, ciz, sutun, dikey }: { ad: string; kimlikler: T[]; secili: T; sec: (k: T) => void; ciz: (k: T) => ReactNode; sutun: string; dikey?: boolean }) {
   return (
     <div role="radiogroup" aria-label={ad} className="grid grid-cols-[4.75rem_minmax(0,1fr)] items-center gap-2">
-      <span aria-hidden className="text-[0.85rem] leading-tight">{ad}</span>
+      <span aria-hidden className="text-[0.85rem] leading-tight s18">{ad}</span>
       <div className={`grid gap-1 ${sutun}`}>
         {kimlikler.map((k) => (
           <label key={k} className={`dgm relative min-w-0 !gap-1 !px-0.5 leading-tight ${kimlikler.length > 4 ? "text-[0.75rem]" : "text-[0.8rem]"} [@media(min-width:900px)_and_(max-height:850px)]:!min-h-8 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primary-ink ${dikey ? "flex-col !gap-0.5 !py-1 [@media(max-height:850px)]:!py-0.5" : ""} ${k === secili ? "!border-primary-ink !bg-primary-soft font-semibold" : ""}`}>
@@ -209,10 +209,10 @@ function Devret({ d, gonder, gozNotu, olc, basla }: Ozellik & { gozNotu: string 
       <div className={`w-full ${telefon ? "max-w-[38rem]" : "max-w-[64rem]"}`}>
         {d.yarim && <p role="status" className="mb-4 font-medium text-warn">Önceki deneme yarıda kaldı ve sayılmadı. Yeniden başlat.</p>}
         <h3 id="kur-baslik" tabIndex={-1} className="text-[1.8rem] font-bold leading-tight outline-none">Yerini başka birine bırak</h3>
-        <p className="mt-2 text-[1.05rem]">Siteyi kuran, her şeyin yerini zaten biliyor. Kendi denerse sorunları göremez.</p>
+        <p className="mt-2 text-[1.05rem] s18">Siteyi kuran, her şeyin yerini zaten biliyor. Kendi denerse sorunları göremez.</p>
         <div className="kart mt-4 p-4">
           <p className="text-muted">Deneyecek kişiye</p>
-          <p className="mt-1 text-[1.25rem] font-semibold">{KONULAR[d.secim.konu].gorev}</p>
+          <p className="mt-1 text-[1.25rem] font-semibold s18">{KONULAR[d.secim.konu].gorev}</p>
           <p className="mt-1">{telefon ? "Telefonda ölçüm yapılmaz; siteyi yine de deneyebilirsin." : "Başlatınca süre işler, yanlış tıklamalar sayılır. Ölçülen sen değilsin, tasarım."}</p>
           {telefon ? <button type="button" className="dgm dgm-ana mt-4 w-full" onClick={() => basla(false)}><Play aria-hidden />Siteyi ben kurmadım, başlat</button>
             : <Onay not={gozNotu} basla={() => basla(true)} olc={olc} />}
@@ -235,7 +235,7 @@ function Test({ d, gonder, goz, bitir, gozBirak }: Ozellik & { goz: GozOturumu |
   return (
     <>
       <div className="sticky top-0 z-10 flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-line bg-surface px-4 py-2">
-        <h3 id="kur-baslik" tabIndex={-1} className="min-w-0 flex-1 basis-60 text-[1.05rem] font-semibold outline-none"><span className="font-normal text-muted">Görevin: </span>{KONULAR[d.secim.konu].gorev}</h3>
+        <h3 id="kur-baslik" tabIndex={-1} className="min-w-0 flex-1 basis-60 text-[1.05rem] font-semibold s18 outline-none"><span className="font-normal text-muted">Görevin: </span>{KONULAR[d.secim.konu].gorev}</h3>
         {olculur ? <p className="font-mono text-[1.4rem] font-semibold leading-none" aria-label="Görev süresi" data-test="kur-sure">{sureYaz(Math.max(0, simdi - basi))}</p> : <p className="text-muted">Ölçülmüyor</p>}
         {goz && <button type="button" className="dgm" onClick={gozBirak}><EyeOff aria-hidden />Ölçümden vazgeç</button>}
         <button type="button" className="dgm" onClick={() => bitir(false)}><Flag aria-hidden />Görevi bırak</button>
@@ -255,12 +255,12 @@ function Sonuc({ test, bakis, gozNotu }: { test: TestSonucu; bakis: BakisKaydi |
   if (!bakis) olcutler.push(["Bakış", null]);
   return (
     <div data-test="kur-sonuc">
-      <p className={`font-semibold ${test.bitti ? "text-pos" : "text-neg"}`}>{test.bitti ? "Görev tamamlandı" : "Görev bırakıldı"}</p>
+      <p className={`font-semibold s18 ${test.bitti ? "text-pos" : "text-neg"}`}>{test.bitti ? "Görev tamamlandı" : "Görev bırakıldı"}</p>
       <dl className="mt-2 grid grid-cols-2 gap-3">
         {olcutler.map(([ad, deger]) => (
           <div key={ad} className="flex flex-col-reverse justify-end last:odd:col-span-2 rounded-[8px] bg-surface2 p-3">
             <dt className="text-[0.85rem] text-muted">{ad}</dt>
-            <dd className={deger === null ? "text-[1.1rem] font-semibold" : "font-mono text-[2rem] font-semibold leading-tight"}>{deger ?? "Ölçülmedi"}</dd>
+            <dd className={deger === null ? "text-[1.1rem] font-semibold s18" : "font-mono text-[2rem] font-semibold leading-tight"}>{deger ?? "Ölçülmedi"}</dd>
           </div>
         ))}
       </dl>
@@ -293,8 +293,8 @@ function Karsilastir({ d }: { d: KurDurum }) {
       <div className="grid flex-1 gap-3 min-[900px]:min-h-72 min-[900px]:grid-cols-2" data-test="kur-once-sonra">
         {([["Önce", ilk], ["Sonra", d.secim]] as const).map(([ad, s]) => (
           <figure key={ad} className="kart flex min-h-0 min-w-0 flex-col overflow-hidden">
-            <figcaption className="border-b border-line px-3 py-1.5 font-semibold">{ad}</figcaption>
-            <div inert className="h-80 [zoom:.6] max-[899px]:h-[32rem] min-[900px]:h-auto min-[900px]:min-h-0 min-[900px]:flex-1"><ModulerSite secim={s} /></div>
+            <figcaption className="border-b border-line px-3 py-1.5 font-semibold s18">{ad}</figcaption>
+            <div inert className="h-80 [zoom:.6] sunum:[zoom:1] max-[899px]:h-[32rem] min-[900px]:h-auto min-[900px]:min-h-0 min-[900px]:flex-1"><ModulerSite secim={s} /></div>
           </figure>
         ))}
       </div>
@@ -305,7 +305,7 @@ function Karsilastir({ d }: { d: KurDurum }) {
               {degisen.map((s) => (
                 <div key={s.ad} className="kart px-3 py-1.5">
                   <dt className="text-[0.85rem] text-muted">{s.ad}</dt>
-                  <dd className="flex items-center gap-1.5">{s.once}<ArrowRight role="img" aria-label="yerine" className="size-4 shrink-0 text-muted" /><span className="font-semibold text-primary-ink">{s.sonra}</span></dd>
+                  <dd className="flex items-center gap-1.5 s18">{s.once}<ArrowRight role="img" aria-label="yerine" className="size-4 shrink-0 text-muted" /><span className="font-semibold text-primary-ink">{s.sonra}</span></dd>
                 </div>
               ))}
             </dl>

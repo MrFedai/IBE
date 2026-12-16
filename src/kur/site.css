@@ -12,6 +12,12 @@
   line-height: 1.4;
   color-scheme: light;
 }
+/* Sunum modunda site bütün olarak büyür: düğme 18 punto. Zoom burada; göz takibinin ölçtüğü dış kutu büyütülmemiş kalır. */
+@media (min-width: 900px) {
+  :root[data-sunum] .ms {
+    zoom: 1.27;
+  }
+}
 .ms-ic {
   display: grid;
   grid-template: "bant" "bas" "govde" 1fr / minmax(0, 1fr);

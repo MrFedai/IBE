@@ -41,7 +41,7 @@ export function Kalibrasyon({ oturum, acilis, hazir, vazgec }: { oturum: GozOtur
             <Kutu baslik="Yüzünü ortala">
               <p>Ekranın karşısına otur, ışık yüzüne gelsin. Bundan sonra başını olabildiğince sabit tut.</p>
               <video autoPlay muted playsInline aria-label="Kamera önizlemesi" ref={(v) => { if (v && v.srcObject !== oturum.kamera) v.srcObject = oturum.kamera; }} className="mx-auto aspect-[4/3] w-72 max-w-full -scale-x-100 rounded-[10px] bg-surface2 object-cover" />
-              <p role="status" className={`text-center font-semibold ${yuz ? "text-pos" : "text-warn"}`}>{yuz ? "Yüzün görünüyor" : "Yüzün görünmüyor"}</p>
+              <p role="status" className={`text-center font-semibold s18 ${yuz ? "text-pos" : "text-warn"}`}>{yuz ? "Yüzün görünüyor" : "Yüzün görünmüyor"}</p>
               {ekranNotu && (
                 <div className="rounded-[8px] bg-surface2 p-3">
                   <p>{ekranNotu} Böyle sürdürürsen ısı haritası çizilmez, bölge tablosu yine çıkar.</p>
@@ -105,8 +105,8 @@ function Noktalar({ oturum, bitti, vazgec }: { oturum: GozOturumu; bitti: () => 
 
   return (
     <>
-      <div className="absolute inset-x-0 top-[21%] mx-auto w-[min(26rem,38vw)] text-center">
-        <h2 className="text-[1.25rem] font-bold">{ogretir ? "Noktaya bak ve tıkla" : "Son kontrol: yine bak ve tıkla"}</h2>
+      <div className="absolute inset-x-0 top-[21%] mx-auto w-[min(26rem,38vw)] text-center sunum:top-[15%] sunum:w-[min(32rem,calc(50vw-4rem))]">
+        <h2 className="text-[1.25rem] font-bold s18">{ogretir ? "Noktaya bak ve tıkla" : "Son kontrol: yine bak ve tıkla"}</h2>
         <p className="mt-1">Nokta dolana dek gözünü ayırma, başını oynatma.</p>
         <p className="mt-1 font-mono text-muted">{ogretir ? `${i + 1} / ${KALIBRASYON.length}` : `${i - KALIBRASYON.length + 1} / ${DOGRULAMA.length}`}</p>
         <p role="status" className="mt-1 min-h-[1.5em] font-medium text-warn">{uyari && "Yüzün görünmedi. Aynı noktaya yeniden tıkla."}</p>

@@ -12,7 +12,7 @@ export function PayTablosu({ paylar, baslik, kisi }: { paylar: Paylar; baslik: s
   const enCok = Math.max(...Object.values(paylar).map((p) => p ?? 0));
   return (
     <table className="w-full text-[0.9rem]" data-test="bakis-tablosu">
-      <caption className="pb-1 text-left font-semibold">{baslik}</caption>
+      <caption className="pb-1 text-left font-semibold s18">{baslik}</caption>
       <thead className="sr-only"><tr><th>Bölge</th><th>Grafik</th><th>Pay</th>{kisi && <th>Kişi</th>}</tr></thead>
       <tbody>
         {[...TUM_BOLGELER].sort((a, b) => sira(b) - sira(a)).map((b) => (
@@ -21,7 +21,7 @@ export function PayTablosu({ paylar, baslik, kisi }: { paylar: Paylar; baslik: s
             {paylar[b] === null ? <td colSpan={2} className="py-0.5 text-right">{kisi ? "Ölçülmedi" : "Bu sitede yok"}</td> : (
               <>
                 <td className="w-full py-0.5"><div aria-hidden className={`h-3 min-w-px rounded-r-[4px] ${b === "dis" ? "bg-line2" : "bg-primary"}`} style={{ width: `${(paylar[b] / enCok) * 100}%` }} /></td>
-                <td className="py-0.5 pl-3 text-right font-mono font-semibold">{yuzde(paylar[b])}</td>
+                <td className="py-0.5 pl-3 text-right font-mono font-semibold s18">{yuzde(paylar[b])}</td>
               </>
             )}
             {kisi && <td className="whitespace-nowrap py-0.5 pl-3 text-right text-muted">{kisi[b]} kişi</td>}
@@ -36,7 +36,7 @@ export function PayTablosu({ paylar, baslik, kisi }: { paylar: Paylar; baslik: s
 export function OlcumNotu({ kayit }: { kayit: BakisKaydi }) {
   return (
     <p className="text-[0.9rem]" data-test="olcum-notu">
-      <span className={`font-semibold ${sapmaBuyuk(kayit.sapma, innerWidth) ? "text-warn" : ""}`}>{kayit.sapma === null ? "Sapma ölçülmedi." : `Sapma ortalama ${Math.round(kayit.sapma)} piksel.`}</span>{" "}
+      <span className={`font-semibold s18 ${sapmaBuyuk(kayit.sapma, innerWidth) ? "text-warn" : ""}`}>{kayit.sapma === null ? "Sapma ölçülmedi." : `Sapma ortalama ${Math.round(kayit.sapma)} piksel.`}</span>{" "}
       <span className="text-muted">
         Bundan yakın bölgeler birbirine karışabilir. Bakış, sürenin {yuzde(kayit.yakalanan)} kadarında yakalandı.
         {kayit.pencereDegisti && " Pencere boyutu ayardan sonra değişti; yerler kaymış olabilir."}

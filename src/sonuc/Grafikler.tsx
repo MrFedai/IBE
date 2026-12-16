@@ -14,24 +14,24 @@ export function CubukGrafik({ baslik, yon, degerler, yaz, enCok }: {
   return (
     <figure className="kart flex min-w-0 flex-col p-3">
       <figcaption className="flex items-baseline justify-between gap-2">
-        <span className="font-semibold">{baslik}</span>
-        <span className="text-[0.72rem] text-muted">{yon}</span>
+        <span className="font-semibold s18">{baslik}</span>
+        <span className="text-[0.72rem] text-muted s12">{yon}</span>
       </figcaption>
       <dl className="mt-2 flex flex-1 flex-col justify-evenly gap-1.5">
         {TASARIMLAR.map((t) => {
           const v = degerler[t];
           return (
             <div key={t} className="grid grid-cols-[3.4rem_1fr] items-center gap-2">
-              <dt className="text-[0.8rem] text-muted">{TASARIM_ADI[t]}</dt>
+              <dt className="text-[0.8rem] text-muted s12">{TASARIM_ADI[t]}</dt>
               <dd className="flex min-w-0 items-center gap-2">
                 {v === null ? (
-                  <span className="text-[0.8rem] text-muted">Ölçülmedi</span>
+                  <span className="text-[0.8rem] text-muted s18">Ölçülmedi</span>
                 ) : (
                   <>
                     <span className="flex h-3.5 min-w-0 flex-1 border-l border-line2">
                       <motion.span initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 0.4, ease: [0.2, 0.7, 0.2, 1] }} className="h-full origin-left rounded-r-[4px]" style={{ width: `${Math.min(100, (v / tavan) * 100)}%`, background: `var(--${t})` }} />
                     </span>
-                    <span className="w-12 shrink-0 text-right font-mono text-[0.9rem] font-semibold">{yaz(v)}</span>
+                    <span className="w-12 shrink-0 text-right font-mono text-[0.9rem] font-semibold s18">{yaz(v)}</span>
                   </>
                 )}
               </dd>
@@ -57,14 +57,14 @@ export function AdimGrafigi({ olcumler }: { olcumler: Olcumler }) {
   return (
     <figure className="kart flex min-w-0 flex-col p-3">
       <figcaption>
-        <span className="font-semibold">Adım adım ilerleme</span>
-        <span className="block text-[0.78rem] text-muted">Uzun yatay çizgi, o adımda takılındığını gösterir.</span>
+        <span className="font-semibold s18">Adım adım ilerleme</span>
+        <span className="block text-[0.78rem] text-muted s12">Uzun yatay çizgi, o adımda takılındığını gösterir.</span>
       </figcaption>
       {cizilen.length === 0 ? (
         <p className="grid flex-1 place-items-center py-8 text-muted">Görev bitince burada görünür.</p>
       ) : (
         <>
-          <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-[0.82rem]">
+          <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-[0.82rem] s12">
             {cizilen.map((t) => (
               <li key={t} className="flex items-center gap-2">
                 <span className="h-0.5 w-5 rounded-full" style={{ background: `var(--${t})` }} />

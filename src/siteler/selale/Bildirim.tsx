@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type PointerEvent } from "react";
-import { motion } from "framer-motion";
+import { motion, MotionConfig } from "framer-motion";
 import { useSite } from "../../olcum/baglam";
 
 const METINLER = [
@@ -53,14 +53,22 @@ export function Bildirimler() {
     if (simdi - sonKacis.current < 450) return;
     const k = dugme.current.getBoundingClientRect();
     const uzak = Math.hypot(e.clientX - (k.left + k.width / 2), e.clientY - (k.top + k.height / 2));
-    if (uzak < 42) {
+    // Eşik düğmenin boyuyla ölçülür: site büyütülünce sabit piksel düğmenin içinde kalır, kenarından basılırdı.
+    if (uzak < k.width * 0.85) {
       sonKacis.current = simdi;
       setKacis((n) => n + 1);
     }
   };
 
+  /** Kayma ekran pikseliyle ölçülür ama büyütülmüş sitenin içinde uygulanır; çevrilmezse düğme ekranın dışından gelir. */
+  const yerel = ({ x, y }: { x: number; y: number }) => {
+    const buyutme = dugme.current?.currentCSSZoom ?? 1;
+    return { x: x / buyutme, y: y / buyutme };
+  };
+
   if (!acik) return null;
   return (
+    <MotionConfig transformPagePoint={yerel}>
     <motion.div
       role="status"
       data-test="selale-bildirim"
@@ -86,5 +94,6 @@ export function Bildirimler() {
         Kapat
       </motion.button>
     </motion.div>
+    </MotionConfig>
   );
 }

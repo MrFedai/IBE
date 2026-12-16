@@ -19,7 +19,7 @@ export function Onay({ not, basla, olc }: { not: string | null; basla: () => voi
   return (
     <form onSubmit={(e) => { e.preventDefault(); if (goz) olc({ ad, ekran }); else basla(); }}>
       <fieldset className="mt-4 border-t border-line pt-3">
-        <legend className="float-left w-full text-[1.05rem] font-semibold">Nereye baktığını da ölçelim mi?</legend>
+        <legend className="float-left w-full text-[1.05rem] font-semibold s18">Nereye baktığını da ölçelim mi?</legend>
         <p className="clear-both text-muted">İsteğe bağlı. İşaretlemezsen siteyi yine denersin; yalnız süren ve yanlış tıklamaların ölçülür.</p>
         <div className="mt-3 grid gap-x-8 gap-y-4 min-[900px]:grid-cols-[1.35fr_1fr]">
           <dl className="space-y-1.5 text-[0.9rem]" data-test="onay-metni">
@@ -31,9 +31,9 @@ export function Onay({ not, basla, olc }: { not: string | null; basla: () => voi
             <Izin secili={goz} sec={(v) => { setGoz(v); if (!v) setEkran(false); }} ad="Göz takibine izin veriyorum" aciklama="Kamera açılır, önce kısa bir ayar yapılır." />
             <Izin secili={ekran} sec={setEkran} kapali={!goz} ad="Ekran paylaşımına izin veriyorum" aciklama={goz ? "Yalnız bu sekme. Isı haritası bu karelerin üstüne çizilir." : "Isı haritası için gerekir; göz takibi olmadan istenmez."} />
             <label className="block">
-              <span className="font-semibold">Takma ad</span>
+              <span className="font-semibold s18">Takma ad</span>
               <input value={ad} onChange={(e) => setAd(e.target.value)} disabled={!goz} maxLength={20} autoComplete="off" placeholder="Boşsa sıra numarası yazılır" aria-describedby="takma-ad-not"
-                className="mt-1 block h-9 w-full cursor-text rounded-[8px] border border-line2 bg-bg px-3 placeholder:text-muted disabled:opacity-45" />
+                className="mt-1 block h-9 w-full cursor-text rounded-[8px] border border-line2 bg-bg px-3 s18 placeholder:text-muted disabled:opacity-45" />
               <span id="takma-ad-not" className="mt-1 block text-[0.85rem] text-muted">Gerçek adını yazma.</span>
             </label>
           </div>
@@ -52,7 +52,7 @@ function Izin({ secili, sec, kapali, ad, aciklama }: { secili: boolean; sec: (v:
     <label className={`flex gap-3 rounded-[8px] border p-2.5 ${secili ? "border-primary-ink bg-primary-soft" : "border-line2"}`}>
       <input type="checkbox" checked={secili} disabled={kapali} onChange={(e) => sec(e.target.checked)} className="mt-0.5 size-5 shrink-0 accent-[var(--primary)]" />
       <span>
-        <span className={`block font-semibold ${kapali ? "text-muted" : ""}`}>{ad}</span>
+        <span className={`block font-semibold s18 ${kapali ? "text-muted" : ""}`}>{ad}</span>
         <span className="block text-[0.85rem] text-muted">{aciklama}</span>
       </span>
     </label>

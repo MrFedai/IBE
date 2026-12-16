@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { ChartColumn, Columns3, FolderOpen, House, Moon, Pause, Play, Projector, RotateCcw, Sun } from "lucide-react";
 import { useLab } from "../olcum/baglam";
@@ -7,6 +7,7 @@ import { TASARIM_ADI, onerilenSira, sonlandi } from "../olcum/durum";
 import { GOREV } from "../veri/menu";
 
 const TEMA_ANAHTARI = "ibe-tema";
+const SUNUM_ANAHTARI = "ibe-sunum";
 
 function useTema() {
   const [tema, setTema] = useState<"dark" | "light">(() => {
@@ -19,11 +20,23 @@ function useTema() {
   return [tema, () => setTema((t) => (t === "dark" ? "light" : "dark"))] as const;
 }
 
+/** Büyük yazı (index.css, `data-sunum`) + tam ekran. Saklanan tercih açılışta yalnız yazıyı büyütür: tam ekran tıklama ister. */
+function useSunum() {
+  const [sunum, setSunum] = useState(() => {
+    try { return localStorage.getItem(SUNUM_ANAHTARI) === "1"; } catch { return false; }
+  });
+  useLayoutEffect(() => {
+    document.documentElement.toggleAttribute("data-sunum", sunum);
+    try { if (sunum) localStorage.setItem(SUNUM_ANAHTARI, "1"); else localStorage.removeItem(SUNUM_ANAHTARI); } catch { /* depolama kapalı */ }
+  }, [sunum]);
+  return [sunum, () => { setSunum(!sunum); void tamEkran(!sunum); }] as const;
+}
+
 /** Tarayıcı çubuklarını gizler. Esc, Şelale bildirimini kapatabilsin diye (destekleyen tarayıcıda) sayfaya bırakılır. */
-async function projektor() {
+async function tamEkran(ac: boolean) {
   try {
-    if (document.fullscreenElement) return await document.exitFullscreen();
-    await document.documentElement.requestFullscreen();
+    if (!ac) return document.fullscreenElement ? await document.exitFullscreen() : undefined;
+    if (!document.fullscreenElement) await document.documentElement.requestFullscreen();
     const k = (navigator as Navigator & { keyboard?: { lock?: (k: string[]) => Promise<void> } }).keyboard;
     await k?.lock?.(["Escape"]);
   } catch {
@@ -38,28 +51,31 @@ export function UstBar({ sayfa }: { sayfa: Sayfa }) {
   const git = useNavigate();
   const telefon = useTelefon();
   const [tema, temaDegis] = useTema();
+  const [sunum, sunumDegis] = useSunum();
   const onay = useRef<HTMLDialogElement>(null);
   const siradaki = onerilenSira(d.katilimciNo).find((t) => !sonlandi(d.olcumler[t]));
   /** Katılımcı, görev ve Sıfırla yalnız Etkinlik 2'nin ekranlarında anlamlı */
   const etkinlik2 = sayfa === "lab" || sayfa === "sonuclar";
+  /** Sunum modunda o ekranlarda görev metnine yer açılır: gezinme düğmelerinin yalnız simgesi görünür, adı ekran okuyucuda kalır */
+  const kisa = etkinlik2 ? "sunum:sr-only" : "";
   const calisiyor = d.etkinlik === "calisiyor";
 
   const bitir = (tip: "sifirla" | "hepsiniSil") => { gonder({ tip }); onay.current?.close(); git("/tasarimlar"); };
 
   return (
     <header className="flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-line bg-surface px-4 py-2">
-      <div className="shrink-0">
-        <h1 className="text-[1.05rem] font-bold leading-tight">İBE Laboratuvarı</h1>
-        <p className="text-[0.75rem] text-muted max-[899px]:hidden">Tasarım süreci, üç etkinlik</p>
+      <div className={`shrink-0 ${etkinlik2 ? "sunum:hidden" : ""}`}>
+        <h1 className="text-[1.05rem] font-bold leading-tight s18">İBE Laboratuvarı</h1>
+        <p className="text-[0.75rem] text-muted max-[899px]:hidden sunum:hidden">Tasarım süreci, üç etkinlik</p>
       </div>
       {etkinlik2 && (
-        <p className="order-last w-full min-w-0 text-[0.9rem] min-[1200px]:order-none min-[1200px]:w-auto min-[1200px]:flex-1">
+        <p className="order-last w-full min-w-0 text-[0.9rem] min-[1200px]:order-none min-[1200px]:w-auto min-[1200px]:flex-1 sunum:order-none sunum:w-auto sunum:flex-1 sunum:basis-[20rem] sunum:leading-tight s18">
           <span className="text-muted">Görev: </span>{GOREV}
         </p>
       )}
       <div className="ml-auto flex flex-wrap items-center gap-2">
         {etkinlik2 && (
-          <p className="mr-1 text-right text-[0.75rem] leading-tight text-muted">
+          <p className="mr-1 text-right text-[0.75rem] leading-tight text-muted s12">
             <span className="block font-medium text-text">Katılımcı {d.katilimciNo}</span>
             {d.aktif ? `${TASARIM_ADI[d.aktif]} ${calisiyor ? "sürüyor" : "duraklatıldı"}` : siradaki ? `Sırada ${TASARIM_ADI[siradaki]}` : "Üç görev de bitti"}
           </p>
@@ -70,17 +86,17 @@ export function UstBar({ sayfa }: { sayfa: Sayfa }) {
             {calisiyor ? "Duraklat" : d.etkinlik === "duraklatildi" ? "Sürdür" : "Etkinliği başlat"}
           </button>
         )}
-        {etkinlik2 && <button type="button" className="dgm" onClick={() => onay.current?.showModal()}><RotateCcw aria-hidden />Sıfırla</button>}
-        {sayfa !== "giris" && <button type="button" className="dgm" onClick={() => git("/")}><House aria-hidden />Etkinlikler</button>}
-        {sayfa !== "sonuclar" && <button type="button" className="dgm" onClick={() => git("/sonuclar")}><ChartColumn aria-hidden />Sonuçlar</button>}
-        {sayfa !== "projeler" && <button type="button" className="dgm" onClick={() => git("/projeler")}><FolderOpen aria-hidden />Projeler</button>}
+        {etkinlik2 && <button type="button" className="dgm" onClick={() => onay.current?.showModal()}><RotateCcw aria-hidden /><span className={kisa}>Sıfırla</span></button>}
+        {sayfa !== "giris" && <button type="button" className="dgm" onClick={() => git("/")}><House aria-hidden /><span className={kisa}>Etkinlikler</span></button>}
+        {sayfa !== "sonuclar" && <button type="button" className="dgm" onClick={() => git("/sonuclar")}><ChartColumn aria-hidden /><span className={kisa}>Sonuçlar</span></button>}
+        {sayfa !== "projeler" && <button type="button" className="dgm" onClick={() => git("/projeler")}><FolderOpen aria-hidden /><span className={kisa}>Projeler</span></button>}
         {sayfa === "sonuclar" && <button type="button" className="dgm dgm-ana" onClick={() => git("/tasarimlar")}><Columns3 aria-hidden />Tasarımlara dön</button>}
-        <button type="button" className="dgm dgm-ikon max-[899px]:hidden" aria-label="Projektör modu: tarayıcı çubuklarını gizle ya da göster" onClick={projektor}><Projector aria-hidden /></button>
+        <button type="button" className={`dgm dgm-ikon max-[899px]:hidden ${sunum ? "!border-primary-ink !bg-primary-soft" : ""}`} aria-label="Sunum modu: büyük yazı ve tam ekran" aria-pressed={sunum} onClick={sunumDegis}><Projector aria-hidden /></button>
         <button type="button" className="dgm dgm-ikon" aria-label={tema === "dark" ? "Açık temaya geç" : "Koyu temaya geç"} onClick={temaDegis}>{tema === "dark" ? <Sun aria-hidden /> : <Moon aria-hidden />}</button>
       </div>
 
       <dialog ref={onay} aria-labelledby="sifirla-baslik" className="kart m-auto w-[min(30rem,92vw)] rounded-[14px] p-5 text-text backdrop:bg-black/60">
-        <h2 id="sifirla-baslik" className="text-[1.05rem] font-bold">Etkinlik sıfırlansın mı?</h2>
+        <h2 id="sifirla-baslik" className="text-[1.05rem] font-bold s18">Etkinlik sıfırlansın mı?</h2>
         <p className="mt-1 text-muted">Katılımcı {d.katilimciNo} için üç tasarımın ölçümleri ve proje boyutu yanıtı silinir ve siteler baştan açılır.</p>
         <div className="mt-4 flex flex-wrap justify-end gap-2">
           <button type="button" className="dgm" onClick={() => onay.current?.close()}>Vazgeç</button>

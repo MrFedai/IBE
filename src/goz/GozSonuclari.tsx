@@ -15,7 +15,7 @@ export function GozSonuclari() {
     <section aria-labelledby="goz-baslik" className="kart shrink-0 p-4" data-test="goz-sonuclari">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3 id="goz-baslik" className="text-[1.1rem] font-bold">Etkinlik 3: nereye bakıldı?</h3>
+          <h3 id="goz-baslik" className="text-[1.1rem] font-bold s18">Etkinlik 3: nereye bakıldı?</h3>
           {!ortalama && <p className="text-muted">Ölçülmedi. Kurulan siteyi deneyen kişi göz takibine izin verirse burada görünür.</p>}
         </div>
         {ortalama && (

@@ -59,6 +59,30 @@
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
 }
 
+/* Sunum modu (src/lab/UstBar.tsx): slaytta 1 punto = pencere yüksekliği / 540. 4:3'ten dar pencerede genişlik sınırlar, satırlar sığsın.
+   Kabuk rem ile, siteler kendi `zoom`larıyla büyür. Telefonda kapalıdır. */
+@custom-variant sunum {
+  @media (min-width: 900px) {
+    :root[data-sunum] & {
+      @slot;
+    }
+  }
+}
+@media (min-width: 900px) {
+  :root[data-sunum] {
+    --punto: calc(min(100vh, 75vw) / 540);
+    font-size: calc(14.2 * var(--punto)); /* 0.85rem ≥ 12, 1.27rem ≥ 18 punto; daha küçük yazılar aşağıdaki iki sınıfı taşır */
+  }
+  /* Ana yazı: başlık, görev metni, düğme, seçenek, sonuç değeri */
+  :root[data-sunum] :is(.s18, .dgm) {
+    font-size: calc(18 * var(--punto));
+  }
+  /* Öteki görünür yazılar */
+  :root[data-sunum] .s12 {
+    font-size: calc(12 * var(--punto));
+  }
+}
+
 @layer base {
   /* Projektörde (1920) 18 px, dizüstünde ~16 px: arka sıradan da okunur */
   html {

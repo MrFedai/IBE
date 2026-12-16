@@ -38,7 +38,7 @@ export function Sonuclar() {
     <main className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-3">
       <div className="flex flex-wrap items-end justify-between gap-3 px-1">
         <div>
-          <h2 className="text-[1.25rem] font-bold">Kullanılabilirlik sonuçları</h2>
+          <h2 className="text-[1.25rem] font-bold s18">Kullanılabilirlik sonuçları</h2>
           <p className="text-[0.85rem] text-muted">
             {olculen === 0 ? "Henüz ölçüm yok. Bir görevi bitirince değerler burada görünür." : olculen < 3 ? `${olculen}/3 tasarım ölçüldü. Yalnız gerçek ölçümler gösterilir, boşluklar doldurulmaz.` : "Bütün değerler bu cihazda yapılan gerçek ölçümlerdir."}
           </p>
@@ -59,9 +59,9 @@ export function Sonuclar() {
 
       <BoyutSorusu secili={secili ?? null} kayitlar={kayitlar} />
 
-      <div className="grid flex-1 gap-3 min-[1200px]:grid-cols-[1.5fr_1fr]">
+      <div className="grid flex-1 gap-3 min-[1200px]:grid-cols-[1.5fr_1fr] sunum:grid-cols-1">
         <div className="flex min-w-0 flex-col gap-3">
-          <div className="grid flex-1 gap-3 min-[600px]:grid-cols-2 [@media(min-width:900px)_and_(max-height:950px)]:grid-cols-3">
+          <div className="grid flex-1 gap-3 min-[600px]:grid-cols-2 [@media(min-width:900px)_and_(max-height:950px)]:grid-cols-3 sunum:grid-cols-2">
             {OLCUTLER.map((m) => (
               <CubukGrafik key={m.alan} baslik={m.ad} yon={m.yon} yaz={m.yaz} enCok={m.enCok} degerler={{ selale: ozet.selale[m.alan], spiral: ozet.spiral[m.alan], cevik: ozet.cevik[m.alan] }} />
             ))}
@@ -71,7 +71,7 @@ export function Sonuclar() {
               <thead>
                 <tr className="border-b border-line">
                   <th className="font-medium text-muted">Ölçüt</th>
-                  {TASARIMLAR.map((t) => <th key={t}><span className="flex items-center gap-2 font-semibold"><Sembol id={t} className="size-5" />{TASARIM_ADI[t]}</span></th>)}
+                  {TASARIMLAR.map((t) => <th key={t}><span className="flex items-center gap-2 font-semibold s18"><Sembol id={t} className="size-5" />{TASARIM_ADI[t]}</span></th>)}
                 </tr>
               </thead>
               <tbody className="[&_tr+tr]:border-t [&_tr+tr]:border-line">
@@ -80,7 +80,7 @@ export function Sonuclar() {
                     <th scope="row" className="font-normal">{m.ad}</th>
                     {TASARIMLAR.map((t) => {
                       const v = ozet[t][m.alan];
-                      return <td key={t} className={v === null ? "text-muted" : "font-mono font-semibold"}>{v === null ? (m.alan === "sure" && ozet[t].deneyen > 0 ? "Tamamlanmadı" : "Ölçülmedi") : `${m.yaz(v)}${m.alan === "memnuniyet" ? " / 5" : ""}`}</td>;
+                      return <td key={t} className={v === null ? "text-muted s18" : "font-mono font-semibold s18"}>{v === null ? (m.alan === "sure" && ozet[t].deneyen > 0 ? "Tamamlanmadı" : "Ölçülmedi") : `${m.yaz(v)}${m.alan === "memnuniyet" ? " / 5" : ""}`}</td>;
                     })}
                   </tr>
                 ))}
@@ -96,8 +96,8 @@ export function Sonuclar() {
         <div className="flex min-w-0 flex-col gap-3">
           {secili && <AdimGrafigi olcumler={secili.olcumler} />}
           <Takilmalar olcumler={olcumler} />
-          <section className="kart p-3 text-[0.83rem]">
-            <h3 className="font-semibold">Sonuçları okurken</h3>
+          <section className="kart p-3 text-[0.83rem] s12">
+            <h3 className="font-semibold s18">Sonuçları okurken</h3>
             <ul className="mt-1 list-disc space-y-1 pl-5 text-muted">
               <li>Yanlış tıklama: tıklanamayan yere ya da göreve götürmeyen öğeye tıklama. Kural üç sitede aynı.</li>
               <li>Süre, duraklatmaları saymaz; yarım kalan görev ortalamaya girmez.</li>
@@ -117,7 +117,7 @@ export function Sonuclar() {
 function Takilmalar({ olcumler }: { olcumler: (t: TasarimId) => Olcum[] }) {
   return (
     <section className="kart flex-1 p-3">
-      <h3 className="font-semibold">Nerede takılındı?</h3>
+      <h3 className="font-semibold s18">Nerede takılındı?</h3>
       <div className="mt-2 space-y-3">
         {TASARIMLAR.map((t) => {
           const denenen = olcumler(t).filter(sonlandi);
@@ -126,11 +126,11 @@ function Takilmalar({ olcumler }: { olcumler: (t: TasarimId) => Olcum[] }) {
           const liste = [...say].sort((a, b) => b[1] - a[1]).slice(0, 4);
           return (
             <div key={t}>
-              <p className="flex items-center gap-2 text-[0.88rem] font-medium"><Sembol id={t} className="size-4" />{TASARIM_ADI[t]}</p>
+              <p className="flex items-center gap-2 text-[0.88rem] font-medium s18"><Sembol id={t} className="size-4" />{TASARIM_ADI[t]}</p>
               {liste.length === 0 ? (
-                <p className="text-[0.83rem] text-muted">{denenen.length ? "Hata iletisi görülmedi." : "Ölçülmedi."}</p>
+                <p className="text-[0.83rem] text-muted s12">{denenen.length ? "Hata iletisi görülmedi." : "Ölçülmedi."}</p>
               ) : (
-                <ul className="text-[0.83rem]">
+                <ul className="text-[0.83rem] s12">
                   {liste.map(([h, n]) => <li key={h} className="flex justify-between gap-3"><span>{h}</span><span className="font-mono text-muted">{n} kez</span></li>)}
                 </ul>
               )}

@@ -50,7 +50,7 @@ export function Giris({ kur }: { kur: KurDurum }) {
                 <li key={t} className="flex items-center gap-4">
                   <Sembol id={t} className="size-10 shrink-0 min-[900px]:size-[clamp(2.5rem,8vh,5rem)]" />
                   <p className="min-w-0 flex-1">
-                    <span className="block text-[1.1rem] font-semibold">{TASARIM_ADI[t]}</span>
+                    <span className="block text-[1.1rem] font-semibold s18">{TASARIM_ADI[t]}</span>
                     <span className="text-[0.85rem] text-muted">{sonlandi(o) ? (o.durum === "bitti" ? `${sureYaz(o.birikenMs)} sürede tamamlandı` : "Görev bırakıldı") : "Henüz denenmedi"}</span>
                   </p>
                 </li>
@@ -60,7 +60,7 @@ export function Giris({ kur }: { kur: KurDurum }) {
         </Etkinlik>
         <Etkinlik no={3} ad="Kendi siteni kur" adres="/kur" siradaki={siradaki} durum={`${KONULAR[kur.secim.konu].ad}: ${KUR_DURUMU[kur.asama]}`}
           metin="Konusunu, rengini, menüden düğmeye her parçasını seç. Siteni başkası denesin; gördüğüne göre bir kez düzelt.">
-          <div inert aria-hidden className="h-full w-full [zoom:.6]"><ModulerSite key={kur.secim.konu} secim={kur.secim} /></div>
+          <div inert aria-hidden className="h-full w-full [zoom:.6] sunum:[zoom:.5]" data-onizleme><ModulerSite key={kur.secim.konu} secim={kur.secim} /></div>
         </Etkinlik>
       </ol>
     </main>
@@ -72,7 +72,7 @@ function Etkinlik({ no, ad, metin, durum, adres, siradaki, children }: { no: num
     <li className={`kart flex min-w-0 flex-col overflow-hidden ${no === siradaki ? "!border-primary-ink" : ""}`}>
       <div className="flex h-48 overflow-hidden border-b border-line bg-surface2 min-[900px]:h-auto min-[900px]:min-h-40 min-[900px]:flex-1 min-[900px]:basis-0">{children}</div>
       <div className="flex flex-col p-4">
-        <h3 className="text-[1.25rem] font-bold"><span className="font-mono text-primary-ink">{no}</span> {ad}</h3>
+        <h3 className="text-[1.25rem] font-bold s18"><span className="font-mono text-primary-ink">{no}</span> {ad}</h3>
         <p className="mt-1 text-[0.95rem] min-[900px]:min-h-[4.2em]">{metin}</p>
         <p className="mt-2 text-[0.85rem] text-muted">{durum}</p>
         <Link to={adres} aria-label={`Etkinlik ${no}: ${ad}`} className={`dgm mt-3 ${no === siradaki ? "dgm-ana" : ""}`}>{no === siradaki ? "Başla" : "Aç"}<ArrowRight aria-hidden /></Link>

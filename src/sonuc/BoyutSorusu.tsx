@@ -19,7 +19,7 @@ export function BoyutSorusu({ secili, kayitlar }: { secili: Kayit | null; kayitl
   return (
     <section aria-labelledby="boyut-baslik" className="kart shrink-0 p-4" data-test="boyut-sorusu">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 id="boyut-baslik" className="text-[1.05rem] font-semibold">Küçük, orta ve büyük projede hangi yöntem daha uygun?</h3>
+        <h3 id="boyut-baslik" className="text-[1.05rem] font-semibold s18">Küçük, orta ve büyük projede hangi yöntem daha uygun?</h3>
         {simdiki && secili.boyut && !duzenle && (
           <div className="flex flex-wrap gap-2">
             <button type="button" className="dgm" onClick={() => setDuzenle(true)}>Yanıtı değiştir</button>
@@ -38,7 +38,7 @@ export function BoyutSorusu({ secili, kayitlar }: { secili: Kayit | null; kayitl
             return (
               <div key={b} className="min-w-0">
                 <dt className="text-[0.85rem] text-muted">{BOYUT_ADI[b]}</dt>
-                <dd className="flex items-center gap-2 text-[1.1rem] font-semibold"><Sembol id={yontem} className="size-6" />{TASARIM_ADI[yontem]}</dd>
+                <dd className="flex items-center gap-2 text-[1.1rem] font-semibold s18"><Sembol id={yontem} className="size-6" />{TASARIM_ADI[yontem]}</dd>
                 {gerekce && <dd className="break-words text-[0.9rem]">{gerekce}</dd>}
               </div>
             );
@@ -71,7 +71,7 @@ function Form({ ilk, bitti }: { ilk: Taslak | BoyutYaniti; bitti: () => void }) 
       <div className="mt-3 grid gap-x-6 gap-y-4 min-[900px]:grid-cols-3">
         {BOYUTLAR.map((b) => (
           <fieldset key={b} className="min-w-0">
-            <legend className="mb-1.5 font-medium">{BOYUT_ADI[b]}</legend>
+            <legend className="mb-1.5 font-medium s18">{BOYUT_ADI[b]}</legend>
             <div className="grid grid-cols-3 gap-1.5">
               {TASARIMLAR.map((y) => (
                 <label key={y} className={`dgm relative min-w-0 !px-1 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primary-ink ${t[b].yontem === y ? "!border-primary-ink !bg-primary-soft font-semibold" : ""}`}>
@@ -82,7 +82,7 @@ function Form({ ilk, bitti }: { ilk: Taslak | BoyutYaniti; bitti: () => void }) 
             </div>
             <label className="mt-2 block text-[0.85rem] text-muted">
               Neden? (isteğe bağlı)
-              <input type="text" maxLength={200} autoComplete="off" value={t[b].gerekce} onChange={(e) => yaz(b, { gerekce: e.target.value })} className="mt-1 block min-h-9 w-full rounded-[8px] border border-line2 bg-bg px-3 text-[0.95rem] text-text" />
+              <input type="text" maxLength={200} autoComplete="off" value={t[b].gerekce} onChange={(e) => yaz(b, { gerekce: e.target.value })} className="mt-1 block min-h-9 w-full rounded-[8px] border border-line2 bg-bg px-3 text-[0.95rem] text-text s18" />
             </label>
           </fieldset>
         ))}
@@ -107,7 +107,7 @@ function Dagilim({ kayitlar }: { kayitlar: Kayit[] }) {
           <div key={b}>
             <dt className="text-[0.85rem] text-muted">{BOYUT_ADI[b]}</dt>
             <dd className="flex flex-wrap gap-x-4">
-              {TASARIMLAR.map((t) => <span key={t} className="flex items-center gap-1.5"><Sembol id={t} className="size-5" />{TASARIM_ADI[t]} <b className="font-mono">{yanitlar.filter((y) => y[b].yontem === t).length}</b></span>)}
+              {TASARIMLAR.map((t) => <span key={t} className="flex items-center gap-1.5 s18"><Sembol id={t} className="size-5" />{TASARIM_ADI[t]} <b className="font-mono">{yanitlar.filter((y) => y[b].yontem === t).length}</b></span>)}
             </dd>
           </div>
         ))}
