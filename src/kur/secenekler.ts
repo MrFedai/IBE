@@ -1,12 +1,13 @@
 import {
-  Apple, Armchair, Baby, BookOpen, BookPlus, BookmarkPlus, CakeSlice, Calculator, CalendarPlus, Camera, ChartPie, CodeXml, CupSoda,
-  Database, Eye, FlaskConical, Footprints, Glasses, Globe, GraduationCap, Headphones, HeartPulse, Landmark, Languages, MessageCircle,
-  Music, Newspaper, Palette, PenTool, Pizza, Ruler, ScanEye, Shirt, ShoppingBag, ShoppingBasket, ShoppingCart, Sigma, Smile, Soup,
-  Sparkles, Sprout, Syringe, UtensilsCrossed, Volleyball, Wallet, Weight, type LucideIcon,
+  Apple, Armchair, Baby, BookPlus, BookmarkPlus, CakeSlice, CalendarPlus, CodeXml, CupSoda, Eye, FlaskConical, Footprints, Glasses,
+  GraduationCap, Headphones, HeartPulse, Landmark, Languages, Music, Newspaper, PenTool, Pizza, Ruler, ScanEye, Shirt, ShoppingBag,
+  ShoppingBasket, ShoppingCart, Sigma, Smile, Soup, Sparkles, Sprout, Syringe, UtensilsCrossed, Volleyball, Wallet, Weight,
+  type LucideIcon,
 } from "lucide-react";
 import { ETICARET } from "./cizim/eticaret";
 import { YEMEK } from "./cizim/yemek";
 import { HABER } from "./cizim/haber";
+import { EGITIM } from "./cizim/egitim";
 import type { Cizim } from "./cizim/Resim";
 
 /** Isı haritası bölgeye göre ortalanır. Hangi sitede hangisinin olduğunu `bolgeleri` söyler (kur.test.ts). */
@@ -77,12 +78,13 @@ export const KONULAR = {
   egitim: {
     ad: "Eğitim", Simge: GraduationCap, site: "Derslik", slogan: "Bu dönem yeni bir şey öğren", tanitim: "Kısa dersler, kendi hızında.",
     dugme: "Derse kaydol", DugmeSimge: BookPlus, oldu: "dersine kaydoldun.", gorev: "Yazılım dersleri arasından ücretsiz olanı bul ve derse kaydol.", hedef: "Web'e giriş",
+    resim: EGITIM.tanitim,
     kampanya: { ad: "Arkadaşını getir, bir ders hediye", kosul: "Koşul: ikiniz de kaydolunca geçerli." },
     bolumler: [
-      { ad: "Tasarım", Simge: PenTool, ogeler: [o("Çizim temelleri", "8 ders, başlangıç", "420 ₺", PenTool), o("Fotoğrafçılık", "6 ders, uygulamalı", "380 ₺", Camera), o("Renk bilgisi", "4 ders, başlangıç", "Ücretsiz", Palette)] },
-      { ad: "Yazılım", Simge: CodeXml, ogeler: [o("Python ile başla", "12 ders, başlangıç", "540 ₺", CodeXml), o("Web'e giriş", "10 ders, başlangıç", "Ücretsiz", Globe), o("Veri tabanı", "9 ders, orta düzey", "610 ₺", Database)] },
-      { ad: "Dil", Simge: Languages, ogeler: [o("İngilizce konuşma", "Haftada iki oturum", "750 ₺", MessageCircle), o("İspanyolca A1", "16 ders, başlangıç", "690 ₺", Languages), o("Akademik yazma", "5 ders, orta düzey", "Ücretsiz", BookOpen)] },
-      { ad: "Matematik", Simge: Sigma, ogeler: [o("Olasılık", "7 ders, orta düzey", "390 ₺", Calculator), o("İstatistik", "11 ders, orta düzey", "480 ₺", ChartPie), o("Analiz tekrarı", "6 ders, sınava hazırlık", "Ücretsiz", Sigma)] },
+      { ad: "Tasarım", Simge: PenTool, ogeler: [o("Çizim temelleri", "8 ders, başlangıç", "420 ₺", EGITIM.cizim), o("Fotoğrafçılık", "6 ders, uygulamalı", "380 ₺", EGITIM.foto), o("Renk bilgisi", "4 ders, başlangıç", "Ücretsiz", EGITIM.renk)] },
+      { ad: "Yazılım", Simge: CodeXml, ogeler: [o("Python ile başla", "12 ders, başlangıç", "540 ₺", EGITIM.python), o("Web'e giriş", "10 ders, başlangıç", "Ücretsiz", EGITIM.web), o("Veri tabanı", "9 ders, orta düzey", "610 ₺", EGITIM.veri)] },
+      { ad: "Dil", Simge: Languages, ogeler: [o("İngilizce konuşma", "Haftada iki oturum", "750 ₺", EGITIM.ingilizce), o("İspanyolca A1", "16 ders, başlangıç", "690 ₺", EGITIM.ispanyolca), o("Akademik yazma", "5 ders, orta düzey", "Ücretsiz", EGITIM.yazma)] },
+      { ad: "Matematik", Simge: Sigma, ogeler: [o("Olasılık", "7 ders, orta düzey", "390 ₺", EGITIM.olasilik), o("İstatistik", "11 ders, orta düzey", "480 ₺", EGITIM.istatistik), o("Analiz tekrarı", "6 ders, sınava hazırlık", "Ücretsiz", EGITIM.analiz)] },
     ],
   },
   saglik: {
