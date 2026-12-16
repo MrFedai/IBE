@@ -75,7 +75,7 @@ function Harita({ sahne, yayilim, etiket }: { sahne: Sahne; yayilim: number; eti
     const leke = new ImageData(g, y);
     izgara.forEach((v, i) => {
       for (let k = 0; k < 3; k++) leke.data[i * 4 + k] = ACIK[k]! + (KOYU[k]! - ACIK[k]!) * v;
-      leke.data[i * 4 + 3] = v < 0.04 ? 0 : 255 * Math.min(0.8, 0.25 + v * 0.6);
+      leke.data[i * 4 + 3] = v < 0.01 ? 0 : 255 * 0.8 * v ** 0.6;
     });
     const kucuk = document.createElement("canvas");
     kucuk.width = g;

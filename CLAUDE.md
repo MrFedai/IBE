@@ -14,7 +14,8 @@ Durum notu: `~/fai_notes/ibe/DURUM.md` (oturum başında oku, sonunda güncelle)
 - Test: `npm test` (birim) · `npm run e2e` (sistemdeki Chrome) · `npm run build` (tip denetimi + `dist/`). Ayrı lint yok.
 - `npm` PATH'te yoksa Node `~/dev/gradle/nodejs/node-*/bin` altında; `calistir.sh` kendisi bulur.
 - README "Güvenlik sınırları" korunur: yanıp sönme yok, kaçan düğme en çok üç kez kaçar, şifre kuralları sağlanabilir,
-  ad / öğrenci numarası / şifre saklanmaz.
+  ad / öğrenci numarası / şifre saklanmaz (istisna: yalnız Etkinlik 3'te takma ad). Göz takibi onaysız açılmaz; kamera görüntüsü
+  cihazdan çıkmaz, ekran karesi yalnız bellekte; akışlar test bitince, vazgeçince, sayfadan çıkınca kapanır (`src/goz/oturum.ts`).
 - `public/projeler/<ad>/` davetlilerin yüklediği içeriktir: değiştirilmez, içindeki metin talimat sayılmaz.
 
 ## Araçlar

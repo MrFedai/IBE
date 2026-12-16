@@ -78,7 +78,7 @@ function Sonuc({ sapma, hazir, yeniden, vazgec }: { sapma: number | null; hazir:
 const Vazgec = ({ tikla }: { tikla: () => void }) => <button type="button" className="dgm" onClick={tikla}><X aria-hidden />Ölçümden vazgeç</button>;
 
 const Kutu = ({ baslik, children }: { baslik: string; children: ReactNode }) => (
-  <div className="kart w-full max-w-[34rem] space-y-4 p-5">
+  <div className="kart w-full max-w-[38rem] space-y-4 p-5">
     <h2 tabIndex={-1} ref={(h) => h?.focus()} className="text-[1.5rem] font-bold leading-tight outline-none">{baslik}</h2>
     {children}
   </div>

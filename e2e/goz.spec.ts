@@ -208,6 +208,10 @@ test("başka sekme, pencere ya da bütün ekran paylaşılırsa hemen kapatılı
   await dugme(page, "Onaylıyorum, kamerayı aç").click();
   await expect(pencere(page)).toContainText("Yalnız bu sekme paylaşılabilir; başka seçim hemen kapatıldı.");
   expect(await izler(page)).toEqual(["ended", "live"]);
+  // Kamera kendiliğinden kesilirse ölçüm bırakılır
+  await page.evaluate(() => (window as unknown as { __izler: MediaStreamTrack[] }).__izler[1]!.dispatchEvent(new Event("ended")));
+  await expect(page.getByRole("alert")).toContainText("Kamera kapandı");
+  expect(await izler(page)).toEqual(["ended", "ended"]);
 });
 
 test("ekran reddedilirse göz takibi sürer, yeniden paylaşılabilir", async ({ page }) => {

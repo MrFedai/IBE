@@ -10,7 +10,8 @@ sırayla durur; her birine doğrudan da girilebilir.
    (**Görevi başlat** siteyi tam ekran açar, **Sıradaki** bir sonrakini yine tam ekran açar).
    Öğrenci siparişi üçünde de verir; süre, yanlış tıklama, hata, geri bildirim ve memnuniyet ölçülüp karşılaştırılır. Sonunda
    "Küçük, orta ve büyük projede hangi yöntem daha uygun?" sorulur.
-3. **Kendi siteni kur:** konu, yazı tipi, renk ve yerleşim seçilir; siteyi başkası dener, kuran bir kez düzeltir.
+3. **Kendi siteni kur:** konu, yazı tipi, renk ve yerleşim seçilir; siteyi başkası dener, kuran bir kez düzeltir. Deneyen izin
+   verirse nereye baktığı da ölçülür (kamerayla göz takibi, ısı haritası).
 
 Etkinlik 2'deki arayüzlerin kusurları bilinçlidir. Her birinin hangi kavramı anlattığı panel başlığındaki **Kavramlar** düğmesinde yazar.
 
@@ -27,8 +28,11 @@ Elle: Node.js 22+ ile `npm ci`, sonra `npm run dev` → http://localhost:5180
 | `npm run dev` | Geliştirme sunucusu |
 | `npm run build` | Tip denetimi + `dist/` (statik; herhangi bir web sunucusuna konur) |
 | `npm run preview` | `dist/` önizlemesi, http://localhost:5181 |
-| `npm test` | Birim testleri (ölçüm, risk, şifre kuralları, geri bildirim, modüler site) |
+| `npm test` | Birim testleri (ölçüm, risk, şifre kuralları, geri bildirim, modüler site, göz takibi hesapları) |
 | `npm run e2e` | Uçtan uca testler; sistemdeki Google Chrome'u kullanır. `EKRAN=<klasör>` verilirse ekran görüntüsü de alır |
+
+`dist/` göz takibinin model dosyalarıyla ~17 MB büyür; bunlar yalnız izin verilince yüklenir. Kamera ve ekran paylaşımı https ya da
+localhost ister. Isı haritası Chrome ya da Edge ister: "yalnız bu sekme" denetimi yalnız onlarda var.
 
 Sunucu ve hesap gerekmez; internet yalnız paket kurulumunda ve Tasarım Pusulası'nda gerekir. Öteki yazı tipleri ve çizimler pakette.
 
@@ -52,11 +56,16 @@ Projektörde aç; üst çubuktaki projektör simgesi tarayıcı çubuklarını g
 1. **Kur:** 5 konu, 4 yazı tipi, 5 renk, 3 yerleşim; önizleme anında değişir.
 2. **Sırayı başkasına ver:** siteyi kuran değil, başka biri aynı bilgisayarda konuya uygun kısa görevi yapar. Tasarımcı kendi
    test deneği olursa sorunları göremez.
-3. **Düzelt:** kuran, süreyi ve yanlış tıklamayı görür; yazı tipini, rengi ve yerleşimi bir kez değiştirir (konu sabit).
+   - **İsterse** göz takibine ve ekran paylaşımına ayrı ayrı izin verir (kutular işaretsiz gelir), takma ad yazar. Yüzünü ortalar,
+     9 noktaya bakıp tıklar, 3 noktayla sapma ölçülür. Sapma büyükse yeniden ayar önerilir. Görev saati bundan sonra işler.
+   - İzin vermezse siteyi yine dener; bakış "Ölçülmedi" yazar. Test sürerken **Ölçümden vazgeç** kamerayı ve paylaşımı kapatır, veriyi atar.
+3. **Düzelt:** kuran, süreyi, yanlış tıklamayı, varsa ısı haritasını ve bölge paylarını görür; yazı tipini, rengi ve yerleşimi bir kez değiştirir (konu sabit).
 4. **Önce / sonra:** iki tasarım ve seçimler yan yana. **Yeni site** yeni kuran için baştan başlatır.
 
 - Test sürerken sayfadan çıkılır ya da sayfa yenilenirse deneme sayılmaz, yeniden başlatılır.
-- Telefonda (900 pikselden dar) site denenir ama ölçülmez.
+- Telefonda (900 pikselden dar) site denenir ama ölçülmez, izin de istenmez.
+- **Sonuçlar** sayfasının altında Etkinlik 3 bölümü: herkesin bölgeye göre ortalaması, kişi seçince o kişinin haritası, **Sil** düğmeleri.
+- İyi sapma için: ışık yüze gelsin, gözlük parlamasın, baş sabit kalsın, pencere boyutu ayardan sonra değişmesin.
 
 ## Ölçümler
 
@@ -67,19 +76,33 @@ Projektörde aç; üst çubuktaki projektör simgesi tarayıcı çubuklarını g
 | Hata | Kullanıcıya gösterilen her hata iletisi, nedeniyle |
 | Görev tamamlama | Tamamlayan / deneyen |
 | Memnuniyet | Görev sonunda 1–5 |
+| Bakış payı (Etkinlik 3) | Bakışın her `data-bolge`de geçen süresi / bütün bakış süresi. Hiçbirine düşmeyen "Bölge dışı". Ortalamada her kişi eşit ağırlıkta |
+| Sapma (Etkinlik 3) | 3 doğrulama noktasında hesaplanan bakışın noktaya ortalama uzaklığı, piksel. Pencere genişliğinin %12'sini aşarsa "büyük" |
 | Geri bildirim | Şelale'de talep ve bildirim, Spiral'de prototip görüşü, Çevik'te geri bildirim |
 
 Ölçülmeyen değer **Ölçülmedi** yazar; örnek veri üretilmez. Spiral'deki bütçe, hafta ve risk sayıları kurgudur ve
 ekranda "simülasyon değeri" diye belirtilir. Ölçümler yalnız bu tarayıcıda (`localStorage`) durur.
 Görevler artık tam genişlikte yapılır; eski yan yana ölçümlerle karşılaştırırken bunu hesaba kat (eski ölçümler silinmez).
 Etkinlik 3'ün süresi ve yanlış tıklaması ayrı saklanır (`ibe-kur-v1`), Etkinlik 2 ortalamalarına girmez.
+Göz takibi web kamerasıyla kabaca ölçer: sapmadan yakın bölgeler birbirine karışabilir; bu yüzden sapma her sonucun yanında yazar.
 
 ## Güvenlik sınırları
 
 - Yanıp sönme yok; "hareketi azalt" ayarına uyulur.
 - Kaçan kapatma düğmesi en çok üç kez kaçar. Esc ve klavye her zaman kapatır.
 - Şifre kuralları sonlu ve birlikte sağlanabilir (ör. `Pilav25!`); üç başarısız denemede gizli kural açıklanır.
-- Ad, öğrenci numarası ve şifre hiçbir yere yazılmaz; tarayıcının şifre kaydetme sorusu da tetiklenmez.
+- Ad, öğrenci numarası ve şifre hiçbir yere yazılmaz; tarayıcının şifre kaydetme sorusu da tetiklenmez. Tek istisna Etkinlik 3'teki
+  **takma ad**: gerçek ad istenmez, boş bırakılabilir.
+- Göz takibi yalnız onayla açılır. Kamera görüntüsü cihazdan çıkmaz, kaydedilmez, dış adrese istek gitmez.
+- Ekran paylaşımında yalnız bu sekme kabul edilir. Video kaydı yok: bölüm değişince ya da kaydırınca tek kare alınır. Kareler ve bakış
+  noktaları bellekte durur, sayfa yenilenince silinir. `localStorage`'da (`ibe-goz-v1`) yalnız takma ad, konu, tarih, bölge payları ve sapma kalır.
+- Test bitince, vazgeçilince ya da sayfadan çıkılınca kamera ve ekran akışı kapanır.
+
+## Üçüncü taraf lisansı
+
+Göz takibi [WebGazer](https://github.com/brownhci/WebGazer) 3.5.3 kullanır: GPL-3.0-or-later (dosya başlığına göre değeri 1 milyon
+doların altındaki şirketler LGPLv3 ile de kullanabilir). Bakımı artık garanti değil. Uygulamayı (`dist/`) başkasına dağıtan ya da
+yayımlayan, paketin tamamı için GPLv3 koşullarını (kaynak kodu erişilebilir tutmak, lisansı eklemek) gözetmelidir; lisans dosyası henüz eklenmedi.
 
 ## Sunum ve proje ekleme
 
@@ -101,6 +124,8 @@ src/
   siteler/   selale/ · spiral/ · cevik/  (her biri kendi görünümüyle)
   giris/     üç etkinlikli giriş, Tasarım Pusulası sayfası
   kur/       Etkinlik 3: secenekler.ts (konu, yazı, renk, yerleşim) · durum.ts (saf indirgeyici) · ModulerSite.tsx + site.css · Kur.tsx
+  goz/       Etkinlik 3 göz takibi: kaynak.ts (kütüphanenin arkasında durduğu arayüz) · webgazer.ts · izin.ts (kamera, yalnız bu sekme) ·
+             oturum.ts (akışların tek sahibi) · hesap.ts (pay, ortalama, sapma) · kayit.ts (saklama) · onay, kalibrasyon, ısı haritası ekranları
   projeler/  davetlilerin projelerini gösteren sayfa
   sonuc/     grafikler, karşılaştırma tablosu, proje boyutu sorusu
 e2e/         uçtan uca akışlar

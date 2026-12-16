@@ -37,7 +37,11 @@ Kit: FAI ailesi `kit/tokens/fai.tokens.json`; kodda `src/index.css`.
 - Panel başlığında sığmayan ikincil yazı (İngilizce ad) gizlenir, kesilip "…" ile bırakılmaz.
 - Aynı anda tek görevin saati işler; tasarım değiştirmek, Kavramlar, Sonuçlar ve Projeler saati durdurur.
 - Göreve götürmeyen öğe `data-yanlis`, tıklanamayan ama geçerli yer `data-gecerli` taşır; arayüz değişince ölçüm bozulmasın.
-- Silme geri alınmaz, önce onay penceresi sorar (Sıfırla).
+- Silme geri alınmaz, önce onay penceresi sorar (Sıfırla, bakış kayıtları: `SilDugmesi`).
+- Göz takibi izinleri (Etkinlik 3): kutular işaretsiz gelir, reddetmek de düğmeye tek tıktır; ekran izni göz takibi seçilmeden açılmaz.
+  Ayar tam ekran pencerededir (Esc = vazgeç), tek hareket öğretilir: bak ve tıkla.
+- Isı haritası tek renk (turuncudan koyu kırmızıya, seyrekte saydam), lekenin yarıçapı ölçülen sapma kadardır (50–250 piksel); sayılar yanındaki
+  bölge tablosunda, sapma hep görünür. Turuncu yalnız haritada, yöntem rengi sayılmaz.
 
 ## Tokenlar (`src/index.css`)
 Kod 16.12.2026. Hedef = kit v1.2.0, yalnız farklıysa yazılı.
