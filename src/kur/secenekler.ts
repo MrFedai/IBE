@@ -1,11 +1,12 @@
 import {
   Apple, Armchair, Baby, BookOpen, BookPlus, BookmarkPlus, Bot, Building2, Bus, CakeSlice, Calculator, CalendarPlus, Camera, ChartPie,
-  Citrus, Clapperboard, CodeXml, CupSoda, Database, Dessert, Dumbbell, Eye, Fish, FlaskConical, Footprints, Glasses, Globe,
-  GraduationCap, Headphones, HeartPulse, IceCreamCone, Landmark, Languages, MessageCircle, Milk, Music, Newspaper, Palette, PenTool,
-  Pizza, Ruler, Salad, Sandwich, ScanEye, Shirt, ShoppingBag, ShoppingBasket, ShoppingCart, Sigma, Smile, Soup, Sparkles, Sprout,
-  Syringe, Telescope, Trophy, UtensilsCrossed, Volleyball, Wallet, Weight, Wheat, type LucideIcon,
+  Clapperboard, CodeXml, CupSoda, Database, Dumbbell, Eye, FlaskConical, Footprints, Glasses, Globe, GraduationCap, Headphones,
+  HeartPulse, Landmark, Languages, MessageCircle, Music, Newspaper, Palette, PenTool, Pizza, Ruler, ScanEye, Shirt, ShoppingBag,
+  ShoppingBasket, ShoppingCart, Sigma, Smile, Soup, Sparkles, Sprout, Syringe, Telescope, Trophy, UtensilsCrossed, Volleyball, Wallet,
+  Weight, type LucideIcon,
 } from "lucide-react";
 import { ETICARET } from "./cizim/eticaret";
+import { YEMEK } from "./cizim/yemek";
 import type { Cizim } from "./cizim/Resim";
 
 /** Isı haritası bölgeye göre ortalanır. Hangi sitede hangisinin olduğunu `bolgeleri` söyler (kur.test.ts). */
@@ -52,12 +53,13 @@ export const KONULAR = {
   yemek: {
     ad: "Yemek", Simge: UtensilsCrossed, site: "Sofra", slogan: "Yarım saatte kapında", tanitim: "Mahallenin mutfakları tek listede.",
     dugme: "Sipariş ver", DugmeSimge: ShoppingBasket, oldu: "siparişi alındı.", gorev: "Tatlılar arasından en ucuz olanı bul ve sipariş ver.", hedef: "Fırın sütlaç",
+    resim: YEMEK.tanitim,
     kampanya: { ad: "İlk siparişe içecek bizden", kosul: "Koşul: 200 ₺ üstü siparişte geçerli." },
     bolumler: [
-      { ad: "Çorbalar", Simge: Soup, ogeler: [o("Mercimek çorbası", "Limon ve pul biberle", "70 ₺", Soup), o("Yayla çorbası", "Yoğurtlu, naneli", "75 ₺", Wheat), o("Balık çorbası", "Levrekli, sebzeli", "130 ₺", Fish)] },
-      { ad: "Ana yemek", Simge: Pizza, ogeler: [o("Karışık pizza", "Orta boy, ince hamur", "260 ₺", Pizza), o("Tavuklu sandviç", "Ekşi maya ekmekte", "170 ₺", Sandwich), o("Mevsim salata", "Nar ekşili", "140 ₺", Salad)] },
-      { ad: "Tatlılar", Simge: CakeSlice, ogeler: [o("Çikolatalı pasta", "Bir dilim", "145 ₺", CakeSlice), o("Maraş dondurması", "İki top", "110 ₺", IceCreamCone), o("Fırın sütlaç", "Üstü kızarmış", "85 ₺", Dessert)] },
-      { ad: "İçecekler", Simge: CupSoda, ogeler: [o("Ayran", "300 ml", "30 ₺", Milk), o("Limonata", "Taze sıkılmış", "60 ₺", Citrus), o("Şalgam", "Acılı ya da acısız", "40 ₺", CupSoda)] },
+      { ad: "Çorbalar", Simge: Soup, ogeler: [o("Mercimek çorbası", "Limon ve pul biberle", "70 ₺", YEMEK.mercimek), o("Yayla çorbası", "Yoğurtlu, naneli", "75 ₺", YEMEK.yayla), o("Balık çorbası", "Levrekli, sebzeli", "130 ₺", YEMEK.balikcorba)] },
+      { ad: "Ana yemek", Simge: Pizza, ogeler: [o("Karışık pizza", "Orta boy, ince hamur", "260 ₺", YEMEK.pizza), o("Tavuklu sandviç", "Ekşi maya ekmekte", "170 ₺", YEMEK.sandvic), o("Mevsim salata", "Nar ekşili", "140 ₺", YEMEK.salata)] },
+      { ad: "Tatlılar", Simge: CakeSlice, ogeler: [o("Çikolatalı pasta", "Bir dilim", "145 ₺", YEMEK.pasta), o("Maraş dondurması", "İki top", "110 ₺", YEMEK.dondurma), o("Fırın sütlaç", "Üstü kızarmış", "85 ₺", YEMEK.sutlac)] },
+      { ad: "İçecekler", Simge: CupSoda, ogeler: [o("Ayran", "300 ml", "30 ₺", YEMEK.ayran), o("Limonata", "Taze sıkılmış", "60 ₺", YEMEK.limonata), o("Şalgam", "Acılı ya da acısız", "40 ₺", YEMEK.salgam)] },
     ],
   },
   haber: {
