@@ -71,6 +71,7 @@
 @media (min-width: 900px) {
   :root[data-sunum] {
     --punto: calc(min(100vh, 75vw) / 540);
+    --sunum: 1;
     font-size: calc(14.2 * var(--punto)); /* 0.85rem ≥ 12, 1.27rem ≥ 18 punto; daha küçük yazılar aşağıdaki iki sınıfı taşır */
   }
   /* Ana yazı: başlık, görev metni, düğme, seçenek, sonuç değeri */

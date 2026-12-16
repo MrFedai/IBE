@@ -79,7 +79,8 @@
   font-weight: 700;
 }
 
-/* ---------- Menü: ust · yan · simge ---------- */
+/* ---------- Menü: ust · yan · simge ----------
+   Sunum modunda önizleme dar kalır; "Solda" seçilince menü yine solda görünsün diye eşik orada düşer. */
 .ms[data-menu="ust"] .ms-menu {
   padding: 0.2em calc(var(--kenar) - 1em);
 }
@@ -128,7 +129,7 @@
 .ms[data-menu="yan"] .ms-menu :focus-visible {
   outline-color: #fff;
 }
-@container (min-width: 36rem) {
+@container (min-width: 36rem) or ((min-width: 24rem) and style(--sunum: 1)) {
   .ms[data-menu="yan"] .ms-ic {
     grid-template: "bant bant" "bas govde" 1fr / clamp(9.5em, 22cqi, 13em) minmax(0, 1fr);
   }
@@ -170,7 +171,7 @@
   background: var(--ms-ana);
   color: #fff;
 }
-@container (min-width: 36rem) {
+@container (min-width: 36rem) or ((min-width: 24rem) and style(--sunum: 1)) {
   .ms[data-menu="simge"] .ms-ic {
     grid-template: "bant bant bant" "logo logo arama" "menu tanitim tanitim" "menu liste liste" 1fr / auto minmax(0, 1fr) auto;
   }

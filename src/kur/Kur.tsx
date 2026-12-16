@@ -104,7 +104,7 @@ function Masa({ d, gonder, gozNotu }: Ozellik & { gozNotu: string | null }) {
   const harita = d.asama === "sonuc" && bakis && sahneleri(bakis.id).length > 0;
   const sec = (s: Partial<Secim>) => gonder({ tip: "sec", secim: s });
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-3 p-3 min-[900px]:grid min-[900px]:grid-cols-[26rem_minmax(0,1fr)]">
+    <div className="flex min-h-0 flex-1 flex-col gap-3 p-3 min-[900px]:grid min-[900px]:grid-cols-[26rem_minmax(0,1fr)] sunum:grid-cols-[27rem_minmax(0,1fr)]">
       <div className={`kart flex min-h-0 flex-col ${d.asama === "sonuc" ? "gap-4 overflow-y-auto p-4" : "overflow-hidden"}`}>
         {d.asama === "sonuc" ? (
           <>
@@ -143,7 +143,7 @@ function Masa({ d, gonder, gozNotu }: Ozellik & { gozNotu: string | null }) {
               </Grup>
               <Grup ad="Ürünler">{(["duzen", "kart", "dugme"] as const).map((m) => <Modul key={m} modul={m} secim={secim} sec={sec} />)}</Grup>
             </div>
-            <div className="flex flex-col gap-2 border-t border-line p-4 [@media(max-height:850px)]:px-3 [@media(max-height:850px)]:py-2">
+            <div className="flex flex-col gap-2 border-t border-line p-4 sunum:gap-1.5 sunum:px-4 sunum:py-2 [@media(max-height:850px)]:px-3 [@media(max-height:850px)]:py-2">
               {d.asama === "kur" ? (
                 <>
                   <p className="text-[0.9rem] s18"><span className="text-muted">Deneyecek kişinin görevi: </span>{KONULAR[secim.konu].gorev}</p>
@@ -180,9 +180,9 @@ function Grup({ ad, ilk, children }: { ad: string; ilk?: boolean; children: Reac
 /** Solda adı, sağda seçenekleri: on seçim tek ekrana sığsın */
 function Secenekler<T extends string>({ ad, kimlikler, secili, sec, ciz, sutun, dikey }: { ad: string; kimlikler: T[]; secili: T; sec: (k: T) => void; ciz: (k: T) => ReactNode; sutun: string; dikey?: boolean }) {
   return (
-    <div role="radiogroup" aria-label={ad} className="grid grid-cols-[4.75rem_minmax(0,1fr)] items-center gap-2">
+    <div role="radiogroup" aria-label={ad} className="grid grid-cols-[4.75rem_minmax(0,1fr)] items-center gap-2 sunum:grid-cols-1 sunum:gap-0.5">
       <span aria-hidden className="text-[0.85rem] leading-tight s18">{ad}</span>
-      <div className={`grid gap-1 ${sutun}`}>
+      <div className={`grid gap-1 sunum:flex sunum:flex-wrap sunum:*:flex-auto ${sutun}`}>
         {kimlikler.map((k) => (
           <label key={k} className={`dgm relative min-w-0 !gap-1 !px-0.5 leading-tight ${kimlikler.length > 4 ? "text-[0.75rem]" : "text-[0.8rem]"} [@media(min-width:900px)_and_(max-height:850px)]:!min-h-8 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primary-ink ${dikey ? "flex-col !gap-0.5 !py-1 [@media(max-height:850px)]:!py-0.5" : ""} ${k === secili ? "!border-primary-ink !bg-primary-soft font-semibold" : ""}`}>
             <input type="radio" name={ad} value={k} checked={k === secili} onChange={() => sec(k)} className="absolute inset-0 size-full cursor-pointer opacity-0" />
@@ -198,7 +198,7 @@ function Modul({ modul, secim, sec }: { modul: ModulId; secim: Secim; sec: (s: P
   const { ad, secenekler } = MODULLER[modul];
   return (
     <Secenekler ad={ad} sutun={kimlikler(secenekler).length === 2 ? "grid-cols-2" : "grid-cols-3"} dikey secili={secim[modul]} sec={(k) => sec({ [modul]: k })} kimlikler={kimlikler(secenekler) as Secim[ModulId][]}
-      ciz={(k) => <><Kroki modul={modul} deger={k} className="!h-7 !w-auto max-w-[85%] [@media(max-height:850px)]:!h-[1.15rem]" />{(secenekler as Record<string, string>)[k]}</>} />
+      ciz={(k) => <><Kroki modul={modul} deger={k} className="!h-7 !w-auto max-w-[85%] sunum:!h-[1.15rem] [@media(max-height:850px)]:!h-[1.15rem]" />{(secenekler as Record<string, string>)[k]}</>} />
   );
 }
 
@@ -290,7 +290,7 @@ function Karsilastir({ d }: { d: KurDurum }) {
         <Baslik>{degisen.length === 0 ? "Tasarımını değiştirmedin" : `${degisen.length} seçimini değiştirdin`}</Baslik>
         <p className="text-muted">İlk test: {kisaSonuc(d.test!)}. Düzeltilmiş tasarım test edilmedi; işe yarayıp yaramadığını ancak yeni bir deneme gösterir.</p>
       </div>
-      <div className="grid flex-1 gap-3 min-[900px]:min-h-72 min-[900px]:grid-cols-2" data-test="kur-once-sonra">
+      <div className="grid flex-1 gap-3 min-[900px]:min-h-72 sunum:min-h-[80vh] min-[900px]:grid-cols-2" data-test="kur-once-sonra">
         {([["Önce", ilk], ["Sonra", d.secim]] as const).map(([ad, s]) => (
           <figure key={ad} className="kart flex min-h-0 min-w-0 flex-col overflow-hidden">
             <figcaption className="border-b border-line px-3 py-1.5 font-semibold s18">{ad}</figcaption>

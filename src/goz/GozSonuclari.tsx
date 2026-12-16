@@ -20,7 +20,7 @@ export function GozSonuclari() {
         </div>
         {ortalama && (
           <div className="flex flex-wrap items-center gap-2">
-            <label className="flex items-center gap-2 text-[0.85rem]">
+            <label className="flex items-center gap-2 text-[0.85rem] s18">
               Göster
               <select className="dgm" value={kisi ? kisi.id : "hepsi"} onChange={(e) => setSecim(e.target.value)}>
                 <option value="hepsi">Herkes, ortalama ({kayitlar.length} kişi)</option>

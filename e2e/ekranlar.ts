@@ -11,7 +11,7 @@ export const saatKur = async (p: Page) => {
   return (sn: number) => p.clock.setFixedTime((simdi += sn * 1000));
 };
 
-/** Pusula dış kaynak yükler; test internete çıkmasın diye yerine aynı boydaki yazıları taşıyan sayfa konur. */
+/** Pusula dış kaynak yükler; test internete çıkmasın diye yerine, en küçük yazısı onunki kadar (12 piksel) olan sayfa konur. */
 export const pusulaYerine = (p: Page) =>
   p.route(/\/projeler\/tasar.*\/index\.html/, (r) => r.fulfill({ contentType: "text/html; charset=utf-8", body: "<body style='margin:0;font:12px sans-serif'><p id=en-kucuk>En küçük yazı</p><button onclick=\"this.textContent='Seçildi'\">Pusula</button></body>" }));
 
@@ -160,7 +160,7 @@ export const sahteBakis = (p: Page) =>
     };
   });
 
-async function ayarla(p: Page) {
+export async function ayarla(p: Page) {
   for (let i = 1; i <= 12; i++) {
     await dugme(p, `Nokta ${i}`).click();
     await expect(dugme(p, `Nokta ${i}`)).toHaveCount(0);

@@ -44,7 +44,7 @@ export function Sonuclar() {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <label className="flex items-center gap-2 text-[0.85rem]">
+          <label className="flex items-center gap-2 text-[0.85rem] s18">
             Göster
             <select className="dgm" value={String(secim)} onChange={(e) => setSecim(e.target.value === "hepsi" ? "hepsi" : Number(e.target.value))}>
               {kayitlar.map((k) => <option key={k.no} value={k.no}>Katılımcı {k.no}{k.no === d.katilimciNo ? " (şimdiki)" : ""}</option>)}
@@ -86,7 +86,7 @@ export function Sonuclar() {
                 ))}
                 <tr>
                   <th scope="row" className="font-normal">Görev başarısı</th>
-                  {TASARIMLAR.map((t) => <td key={t} className={ozet[t].deneyen ? "" : "text-muted"}>{ozet[t].deneyen === 0 ? "Ölçülmedi" : `${ozet[t].deneyen} denemede ${ozet[t].tamamlayan} tamam, ${sayi(ozet[t].adim ?? 0)}/6 adım`}</td>)}
+                  {TASARIMLAR.map((t) => <td key={t} className={`s18 ${ozet[t].deneyen ? "" : "text-muted"}`}>{ozet[t].deneyen === 0 ? "Ölçülmedi" : `${ozet[t].deneyen} denemede ${ozet[t].tamamlayan} tamam, ${sayi(ozet[t].adim ?? 0)}/6 adım`}</td>)}
                 </tr>
               </tbody>
             </table>

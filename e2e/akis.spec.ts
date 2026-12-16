@@ -130,34 +130,51 @@ test.describe("Şelale", () => {
     expect((await sayac(page, "selale")).bildirim).toBe(2);
   });
 
-  test("bildirim düğmesi en çok üç kez kaçar; Esc ve klavye kapatır", async ({ page }) => {
-    await page.setViewportSize({ width: 1400, height: 800 }); // ≥ 1500'de tam ekran 1.35 yakınlaşır; fare mesafesi o ölçekte başka ölçülür
-    await page.clock.install();
-    const s = panel(page, "selale");
-    await dugme(s, "Görevi başlat").click();
-    const b = s.locator('[data-test="selale-bildirim"]');
-    await page.clock.runFor(7500);
-    await expect(b).toBeVisible();
-    const kapat = dugme(b, "Bildirimi kapat");
-    const ilk = (await kapat.boundingBox())!;
-    let kacis = 0;
-    for (let i = 0; i < 8; i++) {
-      const k = (await kapat.boundingBox())!;
-      await page.mouse.move(k.x + k.width / 2 + (i % 2), k.y + k.height / 2);
-      await page.clock.runFor(700);
-      const y = (await kapat.boundingBox())!;
-      if (Math.hypot(y.x - k.x, y.y - k.y) > 5) kacis++;
-    }
-    expect(ilk).toBeTruthy();
-    expect(kacis).toBe(3);
-    await page.keyboard.press("Escape");
-    await expect(b).toBeHidden();
-    await page.clock.runFor(15500);
-    await expect(b).toBeVisible();
-    await kapat.focus();
-    await page.keyboard.press("Enter");
-    await expect(b).toBeHidden();
-  });
+  for (const [ad, sunum] of [["", false], [", sunum modunda da", true]] as const)
+    test(`bildirim düğmesi en çok üç kez kaçar${ad}; Esc ve klavye kapatır`, async ({ page }) => {
+      if (sunum) await page.getByRole("button", { name: /^Sunum modu/ }).click();
+      await page.clock.install();
+      const s = panel(page, "selale");
+      await dugme(s, "Görevi başlat").click();
+      const b = s.locator('[data-test="selale-bildirim"]');
+      await page.clock.runFor(7500);
+      await expect(b).toBeVisible();
+      const kapat = dugme(b, "Bildirimi kapat");
+      /** Konum değil köşe okunur: kayma sürerken ölçülen konum yanıltır */
+      const kose = () => kapat.evaluate((e) => ["left", "right", "top", "bottom"].filter((k) => e.style.getPropertyValue(k)).join());
+      const yaklas = async () => {
+        const k = (await kapat.boundingBox())!;
+        await page.mouse.move(1, 1);
+        await page.mouse.move(k.x + k.width * 0.9, k.y + k.height / 2); // büyütülmüş düğmenin kenarı da kaçırır
+      };
+      const kutu = (await b.boundingBox())!;
+      for (let i = 0; i < 3; i++) {
+        const once = await kose();
+        await yaklas();
+        await expect.poll(kose).not.toBe(once);
+        for (let t = 0; t < 8; t++) { // kayarken de bildirimin içinde kalır
+          await page.clock.runFor(60);
+          const k = (await kapat.boundingBox())!;
+          expect(k.x).toBeGreaterThanOrEqual(kutu.x - 1);
+          expect(k.x + k.width).toBeLessThanOrEqual(kutu.x + kutu.width + 1);
+        }
+        await page.clock.runFor(600);
+      }
+      const son = await kose();
+      for (let i = 0; i < 4; i++) {
+        await yaklas();
+        await page.clock.runFor(700);
+        await page.waitForTimeout(100);
+        expect(await kose()).toBe(son);
+      }
+      await page.keyboard.press("Escape");
+      await expect(b).toBeHidden();
+      await page.clock.runFor(15500);
+      await expect(b).toBeVisible();
+      await kapat.focus();
+      await page.keyboard.press("Enter");
+      await expect(b).toBeHidden();
+    });
 
   test("reklamlar üst üste binmez, kapatılır ve içerik genişler", async ({ page }) => {
     const s = panel(page, "selale");

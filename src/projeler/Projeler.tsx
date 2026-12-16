@@ -30,7 +30,7 @@ export function Projeler() {
   return (
     <main className="flex min-h-0 flex-1 flex-col gap-3 p-3 min-[900px]:grid min-[900px]:grid-cols-[20rem_1fr]">
       <nav aria-label="Projeler" className="kart flex min-h-0 flex-col p-3">
-        <h2 className="text-[1.15rem] font-bold s18">Projeler <span className="font-mono text-[0.9rem] text-muted">{projeler.length}</span></h2>
+        <h2 className="text-[1.15rem] font-bold s18">Projeler <span className="font-mono text-[0.9rem] text-muted s18">{projeler.length}</span></h2>
         <ul className="mt-2 min-h-0 flex-1 space-y-1 overflow-y-auto">
           {projeler.map((p, i) => (
             <li key={p.klasor}>

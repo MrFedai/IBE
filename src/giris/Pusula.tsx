@@ -20,7 +20,7 @@ export function Pusula({ gizli }: { gizli: boolean }) {
           <button type="button" className="dgm dgm-ana" onClick={() => git("/tasarimlar")}>Sıradaki: Etkinlik 2<ArrowRight aria-hidden /></button>
         </div>
       </div>
-      <div ref={gosterim} className="flex min-h-[75dvh] flex-1 flex-col bg-surface min-[900px]:min-h-0">
+      <div ref={gosterim} className="flex min-h-[75dvh] flex-1 flex-col bg-surface min-[900px]:min-h-0 sunum:[&>iframe]:[zoom:calc(var(--punto)/1px)]">
         {varMi ? <Gosterim yol={adres(KLASOR, "index.html")} dosya="index.html" /> : <p className="m-auto p-6 text-muted">Tasarım Pusulası bu kopyada yok: <code>public/projeler/{KLASOR}/</code></p>}
       </div>
     </main>

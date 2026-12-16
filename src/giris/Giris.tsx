@@ -36,19 +36,19 @@ export function Giris({ kur }: { kur: KurDurum }) {
           metin="Gerçek sitelerin tasarım kararlarını incele: aynı soruya farklı siteler nasıl yanıt vermiş?">
           <div className="m-auto flex w-full flex-wrap items-center justify-center gap-x-8 gap-y-4 p-4">
             <Compass aria-hidden strokeWidth={1.1} className="size-20 shrink-0 text-primary-ink min-[900px]:size-28" />
-            <ul aria-label="Kategoriler" className="grid grid-cols-2 gap-x-6 text-[0.95rem] leading-[1.9] max-[899px]:hidden [@media(max-height:850px)]:hidden">
+            <ul aria-label="Kategoriler" className="grid grid-cols-2 gap-x-6 text-[0.95rem] leading-[1.9] max-[899px]:hidden sunum:hidden [@media(max-height:850px)]:hidden">
               {KATEGORILER.map((k) => <li key={k}>{k}</li>)}
             </ul>
           </div>
         </Etkinlik>
         <Etkinlik no={2} ad="Şelale, Spiral, Çevik" adres="/tasarimlar" siradaki={siradaki} durum={`Katılımcı ${d.katilimciNo}: ${olculen}/3 tasarım ölçüldü`}
           metin="Aynı yemek siparişini üç yöntemin arayüzünde ver. Sonunda hangi projeye hangi yöntemin uyduğunu seç.">
-          <ul className="m-auto flex w-full flex-col gap-3 px-5 py-3 min-[900px]:gap-[clamp(0.75rem,4vh,3rem)]">
+          <ul className="m-auto flex w-full flex-col gap-3 px-5 py-3 min-[900px]:gap-[clamp(0.75rem,4vh,3rem)] sunum:gap-1.5 sunum:py-1.5">
             {TASARIMLAR.map((t) => {
               const o = d.olcumler[t];
               return (
                 <li key={t} className="flex items-center gap-4">
-                  <Sembol id={t} className="size-10 shrink-0 min-[900px]:size-[clamp(2.5rem,8vh,5rem)]" />
+                  <Sembol id={t} className="size-10 shrink-0 min-[900px]:size-[clamp(2.5rem,8vh,5rem)] sunum:size-9" />
                   <p className="min-w-0 flex-1">
                     <span className="block text-[1.1rem] font-semibold s18">{TASARIM_ADI[t]}</span>
                     <span className="text-[0.85rem] text-muted">{sonlandi(o) ? (o.durum === "bitti" ? `${sureYaz(o.birikenMs)} sürede tamamlandı` : "Görev bırakıldı") : "Henüz denenmedi"}</span>

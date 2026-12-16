@@ -1,9 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
+import { pusulaYerine, sec, site } from "./ekranlar";
 import { cek, dugme } from "./yardimci";
 
 const tasma = (p: Page) => p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
-const sec = (p: Page, grup: string, ad: string) => p.getByRole("radiogroup", { name: grup }).getByRole("radio", { name: ad }).check();
-const site = (p: Page) => p.locator('[data-test="kur-site"]');
 /** Dikey kaydırma çubuğu hariç: ne sayfa ne site yana taşar. */
 const siteTasmasi = (p: Page) => p.locator(".ms").first().evaluate((e) => e.scrollWidth - e.clientWidth);
 const hepsiniSec = async (p: Page, secim: Record<string, string>) => { for (const [grup, ad] of Object.entries(secim)) await sec(p, grup, ad); };
@@ -18,10 +17,6 @@ test.beforeEach(async ({ page }) => {
   page.on("pageerror", (e) => { throw e; });
   await page.goto("/");
 });
-
-/** Pusula dış kaynak yükler (Tailwind CDN, Google Fonts); test internete çıkmasın. */
-const pusulaYerine = (p: Page) =>
-  p.route(/\/projeler\/tasar.*\/index\.html/, (r) => r.fulfill({ contentType: "text/html; charset=utf-8", body: "<button onclick=\"this.textContent='Seçildi'\">Pusula</button>" }));
 
 test("üç etkinlik girişten açılır; Projeler ve Sonuçlar yerinde", async ({ page }) => {
   await pusulaYerine(page);

@@ -53,24 +53,24 @@ export function Panel({ id, gizli, tamEkran, telefon, gecis }: { id: TasarimId; 
       className={`min-h-0 min-w-0 flex-col ${gizli ? "hidden" : "flex"} ${tamEkran || telefon ? "" : "kart overflow-hidden"} ${d.aktif === id && !tamEkran && !telefon ? "!border-primary-ink" : ""}`}
     >
       <header className={`@container border-b border-line bg-surface px-3 py-2 ${tamEkran ? "flex flex-wrap items-center gap-x-8 gap-y-1" : ""}`}>
-        <div className={`flex items-center gap-2 ${tamEkran ? "" : "justify-between"}`}>
+        <div className={`flex items-center gap-2 ${tamEkran ? "" : "justify-between sunum:flex-wrap"}`}>
           <h2 className="flex min-w-0 items-center gap-2">
             <Sembol id={id} className="size-7 shrink-0" />
             <span className="text-[1.15rem] font-bold s18">{TASARIM_ADI[id]}</span>
             <span className="hidden truncate text-[0.8rem] text-muted @[26rem]:inline sunum:!hidden">{TASARIM_ALT[id]}</span>
           </h2>
-          <div className="flex shrink-0 gap-1.5">
-            <button type="button" className="dgm !px-2.5 text-[0.8rem]" onClick={kavram ? kavramKapat : kavramAc} aria-pressed={!!kavram}><Lightbulb aria-hidden />Kavramlar</button>
-            <button type="button" className="dgm !px-2.5 text-[0.8rem]" onClick={() => git(tamEkran ? "/tasarimlar" : `/tasarim/${id}`)}>
+          <div className={`flex shrink-0 gap-1.5 ${tamEkran ? "" : "sunum:w-full sunum:*:flex-1 sunum:[&_svg]:hidden"}`}>
+            <button type="button" className={`dgm !px-2.5 text-[0.8rem] ${tamEkran ? "" : "sunum:!px-1"}`} onClick={kavram ? kavramKapat : kavramAc} aria-pressed={!!kavram}><Lightbulb aria-hidden />Kavramlar</button>
+            <button type="button" className={`dgm !px-2.5 text-[0.8rem] ${tamEkran ? "" : "sunum:!px-1"}`} onClick={() => git(tamEkran ? "/tasarimlar" : `/tasarim/${id}`)}>
               {tamEkran ? <Minimize2 aria-hidden /> : <Maximize2 aria-hidden />}{tamEkran ? "Yan yana" : "Tam ekran"}
             </button>
           </div>
         </div>
 
-        <div className={`flex items-end gap-3 ${tamEkran ? "min-w-0 flex-1" : "mt-2"}`}>
+        <div className={`flex items-end gap-3 ${tamEkran ? "min-w-0 flex-1" : "mt-2 sunum:flex-wrap"}`}>
           <p className="font-mono text-[1.5rem] font-semibold leading-none" data-test={`sure-${id}`} aria-label="Görev süresi">{sureYaz(sure)}</p>
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-[0.75rem] text-muted s12">
+          <div className={`min-w-0 flex-1 ${tamEkran ? "" : "sunum:basis-28"}`}>
+            <p className="truncate text-[0.75rem] text-muted sunum:whitespace-normal sunum:leading-tight s12">
               {o.durum === "bitti" ? "Görev tamamlandı" : o.durum === "birakildi" ? `${varilan}. adımda bırakıldı` : varilan === 0 ? "6 adımlık görev" : `Sıradaki: ${ADIMLAR[varilan]}`}
             </p>
             <div className="mt-1 flex gap-1" role="img" aria-label={`6 adımın ${varilan} tanesi tamam`}>
@@ -87,7 +87,7 @@ export function Panel({ id, gizli, tamEkran, telefon, gecis }: { id: TasarimId; 
 
       {/* Tam ekranda site büyütülür ki arka sıradan okunsun; sunum modunda Spiral ve Çevik'in en küçük düğmesi 18 punto olana dek. Yan yana önizlemede yalnız küçülür. Telefonda site ekran boyu kadar yer alır; geniş ekranda kalan yüksekliği doldurur. */}
       <div className="relative min-h-[34rem] flex-1 overflow-hidden min-[900px]:min-h-0">
-        <div className={`@container h-full ${tamEkran ? "min-[1500px]:[zoom:1.35] sunum:[zoom:1.64]" : "sunum:[zoom:.65]"} max-[899px]:absolute max-[899px]:inset-0`} inert={!etkin} onClick={tikla}>
+        <div className={`@container h-full ${tamEkran ? "min-[1500px]:[zoom:1.35] sunum:[zoom:1.64]" : "sunum:[zoom:.65]"} max-[899px]:absolute max-[899px]:inset-0`} inert={!etkin} data-onizleme={tamEkran || telefon ? undefined : ""} onClick={tikla}>
           <SiteSaglayici id={id}>
             <Site key={kurulum} />
           </SiteSaglayici>
