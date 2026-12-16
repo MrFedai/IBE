@@ -1,0 +1,66 @@
+# İBE Laboratuvarı — tasarım (DESIGN.md)
+
+Ortak temel: `~/PROJECTS/claude-ortak/tasarim/TEMEL.md` (tasarım anlayışı, renk, hiyerarşi, yerleşim, erişilebilirlik,
+tasarım kapısı). Web dosyasına dokununca kendiliğinden yüklenir. Burada yalnız bu projenin farkı ve değerleri.
+Çelişirse bu belge kazanır; kod ile belge çelişirse kod geçerli, fark not edilir.
+Kit: FAI ailesi `kit/tokens/fai.tokens.json`; kodda `src/index.css`.
+
+## Kimlik
+- İki katman: **kabuk** (üst bar, paneller, sonuçlar, projeler) TEMEL'e uyar; **üç site** kendi görünümünü taşır ve TEMEL dışıdır.
+- Şelale bilinçli kötüdür: beş yazı ailesi, dört düğme biçimi, gradyan. Tutarlı hale getirilmez (`src/siteler/selale/selale.css`).
+- Spiral ve Çevik kendi değişkenleriyle çalışır (`--sp-*`, `--cv-*`); kabuk tokenları sitelere, siteninkiler kabuğa taşınmaz.
+- Tema koyu + açık, varsayılan koyu, sistem temasını izlemez (seçim `localStorage` `ibe-tema`). Kabuğun teması sitelerinkini değiştirmez;
+  Çevik'in kendi tema ve palet ayarı vardır.
+- Vurgu (mavi): birincil düğme, süren panelin kenarı, seçili segment, odak.
+- Yöntem renkleri `--selale`, `--spiral`, `--cevik`: simge, adım çubuğu, grafik serisi. Anlam ya da etkileşim rengi olarak kullanılmaz.
+- Yazı boyu `rem`; kök `clamp(15px, 0.42vw + 10px, 21px)`: projektörde arka sıradan okunur.
+
+## Yerleşim
+| Kırılım | Genişlik | Düzen | Kaydırma |
+|---|---|---|---|
+| Geniş | ≥ 900 | Üst bar + üç panel yan yana; görev metni ≥ 1200'de üst barla aynı satırda | Sayfa kaymaz |
+| Telefon | < 900 | Üst bar + üstte yapışkan Şelale / Spiral / Çevik segmenti + tek site | Sayfa kayar |
+
+- Siteler pencereye değil panele göre uyarlanır (`@container`). Tam ekranda ≥ 1500'de site 1.35 büyür.
+
+## Navigasyon
+- Ayrı sekme çubuğu yok: ana ekran üç tasarım; **Sonuçlar** ve **Projeler** üst bar düğmesi, dönüş **Tasarımlara dön**.
+- Adresler: `#/`, `#/tasarim/<selale|spiral|cevik>`, `#/sonuclar`, `#/projeler`. Siteler hep bağlı kalır, yarım sipariş kaybolmaz.
+
+## Davranış
+- Aynı anda tek görevin saati işler; tasarım değiştirmek, Kavramlar, Sonuçlar ve Projeler saati durdurur.
+- Göreve götürmeyen öğe `data-yanlis`, tıklanamayan ama geçerli yer `data-gecerli` taşır; arayüz değişince ölçüm bozulmasın.
+- Silme geri alınmaz, önce onay penceresi sorar (Sıfırla).
+
+## Tokenlar (`src/index.css`)
+Kod 16.12.2026. Hedef = kit v1.2.0, yalnız farklıysa yazılı.
+| Token | Koyu | Koyu hedef | Açık | Açık hedef |
+|---|---|---|---|---|
+| bg | #070D1C | | #F3F5F9 | |
+| surface | #0C1528 | | #FFFFFF | |
+| surface2 | #101C33 | | #F1F4F9 | |
+| line | #1A2843 | | #E0E5EE | |
+| line2 | #2D4063 | #273958 | #C3CCDB | #CBD3E1 |
+| text | #E7ECF6 | | #0E1626 | |
+| muted | #93A0B8 | | #566178 | |
+| primary | #2F6FE4 | | #2563D6 | |
+| primary-ink | #7FA8F5 | #5D93FF | #1F55BE | |
+| primary-soft | %16 | | %10 | %12 |
+| pos | #2BC48A | #07D693 | #0E8A5C | #027F53 |
+| neg | #F0565E | | #CF3039 | |
+| warn | #F2A93B | #FFAA06 | #A86300 | #A25F02 |
+| selale | #D9622B | proje rengi | #C2521C | proje rengi |
+| spiral | #8A63D2 | proje rengi | #7A52C7 | proje rengi |
+| cevik | #12A08A | proje rengi | #0C8F7B | proje rengi |
+
+- Köşe: kart 10, kontrol 8, modal 14 (TEMEL ölçeği).
+- Kabuk düğmesi `.dgm` (birincil `.dgm-ana`, ikon `.dgm-ikon`), kart `.kart`. En az yükseklik 2.25rem, dokunmatikte 44 px.
+
+## Doğrulama
+- E2e'nin baktığı boyutlar: 1920×1080, 1366×768, 1280×720, 390×844 (yatay taşma + sipariş verilebilirliği).
+- Çekim: `EKRAN=<klasör> npm run e2e`.
+
+## TEMEL'den fark ve geçmiş kararlar
+- 16.12.2026 (kullanıcı): yazı tipi IBM Plex Sans + Mono kalır (TEMEL: Geist, ayrı mono yok). Sayaç ve süre mono; bütün kabuk.
+- 16.12.2026 (kullanıcı): kabuk renkleri kit v1.2.0'a çekilecek (tablodaki hedefler); kod henüz eski tonlarda. Siteler etkilenmez.
+- Kodda böyle, ayrıca karara bağlanmadı: telefonda alt menü yerine üstte segment (üç tasarım arasında geçiş, ana bölüm değil).
