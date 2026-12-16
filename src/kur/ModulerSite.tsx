@@ -76,7 +76,7 @@ export function ModulerSite({ secim, gorevde = false, tamam, bolumAcildi }: Ozel
                 <p className="ms-slogan">{konu.slogan}</p>
                 <p>{konu.tanitim}</p>
               </div>
-              {secim.tanitim === "buyuk" && konu.resim && <span className="ms-resim" style={{ background: konu.resim.zemin }}><Resim cizim={konu.resim} /></span>}
+              {secim.tanitim === "buyuk" && <span className="ms-resim" style={{ background: konu.resim.zemin }}><Resim cizim={konu.resim} /></span>}
             </div>
           )}
           <section className="ms-liste" aria-label={baslik}>
@@ -85,9 +85,7 @@ export function ModulerSite({ secim, gorevde = false, tamam, bolumAcildi }: Ozel
             <ul>
               {ogeler.map((o) => (
                 <li key={o.ad}>
-                  {secim.kart !== "yazi" && ("ciz" in o.cizim
-                    ? <span className="ms-gorsel" data-bolge="gorsel" style={{ background: o.cizim.zemin }}><Resim cizim={o.cizim} /></span>
-                    : <span className="ms-gorsel" data-bolge="gorsel"><o.cizim aria-hidden strokeWidth={1.4} /></span>)}
+                  {secim.kart !== "yazi" && <span className="ms-gorsel" data-bolge="gorsel" style={{ background: o.cizim.zemin }}><Resim cizim={o.cizim} /></span>}
                   <p className="ms-baslik" data-bolge="baslik">{o.ad}</p>
                   <p className="ms-aciklama" data-bolge="aciklama">{o.aciklama}</p>
                   <div className="ms-alt">

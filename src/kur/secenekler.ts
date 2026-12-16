@@ -1,19 +1,19 @@
 import {
-  Apple, Armchair, Baby, BookPlus, BookmarkPlus, CakeSlice, CalendarPlus, CodeXml, CupSoda, Eye, FlaskConical, Footprints, Glasses,
-  GraduationCap, Headphones, HeartPulse, Landmark, Languages, Music, Newspaper, PenTool, Pizza, Ruler, ScanEye, Shirt, ShoppingBag,
-  ShoppingBasket, ShoppingCart, Sigma, Smile, Soup, Sparkles, Sprout, Syringe, UtensilsCrossed, Volleyball, Wallet, Weight,
-  type LucideIcon,
+  Apple, Armchair, Baby, BookPlus, BookmarkPlus, CakeSlice, CalendarPlus, CodeXml, CupSoda, Eye, FlaskConical, Footprints, GraduationCap,
+  Headphones, HeartPulse, Landmark, Languages, Music, Newspaper, PenTool, Pizza, Shirt, ShoppingBag, ShoppingBasket, ShoppingCart, Sigma,
+  Smile, Soup, UtensilsCrossed, Volleyball, type LucideIcon,
 } from "lucide-react";
 import { ETICARET } from "./cizim/eticaret";
 import { YEMEK } from "./cizim/yemek";
 import { HABER } from "./cizim/haber";
 import { EGITIM } from "./cizim/egitim";
+import { SAGLIK } from "./cizim/saglik";
 import type { Cizim } from "./cizim/Resim";
 
 /** Isı haritası bölgeye göre ortalanır. Hangi sitede hangisinin olduğunu `bolgeleri` söyler (kur.test.ts). */
 export const BOLGELER = ["logo", "menu", "arama", "kampanya", "tanitim", "gorsel", "baslik", "aciklama", "fiyat", "ana-dugme"] as const;
 
-export interface Oge { ad: string; aciklama: string; fiyat: string; cizim: Cizim | LucideIcon }
+export interface Oge { ad: string; aciklama: string; fiyat: string; cizim: Cizim }
 export interface Konu {
   ad: string;
   Simge: LucideIcon;
@@ -32,11 +32,11 @@ export interface Konu {
   /** Görevle ilgisiz bant; tıklanınca koşul yazar */
   kampanya: { ad: string; kosul: string };
   /** Büyük tanıtım alanının çizimi */
-  resim?: Cizim;
+  resim: Cizim;
   bolumler: { ad: string; Simge: LucideIcon; ogeler: Oge[] }[];
 }
 
-const o = (ad: string, aciklama: string, fiyat: string, cizim: Cizim | LucideIcon): Oge => ({ ad, aciklama, fiyat, cizim });
+const o = (ad: string, aciklama: string, fiyat: string, cizim: Cizim): Oge => ({ ad, aciklama, fiyat, cizim });
 
 export const KONULAR = {
   eticaret: {
@@ -90,12 +90,13 @@ export const KONULAR = {
   saglik: {
     ad: "Sağlık", Simge: HeartPulse, site: "Şifa", slogan: "Randevun iki dakikada hazır", tanitim: "Bölümünü seç, sana uyan hizmeti bul.",
     dugme: "Randevu al", DugmeSimge: CalendarPlus, oldu: "için randevu alındı.", gorev: "Göz bölümünden ücretsiz olan hizmeti bul ve randevu al.", hedef: "Göz tansiyonu ölçümü",
+    resim: SAGLIK.tanitim,
     kampanya: { ad: "Ücretsiz sağlık bülteni", kosul: "Koşul: haftada bir e-posta gelir." },
     bolumler: [
-      { ad: "Diş", Simge: Smile, ogeler: [o("Diş kontrolü", "En erken yarın 09.30", "Ücretsiz", Smile), o("Diş taşı temizliği", "En erken salı 11.00", "900 ₺", Sparkles), o("Diş teli görüşmesi", "En erken cuma 15.30", "650 ₺", Ruler)] },
-      { ad: "Göz", Simge: Eye, ogeler: [o("Göz muayenesi", "En erken yarın 14.00", "800 ₺", Eye), o("Gözlük reçetesi", "En erken çarşamba 10.00", "450 ₺", Glasses), o("Göz tansiyonu ölçümü", "En erken perşembe 09.00", "Ücretsiz", ScanEye)] },
-      { ad: "Çocuk", Simge: Baby, ogeler: [o("Bebek izlemi", "En erken yarın 10.30", "Ücretsiz", Baby), o("Aşı", "En erken pazartesi 13.00", "Ücretsiz", Syringe), o("Gelişim görüşmesi", "En erken perşembe 16.00", "850 ₺", Sprout)] },
-      { ad: "Beslenme", Simge: Apple, ogeler: [o("Diyetisyen görüşmesi", "En erken salı 14.30", "700 ₺", Apple), o("Kilo takibi", "En erken yarın 12.00", "300 ₺", Weight), o("Bütçe dostu beslenme", "En erken cuma 10.00", "Ücretsiz", Wallet)] },
+      { ad: "Diş", Simge: Smile, ogeler: [o("Diş kontrolü", "En erken yarın 09.30", "Ücretsiz", SAGLIK.diskontrol), o("Diş taşı temizliği", "En erken salı 11.00", "900 ₺", SAGLIK.distasi), o("Diş teli görüşmesi", "En erken cuma 15.30", "650 ₺", SAGLIK.disteli)] },
+      { ad: "Göz", Simge: Eye, ogeler: [o("Göz muayenesi", "En erken yarın 14.00", "800 ₺", SAGLIK.gozmuayene), o("Gözlük reçetesi", "En erken çarşamba 10.00", "450 ₺", SAGLIK.gozluk), o("Göz tansiyonu ölçümü", "En erken perşembe 09.00", "Ücretsiz", SAGLIK.goztansiyon)] },
+      { ad: "Çocuk", Simge: Baby, ogeler: [o("Bebek izlemi", "En erken yarın 10.30", "Ücretsiz", SAGLIK.bebek), o("Aşı", "En erken pazartesi 13.00", "Ücretsiz", SAGLIK.asi), o("Gelişim görüşmesi", "En erken perşembe 16.00", "850 ₺", SAGLIK.gelisim)] },
+      { ad: "Beslenme", Simge: Apple, ogeler: [o("Diyetisyen görüşmesi", "En erken salı 14.30", "700 ₺", SAGLIK.diyetisyen), o("Kilo takibi", "En erken yarın 12.00", "300 ₺", SAGLIK.kilo), o("Bütçe dostu beslenme", "En erken cuma 10.00", "Ücretsiz", SAGLIK.butce)] },
     ],
   },
 } satisfies Record<string, Konu>;

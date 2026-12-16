@@ -1,4 +1,4 @@
-import { createElement } from "react";
+import { Fragment, createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ilkKur, indirgeKur, yukleKur, type KurDurum, type KurEylem } from "./durum";
@@ -60,6 +60,19 @@ describe("modüler site", () => {
       const hedef = tutar(bolum.ogeler.find((o) => o.ad === k.hedef)!.fiyat);
       expect(bolum.ogeler.filter((o) => tutar(o.fiyat) <= hedef)).toHaveLength(1);
     }
+  });
+
+  it("60 öğenin ve 5 tanıtımın kendi çizimi vardır, hiçbiri tekrar etmez ya da tema renginden beslenmez", () => {
+    const konular = Object.values(KONULAR) as Konu[];
+    const ogeler = konular.flatMap((k) => k.bolumler.flatMap((b) => b.ogeler));
+    expect(ogeler).toHaveLength(60);
+    const cizimler = [...ogeler.map((o) => o.cizim), ...konular.map((k) => k.resim)].map((c) => renderToStaticMarkup(createElement(Fragment, null, c.ciz)));
+    for (const c of cizimler) {
+      expect(c).toMatch(/<(path|circle|rect)/);
+      expect(c).not.toMatch(/var\(--|currentColor|<image|href=/);
+      expect(new Set(c.match(/#[0-9a-f]{3,6}\b/gi)).size, c.slice(0, 80)).toBeGreaterThanOrEqual(3);
+    }
+    expect(new Set(cizimler).size).toBe(65);
   });
 
   it("4 yazı tipi, 5 renk; her renk ve kampanya bandı okunur karşıtlıkta", () => {
