@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { ayarla, etkinlikIki, etkinlikUc, genelEkranlar, pusulaYerine, sahteBakis, site, sonuc, type Bak } from "./ekranlar";
+import { ayarla, etkinlikIki, etkinlikUc, genelEkranlar, pusulaYerine, sahteBakis, selaleTeslim, site, sonuc, type Bak } from "./ekranlar";
 import { cek, dugme, panel } from "./yardimci";
 
 test.use({ launchOptions: { args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream", "--auto-accept-this-tab-capture"] } });
@@ -140,8 +140,7 @@ test("bakış büyütülmüş sitede doğru bölgeye düşer, ısı haritasında
   await sunumAc(page);
   await sahteBakis(page);
   await page.goto("/#/kur");
-  await page.getByRole("radiogroup", { name: "Tanıtım alanı" }).getByRole("radio", { name: "Yok" }).check();
-  await dugme(page, "Sırayı başkasına ver").click();
+  await selaleTeslim(page, "renkkoru", [["Tanıtım alanı", "Yok"]]);
   await page.getByRole("checkbox", { name: /Göz takibine izin/ }).check();
   await page.getByRole("checkbox", { name: /Ekran paylaşımına izin/ }).check();
   await dugme(page, "Onaylıyorum, kamerayı aç").click();

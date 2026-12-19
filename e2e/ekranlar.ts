@@ -140,6 +140,22 @@ export async function etkinlikIki(p: Page, bak: Bak) {
 export const site = (p: Page) => p.locator('[data-test="kur-site"]');
 export const sonuc = (p: Page) => p.locator('[data-test="kur-sonuc"]');
 export const sec = (p: Page, grup: string, ad: string) => p.getByRole("radiogroup", { name: grup }).getByRole("radio", { name: ad }).check();
+export const secenek = (p: Page, grup: string, ad: string) => p.getByRole("radiogroup", { name: grup }).getByRole("radio", { name: ad });
+
+/** Kuranın düşeceği değer: dört ihtiyaç sırayla [0, 1) aralığının çeyrekleri */
+const KURA = { gozluk: 0, renkkoru: 0.3, telefon: 0.6, acele: 0.9 } as const;
+export type Ihtiyac = keyof typeof KURA;
+/** Yöntemle oyunu başlatır; ilk takımda kura `ihtiyac`a düşer (Math.random yalnız bir kez sahtelenir). */
+export async function oyunBasla(p: Page, yontem: "Şelale" | "Spiral" | "Çevik", ihtiyac: Ihtiyac = "renkkoru") {
+  await p.evaluate((n) => { const asil = Math.random; Math.random = () => { Math.random = asil; return n; }; }, KURA[ihtiyac]);
+  await dugme(p, `${yontem} ile başla`).click();
+}
+/** Şelale: şartname onaylanır, teslim testinin devret ekranına gelinir */
+export async function selaleTeslim(p: Page, ihtiyac: Ihtiyac = "renkkoru", secim: [string, string][] = []) {
+  await oyunBasla(p, "Şelale", ihtiyac);
+  for (const [grup, ad] of secim) await sec(p, grup, ad);
+  await dugme(p, "Şartnameyi onayla ve kilitle").click();
+}
 
 type Pencere = Window & { __yuz: boolean; __kayma: number };
 /** Sahte bakış: fare neredeyse orada. Kamera ve sekme paylaşımı tarayıcı bayrağıyla sahtelenir. */
@@ -167,16 +183,29 @@ export async function ayarla(p: Page) {
   }
 }
 
-/** Etkinlik 3'ün her adımı, göz takibiyle; sonunda Sonuçlar'daki bölümü */
+/** Etkinlik 3'ün her ekranı: Spiral (göz takibiyle teslim), Çevik, Şelale (değişiklik isteği), karşılaştırma; sonunda Sonuçlar'daki bölüm */
 export async function etkinlikUc(p: Page, bak: Bak) {
   const ilerle = await saatKur(p);
   await sahteBakis(p);
   await p.goto("/#/kur");
-  for (const [grup, ad] of [["Konu", "Yemek"], ["Menü", "Solda"], ["Arama kutusu", "Var"], ["Kampanya bandı", "Var"]] as const) await sec(p, grup, ad);
+  await sec(p, "Konu", "Yemek");
+  await bak("yöntem seç");
+  await oyunBasla(p, "Spiral", "gozluk");
+  await p.getByRole("radio", { name: /^Ekran boyu/ }).check();
+  await bak("spiral risk");
+  await dugme(p, "Bu riskle turu başlat").click();
+  await sec(p, "Menü", "Solda");
   await p.locator(".ms").hover({ position: { x: 5, y: 5 } });
-  await bak("kur");
-  await dugme(p, "Sırayı başkasına ver").click();
-  await bak("devret");
+  await bak("spiral tur, kilitli parçalar");
+  await dugme(p, "Prototipi test ettir").click();
+  await bak("devret, ara test");
+  await dugme(p, "Siteyi ben kurmadım, başlat").click();
+  await bak("test, gözlük filtresi");
+  await dugme(site(p), "Tatlılar").click();
+  await dugme(site(p), "Sipariş ver: Fırın sütlaç").click();
+  await bak("spiral tur sonucu");
+  await dugme(p, "Gitme: şimdi teslim et").click();
+  await bak("devret, teslim");
   await p.getByRole("checkbox", { name: /Göz takibine izin/ }).check();
   await p.getByRole("checkbox", { name: /Ekran paylaşımına izin/ }).check();
   await p.getByLabel("Takma ad").fill("Ada");
@@ -205,20 +234,49 @@ export async function etkinlikUc(p: Page, bak: Bak) {
   await p.waitForTimeout(1200);
   await ilerle(14);
   await dugme(site(p), "Sipariş ver: Maraş dondurması").click();
-  await bak("test, yanlış öğe");
+  await bak("test, tükenmiş öğe");
   await dugme(site(p), "Sipariş ver: Fırın sütlaç").click();
   await expect(sonuc(p)).toContainText("Görev tamamlandı");
   await expect(p.locator('[data-test="isi-haritasi"]')).toBeVisible();
-  await bak("ısı haritası");
-  await dugme(p, "Yeni site").click();
-  await bak("yeni site penceresi");
+  await bak("teslim, ısı haritası");
+  await dugme(p, "Takımı baştan başlat").click();
+  await bak("takımı baştan başlat penceresi");
   await dugme(p, "Vazgeç").click();
-  await dugme(p, "Tasarımımı düzelt").click();
-  await sec(p, "Tema rengi", "Mor");
-  await sec(p, "Menü", "Üstte");
-  await bak("düzelt");
-  await dugme(p, "Düzeltmeyi bitir").click();
-  await bak("önce / sonra");
+  await dugme(p, "Sıradaki takım başlasın").click();
+
+  await oyunBasla(p, "Çevik");
+  await sec(p, "Durum gösterimi", "Renk + yazı");
+  await sec(p, "Arama kutusu", "Var");
+  await bak("çevik sprint, sınır dolu");
+  await dugme(p, "Sprinti test ettir").click();
+  await dugme(p, "Siteyi ben kurmadım, başlat").click();
+  await dugme(p, "Görevi bırak").click();
+  await p.getByRole("radio", { name: "Yazıları okumakta zorlandım." }).check();
+  await bak("çevik geri bildirim");
+  await dugme(p, "Teslim testine geç").click();
+  await dugme(p, "Siteyi ben kurmadım, başlat").click();
+  await dugme(site(p), "Tatlılar").click();
+  await dugme(site(p), "Sipariş ver: Fırın sütlaç").click();
+  await dugme(p, "Sıradaki takım başlasın").click();
+
+  await bak("yöntem seç, teslim edenler");
+  await oyunBasla(p, "Şelale");
+  await bak("şelale şartname");
+  await dugme(p, "Şartnameyi onayla ve kilitle").click();
+  await dugme(p, "Siteyi ben kurmadım, başlat").click();
+  await dugme(p, "Görevi bırak").click();
+  await dugme(p, "Değişiklik iste").click();
+  await sec(p, "Yazı boyu", "Büyük");
+  await bak("şelale değişiklik isteği");
+  await dugme(p, "Değişiklik isteğini gönder").click();
+  await expect(p.locator('[data-test="selale-yaniti"]')).toBeVisible();
+  await bak("şelale yanıtı");
+  await dugme(p, "Takımları karşılaştır").click();
+  await expect(p.locator('[data-test="karsilastirma"]')).toBeVisible();
+  await bak("karşılaştırma");
+  await dugme(p, "Yeni ders").click();
+  await bak("yeni ders penceresi");
+  await dugme(p, "Vazgeç").click();
   await dugme(p, "Sonuçlar").click();
   const bolum = p.locator('[data-test="goz-sonuclari"]');
   await bolum.scrollIntoViewIfNeeded();

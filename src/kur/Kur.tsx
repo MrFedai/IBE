@@ -177,8 +177,8 @@ function RiskSec({ d, gonder }: Ozellik) {
 /** Kurma kuralı: başlık + bir cümle */
 function Kural({ d }: { d: KurDurum }) {
   const son = d.turlar.at(-1);
-  if (d.asama === "istek") return <><Baslik>Değişiklik isteği</Baslik><Not>Teslimden sonra istenen değişiklik kaydedilir ama test edilmez.</Not></>;
-  if (d.yontem === "selale") return <><Baslik>Şartname</Baslik><Not>Bütün seçimleri şimdi yap. Onaydan sonra değişmez; ara test yok.</Not></>;
+  if (d.asama === "istek") return <><Baslik>Değişiklik isteği</Baslik><Not>İstenen değişiklik kaydedilir, test edilmez.</Not></>;
+  if (d.yontem === "selale") return <><Baslik>Şartname</Baslik><Not>Hepsini şimdi seç; onaydan sonra değişmez.</Not></>;
   if (d.yontem === "spiral") {
     const r = RISKLER[d.risk!];
     return <><Baslik>{turAdi("spiral", d.turlar.length)}: {r.ad} riski</Baslik><Not>Yalnız {r.parcalar.map((p) => parcaAdi(p).toLocaleLowerCase("tr")).join(", ")} değişir.</Not></>;
@@ -203,7 +203,7 @@ function Masa({ d, gonder, gozNotu }: Ozellik & { gozNotu: string | null }) {
   const acik = acikParcalar(d);
   const kilitli = (p: Parca) => acik !== "hepsi" && (acik === "konu" || !acik.includes(p));
   const sec = (s: Partial<Secim>) => gonder({ tip: "sec", secim: s });
-  const modul = (m: ModulId) => <Modul key={m} modul={m} secim={secim} sec={sec} kilitli={kilitli(m)} />;
+  const modul = (m: ModulId, ust?: boolean) => <Modul key={m} modul={m} secim={secim} sec={sec} kilitli={kilitli(m)} ust={ust} />;
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3 p-3 min-[900px]:grid min-[900px]:grid-cols-[26rem_minmax(0,1fr)] sunum:grid-cols-[27rem_minmax(0,1fr)]">
       <div className={`kart flex min-h-0 flex-col ${kuruluyor ? "overflow-hidden" : "gap-4 overflow-y-auto p-4"}`}>
@@ -213,18 +213,18 @@ function Masa({ d, gonder, gozNotu }: Ozellik & { gozNotu: string | null }) {
           <>
             <div className="flex min-h-0 flex-1 flex-col justify-between gap-3 overflow-y-auto p-4 [@media(max-height:850px)]:gap-1.5 [@media(max-height:850px)]:px-3 [@media(max-height:850px)]:py-2">
               <div><Kural d={d} /></div>
-              <Grup ad="Görünüm" ilk>
+              <Grup ad="Görünüm">
                 <Secenekler ad="Yazı tipi" sutun="grid-cols-4" secili={secim.yazi} kilitli={kilitli("yazi")} sec={(yazi) => sec({ yazi })} kimlikler={kimlikler(YAZILAR)}
                   ciz={(k) => <span style={{ fontFamily: YAZILAR[k].aile }}>{YAZILAR[k].ad}</span>} />
                 <Secenekler ad="Tema rengi" sutun="grid-cols-5" dikey secili={secim.renk} kilitli={kilitli("renk")} sec={(renk) => sec({ renk })} kimlikler={kimlikler(RENKLER)}
                   ciz={(k) => <><span className="h-3.5 w-full rounded-[4px]" style={{ background: RENKLER[k].ana }} />{RENKLER[k].ad}</>} />
-                <div className="grid gap-2 min-[900px]:grid-cols-2">{(["boyut", "durum"] as const).map(modul)}</div>
+                <div className="grid gap-2 min-[900px]:grid-cols-2">{(["boyut", "durum"] as const).map((m) => modul(m, true))}</div>
               </Grup>
               <Grup ad="Sayfa">
-                {(["menu", "tanitim"] as const).map(modul)}
-                <div className="grid gap-2 min-[900px]:grid-cols-2">{(["arama", "kampanya"] as const).map(modul)}</div>
+                {(["menu", "tanitim"] as const).map((m) => modul(m))}
+                <div className="grid gap-2 min-[900px]:grid-cols-2">{(["arama", "kampanya"] as const).map((m) => modul(m))}</div>
               </Grup>
-              <Grup ad="Ürünler">{(["duzen", "kart", "dugme"] as const).map(modul)}</Grup>
+              <Grup ad="Ürünler">{(["duzen", "kart", "dugme"] as const).map((m) => modul(m))}</Grup>
             </div>
             <div className="flex flex-col gap-2 border-t border-line p-4 sunum:gap-1.5 sunum:px-4 sunum:py-2 [@media(max-height:850px)]:px-3 [@media(max-height:850px)]:py-2">
               {d.asama === "istek" ? (
@@ -316,19 +316,21 @@ function TeslimSonuc({ d, gonder, bakis, gozNotu }: Ozellik & { bakis: BakisKayd
   );
 }
 
-function Grup({ ad, ilk, children }: { ad: string; ilk?: boolean; children: ReactNode }) {
+/** Grupları çizgi ayırır; ad yalnız ekran okuyucuda (on iki seçim tek ekrana sığsın) */
+function Grup({ ad, children }: { ad: string; children: ReactNode }) {
   return (
     <section aria-label={ad} className="flex flex-col gap-1.5 border-t border-line pt-1.5 [@media(max-height:850px)]:gap-1">
-      <h4 className={`text-[0.95rem] font-bold s18 ${ilk ? "[@media(max-height:850px)]:hidden" : ""}`}>{ad}</h4>
+      <h4 className="sr-only">{ad}</h4>
       {children}
     </section>
   );
 }
 
 /** Solda adı, sağda seçenekleri: on iki seçim tek ekrana sığsın. Kilitli parça yöntemin kuralıdır. */
-function Secenekler<T extends string>({ ad, kimlikler, secili, sec, ciz, sutun, dikey, kilitli }: { ad: string; kimlikler: T[]; secili: T; sec: (k: T) => void; ciz: (k: T) => ReactNode; sutun: string; dikey?: boolean; kilitli?: boolean }) {
+/** `ust`: ad seçeneklerin üstünde (yarım genişlikte uzun seçenek adı sığsın) */
+function Secenekler<T extends string>({ ad, kimlikler, secili, sec, ciz, sutun, dikey, kilitli, ust }: { ad: string; kimlikler: T[]; secili: T; sec: (k: T) => void; ciz: (k: T) => ReactNode; sutun: string; dikey?: boolean; kilitli?: boolean; ust?: boolean }) {
   return (
-    <div role="radiogroup" aria-label={ad} aria-disabled={kilitli || undefined} className={`grid grid-cols-[4.75rem_minmax(0,1fr)] items-center gap-2 sunum:grid-cols-1 sunum:gap-0.5 ${kilitli ? "opacity-45" : ""}`}>
+    <div role="radiogroup" aria-label={ad} aria-disabled={kilitli || undefined} className={`grid items-center sunum:grid-cols-1 sunum:gap-0.5 ${ust ? "grid-cols-1 gap-0.5" : "grid-cols-[4.75rem_minmax(0,1fr)] gap-2"} ${kilitli ? "opacity-45" : ""}`}>
       <span aria-hidden className="flex items-center gap-1 text-[0.85rem] leading-tight s18">{kilitli && <Lock className="size-3 shrink-0" />}{ad}</span>
       <div className={`grid gap-1 sunum:flex sunum:flex-wrap sunum:*:flex-auto ${sutun}`}>
         {kimlikler.map((k) => (
@@ -342,10 +344,10 @@ function Secenekler<T extends string>({ ad, kimlikler, secili, sec, ciz, sutun, 
   );
 }
 
-function Modul({ modul, secim, sec, kilitli }: { modul: ModulId; secim: Secim; sec: (s: Partial<Secim>) => void; kilitli: boolean }) {
+function Modul({ modul, secim, sec, kilitli, ust }: { modul: ModulId; secim: Secim; sec: (s: Partial<Secim>) => void; kilitli: boolean; ust?: boolean }) {
   const { ad, secenekler } = MODULLER[modul];
   return (
-    <Secenekler ad={ad} sutun={kimlikler(secenekler).length === 2 ? "grid-cols-2" : "grid-cols-3"} dikey kilitli={kilitli} secili={secim[modul]} sec={(k) => sec({ [modul]: k })} kimlikler={kimlikler(secenekler) as Secim[ModulId][]}
+    <Secenekler ad={ad} sutun={kimlikler(secenekler).length === 2 ? "grid-cols-2" : "grid-cols-3"} dikey kilitli={kilitli} ust={ust} secili={secim[modul]} sec={(k) => sec({ [modul]: k })} kimlikler={kimlikler(secenekler) as Secim[ModulId][]}
       ciz={(k) => <><Kroki modul={modul} deger={k} className="!h-7 !w-auto max-w-[85%] sunum:!h-[1.15rem] [@media(max-height:850px)]:!h-[1.15rem]" />{(secenekler as Record<string, string>)[k]}</>} />
   );
 }

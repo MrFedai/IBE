@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { pusulaYerine, sec, site } from "./ekranlar";
+import { oyunBasla, pusulaYerine, sec, secenek, selaleTeslim, site, type Ihtiyac } from "./ekranlar";
 import { cek, dugme } from "./yardimci";
 
 const tasma = (p: Page) => p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
@@ -11,7 +11,12 @@ const UCLAR = {
   "en yalın": { secim: { Konu: "Sağlık", Menü: "Üstte", "Tanıtım alanı": "Yok", "Arama kutusu": "Yok", "Kampanya bandı": "Yok", Düzen: "Liste", "Ürün kartı": "Yalnız yazı", Düğme: "Çerçeveli" }, bolum: "Göz", hedef: "Randevu al: Göz tansiyonu ölçümü", bolge: 6 },
   "hepsi simgeli": { secim: { Konu: "Haber", Menü: "Simgeli", "Tanıtım alanı": "İnce", "Arama kutusu": "Yok", "Kampanya bandı": "Yok", Düzen: "Tek sütun", "Ürün kartı": "Küçük görsel", Düğme: "Yalnız simge" }, bolum: "Spor", hedef: "Haberi kaydet: Voleybolda final heyecanı", bolge: 8 },
 };
-const GOREV = "Tatlılar arasından en ucuz olanı bul ve sipariş ver.";
+const GOREV = "Tatlılar arasından hazır olan en ucuzunu bul ve sipariş ver.";
+const SELALE_YANITI = "Bu tasarım başlangıçta onaylanmıştır. Değişiklik talebi yeni bir geliştirme süreci gerektirir.";
+const sonuc = (p: Page) => p.locator('[data-test="kur-sonuc"]');
+const tablo = (p: Page) => p.locator('[data-test="karsilastirma"]');
+/** Karşılaştırma tablosunun satırı: ad + her takımın değeri */
+const satir = (p: Page, ad: string) => tablo(p).getByRole("row", { name: ad });
 
 test.beforeEach(async ({ page }) => {
   page.on("pageerror", (e) => { throw e; });
@@ -34,17 +39,19 @@ test("üç etkinlik girişten açılır; Projeler ve Sonuçlar yerinde", async (
 
   await dugme(page, "Etkinlikler").click();
   await page.getByRole("link", { name: /Etkinlik 3/ }).click();
-  await expect(page.getByRole("heading", { name: "Siteni kur" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Aynı site, farklı süreç" })).toBeVisible();
   await dugme(page, "Projeler").click();
   await expect(page.getByRole("navigation", { name: "Projeler" })).toBeVisible();
   await dugme(page, "Sonuçlar").click();
   await expect(page.getByText("Üç görev de bitince burada yanıtlayabilirsin.")).toBeVisible();
 });
 
-test("kur → devret → test → düzelt → önce / sonra; Etkinlik 2 ölçümlerine karışmaz", async ({ page }) => {
+test("Şelale: şartname kilitlenir, ara test yok; teslimden sonra istek sabit yanıt alır, test edilmez; Etkinlik 2'ye karışmaz", async ({ page }) => {
   await page.goto("/#/kur");
   const onizleme = page.getByRole("region", { name: "Önizleme" });
   await sec(page, "Konu", "Yemek");
+  await oyunBasla(page, "Şelale", "renkkoru");
+  await expect(page.getByRole("radiogroup", { name: "Konu" })).toHaveCount(0);
   await expect(onizleme.getByText("Sofra")).toBeVisible();
   await sec(page, "Yazı tipi", "Tırnaklı");
   await sec(page, "Tema rengi", "Yeşil");
@@ -53,12 +60,16 @@ test("kur → devret → test → düzelt → önce / sonra; Etkinlik 2 ölçüm
   await expect(onizleme.locator(".ms")).toHaveAttribute("data-menu", "yan");
   expect(await onizleme.locator(".ms").evaluate((e) => getComputedStyle(e).fontFamily)).toContain("Lora");
   await expect(onizleme.locator(".ms-bas")).toHaveCSS("background-color", "rgb(10, 117, 70)");
+  await expect(onizleme.locator(".ms-hal").first()).toHaveText(""); // yalnız renk
   await cek(page, "91-kur");
 
-  await dugme(page, "Sırayı başkasına ver").click();
+  await dugme(page, "Şartnameyi onayla ve kilitle").click();
+  await expect(page.getByRole("heading", { name: /Teslim testi/ })).toBeVisible();
+  await expect(dugme(page, "Kurmaya dön")).toHaveCount(0); // onaydan sonra değişmez
   await cek(page, "92-devret");
   await dugme(page, "Siteyi ben kurmadım, başlat").click();
   await expect(page.getByRole("heading", { name: GOREV })).toBeFocused();
+  await expect(site(page).locator('[data-filtre="renkkoru"]')).toHaveCSS("filter", 'url("#ibe-doteranopi")');
 
   // Sayfadan çıkılan test sayılmaz
   await dugme(page, "Sonuçlar").click();
@@ -69,52 +80,152 @@ test("kur → devret → test → düzelt → önce / sonra; Etkinlik 2 ölçüm
 
   await dugme(site(page), "Çorbalar").click(); // yanlış 1: görevde olmayan bölüm
   await dugme(site(page), "Tatlılar").click();
-  await dugme(site(page), "Sipariş ver: Maraş dondurması").click(); // yanlış 2: en ucuz değil
-  await expect(site(page).getByRole("status")).toContainText("Görevde istenen bu değil");
+  await dugme(site(page), "Sipariş ver: Maraş dondurması").click(); // yanlış 2: en ucuz ama tükendi
+  await expect(site(page).getByRole("status")).toHaveText("Maraş dondurması: tükendi. Görevde istenen bu değil, aramayı sürdür.");
   await site(page).getByText("Üstü kızarmış").click(); // yanlış 3: tıklanamayan yer
   await cek(page, "93-test");
   await page.waitForTimeout(1100);
   await dugme(site(page), "Sipariş ver: Fırın sütlaç").click();
 
-  const sonuc = page.locator('[data-test="kur-sonuc"]');
-  await expect(sonuc).toContainText("Görev tamamlandı");
-  await expect(sonuc.getByRole("definition").nth(1)).toHaveText("3");
-  await expect(sonuc.getByRole("definition").first()).toHaveText(/^0:0[1-9]$/);
+  await expect(sonuc(page)).toContainText("Görev tamamlandı");
+  await expect(sonuc(page).getByRole("definition").nth(1)).toHaveText("3");
+  await expect(sonuc(page).getByRole("definition").first()).toHaveText(/^0:0[1-9]$/);
+  await expect(page.getByText("Renk körü")).toHaveCount(0); // gizli ihtiyaç sonda açıklanır
   await cek(page, "94-sonuc");
   await page.reload(); // kalıcı
-  await expect(sonuc).toContainText("Görev tamamlandı");
+  await expect(sonuc(page)).toContainText("Görev tamamlandı");
 
-  await dugme(page, "Tasarımımı düzelt").click();
-  await expect(page.getByRole("radiogroup", { name: "Konu" })).toHaveCount(0);
-  await sec(page, "Tema rengi", "Mor");
-  await sec(page, "Menü", "Üstte");
-  await sec(page, "Arama kutusu", "Var");
-  await dugme(page, "Düzeltmeyi bitir").click();
-
-  const secimler = page.locator('[data-test="kur-secimler"]');
-  await expect(secimler.getByRole("term")).toHaveText(["Tema rengi", "Menü", "Arama kutusu"]);
-  await expect(secimler.getByRole("definition")).toHaveText(["YeşilMor", "SoldaÜstte", "YokVar"]);
-  await expect(secimler).toContainText("Aynı kaldı: yazı tipi, tanıtım alanı, kampanya bandı, düzen, ürün kartı, düğme.");
-  const ikisi = page.locator('[data-test="kur-once-sonra"] .ms');
-  await expect(ikisi.first()).toHaveAttribute("data-menu", "yan");
-  await expect(ikisi.last()).toHaveAttribute("data-menu", "ust");
-  await cek(page, "95-once-sonra");
+  await dugme(page, "Değişiklik iste").click();
+  await sec(page, "Durum gösterimi", "Renk + yazı");
+  await dugme(page, "Değişiklik isteğini gönder").click();
+  const yanit = page.locator('[data-test="selale-yaniti"]');
+  await expect(yanit).toContainText(SELALE_YANITI);
+  await expect(yanit).toContainText("İstenen 1 parça değişikliği kaydedildi, test edilmedi.");
+  await cek(page, "95-selale-yaniti");
 
   await page.goto("/#/sonuclar");
   await expect(page.getByText("Henüz ölçüm yok.", { exact: false })).toBeVisible();
-
   await page.goto("/#/kur");
-  await dugme(page, "Yeni site").click();
-  await dugme(page, "Sil ve yeniden kur").click();
+  await dugme(page, "Takımları karşılaştır").click();
+  await expect(page.getByRole("heading", { name: "Gizli ihtiyaç: Renk körü (kırmızı-yeşil)" })).toBeVisible();
+  await expect(satir(page, "Test sayısı")).toHaveText("Test sayısı1");
+  await expect(satir(page, "Değişiklik sayısı")).toHaveText("Değişiklik sayısı4+1 istek, test edilmedi");
+  await expect(satir(page, "İhtiyaç karşılandı")).toHaveText("İhtiyaç karşılandıKarşılanmadı");
+  await expect(satir(page, "Yanlış tıklama")).toHaveText("Yanlış tıklama3");
+  await cek(page, "96-karsilastirma");
+
+  await dugme(page, "Yeni ders").click();
+  await dugme(page, "Sil ve yeni ders").click();
   await expect(page.getByRole("radio", { name: "E-Ticaret" })).toBeChecked();
+  await expect(page.getByRole("radio", { name: "E-Ticaret" })).toBeEnabled();
 });
+
+test("Spiral: 2 tur; turda yalnız seçilen riskin parçaları değişir; Git, sonra teslim", async ({ page }) => {
+  await page.goto("/#/kur");
+  await oyunBasla(page, "Spiral", "telefon");
+  await expect(dugme(page, "Bu riskle turu başlat")).toBeDisabled();
+  await page.getByRole("radio", { name: /^Renk/ }).check();
+  await dugme(page, "Bu riskle turu başlat").click();
+  await expect(page.getByRole("heading", { name: "1. tur: Renk riski" })).toBeVisible();
+  await expect(secenek(page, "Menü", "Solda")).toBeDisabled();
+  await expect(secenek(page, "Düzen", "Tek sütun")).toBeDisabled();
+  await sec(page, "Durum gösterimi", "Renk + yazı");
+  await dugme(page, "Prototipi test ettir").click();
+  await expect(page.getByText("Her testi bir öncekinden başka biri yapsın.", { exact: false })).toBeVisible();
+  await dugme(page, "Siteyi ben kurmadım, başlat").click();
+  expect(await site(page).locator('[data-filtre="telefon"] > div').evaluate((e) => e.clientWidth)).toBeLessThanOrEqual(390);
+  await dugme(page, "Görevi bırak").click();
+  await expect(page.getByRole("heading", { name: "1. tur test edildi" })).toBeVisible();
+  await dugme(page, "Git: 2. tura geç").click();
+
+  await page.getByRole("radio", { name: /^Ekran boyu/ }).check();
+  await dugme(page, "Bu riskle turu başlat").click();
+  await expect(secenek(page, "Durum gösterimi", "Yalnız renk")).toBeDisabled();
+  await sec(page, "Düzen", "Tek sütun");
+  await dugme(page, "Prototipi test ettir").click();
+  await dugme(page, "Siteyi ben kurmadım, başlat").click();
+  await dugme(site(page), "Ayakkabı").click();
+  await dugme(site(page), "Sepete ekle: Bez ayakkabı").click();
+  await expect(dugme(page, /^Git:/)).toHaveCount(0); // üçüncü tur yok
+  await dugme(page, "Teslim testine geç").click();
+  await expect(dugme(page, "Kurmaya dön")).toHaveCount(0);
+  await dugme(page, "Siteyi ben kurmadım, başlat").click();
+  await dugme(site(page), "Ayakkabı").click();
+  await dugme(site(page), "Sepete ekle: Bez ayakkabı").click();
+  await expect(sonuc(page)).toContainText("Görev tamamlandı");
+  await expect(dugme(page, "Değişiklik iste")).toHaveCount(0);
+  await dugme(page, "Takımları karşılaştır").click();
+  await expect(page.getByRole("heading", { name: "Gizli ihtiyaç: Telefonda tek el" })).toBeVisible();
+  await expect(satir(page, "Test sayısı")).toHaveText("Test sayısı3");
+  await expect(satir(page, "İhtiyaç karşılandı")).toHaveText("İhtiyaç karşılandı2. tur");
+});
+
+test("Çevik: 2 sprint; sprintte üçüncü parça değişmez; test edenin geri bildirimi takıma görünür", async ({ page }) => {
+  await page.goto("/#/kur");
+  await oyunBasla(page, "Çevik", "acele");
+  await sec(page, "Arama kutusu", "Var");
+  await sec(page, "Tanıtım alanı", "İnce");
+  await expect(page.locator('[data-test="sprint-sayac"]')).toHaveText("Bu sprintte değişen: 2 / 2");
+  await expect(secenek(page, "Kampanya bandı", "Var")).toBeDisabled();
+  await expect(secenek(page, "Tanıtım alanı", "Yok")).toBeEnabled(); // değişen parça yeniden seçilebilir
+  await dugme(page, "Sprinti test ettir").click();
+  await dugme(page, "Siteyi ben kurmadım, başlat").click();
+  await expect(page.locator('[data-test="kur-kalan"]')).toHaveText("Kalan 0:30");
+  await dugme(page, "Görevi bırak").click();
+  await expect(dugme(page, "2. sprinte geç")).toBeDisabled();
+  await page.getByRole("radio", { name: "Aradığımı bulmak uzun sürdü." }).check();
+  await dugme(page, "2. sprinte geç").click();
+  await expect(page.getByText('Test eden: "Aradığımı bulmak uzun sürdü."')).toBeVisible();
+  await expect(secenek(page, "Kampanya bandı", "Var")).toBeEnabled(); // yeni sprintte sınır sıfırlanır
+  await sec(page, "Yazı boyu", "Büyük");
+  await dugme(page, "Sprinti test ettir").click();
+  await dugme(page, "Siteyi ben kurmadım, başlat").click();
+  await dugme(page, "Görevi bırak").click();
+  await expect(dugme(page, "Teslim testine geç")).toBeDisabled();
+  await page.getByRole("radio", { name: "Bir sorun yaşamadım." }).check();
+  await expect(dugme(page, /sprinte geç/)).toHaveCount(0);
+  await dugme(page, "Teslim testine geç").click();
+  await dugme(page, "Siteyi ben kurmadım, başlat").click();
+  await site(page).getByRole("searchbox").fill("ayakkabi");
+  await dugme(site(page), "Sepete ekle: Bez ayakkabı").click();
+  await dugme(page, "Takımları karşılaştır").click();
+  await expect(satir(page, "Değişiklik sayısı")).toHaveText("Değişiklik sayısı3");
+  await expect(satir(page, "İhtiyaç karşılandı")).toHaveText("İhtiyaç karşılandı1. sprint");
+});
+
+const FILTRELER: [Ihtiyac, string][] = [["gozluk", "blur(1.6px)"], ["renkkoru", 'url("#ibe-doteranopi")'], ["telefon", "none"], ["acele", "none"]];
+for (const [ihtiyac, filtre] of FILTRELER)
+  test(`gizli ihtiyaç ${ihtiyac}: yalnız testte görünür; Bırak her an çalışır`, async ({ page }) => {
+    await page.clock.install();
+    await page.goto("/#/kur");
+    await selaleTeslim(page, ihtiyac);
+    await expect(page.locator("[data-filtre]")).toHaveCount(0);
+    await dugme(page, "Siteyi ben kurmadım, başlat").click();
+    const kutu = site(page).locator(`[data-filtre="${ihtiyac}"]`);
+    await expect(kutu).toHaveCSS("filter", filtre);
+    await expect(kutu).toHaveCSS("animation-name", "none");
+    await cek(page, `75-filtre-${ihtiyac}`);
+    if (ihtiyac === "telefon") expect(await kutu.locator("> div").evaluate((e) => e.getBoundingClientRect().width)).toBe(390);
+    if (ihtiyac === "acele") {
+      await page.clock.runFor(29_000);
+      await expect(page.locator('[data-test="kur-kalan"]')).toHaveText("Kalan 0:01");
+      await page.clock.runFor(1_500);
+      await expect(sonuc(page)).toContainText("Süre doldu");
+      await expect(sonuc(page).getByRole("definition").first()).toHaveText("0:30");
+      return;
+    }
+    await dugme(page, "Görevi bırak").click();
+    await expect(sonuc(page)).toContainText("Görev bırakıldı");
+    await expect(page.locator("[data-filtre]")).toHaveCount(0);
+  });
 
 for (const [g, y] of [[1920, 1080], [1366, 768], [1280, 720], [1024, 768]])
   test(`${g}x${y}: seçimler ve devretme düğmesi sığar, sol menü solda kalır`, async ({ page }) => {
     await page.setViewportSize({ width: g!, height: y! });
     await page.goto("/#/kur");
+    await oyunBasla(page, "Şelale");
     await sec(page, "Menü", "Solda");
-    await expect(dugme(page, "Sırayı başkasına ver")).toBeInViewport({ ratio: 1 });
+    await expect(dugme(page, "Şartnameyi onayla ve kilitle")).toBeInViewport({ ratio: 1 });
     if (y! >= 768) for (const r of await page.getByRole("radio").all()) await expect(r).toBeInViewport({ ratio: 1 });
     const [menu, liste] = await Promise.all([".ms-menu", ".ms-liste"].map(async (s) => (await page.locator(s).boundingBox())!));
     expect(menu!.x + menu!.width).toBeLessThanOrEqual(liste!.x + 1);
@@ -124,7 +235,10 @@ for (const [g, y] of [[1920, 1080], [1366, 768], [1280, 720], [1024, 768]])
 for (const [ad, { secim, bolum, hedef, bolge }] of Object.entries(UCLAR))
   test(`uç birleşim, ${ad}: yana taşmaz, görev menüden baştan sona biter`, async ({ page }) => {
     await page.goto("/#/kur");
-    await hepsiniSec(page, secim);
+    const { Konu, ...kalan } = secim;
+    await sec(page, "Konu", Konu);
+    await oyunBasla(page, "Şelale");
+    await hepsiniSec(page, kalan);
     for (const [g, y] of [[390, 844], [1920, 1080], [1366, 768]]) {
       await page.setViewportSize({ width: g!, height: y! });
       expect(await tasma(page)).toBeLessThanOrEqual(0);
@@ -132,7 +246,7 @@ for (const [ad, { secim, bolum, hedef, bolge }] of Object.entries(UCLAR))
       await cek(page, `70-${ad}-${g}`);
     }
     expect(new Set(await page.locator("[data-bolge]").evaluateAll((e) => e.map((x) => (x as HTMLElement).dataset.bolge))).size).toBe(bolge);
-    await dugme(page, "Sırayı başkasına ver").click();
+    await dugme(page, "Şartnameyi onayla ve kilitle").click();
     await dugme(page, "Siteyi ben kurmadım, başlat").click();
     await cek(page, `71-${ad}-test`);
     await dugme(site(page), bolum).click();
@@ -145,9 +259,7 @@ for (const [ad, { secim, bolum, hedef, bolge }] of Object.entries(UCLAR))
 
 test("arama çalışır ve yanlış tıklama sayılmaz; kampanya bandı sayılır", async ({ page }) => {
   await page.goto("/#/kur");
-  await sec(page, "Arama kutusu", "Var");
-  await sec(page, "Kampanya bandı", "Var");
-  await dugme(page, "Sırayı başkasına ver").click();
+  await selaleTeslim(page, "renkkoru", [["Arama kutusu", "Var"], ["Kampanya bandı", "Var"]]);
   await dugme(page, "Siteyi ben kurmadım, başlat").click();
   await dugme(site(page), "Ev ürünlerinde üç al, iki öde").click(); // tek yanlış
   await expect(site(page).getByRole("status")).toHaveText("Koşul: yalnız hafta sonu geçerli. Görevde istenen bu değil, aramayı sürdür.");
@@ -167,7 +279,10 @@ test("telefon: yatay taşma yok, site ölçümsüz denenir", async ({ page }) =>
   await cek(page, "96-giris-390");
   expect(await tasma(page)).toBeLessThanOrEqual(0);
   await page.goto("/#/kur");
-  await hepsiniSec(page, { "Yazı tipi": "Daktilo", "Arama kutusu": "Var", "Kampanya bandı": "Var" }); // en geniş yazı
+  expect(await tasma(page)).toBeLessThanOrEqual(0);
+  await cek(page, "97-yontem-390");
+  await oyunBasla(page, "Şelale");
+  await hepsiniSec(page, { "Yazı tipi": "Daktilo", "Yazı boyu": "Büyük", "Durum gösterimi": "Renk + yazı", "Arama kutusu": "Var", "Kampanya bandı": "Var" }); // en geniş yazı
   for (const menu of ["Üstte", "Solda", "Simgeli"])
     for (const duzen of ["Izgara", "Liste", "Tek sütun"])
       for (const kart of ["Büyük görsel", "Küçük görsel", "Yalnız yazı"]) {
@@ -176,7 +291,7 @@ test("telefon: yatay taşma yok, site ölçümsüz denenir", async ({ page }) =>
         expect(await siteTasmasi(page), `${menu} ${duzen} ${kart}`).toBeLessThanOrEqual(0);
       }
   await cek(page, "97-kur-390");
-  await dugme(page, "Sırayı başkasına ver").click();
+  await dugme(page, "Şartnameyi onayla ve kilitle").click();
   await expect(page.getByText("Telefonda ölçüm yapılmaz", { exact: false })).toBeVisible();
   await dugme(page, "Siteyi ben kurmadım, başlat").click();
   await dugme(site(page), "Ayakkabı").click();
@@ -184,9 +299,8 @@ test("telefon: yatay taşma yok, site ölçümsüz denenir", async ({ page }) =>
   await cek(page, "98-test-390");
   await dugme(site(page), "Sepete ekle: Bez ayakkabı").click();
   await expect(page.locator('[data-test="kur-sonuc"]').getByText("Ölçülmedi")).toHaveCount(3); // süre, yanlış tıklama, bakış
-  await dugme(page, "Tasarımımı düzelt").click();
-  await dugme(page, "Düzeltmeyi bitir").click();
-  await expect(page.getByRole("heading", { name: "Tasarımını değiştirmedin" })).toBeVisible();
+  await dugme(page, "Takımları karşılaştır").click();
+  await expect(satir(page, "Teslim süresi")).toHaveText("Teslim süresiÖlçülmedi");
   expect(await tasma(page)).toBeLessThanOrEqual(0);
-  await cek(page, "99-once-sonra-390");
+  await cek(page, "99-karsilastirma-390");
 });

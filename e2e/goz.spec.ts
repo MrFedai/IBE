@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { oyunBasla, selaleTeslim } from "./ekranlar";
 import { cek, dugme } from "./yardimci";
 
 // Sahte kamera ve kendiliğinden kabul edilen sekme paylaşımı: izin pencereleri testi durdurmasın.
@@ -40,7 +41,7 @@ async function kur(page: Page, { gercekModel = false, ret = "" } = {}) {
     };
   }, { gercekModel, ret });
   await page.goto("/#/kur");
-  await dugme(page, "Sırayı başkasına ver").click();
+  await selaleTeslim(page);
 }
 
 async function ayarla(p: Page) {
@@ -68,7 +69,7 @@ async function gorevYap(p: Page, bolge = '[data-bolge="fiyat"]') {
   await dugme(site(p), "Sepete ekle: Bez ayakkabı").click();
 }
 
-test("onay → izin → kalibrasyon → test → ısı haritası → düzelt; Sonuçlar'da ortalama, kişi ve silme", async ({ page }) => {
+test("onay → izin → kalibrasyon → teslim testi → ısı haritası → karşılaştırma; Sonuçlar'da ortalama, kişi ve silme", async ({ page }) => {
   test.setTimeout(90_000);
   const disari: string[] = [];
   page.on("request", (i) => { if (!/^(http:\/\/localhost:5180\/|data:|blob:)/.test(i.url())) disari.push(i.url()); });
@@ -134,10 +135,10 @@ test("onay → izin → kalibrasyon → test → ısı haritası → düzelt; So
   await cek(page, "a8-isi-haritasi-2");
 
   // İkinci kişi aynı adla; ekran paylaşmadan
-  await dugme(page, "Yeni site").click();
-  await dugme(page, "Sil ve yeniden kur").click();
+  await dugme(page, "Sıradaki takım başlasın").click();
+  await oyunBasla(page, "Şelale");
   await page.getByRole("radiogroup", { name: "Arama kutusu" }).getByRole("radio", { name: "Var" }).check();
-  await dugme(page, "Sırayı başkasına ver").click();
+  await dugme(page, "Şartnameyi onayla ve kilitle").click();
   await expect(goz(page)).not.toBeChecked();
   await goz(page).check();
   await page.getByLabel("Takma ad").fill("Ada");
@@ -150,9 +151,10 @@ test("onay → izin → kalibrasyon → test → ısı haritası → düzelt; So
   await expect(page.getByRole("region", { name: "Önizleme" })).toBeVisible();
   expect(await izler(page)).toEqual(["ended", "ended", "ended"]);
   await cek(page, "a9-haritasiz");
-  await dugme(page, "Tasarımımı düzelt").click();
-  await dugme(page, "Düzeltmeyi bitir").click();
-  await expect(page.locator('[data-test="kur-once-sonra"]')).toBeVisible();
+  await dugme(page, "Takımları karşılaştır").click();
+  await expect(page.locator('[data-test="karsilastirma"]')).toBeVisible();
+  await expect(page.getByRole("figure", { name: "Şelale 1" }).locator('[data-test="isi-haritasi"]')).toBeVisible(); // ilk takımın kareleri bellekte
+  await expect(page.getByRole("figure", { name: "Şelale 2" })).toBeVisible();
 
   await dugme(page, "Sonuçlar").click();
   const bolum = page.locator('[data-test="goz-sonuclari"]');
@@ -252,9 +254,9 @@ test("yarıda bırakma: ayarda, testte ve sayfadan çıkınca akışlar kapanır
   await dugme(page, "Görevi bırak").click();
   await expect(sonuc(page)).toContainText("Deneyen ölçümden vazgeçti");
 
-  await dugme(page, "Yeni site").click();
-  await dugme(page, "Sil ve yeniden kur").click();
-  await dugme(page, "Sırayı başkasına ver").click();
+  await dugme(page, "Takımı baştan başlat").click();
+  await dugme(page, "Sil ve baştan başlat").click();
+  await selaleTeslim(page);
   await izinVer(page, "Ece");
   await ayarla(page);
   await dugme(page, "Görevi başlat").click();
