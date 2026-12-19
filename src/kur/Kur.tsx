@@ -271,7 +271,7 @@ function AraSonuc({ d, gonder }: Ozellik) {
           <legend className="font-semibold s18">Test eden: en çok ne zorladı?</legend>
           <div className="mt-2 grid gap-1.5">
             {GERI_BILDIRIMLER.map((g) => (
-              <label key={g} className={`dgm !justify-start text-left ${tur.geri === g ? "!border-primary-ink !bg-primary-soft" : ""}`}>
+              <label key={g} className={`flex cursor-pointer items-center gap-2.5 rounded-[8px] border px-3 py-2 s18 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-primary-ink ${tur.geri === g ? "border-primary-ink bg-primary-soft font-semibold" : "border-line2"}`}>
                 <input type="radio" name="geri" checked={tur.geri === g} onChange={() => gonder({ tip: "geriBildirim", metin: g })} className="size-4 shrink-0 accent-[var(--primary)]" />{g}
               </label>
             ))}
@@ -446,7 +446,7 @@ function Karsilastir({ d }: { d: KurDurum }) {
     ["Teslim süresi", (t) => (t.teslim.sureMs === null ? "Ölçülmedi" : sureYaz(t.teslim.sureMs))],
     ["Yanlış tıklama", (t) => t.teslim.yanlis ?? "Ölçülmedi"],
     ["Test sayısı", (t) => t.turlar.length + 1],
-    ["Değişiklik sayısı", (t) => <>{t.degisiklik}{t.istek !== null && <span className="block text-[0.85rem] text-muted">+{t.istek} istek, test edilmedi</span>}</>],
+    ["Değişiklik sayısı", (t) => <>{t.degisiklik}{t.istek !== null && <span className="block text-[0.85rem] font-normal text-muted s12">+{t.istek} istek, test edilmedi</span>}</>],
     ["İhtiyaç karşılandı", (t) => { const tur = karsilananTur(t, d.ihtiyac!); return <span className={tur ? "text-pos" : "text-neg"}>{tur ?? "Karşılanmadı"}</span>; }],
   ];
   return (
@@ -455,7 +455,7 @@ function Karsilastir({ d }: { d: KurDurum }) {
         <Baslik>Gizli ihtiyaç: {ihtiyac.ad}</Baslik>
         <p className="s18"><span className="text-muted">Çözen seçim: </span>{ihtiyac.cozum}.</p>
       </div>
-      <div className="kart overflow-x-auto">
+      <div className="kart shrink-0 overflow-x-auto">
         <table className="w-full text-left" data-test="karsilastirma">
           <thead><tr className="border-b border-line"><th className="p-2 font-normal text-muted s18" scope="col">Konu: {KONULAR[d.takimlar[0]!.secim.konu].ad}</th>{adlar.map((a) => <th key={a} scope="col" className="p-2 text-[1.1rem] s18">{a}</th>)}</tr></thead>
           <tbody>

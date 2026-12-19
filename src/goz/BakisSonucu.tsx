@@ -24,7 +24,7 @@ export function PayTablosu({ paylar, baslik, kisi }: { paylar: Paylar; baslik: s
                 <td className="py-0.5 pl-3 text-right font-mono font-semibold s18">{yuzde(paylar[b])}</td>
               </>
             )}
-            {kisi && <td className="whitespace-nowrap py-0.5 pl-3 text-right text-muted">{kisi[b]} kişi</td>}
+            {kisi && <td className="whitespace-nowrap py-0.5 pl-3 text-right text-muted s12">{kisi[b]} kişi</td>}
           </tr>
         ))}
       </tbody>
