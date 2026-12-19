@@ -52,7 +52,7 @@ export function Sonuclar() {
             </select>
           </label>
           {simdikiOlculdu && (
-            <button type="button" className="dgm" onClick={() => { gonder({ tip: "yeniKatilimci" }); git("/tasarimlar"); }}><UserPlus aria-hidden />Yeni katılımcı</button>
+            <button type="button" className="dgm" onClick={() => { gonder({ tip: "yeniKatilimci", simdi: Date.now() }); git("/tasarimlar"); }}><UserPlus aria-hidden />Yeni katılımcı</button>
           )}
         </div>
       </div>

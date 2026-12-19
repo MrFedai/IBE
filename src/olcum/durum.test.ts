@@ -71,7 +71,7 @@ describe("katılımcılar", () => {
     const d = oynat([
       { tip: "gorevBaslat", id: "cevik", simdi: 0 },
       { tip: "adim", id: "cevik", no: 6, simdi: 1000 },
-      { tip: "yeniKatilimci" },
+      { tip: "yeniKatilimci", simdi: 2000 },
     ]);
     expect(d.gecmis).toHaveLength(1);
     expect(d.katilimciNo).toBe(2);
@@ -85,10 +85,25 @@ describe("katılımcılar", () => {
       { tip: "gorevBaslat", id: "cevik", simdi: 0 },
       { tip: "adim", id: "cevik", no: 6, simdi: 1000 },
       { tip: "boyut", yanit },
-      { tip: "yeniKatilimci" },
+      { tip: "yeniKatilimci", simdi: 2000 },
     ]);
     expect(d.gecmis[0]!.boyut).toEqual(yanit);
     expect(d.boyut).toBeNull();
+  });
+
+  it("yeni katılımcıda yarım kalan görev bırakılmış sayılır, kaybolmaz", () => {
+    const d = oynat([
+      { tip: "gorevBaslat", id: "selale", simdi: 0 },
+      { tip: "gorevBaslat", id: "cevik", simdi: 3000 },
+      { tip: "adim", id: "cevik", no: 6, simdi: 4000 },
+      { tip: "gorevBaslat", id: "spiral", simdi: 5000 },
+      { tip: "yeniKatilimci", simdi: 7000 },
+    ]);
+    const { selale, spiral } = d.gecmis[0]!.olcumler;
+    expect(selale.durum).toBe("birakildi");
+    expect(selale.birikenMs).toBe(3000);
+    expect(spiral.durum).toBe("birakildi");
+    expect(spiral.birikenMs).toBe(2000);
   });
 
   it("sıra üç katılımcıda her tasarımı her konuma bir kez getirir", () => {

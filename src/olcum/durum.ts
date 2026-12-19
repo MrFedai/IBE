@@ -104,7 +104,7 @@ export type Eylem =
   | { tip: "boyut"; yanit: BoyutYaniti }
   | { tip: "sifirla" }
   | { tip: "hepsiniSil" }
-  | { tip: "yeniKatilimci" };
+  | { tip: "yeniKatilimci"; simdi: number };
 
 const durdur = (o: Olcum, simdi: number): Olcum => ({ ...o, birikenMs: sureMs(o, simdi), dilimBasi: null });
 
@@ -183,11 +183,14 @@ export function indirge(d: Durum, e: Eylem): Durum {
     case "hepsiniSil":
       return { ...temizTur(d), gecmis: [], katilimciNo: 1 };
     case "yeniKatilimci": {
-      const olculdu = TASARIMLAR.some((t) => sonlandi(d.olcumler[t]));
+      // Yarım kalan görev bırakılmış sayılır: takılıp geçilen yöntem tamamlama oranında görünsün.
+      const kapat = (o: Olcum): Olcum => (o.durum === "suruyor" || o.durum === "askida" ? { ...durdur(o, e.simdi), durum: "birakildi" } : o);
+      const olcumler: Olcumler = { selale: kapat(d.olcumler.selale), spiral: kapat(d.olcumler.spiral), cevik: kapat(d.olcumler.cevik) };
+      const olculdu = TASARIMLAR.some((t) => sonlandi(olcumler[t]));
       if (!olculdu) return temizTur(d);
       return {
         ...temizTur(d),
-        gecmis: [...d.gecmis, { no: d.katilimciNo, olcumler: yalnizSonlanan(d.olcumler), boyut: d.boyut }],
+        gecmis: [...d.gecmis, { no: d.katilimciNo, olcumler, boyut: d.boyut }],
         katilimciNo: d.katilimciNo + 1,
       };
     }
