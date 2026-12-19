@@ -68,8 +68,9 @@ export function UstBar({ sayfa }: { sayfa: Sayfa }) {
   const siradaki = onerilenSira(d.katilimciNo).find((t) => !sonlandi(d.olcumler[t]));
   /** Katılımcı, görev ve Sıfırla yalnız Etkinlik 2'nin ekranlarında anlamlı */
   const etkinlik2 = sayfa === "lab" || sayfa === "sonuclar";
-  /** Sunum modunda o ekranlarda görev metnine yer açılır: gezinme düğmelerinin yalnız simgesi görünür, adı ekran okuyucuda kalır */
-  const kisa = etkinlik2 ? "sunum:sr-only" : "";
+  /** Telefonda ve sunum modunda (o ekranlarda) gezinme düğmelerinin yalnız simgesi görünür, adı ekran okuyucuda kalır:
+   *  telefonda üst çubuk dört satırdan ikiye iner, site ekrana erken gelir */
+  const kisa = `max-[899px]:sr-only ${etkinlik2 ? "sunum:sr-only" : ""}`;
   const calisiyor = d.etkinlik === "calisiyor";
 
   const bitir = (tip: "sifirla" | "hepsiniSil") => { gonder({ tip }); onay.current?.close(); git("/tasarimlar"); };
