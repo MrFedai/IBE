@@ -31,11 +31,16 @@ test("üç etkinlik girişten açılır; Projeler ve Sonuçlar yerinde", async (
   await page.getByRole("link", { name: /Etkinlik 1/ }).click();
   const cerceve = page.locator('iframe[title="index.html"]');
   await expect(cerceve).toHaveAttribute("sandbox", /^allow-scripts (?!.*allow-same-origin)/);
-  await page.frameLocator('iframe[title="index.html"]').getByRole("button", { name: "Pusula" }).click();
+  const ic = page.frameLocator('iframe[title="index.html"]');
+  // Sandbox'lı çerçeve ayrı süreçte; Chrome yüklenir yüklenmez gelen ilk tıklamayı çerçeveye iletmeyebiliyor: seçilene dek yeniden tıkla.
+  await expect(async () => {
+    await ic.getByRole("button", { name: "Pusula" }).click({ timeout: 1000 });
+    await expect(ic.getByRole("button", { name: "Seçildi" })).toBeVisible({ timeout: 1000 });
+  }).toPass();
   await dugme(page, "Sıradaki: Etkinlik 2").click();
   await expect(page.locator('[data-tasarim="selale"]')).toBeVisible();
   await page.goBack(); // Pusula'daki ilerleme korunur
-  await expect(page.frameLocator('iframe[title="index.html"]').getByRole("button", { name: "Seçildi" })).toBeVisible();
+  await expect(ic.getByRole("button", { name: "Seçildi" })).toBeVisible();
 
   await dugme(page, "Etkinlikler").click();
   await page.getByRole("link", { name: /Etkinlik 3/ }).click();

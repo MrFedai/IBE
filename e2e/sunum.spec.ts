@@ -131,8 +131,11 @@ test("Pusula çerçevesi büyür, içindeki düğme tıklanır", async ({ page }
   expect(await cerceve.evaluate((e) => e.currentCSSZoom)).toBeCloseTo(2, 2); // 12 piksel = 12 punto
   const k = await ic.evaluate((e) => { const r = e.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; });
   const d = (await cerceve.boundingBox())!;
-  await page.mouse.click(d.x + k.x * 2, d.y + k.y * 2);
-  await expect(ic).toHaveText("Seçildi");
+  // Sandbox'lı çerçeve ilk tıklamayı kaçırabiliyor (etkinlik.spec.ts'teki gibi): seçilene dek yeniden tıkla.
+  await expect(async () => {
+    if ((await ic.textContent()) !== "Seçildi") await page.mouse.click(d.x + k.x * 2, d.y + k.y * 2);
+    await expect(ic).toHaveText("Seçildi", { timeout: 1000 });
+  }).toPass();
 });
 
 test("bakış büyütülmüş sitede doğru bölgeye düşer, ısı haritasındaki leke oradadır", async ({ page }) => {

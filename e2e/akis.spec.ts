@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { cek, cevikSiparis, dugme, panel, sayac, selaleSiparis, spiralKapi, spiralSiparis, yanYana } from "./yardimci";
 
 test.beforeEach(async ({ page }) => {
@@ -414,9 +414,14 @@ test.describe("Projeler", () => {
     await page.reload();
     await dugme(page, "Projeler").click();
     const depoOkunur = async (ad: string) => {
-      const [sekme] = await Promise.all([context.waitForEvent("page"), page.frameLocator("#proje-gosterim iframe").getByRole("link", { name: ad }).click()]);
-      await sekme.waitForLoadState();
-      return sekme.evaluate(() => { try { return localStorage.length >= 0; } catch { return false; } });
+      const bag = page.frameLocator("#proje-gosterim iframe").getByRole("link", { name: ad });
+      // Sandbox'lı çerçeve ilk tıklamayı kaçırabiliyor: sekme açılana dek yeniden tıkla.
+      let sekme: Page | undefined;
+      await expect(async () => {
+        [sekme] = await Promise.all([context.waitForEvent("page", { timeout: 2000 }), bag.click()]);
+      }).toPass();
+      await sekme!.waitForLoadState();
+      return sekme!.evaluate(() => { try { return localStorage.length >= 0; } catch { return false; } });
     };
     expect(await depoOkunur("Site")).toBe(true);
     expect(await depoOkunur("Dosya")).toBe(false);
