@@ -31,6 +31,8 @@ export function Sonuclar() {
 
   const olcumler = (t: TasarimId): Olcum[] => kapsam.map((k) => k.olcumler[t]);
   const ozet = Object.fromEntries(TASARIMLAR.map((t) => [t, ozetle(olcumler(t))])) as Record<TasarimId, Ozet>;
+  /** Değeri olmayan hücre: denenip hiç bitmeyen görevin süresi ölçüldü ama "Tamamlanmadı"; grafik ve tablo aynı yazar */
+  const bosYazi = (alan: keyof Ozet, t: TasarimId) => (alan === "sure" && ozet[t].deneyen > 0 ? "Tamamlanmadı" : "Ölçülmedi");
   const olculen = TASARIMLAR.filter((t) => ozet[t].deneyen > 0).length;
   const simdikiOlculdu = TASARIMLAR.some((t) => sonlandi(d.olcumler[t]));
 
@@ -63,7 +65,7 @@ export function Sonuclar() {
         <div className="flex min-w-0 flex-col gap-3">
           <div className="grid flex-1 gap-3 min-[600px]:grid-cols-2 [@media(min-width:900px)_and_(max-height:950px)]:grid-cols-3 sunum:grid-cols-2">
             {OLCUTLER.map((m) => (
-              <CubukGrafik key={m.alan} baslik={m.ad} yon={m.yon} yaz={m.yaz} enCok={m.enCok} degerler={{ selale: ozet.selale[m.alan], spiral: ozet.spiral[m.alan], cevik: ozet.cevik[m.alan] }} />
+              <CubukGrafik key={m.alan} baslik={m.ad} yon={m.yon} yaz={m.yaz} enCok={m.enCok} bos={(t) => bosYazi(m.alan, t)} degerler={{ selale: ozet.selale[m.alan], spiral: ozet.spiral[m.alan], cevik: ozet.cevik[m.alan] }} />
             ))}
           </div>
           <div className="kart overflow-x-auto">
@@ -80,7 +82,7 @@ export function Sonuclar() {
                     <th scope="row" className="font-normal">{m.ad}</th>
                     {TASARIMLAR.map((t) => {
                       const v = ozet[t][m.alan];
-                      return <td key={t} className={v === null ? "text-muted s18" : "font-mono font-semibold s18"}>{v === null ? (m.alan === "sure" && ozet[t].deneyen > 0 ? "Tamamlanmadı" : "Ölçülmedi") : `${m.yaz(v)}${m.alan === "memnuniyet" ? " / 5" : ""}`}</td>;
+                      return <td key={t} className={v === null ? "text-muted s18" : "font-mono font-semibold s18"}>{v === null ? bosYazi(m.alan, t) : `${m.yaz(v)}${m.alan === "memnuniyet" ? " / 5" : ""}`}</td>;
                     })}
                   </tr>
                 ))}

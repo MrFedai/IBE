@@ -2,13 +2,15 @@ import { motion } from "framer-motion";
 import { ADIMLAR, TASARIMLAR, TASARIM_ADI, sonlandi, sureYaz, type Olcumler, type TasarimId } from "../olcum/durum";
 
 /** Tek ölçütün üç tasarımdaki değeri. Ölçülmeyen tasarım çubuk yerine bunu yazar. */
-export function CubukGrafik({ baslik, yon, degerler, yaz, enCok }: {
+export function CubukGrafik({ baslik, yon, degerler, yaz, enCok, bos = () => "Ölçülmedi" }: {
   baslik: string;
   yon: string;
   degerler: Record<TasarimId, number | null>;
   yaz: (n: number) => string;
   /** Sabit ölçek (ör. 5 puan, %100). Verilmezse en büyük değer. */
   enCok?: number;
+  /** Değeri olmayan tasarımın yazısı (ör. denendi ama bitmedi: "Tamamlanmadı") */
+  bos?: (t: TasarimId) => string;
 }) {
   const tavan = enCok ?? Math.max(...TASARIMLAR.map((t) => degerler[t] ?? 0), 1e-9);
   return (
@@ -25,7 +27,7 @@ export function CubukGrafik({ baslik, yon, degerler, yaz, enCok }: {
               <dt className="text-[0.8rem] text-muted s12">{TASARIM_ADI[t]}</dt>
               <dd className="flex min-w-0 items-center gap-2">
                 {v === null ? (
-                  <span className="text-[0.8rem] text-muted s18">Ölçülmedi</span>
+                  <span className="text-[0.8rem] text-muted s18">{bos(t)}</span>
                 ) : (
                   <>
                     <span className="flex h-3.5 min-w-0 flex-1 border-l border-line2">

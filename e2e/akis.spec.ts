@@ -357,6 +357,8 @@ test.describe("Etkinlik yönetimi", () => {
     await dugme(page, "Sonuçlar").click();
     const tablo = page.locator('[data-test="sonuc-tablosu"]');
     await expect(tablo.getByRole("row", { name: /Görev süresi/ })).toContainText("Tamamlanmadı");
+    // Grafik tabloyla aynı yazar: denendi ama bitmedi, "Ölçülmedi" değil
+    await expect(page.getByRole("figure").filter({ hasText: "Görev süresi" }).getByText("Tamamlanmadı")).toBeVisible();
     await expect(tablo.getByRole("row", { name: /Görev başarısı/ })).toContainText("1 denemede 0 tamam, 1/6 adım");
   });
 
