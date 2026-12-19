@@ -6,6 +6,8 @@
   "assets": {
     "directory": "./dist",
     // React router: bilinmeyen yollar index.html'e düşer
-    "not_found_handling": "single-page-application"
+    "not_found_handling": "single-page-application",
+    // .../index.html olduğu gibi sunulsun: klasöre 307 yönlendirme _headers yalıtımını (CSP sandbox) düşürür
+    "html_handling": "none"
   }
 }
