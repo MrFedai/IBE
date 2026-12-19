@@ -6,7 +6,7 @@ import { NOKTA_SURESI, type GozOturumu } from "./oturum";
 const NOKTALAR = [...KALIBRASYON, ...DOGRULAMA];
 
 /** Tam ekran pencere: kamera açılır → yüz denetlenir → 9 nokta öğretir, 3 nokta sapmayı ölçer → sonuç. Görev saati bundan sonra başlar. */
-export function Kalibrasyon({ oturum, acilis, hazir, vazgec, gorev }: { oturum: GozOturumu; acilis: Promise<void>; hazir: () => void; vazgec: (neden: string | null) => void; gorev?: string }) {
+export function Kalibrasyon({ oturum, acilis, hazir, vazgec }: { oturum: GozOturumu; acilis: Promise<void>; hazir: () => void; vazgec: (neden: string | null) => void }) {
   const pencere = useRef<HTMLDialogElement>(null);
   const [asama, setAsama] = useState<"aciliyor" | "yuz" | "nokta" | "sonuc">("aciliyor");
   const [yuz, setYuz] = useState(oturum.yuzVar);
@@ -54,14 +54,14 @@ export function Kalibrasyon({ oturum, acilis, hazir, vazgec, gorev }: { oturum: 
               </div>
             </Kutu>
           )}
-          {asama === "sonuc" && <Sonuc sapma={oturum.sapma} hazir={hazir} yeniden={basla} vazgec={() => vazgec(null)} gorev={gorev} />}
+          {asama === "sonuc" && <Sonuc sapma={oturum.sapma} hazir={hazir} yeniden={basla} vazgec={() => vazgec(null)} />}
         </div>
       )}
     </dialog>
   );
 }
 
-function Sonuc({ sapma, hazir, yeniden, vazgec, gorev }: { sapma: number | null; hazir: () => void; yeniden: () => void; vazgec: () => void; gorev?: string }) {
+function Sonuc({ sapma, hazir, yeniden, vazgec }: { sapma: number | null; hazir: () => void; yeniden: () => void; vazgec: () => void }) {
   const buyuk = sapmaBuyuk(sapma, innerWidth);
   const baslat = <button type="button" className={`dgm ${buyuk ? "" : "dgm-ana"}`} onClick={hazir}><Play aria-hidden />{buyuk ? "Yine de görevi başlat" : "Görevi başlat"}</button>;
   const tekrar = <button type="button" className={`dgm ${buyuk ? "dgm-ana" : ""}`} onClick={yeniden}><RotateCcw aria-hidden />Yeniden ayarla</button>;
@@ -69,7 +69,6 @@ function Sonuc({ sapma, hazir, yeniden, vazgec, gorev }: { sapma: number | null;
     <Kutu baslik={buyuk ? "Sapma büyük, yeniden ayarla" : "Ayar tamam"}>
       <p data-test="sapma" className={`text-[2.4rem] font-semibold leading-none ${buyuk ? "text-warn" : "text-pos"}`}>{Math.round(sapma ?? 0)} piksel</p>
       <p>Hesaplanan bakış, gerçek bakışından ortalama bu kadar uzağa düşüyor. {buyuk ? "Işığı yüzüne al, başını sabit tut ve her noktaya dolana dek bak." : "Sonuçların yanında da yazar."}</p>
-      {gorev && <div className="kart bg-surface2 p-3"><p className="text-muted">Görevin (başlamadan oku; test sırasında ekranda durmaz)</p><p className="mt-1 text-[1.2rem] font-semibold s18" data-test="kalibrasyon-gorev">{gorev}</p></div>}
       <p className="text-muted">Görevin saati, başlattığında işlemeye başlar.</p>
       <div className="flex flex-wrap justify-between gap-2"><Vazgec tikla={vazgec} /><div className="flex flex-wrap gap-2">{buyuk ? <>{baslat}{tekrar}</> : <>{tekrar}{baslat}</>}</div></div>
     </Kutu>

@@ -49,8 +49,8 @@ test("üç takım yan yana yansır: seçim ≤ 1 sn'de, testte filtre, bakış v
   await dugme(a, "Onaylıyorum, kamerayı aç").click();
   await dugme(a, "Ayara başla").click();
   await ayarla(a);
-  await expect(a.locator('[data-test="kalibrasyon-gorev"]')).toHaveText(/arasından/); // görev başlamadan hemen önce okunur
   await dugme(a, "Görevi başlat").click();
+  await dugme(a, "Okudum, başla").click();
   await expect(sl.locator('[data-test="izle-baslik"]')).toHaveText("Şelale takımı test ediliyor");
   await expect(sl.locator('[data-test="izle-asama"]')).toHaveText("Teslim testi");
   await expect(sl.locator('[data-filtre="gozluk"]')).toHaveCSS("filter", "blur(1.6px)");

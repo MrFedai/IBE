@@ -200,6 +200,7 @@ export async function etkinlikUc(p: Page, bak: Bak) {
   await dugme(p, "Prototipi test ettir").click();
   await bak("devret, ara test");
   await dugme(p, "Siteyi ben kurmadım, başlat").click();
+  await dugme(p, "Okudum, başla").click();
   await bak("test, gözlük filtresi");
   await dugme(site(p), "Tatlılar").click();
   await dugme(site(p), "Sipariş ver: Fırın sütlaç").click();
@@ -227,6 +228,7 @@ export async function etkinlikUc(p: Page, bak: Bak) {
   await bak("kalibrasyon, sonuç");
 
   await dugme(p, "Görevi başlat").click();
+  await dugme(p, "Okudum, başla").click();
   await expect(p.locator('[data-test="kur-sure"]')).toBeVisible();
   await bak("test");
   await dugme(site(p), "Tatlılar").click();
@@ -250,11 +252,13 @@ export async function etkinlikUc(p: Page, bak: Bak) {
   await bak("çevik sprint, sınır dolu");
   await dugme(p, "Sprinti test ettir").click();
   await dugme(p, "Siteyi ben kurmadım, başlat").click();
+  await dugme(p, "Okudum, başla").click();
   await dugme(p, "Görevi bırak").click();
   await p.getByRole("radio", { name: "Yazıları okumakta zorlandım." }).check();
   await bak("çevik geri bildirim");
   await dugme(p, "Teslim testine geç").click();
   await dugme(p, "Siteyi ben kurmadım, başlat").click();
+  await dugme(p, "Okudum, başla").click();
   await dugme(site(p), "Tatlılar").click();
   await dugme(site(p), "Sipariş ver: Fırın sütlaç").click();
   await dugme(p, "Sıradaki takım başlasın").click();
@@ -264,6 +268,7 @@ export async function etkinlikUc(p: Page, bak: Bak) {
   await bak("şelale şartname");
   await dugme(p, "Şartnameyi onayla ve kilitle").click();
   await dugme(p, "Siteyi ben kurmadım, başlat").click();
+  await dugme(p, "Okudum, başla").click();
   await dugme(p, "Görevi bırak").click();
   await dugme(p, "Değişiklik iste").click();
   await sec(p, "Yazı boyu", "Büyük");
@@ -348,9 +353,11 @@ export async function spiralTeslim(t: Page) {
   }
   await dugme(t, "Prototipi test ettir").click();
   await dugme(t, "Siteyi ben kurmadım, başlat").click();
+  await dugme(t, "Okudum, başla").click();
   await dugme(t, "Görevi bırak").click();
   await dugme(t, "Gitme: şimdi teslim et").click();
   await dugme(t, "Siteyi ben kurmadım, başlat").click();
+  await dugme(t, "Okudum, başla").click();
   await dugme(t, "Görevi bırak").click();
   await dugme(t, "Sıradaki takım başlasın").click();
 }
@@ -358,10 +365,12 @@ export async function cevikTeslim(t: Page) {
   if (await dugme(t, "Çevik ile başla").isVisible()) await oyunBasla(t, "Çevik");
   await dugme(t, "Sprinti test ettir").click();
   await dugme(t, "Siteyi ben kurmadım, başlat").click();
+  await dugme(t, "Okudum, başla").click();
   await dugme(t, "Görevi bırak").click();
   await t.getByRole("radio", { name: "Bir sorun yaşamadım." }).check();
   await dugme(t, "Teslim testine geç").click();
   await dugme(t, "Siteyi ben kurmadım, başlat").click();
+  await dugme(t, "Okudum, başla").click();
   await dugme(t, "Görevi bırak").click();
   await dugme(t, "Sıradaki takım başlasın").click();
 }
@@ -400,6 +409,7 @@ export async function canliEkranlar(p: Page, bak: Bak) {
   await sec(a, "Yazı boyu", "Büyük");
   await dugme(a, "Şartnameyi onayla ve kilitle").click();
   await dugme(a, "Siteyi ben kurmadım, başlat").click();
+  await dugme(a, "Okudum, başla").click();
   await dugme(site(a), "Ayakkabı").click();
   await oyunBasla(b, "Spiral");
   await b.getByRole("radio", { name: /^Okunabilirlik/ }).check();

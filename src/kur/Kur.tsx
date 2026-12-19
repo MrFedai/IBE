@@ -39,6 +39,8 @@ export function Kur({ d, gonder }: Ozellik) {
   const [goz, setGoz] = useState<Goz | null>(null);
   /** Bakışın neden ölçülmediği; yalnız bu oturumda bilinir */
   const [gozNotu, setGozNotu] = useState<string | null>(null);
+  /** Başlatıldı ama görev kartı henüz okunmadı: süre ve ölçüm kartın düğmesiyle başlar (değer: ölçülecek mi) */
+  const [bekleyen, setBekleyen] = useState<boolean | null>(null);
   const liste = adimlar(d.yontem);
   const simdiki = simdikiAdim(d, liste.length);
 
@@ -95,8 +97,9 @@ export function Kur({ d, gonder }: Ozellik) {
       {d.asama === "basla" && <Basla d={d} gonder={gonder} />}
       {d.asama === "risk" && <RiskSec d={d} gonder={gonder} />}
       {(d.asama === "kur" || d.asama === "istek" || d.asama === "ara" || d.asama === "teslim") && <Masa d={d} gonder={gonder} gozNotu={gozNotu} />}
-      {d.asama === "devret" && <Devret d={d} gonder={gonder} gozNotu={gozNotu} olc={olc} basla={(olculur) => { setGozNotu(null); testBaslat(olculur); }} />}
-      {d.asama === "devret" && goz && <Kalibrasyon oturum={goz.oturum} acilis={goz.acilis} hazir={() => testBaslat(true)} vazgec={gozBirak} gorev={KONULAR[d.secim.konu].gorev} />}
+      {d.asama === "devret" && <Devret d={d} gonder={gonder} gozNotu={gozNotu} olc={olc} basla={(olculur) => { setGozNotu(null); setBekleyen(olculur); }} />}
+      {d.asama === "devret" && goz && bekleyen === null && <Kalibrasyon oturum={goz.oturum} acilis={goz.acilis} hazir={() => setBekleyen(true)} vazgec={gozBirak} />}
+      {d.asama === "devret" && bekleyen !== null && <GorevOku gorev={KONULAR[d.secim.konu].gorev} basla={() => { setBekleyen(null); testBaslat(bekleyen); }} />}
       {d.asama === "test" && <Test d={d} gonder={gonder} goz={goz?.oturum ?? null} bitir={testBitir} gozBirak={() => gozBirak("Deneyen ölçümden vazgeçti, bakış verisi silindi.")} />}
       {d.asama === "karsilastir" && <Karsilastir d={d} />}
 
@@ -112,6 +115,20 @@ export function Kur({ d, gonder }: Ozellik) {
         </div>
       </dialog>
     </main>
+  );
+}
+
+/** Her testin başında ekranı kaplayan görev kartı: önce okunur, süre ve bakış ölçümü "Okudum, başla" ile başlar (test sırasında görev yazısı ekranda durmaz) */
+function GorevOku({ gorev, basla }: { gorev: string; basla: () => void }) {
+  return (
+    <div role="dialog" aria-modal="true" aria-labelledby="gorev-oku" className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-bg p-4">
+      <div className="kart w-full max-w-[46rem] space-y-5 p-6">
+        <p className="font-semibold text-primary-ink s18">Görevin</p>
+        <h2 id="gorev-oku" className="text-[clamp(1.6rem,3vw,2.2rem)] font-bold leading-tight" data-test="gorev-karti">{gorev}</h2>
+        <p className="text-[1.05rem] s18">Okuyup hazır olunca başlat. Süre ancak o zaman işler. Test sırasında görev ekranda yazmaz; unutursan üstteki <b>Görevi göster</b>.</p>
+        <button type="button" autoFocus className="dgm dgm-ana w-full !py-3 text-[1.1rem]" onClick={basla}><Play aria-hidden />Okudum, başla</button>
+      </div>
+    </div>
   );
 }
 

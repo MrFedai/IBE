@@ -147,6 +147,7 @@ test("bakış büyütülmüş sitede doğru bölgeye düşer, ısı haritasında
   await dugme(page, "Ayara başla").click();
   await ayarla(page);
   await dugme(page, "Görevi başlat").click();
+  await dugme(page, "Okudum, başla").click();
 
   // Her bölgenin ortası, ekranda göründüğü yerde kendi bölgesini verir
   const yanlis = await site(page).locator("[data-bolge]").evaluateAll((l) => l.filter((e) => {
