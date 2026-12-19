@@ -10,8 +10,8 @@ sırayla durur; her birine doğrudan da girilebilir.
    (**Görevi başlat** siteyi tam ekran açar, **Sıradaki** bir sonrakini yine tam ekran açar).
    Öğrenci siparişi üçünde de verir; süre, yanlış tıklama, hata, geri bildirim ve memnuniyet ölçülüp karşılaştırılır. Sonunda
    "Küçük, orta ve büyük projede hangi yöntem daha uygun?" sorulur.
-3. **Kendi siteni kur:** konu, yazı tipi, renk ve sitenin yedi parçası (menüden düğmeye) ayrı ayrı seçilir; siteyi başkası dener, kuran bir kez düzeltir. Deneyen izin
-   verirse nereye baktığı da ölçülür (kamerayla göz takibi, ısı haritası).
+3. **Yöntemi sen uygula:** takımlar aynı siteyi Şelale, Spiral ya da Çevik kuralıyla kurar; test eden gizli bir ihtiyacı (bulanık görme, renk
+   körlüğü, dar ekran, acele) ekran filtresiyle yaşar. Sonda takımlar karşılaştırılır. Teslim testinde izin verilirse bakış da ölçülür.
 
 Etkinlik 2'deki arayüzlerin kusurları bilinçlidir. Her birinin hangi kavramı anlattığı panel başlığındaki **Kavramlar** düğmesinde yazar.
 
@@ -53,12 +53,39 @@ ekranda daha az şey görünür, daha çok kaydırılır. Girişe **Etkinlikler*
 - Görevi bırakmak için: **Duraklat** → **Görevi bırak**.
 - Önerilen sıra katılımcıya göre döner (3×3 Latin kare); öğrenme etkisi tek tasarıma yığılmaz.
 
-### Etkinlik 3: Kendi siteni kur
+### Etkinlik 3: Yöntemi sen uygula
 
-1. **Kur:** 5 konu, 4 yazı tipi, 5 renk ve yedi modül; önizleme anında değişir.
+Aynı malzeme, farklı süreç → farklı sonuç. Tasarım: `~/fai_notes/ibe/ETKINLIK3_YONTEM.md`. Derste 10–15 dk.
+
+1. **Başla:** öğretmen konuyu seçer (bütün takımlarda aynı), takım yöntemini seçer. İlk takım başlarken kurayla bir **gizli ihtiyaç**
+   seçilir; "Yeni ders"e dek bütün takımlarda aynıdır. Takım görmez, yalnız test eden ekran filtresiyle yaşar:
+
+   | Gizli ihtiyaç | Test edende | Karşılayan seçim |
+   |---|---|---|
+   | Gözlüğünü unutmuş | site hafif bulanık (`blur`, sabit) | Yazı boyu Büyük ve yazılı düğme |
+   | Renk körü (kırmızı-yeşil) | SVG `feColorMatrix` döteranopi | Durum gösterimi: Renk + yazı |
+   | Telefonda tek el | site 390 piksel çerçevede | Menü Üstte / Simgeli ve Düzen Tek sütun |
+   | Acelesi var | 30 sn sınır, kalan süre görünür; dolunca "Süre doldu" | Arama Var, Kampanya Yok, Tanıtım İnce / Yok |
+
+   Her konunun öğelerinin durumu vardır (Stokta / Tükendi, Randevu var / Dolu …); görev durumu da ister. En ucuz görünen öğe uygun değildir.
+2. **Kur ve test et** (yöntemin kuralı; başlangıç sitesi dört ihtiyacın hiçbirini karşılamaz):
+   - **Şelale:** bütün seçimler baştan, "Onayla" ile kilit; ara test yok, doğrudan teslim testi. Teslimden sonra **Değişiklik iste** →
+     "Bu tasarım başlangıçta onaylanmıştır…" yanıtı; istek kaydedilir, test edilmez.
+   - **Spiral:** 2 tur. Tur başında risk (Okunabilirlik → yazı tipi, yazı boyu, düğme · Renk → tema rengi, durum · Ekran boyu → menü, düzen,
+     ürün kartı · Dikkat → arama, kampanya, tanıtım); turda yalnız o riskin parçaları değişir. Prototip testi, sonra **Git** ya da **Gitme** (teslim).
+   - **Çevik:** 2 sprint, sprintte en çok 2 parça değişir. Sprint sonu test, test eden 5 geri bildirimden birini seçer; takım sonraki sprintte görür.
+   - Her test ekranı "bir öncekinden başka biri yapsın" diye hatırlatır, zorlamaz.
+3. **Teslim testi:** siteyi hiç görmemiş biri, aynı gizli ihtiyaçla görevi yapar. Yalnız burada isteğe bağlı göz takibi:
+   - **İsterse** göz takibine ve ekran paylaşımına ayrı ayrı izin verir (kutular işaretsiz gelir), takma ad yazar. Yüzünü ortalar,
+     9 noktaya bakıp tıklar, 3 noktayla sapma ölçülür. Sapma büyükse yeniden ayar önerilir. Görev saati bundan sonra işler.
+   - İzin vermezse siteyi yine dener; bakış "Ölçülmedi" yazar. Test sürerken **Ölçümden vazgeç** kamerayı ve paylaşımı kapatır, veriyi atar.
+4. **Karşılaştır:** bu cihazda teslim eden takımlar (takımın adı yöntemidir). Gizli ihtiyaç ve çözümü açıklanır; teslim testi, süre, yanlış
+   tıklama, test sayısı, değişiklik sayısı, ihtiyacın karşılandığı tur ("Karşılanmadı"), takım başına ısı haritası ya da site.
 
    | Modül | Seçenekler |
    |---|---|
+   | Yazı boyu | Normal · Büyük |
+   | Durum gösterimi | Yalnız renk (bilinçli kusur) · Renk + yazı |
    | Menü | Üstte · Solda · Simgeli (yalnız simge) |
    | Tanıtım alanı | Büyük (çizimli) · İnce · Yok |
    | Arama kutusu | Var · Yok (bütün öğelerde ada göre arar) |
@@ -66,14 +93,6 @@ ekranda daha az şey görünür, daha çok kaydırılır. Girişe **Etkinlikler*
    | Düzen | Izgara · Liste · Tek sütun |
    | Ürün kartı | Büyük görsel · Küçük görsel · Yalnız yazı |
    | Düğme | Dolu · Çerçeveli · Yalnız simge |
-
-2. **Sırayı başkasına ver:** siteyi kuran değil, başka biri aynı bilgisayarda konuya uygun kısa görevi yapar. Tasarımcı kendi
-   test deneği olursa sorunları göremez.
-   - **İsterse** göz takibine ve ekran paylaşımına ayrı ayrı izin verir (kutular işaretsiz gelir), takma ad yazar. Yüzünü ortalar,
-     9 noktaya bakıp tıklar, 3 noktayla sapma ölçülür. Sapma büyükse yeniden ayar önerilir. Görev saati bundan sonra işler.
-   - İzin vermezse siteyi yine dener; bakış "Ölçülmedi" yazar. Test sürerken **Ölçümden vazgeç** kamerayı ve paylaşımı kapatır, veriyi atar.
-3. **Düzelt:** kuran, süreyi, yanlış tıklamayı, varsa ısı haritasını ve bölge paylarını görür; yazı tipini, rengi ve modülleri bir kez değiştirir (konu sabit).
-4. **Önce / sonra:** iki tasarım yan yana, altında değişen bütün seçimler. **Yeni site** yeni kuran için baştan başlatır.
 
 - Test sürerken sayfadan çıkılır ya da sayfa yenilenirse deneme sayılmaz, yeniden başlatılır.
 - Telefonda (900 pikselden dar) site denenir ama ölçülmez, izin de istenmez.
@@ -96,7 +115,7 @@ ekranda daha az şey görünür, daha çok kaydırılır. Girişe **Etkinlikler*
 Ölçülmeyen değer **Ölçülmedi** yazar; örnek veri üretilmez. Spiral'deki bütçe, hafta ve risk sayıları kurgudur ve
 ekranda "simülasyon değeri" diye belirtilir. Ölçümler yalnız bu tarayıcıda (`localStorage`) durur.
 Görevler artık tam genişlikte yapılır; eski yan yana ölçümlerle karşılaştırırken bunu hesaba kat (eski ölçümler silinmez).
-Etkinlik 3'ün süresi ve yanlış tıklaması ayrı saklanır (`ibe-kur-v1`), Etkinlik 2 ortalamalarına girmez.
+Etkinlik 3'ün süresi ve yanlış tıklaması ayrı saklanır (`ibe-kur-v2`; eski `ibe-kur-v1` yok sayılır), Etkinlik 2 ortalamalarına girmez.
 Göz takibi web kamerasıyla kabaca ölçer: sapmadan yakın bölgeler birbirine karışabilir; bu yüzden sapma her sonucun yanında yazar.
 
 ## Güvenlik sınırları
@@ -142,8 +161,8 @@ src/
   lab/       üst çubuk, paneller, görev kartı, kavram paneli
   siteler/   selale/ · spiral/ · cevik/  (her biri kendi görünümüyle)
   giris/     üç etkinlikli giriş, Tasarım Pusulası sayfası
-  kur/       Etkinlik 3: secenekler.ts (konu, yazı, renk, modüller, bölgeler) · durum.ts (saf indirgeyici) ·
-             ModulerSite.tsx + site.css · Kroki.tsx (seçenek krokileri) · Kur.tsx · cizim/ (konu başına 12 öğe + 1 tanıtım çizimi)
+  kur/       Etkinlik 3: secenekler.ts (konu, yazı, renk, modüller, bölgeler) · oyun.ts (yöntem, gizli ihtiyaç, risk, filtre) ·
+             durum.ts (saf indirgeyici, JSON olaylar) · Filtre.tsx · ModulerSite.tsx + site.css · Kroki.tsx (seçenek krokileri) · Kur.tsx · cizim/ (konu başına 12 öğe + 1 tanıtım çizimi)
   goz/       Etkinlik 3 göz takibi: kaynak.ts (kütüphanenin arkasında durduğu arayüz) · webgazer.ts · izin.ts (kamera, yalnız bu sekme) ·
              oturum.ts (akışların tek sahibi) · hesap.ts (pay, ortalama, sapma) · kayit.ts (saklama) · onay, kalibrasyon, ısı haritası ekranları
   projeler/  davetlilerin projelerini gösteren sayfa

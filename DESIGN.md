@@ -55,7 +55,11 @@ Kit: FAI ailesi `kit/tokens/fai.tokens.json`; kodda `src/index.css`.
 - Silme geri alınmaz, önce onay penceresi sorar (Sıfırla, bakış kayıtları: `SilDugmesi`).
 - Göz takibi izinleri (Etkinlik 3): kutular işaretsiz gelir, reddetmek de düğmeye tek tıktır; ekran izni göz takibi seçilmeden açılmaz.
   Ayar tam ekran pencerededir (Esc = vazgeç), tek hareket öğretilir: bak ve tıkla.
-- Etkinlik 3 seçim paneli üç gruptur (Görünüm, Sayfa, Ürünler): solda ad, sağda seçenek; modüllerde küçük kroki (dolu = modülün kendisi).
+- Etkinlik 3 seçim paneli üç gruptur (Görünüm, Sayfa, Ürünler); grupları çizgi ayırır, adları yalnız ekran okuyucuda (12 parça sığsın).
+  Solda ad, sağda seçenek; Yazı boyu ve Durum gösterimi yarım genişlikte, ad üstte. Modüllerde küçük kroki (dolu = modülün kendisi).
+  Yöntemin kilitlediği parça `disabled` + kilit simgesi + %45 opaklık.
+- Gizli ihtiyaç filtreleri yalnız test edilen sitenin kutusundadır (`data-filtre`); üst bar ve **Görevi bırak** filtresiz. Yanıp sönme, titreme, geçiş yok.
+- Durum renkleri (`DURUM_RENGI`) beyazda ≥ 4.5, döteranopide birbirine karışır (birim testi); "Yalnız renk" bilinçli kusurdur.
   1024 × 768 ve üstünde hepsi kaydırmadan sığar; ana düğme kaydırma alanının dışındadır, daha kısa ekranda da görünür.
 - Bölge tablosunda sitede olmayan bölge "Bu sitede yok", ortalamada kimsenin görmediği "Ölçülmedi" yazar; %0 yalnız vardı ama bakılmadı demektir.
 - Isı haritası tek renk (turuncudan koyu kırmızıya, seyrekte saydam), lekenin yarıçapı ölçülen sapma kadardır (50–250 piksel); sayılar yanındaki
