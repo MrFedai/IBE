@@ -84,7 +84,7 @@ export function Kur({ d, gonder }: Ozellik) {
             </li>
           ))}
         </ol>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 empty:hidden">
           <CanliDugme testte={d.asama === "test"} />
           {(d.asama !== "basla" || bastanmi) && d.asama !== "test" && (
             <button type="button" className="dgm" onClick={() => onay.current?.showModal()}><RotateCcw aria-hidden />{bastanmi ? "Yeni ders" : "Takımı baştan başlat"}</button>
