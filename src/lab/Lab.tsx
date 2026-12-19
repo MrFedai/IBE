@@ -19,6 +19,14 @@ export function Lab({ gizli, tamEkran }: { gizli: boolean; tamEkran: TasarimId |
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [gorunen, gonder]);
 
+  // Telefonda "Sürdür" başka sekmedeyken basılırsa saat görünmeyen sitede işlemesin: görevin sekmesine geçilir.
+  const calisiyor = d.etkinlik === "calisiyor";
+  useEffect(() => {
+    if (telefon && !tamEkran && calisiyor && aktif && aktif !== sekme) setSekme(aktif);
+    // `sekme` bilerek bağımlılık değil: süren görevde öteki sekmeye geçiş yukarıdaki etkiyle duraklatır
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [telefon, tamEkran, calisiyor, aktif]);
+
   return (
     <main className={gizli ? "hidden" : "flex min-h-0 flex-1 flex-col"}>
       {telefon && !tamEkran && (

@@ -34,9 +34,12 @@ export function Panel({ id, gizli, tamEkran, telefon, gecis }: { id: TasarimId; 
     setKavram({ surdur: suruyor });
   };
   const kavramKapat = () => {
-    if (kavram?.surdur) gonder({ tip: "etkinlikBaslat", simdi: Date.now() });
+    if (kavram?.surdur && d.aktif === id) gonder({ tip: "etkinlikBaslat", simdi: Date.now() });
     setKavram(null);
   };
+  // Açıklama açıkken görev başka yerden ("Sürdür") yeniden işlerse açıklama kapanır: saat kilitli sitede işlemesin.
+  const isliyor = d.aktif === id && d.etkinlik === "calisiyor";
+  useEffect(() => { if (isliyor) setKavram(null); }, [isliyor]);
 
   const siradaki = onerilenSira(d.katilimciNo).find((t) => t !== id && !sonlandi(d.olcumler[t])) ?? null;
   const sonrakineGec = (t: TasarimId) => {
