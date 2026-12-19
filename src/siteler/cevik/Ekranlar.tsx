@@ -1,4 +1,4 @@
-import { useId, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { ArrowLeft, Check, Leaf, Minus, Plus, Search } from "lucide-react";
 import { Tabak } from "../../ortak/Tabak";
 import { KATEGORILER, URUNLER, kategoriAdi, tl, type KategoriId, type Urun } from "../../veri/menu";
@@ -155,10 +155,18 @@ export function SiparisFormu({ uye, tutar, hata, tamam }: { uye: Uye | null; tut
     if (uye) return tamam(uye);
     const ilk = (["ad", "no"] as const).find((k) => DOGRULA[k](f[k]));
     if (!ilk) return tamam({ ad: f.ad.trim(), no: f.no.trim() });
-    setBakildi({ ad: true, no: true });
-    hata(`Üyelik formu: ${DOGRULA[ilk](f[ilk])}`);
+    setBakildi({ ad: true, no: true }); // ileti aşağıdaki etkiyle sayılır
     kutular[ilk].current?.focus();
   };
+
+  // Hata: ekranda beliren her ileti bir kez sayılır (alandan çıkınca ya da gönderince). Yazarken değişen metin yeniden sayılmaz.
+  const gorunen = { ad: !!bakildi.ad && !!DOGRULA.ad(f.ad), no: !!bakildi.no && !!DOGRULA.no(f.no) };
+  const onceki = useRef(gorunen);
+  useEffect(() => {
+    for (const k of ["ad", "no"] as const) if (gorunen[k] && !onceki.current[k]) hata(`Üyelik formu: ${DOGRULA[k](f[k])}`);
+    onceki.current = gorunen;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [gorunen.ad, gorunen.no]);
 
   const alan = (k: keyof Uye, etiket: string, ipucu: string) => {
     const sorun = DOGRULA[k](f[k]);

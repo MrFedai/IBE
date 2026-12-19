@@ -283,9 +283,15 @@ test.describe("Çevik", () => {
 
     await dugme(s, /Izgara köfte/, false).click(); // tek ekranda sipariş
     await s.getByLabel("Adın").fill("Deniz");
+    const once = (await sayac(page, "cevik")).hata;
     await s.getByLabel("Öğrenci numaran").fill("2026");
-    await dugme(s, /Üye ol/, false).click();
+    await s.getByLabel("Öğrenci numaran").blur(); // alandan çıkınca beliren ileti de hatadır (README "gösterilen her hata iletisi")
     await expect(s.getByText("5 rakam daha yaz.")).toBeVisible();
+    expect((await sayac(page, "cevik")).hata).toBe(once + 1);
+    await s.getByLabel("Öğrenci numaran").fill("20261");
+    await dugme(s, /Üye ol/, false).click(); // ekranda duran ileti yeniden sayılmaz
+    await expect(s.getByText("4 rakam daha yaz.")).toBeVisible();
+    expect((await sayac(page, "cevik")).hata).toBe(once + 1);
     await s.getByLabel("Öğrenci numaran").fill("202612345");
     await dugme(s, /Üye ol/, false).click();
     await expect(s.getByText("Afiyet olsun Deniz")).toBeVisible();
