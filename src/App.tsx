@@ -1,5 +1,7 @@
 import { useEffect, useReducer, useState } from "react";
 import { Navigate, Route, Routes, useLocation, useMatch } from "react-router";
+import { CanliBaglam, useYansit } from "./canli/Baglan";
+import { Izle } from "./canli/Izle";
 import { Giris } from "./giris/Giris";
 import { Pusula } from "./giris/Pusula";
 import { Kur } from "./kur/Kur";
@@ -11,7 +13,7 @@ import { TASARIMLAR, type TasarimId } from "./olcum/durum";
 import { Projeler } from "./projeler/Projeler";
 import { Sonuclar } from "./sonuc/Sonuclar";
 
-const SAYFALAR: Record<string, Sayfa> = { "/": "giris", "/pusula": "pusula", "/kur": "kur", "/sonuclar": "sonuclar", "/projeler": "projeler" };
+const SAYFALAR: Record<string, Sayfa> = { "/": "giris", "/pusula": "pusula", "/kur": "kur", "/sonuclar": "sonuclar", "/projeler": "projeler", "/izle": "izle" };
 
 export function App() {
   const { gonder } = useLab();
@@ -21,6 +23,7 @@ export function App() {
   const sayfa = SAYFALAR[pathname] ?? "lab";
   const tamEkran = TASARIMLAR.find((t) => t === tekli) as TasarimId | undefined;
   const [pusulaAcildi, setPusulaAcildi] = useState(false);
+  const canli = useYansit(kur, kurGonder);
 
   useEffect(() => kaydetKur(kur), [kur]);
   useEffect(() => {
@@ -31,21 +34,24 @@ export function App() {
   }, [sayfa, gonder]);
 
   return (
-    <div className="flex min-h-dvh flex-col min-[900px]:h-dvh">
-      <UstBar sayfa={sayfa} />
-      {/* Siteler hep bağlı kalır: tam ekrana ya da sonuçlara geçince yarım sipariş kaybolmaz. Pusula da ilk açılıştan sonra öyle. */}
-      <Lab gizli={sayfa !== "lab"} tamEkran={tamEkran ?? null} />
-      {pusulaAcildi && <Pusula gizli={sayfa !== "pusula"} />}
-      <Routes>
-        <Route path="/" element={<Giris kur={kur} />} />
-        <Route path="/pusula" element={null} />
-        <Route path="/tasarimlar" element={null} />
-        {TASARIMLAR.map((t) => <Route key={t} path={`/tasarim/${t}`} element={null} />)}
-        <Route path="/kur" element={<Kur d={kur} gonder={kurGonder} />} />
-        <Route path="/sonuclar" element={<Sonuclar />} />
-        <Route path="/projeler" element={<Projeler />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
-    </div>
+    <CanliBaglam.Provider value={canli}>
+      <div className="flex min-h-dvh flex-col min-[900px]:h-dvh">
+        <UstBar sayfa={sayfa} />
+        {/* Siteler hep bağlı kalır: tam ekrana ya da sonuçlara geçince yarım sipariş kaybolmaz. Pusula da ilk açılıştan sonra öyle. */}
+        <Lab gizli={sayfa !== "lab"} tamEkran={tamEkran ?? null} />
+        {pusulaAcildi && <Pusula gizli={sayfa !== "pusula"} />}
+        <Routes>
+          <Route path="/" element={<Giris kur={kur} />} />
+          <Route path="/pusula" element={null} />
+          <Route path="/tasarimlar" element={null} />
+          {TASARIMLAR.map((t) => <Route key={t} path={`/tasarim/${t}`} element={null} />)}
+          <Route path="/kur" element={<Kur d={kur} gonder={kurGonder} />} />
+          <Route path="/sonuclar" element={<Sonuclar />} />
+          <Route path="/projeler" element={<Projeler />} />
+          <Route path="/izle" element={<Izle />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </div>
+    </CanliBaglam.Provider>
   );
 }

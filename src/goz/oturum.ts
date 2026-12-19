@@ -22,6 +22,8 @@ export class GozOturumu {
   /** Kullanıcı ya da aygıt kamerayı testin ortasında kapattı */
   kameraKesildi: () => void = () => {};
   yuzDegisti: (var_: boolean) => void = () => {};
+  /** Testte her bakış noktası (pencere pikseli); canlı yansıtma yalnız bunu okur */
+  bakisDinle: ((n: Nokta | null) => void) | null = null;
 
   private ekran: MediaStream | null = null;
   private ekranVideo: HTMLVideoElement | null = null;
@@ -80,7 +82,7 @@ export class GozOturumu {
     if (this.kapandi) return;
     if (b.yuz !== this.yuz) { this.yuz = b.yuz; this.yuzDegisti(b.yuz); }
     if (b.nokta) this.tahminler?.push(b.nokta);
-    if (this.olcum) this.bakisYaz(this.olcum, b.nokta);
+    if (this.olcum) { this.bakisYaz(this.olcum, b.nokta); this.bakisDinle?.(b.nokta); }
   }
 
   // — kalibrasyon —

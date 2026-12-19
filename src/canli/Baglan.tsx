@@ -1,0 +1,114 @@
+import { createContext, useContext, useEffect, useMemo, useRef, useState, type Dispatch, type FormEvent } from "react";
+import { Link } from "react-router";
+import { Cast, LogOut, Projector } from "lucide-react";
+import type { KurDurum, KurEylem } from "../kur/durum";
+import { aktarimKur } from "./aktarim";
+import { KOD_UZUNLUGU, kodCoz, takimKimligi, type Gorunum, type OdaPaketi } from "./paket";
+import { Yayinci } from "./yayin";
+
+/** Takım cihazının yansıtması. Aktarım yoksa (anahtar tanımsız) bağlamın değeri null: hiçbir canlı öğe görünmez. */
+export interface Canli {
+  durum: "kapali" | "bagli" | "kopuk";
+  kod: string | null;
+  /** İzleyicinin duyurduğu konu ve gizli ihtiyaç */
+  oda: OdaPaketi | null;
+  baglan(kod: string): void;
+  ayril(): void;
+  gorunum(g: Gorunum): void;
+  bakis(n: { x: number; y: number } | null): void;
+}
+export const CanliBaglam = createContext<Canli | null>(null);
+export const useCanli = () => useContext(CanliBaglam);
+
+// Yenilenen sayfa aynı odaya, aynı kutuya döner; sekme kapanınca unutulur. Ad değil, rastgele kimlik.
+const OTURUM = "ibe-canli";
+const oku = (): { kod: string; id: string } | null => {
+  try { const o = JSON.parse(sessionStorage.getItem(OTURUM) ?? "null"); return o && kodCoz(o.kod) && /^[a-z2-7]{12}$/.test(o.id) ? o : null; } catch { return null; }
+};
+const yaz = (o: { kod: string; id: string } | null) => {
+  try { if (o) sessionStorage.setItem(OTURUM, JSON.stringify(o)); else sessionStorage.removeItem(OTURUM); } catch { /* depolama kapalı */ }
+};
+
+/** App düzeyinde: sayfa değişince bağlantı sürer. Oyun durumunu yalnız okur; izleyicinin konu ve ihtiyacı yalnız yeni derste uygulanır. */
+export function useYansit(kur: KurDurum, kurGonder: Dispatch<KurEylem>): Canli | null {
+  const aktarim = useMemo(aktarimKur, []);
+  const [oturum, setOturum] = useState(oku);
+  const [bagli, setBagli] = useState(false);
+  const [oda, setOda] = useState<OdaPaketi | null>(null);
+  const yayinci = useRef<Yayinci | null>(null);
+  const kurRef = useRef(kur);
+  kurRef.current = kur;
+
+  useEffect(() => {
+    if (!aktarim || !oturum) return;
+    const y = new Yayinci(aktarim, oturum.kod, oturum.id, kurRef.current, setBagli, setOda);
+    yayinci.current = y;
+    return () => { y.kapat(); yayinci.current = null; setBagli(false); setOda(null); };
+  }, [aktarim, oturum]);
+  useEffect(() => yayinci.current?.durum(kur), [kur]);
+
+  // Odanın konusu ve ihtiyacı yalnız bu cihazda teslim eden yokken ve yöntem seçilmeden uygulanır: hiçbir sonuç silinmez.
+  useEffect(() => {
+    if (!oda || kur.asama !== "basla" || kur.takimlar.length) return;
+    if (kur.ihtiyac && kur.ihtiyac !== oda.ihtiyac) kurGonder({ tip: "bastan" });
+    else if (kur.secim.konu !== oda.konu) kurGonder({ tip: "sec", secim: { konu: oda.konu } });
+  }, [oda, kur.asama, kur.takimlar.length, kur.ihtiyac, kur.secim.konu, kurGonder]);
+
+  return useMemo(() => aktarim && {
+    durum: !oturum ? "kapali" : bagli ? "bagli" : "kopuk",
+    kod: oturum?.kod ?? null,
+    oda,
+    baglan: (kod) => { const o = { kod, id: oku()?.id ?? takimKimligi() }; yaz(o); setOturum(o); },
+    ayril: () => { yayinci.current?.ayril(); yayinci.current = null; yaz(null); setOturum(null); },
+    gorunum: (g) => yayinci.current?.gorunumDegisti(g),
+    bakis: (n) => yayinci.current?.bakis(n),
+  }, [aktarim, oturum, bagli, oda]);
+}
+
+/** Kur ekranının üst satırı: bağlan / yansıtılıyor + Ayrıl. Test sürerken yalnız durum yazısı. */
+export function CanliDugme({ testte }: { testte: boolean }) {
+  const canli = useCanli();
+  const pencere = useRef<HTMLDialogElement>(null);
+  const [girdi, setGirdi] = useState("");
+  const [hata, setHata] = useState<string | null>(null);
+  if (!canli) return null;
+  const gonder = (e: FormEvent) => {
+    e.preventDefault();
+    const kod = kodCoz(girdi);
+    if (!kod) return setHata(`Kod ${KOD_UZUNLUGU} harf ve rakamdır; projektör ekranında yazar.`);
+    setHata(null);
+    pencere.current?.close();
+    canli.baglan(kod);
+  };
+  if (canli.durum !== "kapali")
+    return (
+      <div className="flex flex-wrap items-center gap-2">
+        <p role="status" data-test="yansitiliyor" className={`flex items-center gap-1.5 text-[0.9rem] s18 ${canli.durum === "bagli" ? "text-pos" : "text-warn"}`}>
+          <Cast aria-hidden className="size-4 shrink-0" />{canli.durum === "bagli" ? "Projektöre yansıtılıyor" : "Projektör bağlantısı bekleniyor; oyun sürüyor"}
+        </p>
+        {!testte && <button type="button" className="dgm" onClick={canli.ayril}><LogOut aria-hidden />Ayrıl</button>}
+      </div>
+    );
+  if (testte) return null;
+  return (
+    <>
+      <button type="button" className="dgm" onClick={() => { setHata(null); pencere.current?.showModal(); }}><Cast aria-hidden />Projektöre bağlan</button>
+      <dialog ref={pencere} aria-labelledby="baglan-baslik" className="kart m-auto w-[min(30rem,92vw)] rounded-[14px] p-5 text-text backdrop:bg-black/60">
+        <form onSubmit={gonder}>
+          <h2 id="baglan-baslik" className="text-[1.05rem] font-bold s18">Projektöre bağlan</h2>
+          <p className="mt-1 text-muted">Projektör ekranındaki oda kodunu yaz. Ekranın görüntüsü gitmez: seçimlerin, aşaman ve testte bakış noktası gider; ad gitmez.</p>
+          <label className="mt-3 block font-semibold s18" htmlFor="oda-kodu">Oda kodu</label>
+          <input id="oda-kodu" value={girdi} onChange={(e) => setGirdi(e.target.value)} autoComplete="off" spellCheck={false} placeholder="ABCDE-FGHJK"
+            aria-invalid={!!hata} aria-describedby={hata ? "oda-hata" : undefined}
+            className="mt-1 w-full rounded-[8px] border border-line2 bg-surface px-3 py-2 font-mono text-[1.3rem] uppercase tracking-widest" />
+          {hata && <p id="oda-hata" role="alert" className="mt-1 text-neg">{hata}</p>}
+          <div className="mt-4 flex flex-wrap items-center justify-end gap-2">
+            <Link to="/izle" className="dgm mr-auto" onClick={() => pencere.current?.close()}><Projector aria-hidden />Bu bilgisayar projektörde</Link>
+            <button type="button" className="dgm" onClick={() => pencere.current?.close()}>Vazgeç</button>
+            <button type="submit" className="dgm dgm-ana">Bağlan</button>
+          </div>
+        </form>
+      </dialog>
+    </>
+  );
+}

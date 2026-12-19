@@ -44,7 +44,7 @@ async function tamEkran(ac: boolean) {
   }
 }
 
-export type Sayfa = "giris" | "pusula" | "lab" | "kur" | "sonuclar" | "projeler";
+export type Sayfa = "giris" | "pusula" | "lab" | "kur" | "sonuclar" | "projeler" | "izle";
 
 export function UstBar({ sayfa }: { sayfa: Sayfa }) {
   const { d, gonder } = useLab();

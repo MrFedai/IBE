@@ -1,0 +1,256 @@
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { ArrowLeft, Maximize2, Minimize2, Unplug, Users } from "lucide-react";
+import { turAdi, type Asama } from "../kur/durum";
+import { Filtre } from "../kur/Filtre";
+import { KarsilastirmaTablosu, takimAdlari } from "../kur/Karsilastirma";
+import { ModulerSite } from "../kur/ModulerSite";
+import { IHTIYACLAR, kura, type Ihtiyac } from "../kur/oyun";
+import { KONULAR, kimlikler, type KonuId } from "../kur/secenekler";
+import { SilDugmesi } from "../ortak/SilDugmesi";
+import { aktarimKur, type Aktarim, type Kanal } from "./aktarim";
+import { ayrilPaketi, durumPaketi, kodCoz, kodYaz, odaKodu, teslimEkle, teslimleriOku, type Capa, type DurumPaketi, type Teslim } from "./paket";
+import { capaYeri } from "./yayin";
+
+/** Bu kadar süredir paket gelmeyen takımın kutusu "Bağlantı koptu" yazar (takım 5 sn'de bir tam durum gönderir) */
+export const KOPMA_MS = 11_000;
+/** Takım henüz site alanını göndermediyse */
+const VARSAYILAN = { en: 1280, boy: 800 };
+
+/** Oda ve teslim sonuçları yalnız bu tarayıcıda tutulur (sunucuda kayıt yok) */
+interface Oda { kod: string; konu: KonuId; ihtiyac: Ihtiyac; teslimler: Teslim[] }
+const ANAHTAR = "ibe-izle-v1";
+const yeniOda = (konu: KonuId = "eticaret"): Oda => ({ kod: odaKodu(), konu, ihtiyac: kura(Math.random()), teslimler: [] });
+function odaYukle(): Oda {
+  try {
+    const o = JSON.parse(localStorage.getItem(ANAHTAR) ?? "null");
+    if (o && kodCoz(o.kod) === o.kod && Object.hasOwn(KONULAR, o.konu) && Object.hasOwn(IHTIYACLAR, o.ihtiyac)) return { kod: o.kod, konu: o.konu, ihtiyac: o.ihtiyac, teslimler: teslimleriOku(o.teslimler) };
+  } catch { /* bozuk kayıt: yeni oda */ }
+  return yeniOda();
+}
+
+interface Ekip { paket: DurumPaketi; son: number }
+
+/** Projektör ekranı: oda kodu, takımlar yan yana canlı, sonda karşılaştırma. Aktarım yoksa yalnız nasıl açılacağını yazar. */
+export function Izle() {
+  const aktarim = useMemo(aktarimKur, []);
+  if (!aktarim)
+    return (
+      <main className="grid flex-1 place-items-center p-6">
+        <div className="kart max-w-[40rem] p-5">
+          <h2 className="text-[1.15rem] font-bold s18">Canlı izleme kapalı</h2>
+          <p className="mt-1 s18">Bu yayında Supabase adresi ve anahtarı tanımlı değil. Kurulum README'de. Etkinlik 3 tek cihazda tam çalışır.</p>
+        </div>
+      </main>
+    );
+  return <IzleAcik aktarim={aktarim} />;
+}
+
+function IzleAcik({ aktarim }: { aktarim: Aktarim }) {
+  const [oda, setOda] = useState(odaYukle);
+  const [ekipler, setEkipler] = useState<Record<string, Ekip>>({});
+  const [bagli, setBagli] = useState(false);
+  const [simdi, setSimdi] = useState(Date.now);
+  const [buyuk, setBuyuk] = useState<string | null>(null);
+  const [karsilastir, setKarsilastir] = useState(false);
+  const kanal = useRef<Kanal | null>(null);
+
+  useEffect(() => { try { localStorage.setItem(ANAHTAR, JSON.stringify(oda)); } catch { /* depolama kapalı: yalnız bu oturumda */ } }, [oda]);
+  useEffect(() => { const t = setInterval(() => setSimdi(Date.now()), 1000); return () => clearInterval(t); }, []);
+
+  useEffect(() => {
+    setEkipler({});
+    const k = aktarim(oda.kod, (tur, veri) => {
+      if (tur === "durum") {
+        const p = durumPaketi(veri);
+        if (!p) return;
+        setEkipler((e) => (e[p.id] && e[p.id]!.paket.sira >= p.sira ? e : { ...e, [p.id]: { paket: p, son: Date.now() } }));
+        if (p.takimlar.length) setOda((o) => { const t = teslimEkle(o.teslimler, p); return t === o.teslimler ? o : { ...o, teslimler: t }; });
+      } else if (tur === "ayril") {
+        const a = ayrilPaketi(veri);
+        if (a) setEkipler(({ [a.id]: _, ...kalan }) => kalan);
+      }
+    }, setBagli);
+    kanal.current = k;
+    return () => { k.kapat(); kanal.current = null; setBagli(false); };
+  }, [aktarim, oda.kod]);
+
+  // Konu ve gizli ihtiyaç bütün takımlarda aynı olsun: bağlanınca, yeni takım gelince ve 5 sn'de bir duyurulur.
+  const sayi = Object.keys(ekipler).length;
+  useEffect(() => {
+    if (!bagli) return;
+    const duyur = () => kanal.current?.gonder("oda", { v: 1, konu: oda.konu, ihtiyac: oda.ihtiyac });
+    duyur();
+    const t = setInterval(duyur, 5000);
+    return () => clearInterval(t);
+  }, [bagli, oda.konu, oda.ihtiyac, sayi]);
+
+  const liste = Object.values(ekipler);
+  const yontemli = liste.filter((e) => e.paket.yontem);
+  const adlar = takimAdlari(yontemli.map((e) => ({ yontem: e.paket.yontem! })));
+  const ad = (p: DurumPaketi) => (p.yontem ? adlar[yontemli.findIndex((e) => e.paket.id === p.id)]! : "Yeni takım");
+  const gorunen = buyuk && ekipler[buyuk] ? [ekipler[buyuk]] : liste;
+  const teslimEdenler = takimAdlari(oda.teslimler.map((t) => t.takim));
+
+  return (
+    <main className="flex min-h-0 flex-1 flex-col">
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-line px-4 py-2">
+        <div className="min-w-0 flex-1 basis-72">
+          <h2 className="text-[1.15rem] font-bold s18">Canlı izleme: Etkinlik 3</h2>
+          <p className="text-[0.9rem] text-muted s18">Takımlar Etkinlik 3'te "Projektöre bağlan"a basıp bu kodu yazsın.</p>
+        </div>
+        <p className="flex items-baseline gap-3">
+          <span className="text-muted s18">Oda kodu</span>
+          <span data-test="oda-kodu" className="font-mono text-[2.4rem] font-semibold leading-none tracking-wider text-primary-ink">{kodYaz(oda.kod)}</span>
+        </p>
+        {!bagli && <p role="status" className="font-medium text-warn s18">Bağlanıyor…</p>}
+      </div>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2">
+        <label className="flex items-center gap-2 s18">
+          <span className="text-muted">Konu</span>
+          <select className="dgm" value={oda.konu} disabled={oda.teslimler.length > 0} onChange={(e) => setOda((o) => ({ ...o, konu: e.target.value as KonuId }))}>
+            {kimlikler(KONULAR).map((k) => <option key={k} value={k}>{KONULAR[k].ad}</option>)}
+          </select>
+        </label>
+        <p className="min-w-0 flex-1 s18" data-test="teslim-edenler">
+          <span className="text-muted">Teslim eden: </span>{teslimEdenler.length ? teslimEdenler.join(", ") : "henüz yok"}
+        </p>
+        {karsilastir ? <button type="button" className="dgm" onClick={() => setKarsilastir(false)}><ArrowLeft aria-hidden />Canlı görünüme dön</button>
+          : <button type="button" className="dgm dgm-ana" disabled={!oda.teslimler.length} onClick={() => { setKarsilastir(true); setBuyuk(null); }}><Users aria-hidden />Takımları karşılaştır</button>}
+        <SilDugmesi ad="Yeni oda" baslik="Yeni oda açılsın mı?" aciklama="Bu odanın teslim sonuçları silinir; yeni kod ve yeni gizli ihtiyaç çıkar. Takımlar yeni kodla yeniden bağlanır."
+          sil={() => { setOda(yeniOda(oda.konu)); setKarsilastir(false); setBuyuk(null); }} />
+      </div>
+
+      {karsilastir ? <Karsilastir oda={oda} />
+        : liste.length === 0 ? (
+          <div className="grid flex-1 place-items-center p-4">
+            <p className="kart max-w-[40rem] p-5 text-[1.1rem] s18">Takım bekleniyor. Bağlanan her takım burada yan yana görünür; teslim sonuçları bu tarayıcıda birikir.</p>
+          </div>
+        ) : (
+          <div className="grid min-h-0 flex-1 gap-3 px-3 pb-3" style={{ gridTemplateColumns: `repeat(${Math.min(3, gorunen.length)}, minmax(0, 1fr))` }}>
+            {gorunen.map((e) => (
+              <Kutu key={e!.paket.id} ad={ad(e!.paket)} p={e!.paket} koptu={simdi - e!.son > KOPMA_MS} buyuk={buyuk === e!.paket.id}
+                degis={() => setBuyuk(buyuk === e!.paket.id ? null : e!.paket.id)} />
+            ))}
+          </div>
+        )}
+    </main>
+  );
+}
+
+const sonucYaz = (s: DurumPaketi["sonuc"]) => (!s ? "" : s.bitti ? "görev tamamlandı" : s.doldu ? "süre doldu" : "görev bırakıldı");
+
+/** Kutunun ikinci satırı: aşama ve tur */
+export function asamaYazisi(p: DurumPaketi): string {
+  const y = p.yontem;
+  const yazi: Record<Asama, () => string> = {
+    basla: () => (p.takimlar.length ? "Teslim etti; sıradaki takım yöntem seçiyor" : "Yöntem seçiyor"),
+    risk: () => `${turAdi("spiral", p.tur)}: risk seçiyor`,
+    kur: () => (y === "selale" ? "Şartnameyi yazıyor" : `${turAdi(y!, p.tur)}: kuruyor`),
+    devret: () => (p.teslimde ? "Teslim testine hazırlanıyor" : `${turAdi(y!, p.tur)}: test edecek kişi hazırlanıyor`),
+    test: () => (p.teslimde ? "Teslim testi" : turAdi(y!, p.tur)),
+    ara: () => `${turAdi(y!, Math.max(0, p.tur - 1))} test edildi: ${sonucYaz(p.sonuc)}`,
+    teslim: () => `Teslim testi bitti: ${sonucYaz(p.sonuc)}`,
+    istek: () => "Değişiklik isteği yazıyor",
+    karsilastir: () => "Teslim etti",
+  };
+  return y || p.asama === "basla" ? yazi[p.asama]() : "Yöntem seçiyor";
+}
+
+function Kutu({ ad, p, koptu, buyuk, degis }: { ad: string; p: DurumPaketi; koptu: boolean; buyuk: boolean; degis: () => void }) {
+  const testte = p.asama === "test";
+  const site = p.yontem && p.asama !== "basla" && p.asama !== "karsilastir";
+  return (
+    <figure className={`kart relative flex min-h-0 min-w-0 flex-col overflow-hidden ${testte ? "!border-primary-ink" : ""}`} data-test="izle-kutu" data-takim={p.id}>
+      <figcaption className="flex items-center gap-3 border-b border-line px-3 py-1.5">
+        <div className="min-w-0 flex-1">
+          <p className="font-semibold s18" data-test="izle-baslik">{testte ? `${ad} takımı test ediliyor` : `${ad} takımı`}</p>
+          <p className="text-[0.9rem] text-muted s18" data-test="izle-asama">{asamaYazisi(p)}</p>
+        </div>
+        <button type="button" className="dgm dgm-ikon" aria-label={`${ad}: ${buyuk ? "küçült" : "büyüt"}`} aria-pressed={buyuk} onClick={degis}>{buyuk ? <Minimize2 aria-hidden /> : <Maximize2 aria-hidden />}</button>
+      </figcaption>
+      {site ? <Sahne p={p} /> : <p className="grid flex-1 place-items-center p-4 text-center text-[1.1rem] s18">{asamaYazisi(p)}</p>}
+      {koptu && (
+        <p role="status" className="absolute inset-x-0 bottom-0 flex items-center justify-center gap-2 bg-surface px-3 py-2 font-semibold text-warn s18" data-test="izle-koptu">
+          <Unplug aria-hidden className="size-5 shrink-0" />Bağlantı koptu; son durum gösteriliyor
+        </p>
+      )}
+    </figure>
+  );
+}
+
+type Yer = { x: number; y: number } | null;
+
+/** Takımın sitesi seçimlerden, takımın alanı (en × boy) oranında yeniden çizilir; testte filtre, bakış noktası ve son tıklama üstünde */
+function Sahne({ p }: { p: DurumPaketi }) {
+  const kutu = useRef<HTMLDivElement>(null);
+  const site = useRef<HTMLDivElement>(null);
+  const { en, boy } = p.pencere ?? VARSAYILAN;
+  const [olcek, setOlcek] = useState(0);
+  const [yer, setYer] = useState<{ bakis: Yer; tik: Yer }>({ bakis: null, tik: null });
+  const [tikGorunur, setTikGorunur] = useState(false);
+
+  useLayoutEffect(() => {
+    const k = kutu.current!;
+    const o = new ResizeObserver(() => setOlcek(Math.min(k.clientWidth / en, k.clientHeight / boy) * 0.999));
+    o.observe(k);
+    return () => o.disconnect();
+  }, [en, boy]);
+
+  // Tıklama bir kez, kısa süre görünür (yanıp sönmez)
+  const tikNo = p.tik?.n ?? 0;
+  useEffect(() => {
+    if (!tikNo) return;
+    setTikGorunur(true);
+    const t = setTimeout(() => setTikGorunur(false), 1500);
+    return () => clearTimeout(t);
+  }, [tikNo]);
+
+  useLayoutEffect(() => {
+    const s = site.current;
+    if (!s) return;
+    const ms = s.querySelector<HTMLElement>(".ms");
+    if (ms) ms.scrollTop = p.kaydirma * (ms.scrollHeight - ms.clientHeight);
+    const k = kutu.current!.getBoundingClientRect();
+    const bul = (c: Capa | null): Yer => { if (!c) return null; const n = capaYeri(s, c); return { x: n.x - k.left, y: n.y - k.top }; };
+    setYer({ bakis: bul(p.bakis), tik: bul(p.tik) });
+  }, [p, olcek]);
+
+  const govde = <ModulerSite key={p.secim.konu} secim={p.secim} gorunum={p.gorunum} />;
+  return (
+    <div ref={kutu} className="relative grid min-h-0 flex-1 place-items-center overflow-hidden bg-surface2">
+      {olcek > 0 && (
+        <div ref={site} inert data-onizleme data-test="izle-site" className="overflow-hidden" style={{ width: en, height: boy, zoom: olcek }}>
+          {p.asama === "test" && p.ihtiyac ? <Filtre ihtiyac={p.ihtiyac}>{govde}</Filtre> : govde}
+        </div>
+      )}
+      {yer.bakis && <span aria-hidden data-test="izle-bakis" className="pointer-events-none absolute size-8 -translate-x-1/2 -translate-y-1/2 rounded-full border-4 border-primary bg-primary-soft" style={{ left: yer.bakis.x, top: yer.bakis.y }} />}
+      {tikGorunur && yer.tik && <span aria-hidden data-test="izle-tik" className="pointer-events-none absolute size-6 -translate-x-1/2 -translate-y-1/2 rounded-full border-4 border-warn" style={{ left: yer.tik.x, top: yer.tik.y }} />}
+    </div>
+  );
+}
+
+/** 3a'daki karşılaştırma tablosu, bütün takımlarla; gizli ihtiyaç burada açıklanır */
+function Karsilastir({ oda }: { oda: Oda }) {
+  const ihtiyac = IHTIYACLAR[oda.ihtiyac];
+  const takimlar = oda.teslimler.map((t) => t.takim);
+  const adlar = takimAdlari(takimlar);
+  return (
+    <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-3 pb-3">
+      <div className="px-1">
+        <h3 className="text-[1.15rem] font-bold s18">Gizli ihtiyaç: {ihtiyac.ad}</h3>
+        <p className="s18"><span className="text-muted">Çözen seçim: </span>{ihtiyac.cozum}.</p>
+      </div>
+      <div className="kart shrink-0 overflow-x-auto">
+        <KarsilastirmaTablosu takimlar={takimlar} ihtiyac={oda.ihtiyac} ihtiyaclar={oda.teslimler.map((t) => t.ihtiyac)} />
+      </div>
+      <div className="grid flex-1 gap-3 min-[900px]:min-h-72" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 18rem), 1fr))" }}>
+        {takimlar.map((t, i) => (
+          <figure key={oda.teslimler[i]!.anahtar} className="kart flex min-h-0 min-w-0 flex-col overflow-hidden">
+            <figcaption className="border-b border-line px-3 py-1.5 font-semibold s18">{adlar[i]}: teslim edilen site</figcaption>
+            <div inert data-onizleme className="h-80 [zoom:.6] max-[899px]:h-[32rem] min-[900px]:h-auto min-[900px]:min-h-0 min-[900px]:flex-1"><ModulerSite secim={t.secim} /></div>
+          </figure>
+        ))}
+      </div>
+    </div>
+  );
+}

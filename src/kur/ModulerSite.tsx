@@ -1,4 +1,5 @@
-import { useState, type CSSProperties } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
+import type { Gorunum } from "../canli/paket";
 import { Search } from "lucide-react";
 import { BANT, DURUM_RENGI, KONULAR, METIN, RENKLER, YAZILAR, type Konu, type Oge, type Secim } from "./secenekler";
 import { Resim } from "./cizim/Resim";
@@ -20,14 +21,20 @@ interface Ozellik {
   tamam?: () => void;
   /** Listede görünen değişti: bölüm adı ya da arama */
   bolumAcildi?: (ad: string) => void;
+  /** Canlı yansıtma: açık bölüm ve arama dışarıdan (izleyici) ya da dışarıya (takım) */
+  gorunum?: Gorunum;
+  gorunumDegisti?: (g: Gorunum) => void;
 }
 
 /** Kurulan site. Açılıp kapanan modül (tanıtım, arama, bant, görsel) işaretlemeden çıkar; ötekiler yalnız CSS ile ayrılır (site.css). */
-export function ModulerSite({ secim, gorevde = false, tamam, bolumAcildi }: Ozellik) {
+export function ModulerSite({ secim, gorevde = false, tamam, bolumAcildi, gorunum, gorunumDegisti }: Ozellik) {
   const konu: Konu = KONULAR[secim.konu];
   const renk = RENKLER[secim.renk];
-  const [bolum, setBolum] = useState<string | null>(null);
-  const [aranan, setAranan] = useState("");
+  const [bolumIc, setBolum] = useState<string | null>(null);
+  const [arananIc, setAranan] = useState("");
+  const bolum = gorunum ? gorunum.bolum : bolumIc;
+  const aranan = gorunum ? gorunum.aranan : arananIc;
+  useEffect(() => gorunumDegisti?.({ bolum: bolumIc, aranan: arananIc }), [bolumIc, arananIc, gorunumDegisti]);
   const [durum, setDurum] = useState<string | null>(null);
   const araniyor = secim.arama === "var" && sade(aranan) !== "";
   const acik = araniyor ? undefined : konu.bolumler.find((b) => b.ad === bolum);
