@@ -227,13 +227,18 @@ test("gizli ihtiyacı öğretmen seçer: çubukta değer yazmaz, bağlı takıma
   await expect(v.getByRole("dialog")).toBeHidden();
   await expect(ac).toHaveText("Gizli ihtiyaç: elle seçildi");
   await expect(v.getByText("Telefonda tek el")).toBeHidden(); // projektörde açıkça yazmaz
+  await ac.click();
+  await expect(v.getByRole("button", { name: "Telefonda tek el" })).toHaveAttribute("aria-pressed", "true");
+  await v.getByRole("button", { name: /Kura çek/ }).click();
+  await expect(ac).toHaveText("Gizli ihtiyaç: kura");
+  await ac.click();
+  await v.getByRole("button", { name: "Telefonda tek el" }).click();
   // Takım yöntemi seçince odanın ihtiyacını alır (kendi kurası değil: oyunBasla kurayı "renkkoru"ya kurar)
   await v.waitForTimeout(300);
   await oyunBasla(t, "Şelale");
   const takimdaki = () => t.evaluate(() => JSON.parse(localStorage.getItem("ibe-kur-v2") ?? "{}").ihtiyac);
   await expect.poll(takimdaki, { timeout: 7000 }).toBe("telefon");
-  await ac.click();
-  await expect(v.getByRole("button", { name: "Telefonda tek el" })).toHaveAttribute("aria-pressed", "true");
-  await v.getByRole("button", { name: /Kura çek/ }).click();
-  await expect(ac).toHaveText("Gizli ihtiyaç: kura");
+  // Yöntem seçen takım varken ihtiyaç ve konu değişmez (süren takımlar eskisiyle teslim ederdi)
+  await expect(ac).toBeDisabled();
+  await expect(v.getByLabel("Konu")).toBeDisabled();
 });

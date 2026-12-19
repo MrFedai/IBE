@@ -13,6 +13,8 @@ import { capaYeri } from "./yayin";
 
 /** Bu kadar süredir paket gelmeyen takımın kutusu "Bağlantı koptu" yazar (takım 5 sn'de bir tam durum gönderir) */
 export const KOPMA_MS = 11_000;
+/** Bu kadar süre paket gelmeyen takım izleyiciden düşer */
+export const UNUT_MS = 120_000;
 
 /** Oda ve teslim sonuçları yalnız bu tarayıcıda tutulur (sunucuda kayıt yok) */
 interface Oda { kod: string; konu: KonuId; ihtiyac: Ihtiyac; teslimler: Teslim[]; /** ihtiyaç elle seçildi (yoksa kurayla) */ elle?: boolean }
@@ -82,11 +84,15 @@ function IzleAcik({ aktarim }: { aktarim: Aktarim }) {
     return () => clearInterval(t);
   }, [bagli, oda.konu, oda.ihtiyac, sayi]);
 
-  const liste = Object.values(ekipler);
+  // Uzun süre ses vermeyen kutu düşer (kapanan sekme yeni kimlikle döner); aynı kimlik paket gönderince geri gelir.
+  const liste = Object.values(ekipler).filter((e) => simdi - e.son < UNUT_MS);
   const yontemli = liste.filter((e) => e.paket.yontem);
   const adlar = takimAdlari(yontemli.map((e) => ({ yontem: e.paket.yontem! })));
   const ad = (p: DurumPaketi) => (p.yontem ? adlar[yontemli.findIndex((e) => e.paket.id === p.id)]! : "Yeni takım");
-  const gorunen = buyuk && ekipler[buyuk] ? [ekipler[buyuk]] : liste;
+  const secili = liste.find((e) => e.paket.id === buyuk);
+  const gorunen = secili ? [secili] : liste;
+  // Yöntem seçen takım konuyu ve ihtiyacı cihazında sabitler: o andan sonra izleyicide de değişmez.
+  const kilitli = oda.teslimler.length > 0 || yontemli.length > 0;
   const teslimEdenler = takimAdlari(oda.teslimler.map((t) => t.takim));
 
   return (
@@ -105,7 +111,7 @@ function IzleAcik({ aktarim }: { aktarim: Aktarim }) {
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2">
         <label className="flex items-center gap-2 s18">
           <span className="text-muted">Konu</span>
-          <select className="dgm" value={oda.konu} disabled={oda.teslimler.length > 0} onChange={(e) => setOda((o) => ({ ...o, konu: e.target.value as KonuId }))}>
+          <select className="dgm" value={oda.konu} disabled={kilitli} onChange={(e) => setOda((o) => ({ ...o, konu: e.target.value as KonuId }))}>
             {kimlikler(KONULAR).map((k) => <option key={k} value={k}>{KONULAR[k].ad}</option>)}
           </select>
         </label>
@@ -114,7 +120,7 @@ function IzleAcik({ aktarim }: { aktarim: Aktarim }) {
         </p>
         {karsilastir ? <button type="button" className="dgm" onClick={() => setKarsilastir(false)}><ArrowLeft aria-hidden />Canlı görünüme dön</button>
           : <button type="button" className="dgm dgm-ana disabled:opacity-45" disabled={!oda.teslimler.length} onClick={() => { setKarsilastir(true); setBuyuk(null); }}><Users aria-hidden />Takımları karşılaştır</button>}
-        <IhtiyacSecimi oda={oda} sec={(ihtiyac, elle) => setOda((o) => ({ ...o, ihtiyac, elle }))} />
+        <IhtiyacSecimi oda={oda} kilitli={kilitli} sec={(ihtiyac, elle) => setOda((o) => ({ ...o, ihtiyac, elle }))} />
         <SilDugmesi ad="Yeni oda" baslik="Yeni oda açılsın mı?" aciklama="Bu odanın teslim sonuçları silinir; yeni kod ve yeni gizli ihtiyaç çıkar. Takımlar yeni kodla yeniden bağlanır."
           sil={() => { setOda(yeniOda(oda.konu)); setKarsilastir(false); setBuyuk(null); }} />
       </div>
@@ -232,11 +238,10 @@ function Sahne({ p }: { p: DurumPaketi }) {
 
 /**
  * Gizli ihtiyacı öğretmen seçer ya da kuraya bırakır. Projektörde açık olduğu için değer çubukta yazmaz (yalnız "kura" / "elle");
- * pencere seçimi gösterir. Konu gibi, teslim eden olunca kilitlenir. Değişince takımlara duyurulur (başlangıç ekranındaki takım alır).
+ * pencere seçimi gösterir. Konu gibi, bir takım yöntem seçince ya da teslim gelince kilitlenir. Değişince takımlara duyurulur (başlangıç ekranındaki takım alır).
  */
-function IhtiyacSecimi({ oda, sec }: { oda: Oda; sec: (i: Ihtiyac, elle: boolean) => void }) {
+function IhtiyacSecimi({ oda, kilitli, sec }: { oda: Oda; kilitli: boolean; sec: (i: Ihtiyac, elle: boolean) => void }) {
   const pencere = useRef<HTMLDialogElement>(null);
-  const kilitli = oda.teslimler.length > 0;
   const kapat = () => pencere.current?.close();
   return (
     <>
@@ -249,7 +254,7 @@ function IhtiyacSecimi({ oda, sec }: { oda: Oda; sec: (i: Ihtiyac, elle: boolean
           <button type="button" className="dgm dgm-ikon" aria-label="Kapat" onClick={kapat}><X aria-hidden /></button>
         </div>
         <p className="mt-1 font-medium text-warn s18">Projektör açıksa takımlar bu pencereyi görür: seçerken yansıtmayı kapat.</p>
-        <p className="mt-1 text-muted s18">Test eden bunu ekran filtresiyle yaşar; takımlar Karşılaştır'da öğrenir. Teslim gelince değişmez.</p>
+        <p className="mt-1 text-muted s18">Test eden bunu ekran filtresiyle yaşar; takımlar Karşılaştır'da öğrenir. Takım yöntem seçince değişmez.</p>
         <div className="mt-4 grid gap-2">
           <button type="button" className="dgm justify-start" aria-pressed={!oda.elle} onClick={() => { sec(kura(Math.random()), false); kapat(); }}><Dices aria-hidden />Kura çek (benim de bilmediğim)</button>
           {Object.entries(IHTIYACLAR).map(([k, v]) => (
