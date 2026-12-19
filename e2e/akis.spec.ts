@@ -429,3 +429,16 @@ test.describe("Projeler", () => {
     await expect(page.getByRole("link", { name: "Proje ekle" })).toHaveAttribute("href", /upload\/dev\/public\/projeler/);
   });
 });
+
+test("telefonda tam ekran düğmesi açar ve kapatır; masaüstünde yok", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/#/kur");
+  await expect(page.getByRole("button", { name: "Tam ekran", exact: true })).toHaveCount(0);
+  await page.setViewportSize({ width: 390, height: 844 });
+  const ac = page.getByRole("button", { name: "Tam ekran", exact: true });
+  await ac.click();
+  await expect.poll(() => page.evaluate(() => !!document.fullscreenElement)).toBe(true);
+  await page.getByRole("button", { name: "Tam ekrandan çık", exact: true }).click();
+  await expect.poll(() => page.evaluate(() => !!document.fullscreenElement)).toBe(false);
+  await expect(ac).toBeVisible();
+});

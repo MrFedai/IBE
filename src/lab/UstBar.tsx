@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
-import { ChartColumn, Columns3, FolderOpen, House, Moon, Pause, Play, Projector, RotateCcw, Sun } from "lucide-react";
+import { ChartColumn, Columns3, FolderOpen, House, Maximize, Minimize, Moon, Pause, Play, Projector, RotateCcw, Sun } from "lucide-react";
 import { useLab } from "../olcum/baglam";
 import { useTelefon } from "../ortak/telefon";
 import { TASARIM_ADI, onerilenSira, sonlandi } from "../olcum/durum";
@@ -44,6 +44,17 @@ async function tamEkran(ac: boolean) {
   }
 }
 
+/** Telefonda tam ekran (adres çubuğu gizlenir, site ve yansıtılan alan büyür). Tarayıcı desteklemiyorsa (iPhone Safari) düğme çıkmaz. */
+function useTamEkran() {
+  const [acik, setAcik] = useState(() => !!document.fullscreenElement);
+  useEffect(() => {
+    const f = () => setAcik(!!document.fullscreenElement);
+    document.addEventListener("fullscreenchange", f);
+    return () => document.removeEventListener("fullscreenchange", f);
+  }, []);
+  return [document.fullscreenEnabled, acik, () => void tamEkran(!acik)] as const;
+}
+
 export type Sayfa = "giris" | "pusula" | "lab" | "kur" | "sonuclar" | "projeler" | "izle";
 
 export function UstBar({ sayfa }: { sayfa: Sayfa }) {
@@ -52,6 +63,7 @@ export function UstBar({ sayfa }: { sayfa: Sayfa }) {
   const telefon = useTelefon();
   const [tema, temaDegis] = useTema();
   const [sunum, sunumDegis] = useSunum();
+  const [tamDestek, tamAcik, tamDegis] = useTamEkran();
   const onay = useRef<HTMLDialogElement>(null);
   const siradaki = onerilenSira(d.katilimciNo).find((t) => !sonlandi(d.olcumler[t]));
   /** Katılımcı, görev ve Sıfırla yalnız Etkinlik 2'nin ekranlarında anlamlı */
@@ -92,6 +104,7 @@ export function UstBar({ sayfa }: { sayfa: Sayfa }) {
         {sayfa !== "projeler" && <button type="button" className="dgm" onClick={() => git("/projeler")}><FolderOpen aria-hidden /><span className={kisa}>Projeler</span></button>}
         {sayfa === "sonuclar" && <button type="button" className="dgm dgm-ana" onClick={() => git("/tasarimlar")}><Columns3 aria-hidden />Tasarımlara dön</button>}
         <button type="button" className={`dgm dgm-ikon max-[899px]:hidden ${sunum ? "!border-primary-ink !bg-primary-soft" : ""}`} aria-label="Sunum modu: büyük yazı ve tam ekran" aria-pressed={sunum} onClick={sunumDegis}><Projector aria-hidden /></button>
+        {telefon && tamDestek && <button type="button" className={`dgm dgm-ikon ${tamAcik ? "!border-primary-ink !bg-primary-soft" : ""}`} aria-label={tamAcik ? "Tam ekrandan çık" : "Tam ekran"} aria-pressed={tamAcik} onClick={tamDegis}>{tamAcik ? <Minimize aria-hidden /> : <Maximize aria-hidden />}</button>}
         <button type="button" className="dgm dgm-ikon" aria-label={tema === "dark" ? "Açık temaya geç" : "Koyu temaya geç"} onClick={temaDegis}>{tema === "dark" ? <Sun aria-hidden /> : <Moon aria-hidden />}</button>
       </div>
 
