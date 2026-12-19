@@ -44,6 +44,15 @@ const yalit: Connect.NextHandleFunction = (istek, yanit, sonraki) => {
   sonraki();
 };
 
+/** Statik barındırmada (Netlify `_headers`) aynı yalıtım: projelerdeki her dosya, PDF hariç. Ad Türkçe harf içerirse kodlanmış yol da yazılır. */
+export function netlifyBasliklari(projeler: Proje[]): string {
+  const yollar = projeler.flatMap((p) => p.dosyalar.map((d) => `/projeler/${p.klasor}/${d}`)).filter(yalitilir);
+  return yollar
+    .flatMap((y) => [...new Set([y, encodeURI(y)])])
+    .map((y) => `${y}\n  Content-Security-Policy: ${YALITIM}\n`)
+    .join("");
+}
+
 /** Listeyi `virtual:projeler` modülü olarak verir; klasör değişince sayfa tazelenir. */
 export function projelerEklentisi(kok: string): Plugin {
   const AD = "virtual:projeler";
@@ -51,6 +60,9 @@ export function projelerEklentisi(kok: string): Plugin {
     name: "projeler",
     resolveId: (id) => (id === AD ? `\0${AD}` : undefined),
     load: (id) => (id === `\0${AD}` ? `export default ${JSON.stringify(projeleriListele(kok))}` : undefined),
+    generateBundle() {
+      this.emitFile({ type: "asset", fileName: "_headers", source: netlifyBasliklari(projeleriListele(kok)) });
+    },
     configurePreviewServer(s) { s.middlewares.use(yalit); },
     configureServer(s) {
       s.middlewares.use(yalit);

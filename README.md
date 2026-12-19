@@ -124,7 +124,13 @@ Eklenenler uygulamanın **Projeler** sayfasında açılır. Bu bilgisayara almak
 
 - Davet ve izin kaldırma: https://github.com/MrFedai/IBE/settings/access
 - Eklenen proje yalıtık çalışır: yeni sekme açabilir, ölçümleri okuyamaz. Yeni sekmedeki yalıtımı `npm run dev` / `preview` sunucusu
-  başlıkla sağlar; `dist/` başka sunucuya konursa `/projeler/` için aynı başlık gerekir (`arac/projeler.ts`, `YALITIM`).
+  başlıkla sağlar; `dist/` başka sunucuya konursa `/projeler/` için aynı başlık gerekir (`arac/projeler.ts`, `YALITIM`); Netlify için derleme
+  `dist/_headers` dosyasını kendisi yazar.
+
+## Yayın (Netlify)
+
+Netlify'da **Add new project → Import an existing project → GitHub → MrFedai/IBE**. Ayarlar `netlify.toml`'dan gelir
+(`npm run build`, `dist`, Node 22). Seçilen dala her push siteyi yeniden kurar; yüklenen projeler de böyle yayına girer.
 - Yazma izni bütün depoyu kapsar. Çekmeden önce yabancı değişiklik var mı bak: `git fetch && git diff --stat HEAD origin/dev`
 
 ## Yapı

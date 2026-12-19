@@ -1,0 +1,9 @@
+# Netlify: depoyu bağlayınca bu ayar okunur. Yalnız statik dosyalar; sunucu yok.
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# Yüklenen projelerin yalıtım başlıkları derlemede dist/_headers dosyasına yazılır (arac/projeler.ts).
