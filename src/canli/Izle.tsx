@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { ArrowLeft, Maximize2, Minimize2, Unplug, Users } from "lucide-react";
 import { turAdi, type Asama } from "../kur/durum";
 import { Filtre } from "../kur/Filtre";
@@ -186,12 +186,18 @@ function Sahne({ p }: { p: DurumPaketi }) {
   const site = useRef<HTMLDivElement>(null);
   const { en, boy } = p.pencere ?? VARSAYILAN;
   const [olcek, setOlcek] = useState(0);
+  const [kokRem, setKokRem] = useState(16);
+  // Site takımdaki yazı birimiyle çizilir: izleyicinin kökü (geniş ekranda daha iri) siteyi büyütüp dizilişi bozmasın
+  const zum = p.pencere?.rem ? p.pencere.rem / kokRem : 1;
   const [yer, setYer] = useState<{ bakis: Yer; tik: Yer }>({ bakis: null, tik: null });
   const [tikGorunur, setTikGorunur] = useState(false);
 
   useLayoutEffect(() => {
     const k = kutu.current!;
-    const o = new ResizeObserver(() => setOlcek(Math.min(k.clientWidth / en, k.clientHeight / boy) * 0.999));
+    const o = new ResizeObserver(() => {
+      setOlcek(Math.min(k.clientWidth / en, k.clientHeight / boy) * 0.999);
+      setKokRem(Number.parseFloat(getComputedStyle(document.documentElement).fontSize) || 16);
+    });
     o.observe(k);
     return () => o.disconnect();
   }, [en, boy]);
@@ -219,7 +225,7 @@ function Sahne({ p }: { p: DurumPaketi }) {
   return (
     <div ref={kutu} className="relative grid min-h-0 flex-1 place-items-center overflow-hidden bg-surface2">
       {olcek > 0 && (
-        <div ref={site} inert data-onizleme data-test="izle-site" className="overflow-hidden" style={{ width: en, height: boy, zoom: olcek }}>
+        <div ref={site} inert data-onizleme data-test="izle-site" className="overflow-hidden" style={{ width: en, height: boy, zoom: olcek, "--ms-zum": zum } as CSSProperties}>
           {p.asama === "test" && p.ihtiyac ? <Filtre ihtiyac={p.ihtiyac}>{govde}</Filtre> : govde}
         </div>
       )}

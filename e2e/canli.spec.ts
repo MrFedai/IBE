@@ -135,3 +135,25 @@ for (const [g, y] of [[1920, 1080], [1366, 768], [1280, 720], [1024, 768]])
     await expect(dugme(t, "Şartnameyi onayla ve kilitle")).toBeInViewport({ ratio: 1 });
     if (y! >= 768) for (const r of await t.getByRole("radio").all()) await expect(r).toBeInViewport({ ratio: 1 });
   });
+
+test("tek telefon takımı: izleyici kutusu ekrana sığar, site kutunun içinde bütün görünür", async ({ page: v, context }) => {
+  await sahteAktarim(context);
+  // Projektör genişliği: kök yazı burada telefondakinden iri (18+ px), site yine telefondaki gibi dizilmeli
+  await v.setViewportSize({ width: 2000, height: 1090 });
+  const kod = await izleyiciAc(v);
+  const t = await context.newPage();
+  await t.setViewportSize({ width: 390, height: 844 });
+  await takimBagla(t, kod);
+  await oyunBasla(t, "Şelale");
+  const sl = kutu(v, "Şelale");
+  await expect(sl.locator('[data-test="izle-site"]')).toBeVisible();
+  const k = (await sl.boundingBox())!;
+  const s = (await sl.locator('[data-test="izle-site"]').boundingBox())!;
+  expect(k.y + k.height).toBeLessThanOrEqual(1090);
+  expect(s.y).toBeGreaterThanOrEqual(k.y);
+  expect(s.y + s.height).toBeLessThanOrEqual(k.y + k.height + 1);
+  expect(s.x + s.width).toBeLessThanOrEqual(k.x + k.width + 1);
+  // Site takımdaki gibi dizilir: izleyicinin sunum büyütmesi telefondaki siteye eklenmez (menü aynı satır sayısında)
+  const satir = (l: ReturnType<Page["locator"]>) => l.locator(".ms-menu button").evaluateAll((b) => new Set(b.map((e) => Math.round(e.getBoundingClientRect().top))).size);
+  expect(await satir(sl.locator('[data-test="izle-site"]'))).toBe(await satir(t.locator("[data-yansit]")));
+});

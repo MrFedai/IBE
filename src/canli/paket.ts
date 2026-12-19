@@ -27,7 +27,8 @@ export interface DurumPaketi {
   ihtiyac: Ihtiyac | null;
   gorunum: Gorunum;
   /** Sitenin alanı, CSS pikseli: izleyici aynı oranda çizer */
-  pencere: { en: number; boy: number } | null;
+  /** rem: takımda sitenin 1rem'i px olarak (kök yazı boyu × sunum büyütmesi); izleyici siteyi bu oranla çizer, kendi ekran genişliğiyle değil */
+  pencere: { en: number; boy: number; rem?: number } | null;
   /** `.ms` kaydırması, [0, 1] */
   kaydirma: number;
   bakis: Capa | null;
@@ -118,7 +119,7 @@ export function durumPaketi(x: unknown): DurumPaketi | null {
   const s = x.secim as Secim, g = x.gorunum;
   if (!nesne(g) || !(g.bolum === null || KONULAR[s.konu].bolumler.some((b) => b.ad === g.bolum)) || !metin(g.aranan, 40)) return null;
   const p = x.pencere;
-  if (!(p === null || (nesne(p) && tam(p.en, 100, 8000) && tam(p.boy, 100, 8000)))) return null;
+  if (!(p === null || (nesne(p) && tam(p.en, 100, 8000) && tam(p.boy, 100, 8000) && (p.rem === undefined || sayi(p.rem, 6, 48))))) return null;
   if (!sayi(x.kaydirma, 0, 1) || !(x.bakis === null || capa(x.bakis)) || !(x.tik === null || (capa(x.tik) && tam((x.tik as Capa & { n: unknown }).n, 0, 1e9)))) return null;
   const so = x.sonuc;
   if (!(so === null || (nesne(so) && typeof so.bitti === "boolean" && typeof so.doldu === "boolean"))) return null;
@@ -126,7 +127,7 @@ export function durumPaketi(x: unknown): DurumPaketi | null {
   // Yalnız bilinen alanlar kopyalanır: fazlası çizime ulaşmaz.
   return {
     v: 1, id: x.id, sira: x.sira, yontem: x.yontem, asama: x.asama, tur: x.tur, teslimde: x.teslimde, secim: { ...s }, ihtiyac: x.ihtiyac,
-    gorunum: { bolum: g.bolum as string | null, aranan: g.aranan }, pencere: p === null ? null : { en: p.en as number, boy: p.boy as number },
+    gorunum: { bolum: g.bolum as string | null, aranan: g.aranan }, pencere: p === null ? null : { en: p.en as number, boy: p.boy as number, ...(p.rem === undefined ? {} : { rem: p.rem as number }) },
     kaydirma: x.kaydirma, bakis: x.bakis as Capa | null, tik: x.tik as DurumPaketi["tik"], sonuc: so === null ? null : { bitti: so.bitti as boolean, doldu: so.doldu as boolean },
     takimlar: (x.takimlar as Takim[]).map(takimKopya),
   };
