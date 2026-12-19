@@ -106,9 +106,11 @@ Takımlar kendi cihazında oynar; projektörde izleyici ekranı hepsini yan yana
 canlı düğmeleri görünmez, Etkinlik 3 tek cihazda tam çalışır (yedek: tek bilgisayar + projektör).
 
 1. Projektördeki bilgisayarda **`#/izle`** açılır (ya da Etkinlik 3 → **Projektöre bağlan** → **İzleyici ekranını aç**). Ekran 10 karakterlik
-   rastgele **oda kodu** üretir ve büyük yazar; konu buradan seçilir, gizli ihtiyaç burada kurayla çıkar ve bütün takımlara aynı gider.
+   rastgele **oda kodu** üretir ve büyük yazar; konu buradan seçilir, gizli ihtiyaç burada kurayla çıkar ya da **Gizli ihtiyaç** düğmesiyle
+   elle seçilir (çubukta değeri yazmaz; seçerken yansıtmayı kapat) ve bütün takımlara aynı gider.
 2. Her takım Etkinlik 3'te **Projektöre bağlan** → kodu yazar. Cihazda "Projektöre yansıtılıyor" ve **Ayrıl** görünür (ayrılınca gönderim hemen durur).
-   Telefonda site önizlemesinin sağ üstündeki simge siteyi tam ekran açar; açıkken projektör telefonun bütün ekranını gösterir (Esc / simge kapatır).
+   Telefonda site önizlemesinin sağ üstündeki simge siteyi tam ekran açar (Esc / simge kapatır).
+   Her test ekranı kaplayan görev kartıyla başlar; süre ve bakış ölçümü "Okudum, başla" ile işler, test sırasında görev ekranda yazmaz.
    Üst çubuktaki tam ekran simgesi tarayıcının adres çubuğunu gizler (iPhone Safari desteklemez, orada çıkmaz).
 3. İzleyicide her takımın kutusu: site seçimlerden yeniden çizilir ve kutuyu doldurur (Etkinlik 2 gibi: telefondaki ince uzun site projektörde geniş dizilir); üstünde aşama / tur; testte filtre, gezen bakış
    noktası (göz takibi açıksa), son tıklama ve "<yöntem> takımı test ediliyor". Kutudaki simge bir takımı büyütür.

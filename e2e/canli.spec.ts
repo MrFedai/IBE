@@ -213,3 +213,27 @@ test("dört takım: iki satıra bölünür, hepsi ekrana sığar", async ({ page
   }
   await expect(v.locator('[data-test="izle-baslik"]').filter({ hasText: /^Çevik/ })).toHaveCount(2);
 });
+
+test("gizli ihtiyacı öğretmen seçer: çubukta değer yazmaz, bağlı takıma gider; kura yeniden çeker", async ({ page: v, context }) => {
+  await sahteAktarim(context);
+  await v.setViewportSize({ width: 1440, height: 900 });
+  const kod = await izleyiciAc(v);
+  const t = await context.newPage();
+  await takimBagla(t, kod);
+  const ac = v.locator('[data-test="ihtiyac-dugme"]');
+  await expect(ac).toHaveText("Gizli ihtiyaç: kura");
+  await ac.click();
+  await v.getByRole("button", { name: "Telefonda tek el" }).click();
+  await expect(v.getByRole("dialog")).toBeHidden();
+  await expect(ac).toHaveText("Gizli ihtiyaç: elle seçildi");
+  await expect(v.getByText("Telefonda tek el")).toBeHidden(); // projektörde açıkça yazmaz
+  // Takım yöntemi seçince odanın ihtiyacını alır (kendi kurası değil: oyunBasla kurayı "renkkoru"ya kurar)
+  await v.waitForTimeout(300);
+  await oyunBasla(t, "Şelale");
+  const takimdaki = () => t.evaluate(() => JSON.parse(localStorage.getItem("ibe-kur-v2") ?? "{}").ihtiyac);
+  await expect.poll(takimdaki, { timeout: 7000 }).toBe("telefon");
+  await ac.click();
+  await expect(v.getByRole("button", { name: "Telefonda tek el" })).toHaveAttribute("aria-pressed", "true");
+  await v.getByRole("button", { name: /Kura çek/ }).click();
+  await expect(ac).toHaveText("Gizli ihtiyaç: kura");
+});

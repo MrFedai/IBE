@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, Maximize2, Minimize2, Unplug, Users } from "lucide-react";
+import { ArrowLeft, Dices, EyeOff, Maximize2, Minimize2, Unplug, Users, X } from "lucide-react";
 import { turAdi, type Asama } from "../kur/durum";
 import { Filtre } from "../kur/Filtre";
 import { KarsilastirmaTablosu, takimAdlari } from "../kur/Karsilastirma";
@@ -13,16 +13,15 @@ import { capaYeri } from "./yayin";
 
 /** Bu kadar süredir paket gelmeyen takımın kutusu "Bağlantı koptu" yazar (takım 5 sn'de bir tam durum gönderir) */
 export const KOPMA_MS = 11_000;
-/** Takım henüz site alanını göndermediyse */
 
 /** Oda ve teslim sonuçları yalnız bu tarayıcıda tutulur (sunucuda kayıt yok) */
-interface Oda { kod: string; konu: KonuId; ihtiyac: Ihtiyac; teslimler: Teslim[] }
+interface Oda { kod: string; konu: KonuId; ihtiyac: Ihtiyac; teslimler: Teslim[]; /** ihtiyaç elle seçildi (yoksa kurayla) */ elle?: boolean }
 const ANAHTAR = "ibe-izle-v1";
-const yeniOda = (konu: KonuId = "eticaret"): Oda => ({ kod: odaKodu(), konu, ihtiyac: kura(Math.random()), teslimler: [] });
+const yeniOda = (konu: KonuId = "eticaret"): Oda => ({ kod: odaKodu(), konu, ihtiyac: kura(Math.random()), teslimler: [], elle: false });
 function odaYukle(): Oda {
   try {
     const o = JSON.parse(localStorage.getItem(ANAHTAR) ?? "null");
-    if (o && kodCoz(o.kod) === o.kod && Object.hasOwn(KONULAR, o.konu) && Object.hasOwn(IHTIYACLAR, o.ihtiyac)) return { kod: o.kod, konu: o.konu, ihtiyac: o.ihtiyac, teslimler: teslimleriOku(o.teslimler) };
+    if (o && kodCoz(o.kod) === o.kod && Object.hasOwn(KONULAR, o.konu) && Object.hasOwn(IHTIYACLAR, o.ihtiyac)) return { kod: o.kod, konu: o.konu, ihtiyac: o.ihtiyac, teslimler: teslimleriOku(o.teslimler), elle: o.elle === true };
   } catch { /* bozuk kayıt: yeni oda */ }
   return yeniOda();
 }
@@ -115,6 +114,7 @@ function IzleAcik({ aktarim }: { aktarim: Aktarim }) {
         </p>
         {karsilastir ? <button type="button" className="dgm" onClick={() => setKarsilastir(false)}><ArrowLeft aria-hidden />Canlı görünüme dön</button>
           : <button type="button" className="dgm dgm-ana disabled:opacity-45" disabled={!oda.teslimler.length} onClick={() => { setKarsilastir(true); setBuyuk(null); }}><Users aria-hidden />Takımları karşılaştır</button>}
+        <IhtiyacSecimi oda={oda} sec={(ihtiyac, elle) => setOda((o) => ({ ...o, ihtiyac, elle }))} />
         <SilDugmesi ad="Yeni oda" baslik="Yeni oda açılsın mı?" aciklama="Bu odanın teslim sonuçları silinir; yeni kod ve yeni gizli ihtiyaç çıkar. Takımlar yeni kodla yeniden bağlanır."
           sil={() => { setOda(yeniOda(oda.konu)); setKarsilastir(false); setBuyuk(null); }} />
       </div>
@@ -227,6 +227,38 @@ function Sahne({ p }: { p: DurumPaketi }) {
       {yer.bakis && <span aria-hidden data-test="izle-bakis" className="pointer-events-none absolute size-8 -translate-x-1/2 -translate-y-1/2 rounded-full border-4 border-primary bg-primary-soft" style={{ left: yer.bakis.x, top: yer.bakis.y }} />}
       {tikGorunur && yer.tik && <span aria-hidden data-test="izle-tik" className="pointer-events-none absolute size-6 -translate-x-1/2 -translate-y-1/2 rounded-full border-4 border-warn" style={{ left: yer.tik.x, top: yer.tik.y }} />}
     </div>
+  );
+}
+
+/**
+ * Gizli ihtiyacı öğretmen seçer ya da kuraya bırakır. Projektörde açık olduğu için değer çubukta yazmaz (yalnız "kura" / "elle");
+ * pencere seçimi gösterir. Konu gibi, teslim eden olunca kilitlenir. Değişince takımlara duyurulur (başlangıç ekranındaki takım alır).
+ */
+function IhtiyacSecimi({ oda, sec }: { oda: Oda; sec: (i: Ihtiyac, elle: boolean) => void }) {
+  const pencere = useRef<HTMLDialogElement>(null);
+  const kilitli = oda.teslimler.length > 0;
+  const kapat = () => pencere.current?.close();
+  return (
+    <>
+      <button type="button" className="dgm" disabled={kilitli} onClick={() => pencere.current?.showModal()} data-test="ihtiyac-dugme">
+        <EyeOff aria-hidden />Gizli ihtiyaç: {oda.elle ? "elle seçildi" : "kura"}
+      </button>
+      <dialog ref={pencere} aria-labelledby="ihtiyac-baslik" className="kart m-auto w-[min(34rem,92vw)] rounded-[14px] p-5 text-text backdrop:bg-black/60">
+        <div className="flex items-start gap-3">
+          <h2 id="ihtiyac-baslik" className="flex-1 text-[1.2rem] font-bold s18">Gizli ihtiyaç</h2>
+          <button type="button" className="dgm dgm-ikon" aria-label="Kapat" onClick={kapat}><X aria-hidden /></button>
+        </div>
+        <p className="mt-1 font-medium text-warn s18">Projektör açıksa takımlar bu pencereyi görür: seçerken yansıtmayı kapat.</p>
+        <p className="mt-1 text-muted s18">Test eden bunu ekran filtresiyle yaşar; takımlar Karşılaştır'da öğrenir. Teslim gelince değişmez.</p>
+        <div className="mt-4 grid gap-2">
+          <button type="button" className="dgm justify-start" aria-pressed={!oda.elle} onClick={() => { sec(kura(Math.random()), false); kapat(); }}><Dices aria-hidden />Kura çek (benim de bilmediğim)</button>
+          {Object.entries(IHTIYACLAR).map(([k, v]) => (
+            <button key={k} type="button" className={`dgm justify-start ${oda.elle && oda.ihtiyac === k ? "!border-primary-ink !bg-primary-soft" : ""}`} aria-pressed={!!oda.elle && oda.ihtiyac === k}
+              onClick={() => { sec(k as Ihtiyac, true); kapat(); }}>{v.ad}</button>
+          ))}
+        </div>
+      </dialog>
+    </>
   );
 }
 
