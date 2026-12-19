@@ -39,6 +39,12 @@ describe("paket", () => {
     expect(gelen).not.toBeNull();
     expect(JSON.stringify(gelen)).not.toContain("Ayşe");
   });
+  it("1 saatten uzun süren test de geçerli paket olur (süre 1 saatte kesilir), cihaz izleyiciden kopmaz", () => {
+    let d = indirgeKur(ilkKur(), { tip: "basla", yontem: "selale", ihtiyac: "renkkoru" });
+    for (const e of [{ tip: "devret" }, { tip: "testBaslat", simdi: 0, olculur: true }, { tip: "testBitir", simdi: 2 * 36e5, bitti: true }, { tip: "takimBitir", karsilastir: false }] as const) d = indirgeKur(d, e);
+    const gelen = durumPaketi(JSON.parse(JSON.stringify(paket(d))));
+    expect(gelen?.takimlar[0]?.teslim.sureMs).toBe(36e5);
+  });
   it("bağlanmadan önce teslim edenler gönderilmez", () => {
     expect(durumParcasi(oynanmis(), 1).takimlar).toEqual([]);
   });

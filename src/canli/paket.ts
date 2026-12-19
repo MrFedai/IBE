@@ -62,7 +62,9 @@ export const takimKimligi = () => Array.from(crypto.getRandomValues(new Uint8Arr
 
 // — gönderen —
 /** Yalnız bilinen alanlar kopyalanır (bakış kaydı kimliği çıkar): fazlası ne gider ne çizime ulaşır */
-const testKopya = (t: TestSonucu): TestSonucu => ({ bitti: t.bitti, ...(t.doldu && { doldu: true }), sureMs: t.sureMs, yanlis: t.yanlis, kisi: null });
+/** Pakette en uzun test süresi; uzunu kesilir (ekran kilidinde kalan test yüzünden cihazın bütün paketleri reddedilmesin) */
+const EN_UZUN_MS = 36e5;
+const testKopya = (t: TestSonucu): TestSonucu => ({ bitti: t.bitti, ...(t.doldu && { doldu: true }), sureMs: t.sureMs === null ? null : Math.min(t.sureMs, EN_UZUN_MS), yanlis: t.yanlis, kisi: null });
 const takimKopya = (t: Takim): Takim => ({
   yontem: t.yontem,
   secim: { ...t.secim },
@@ -102,7 +104,7 @@ const secimGecerli = (x: unknown): x is Secim =>
 const capa = (x: unknown): x is Capa => nesne(x) && tam(x.i, -1, 500) && sayi(x.x, 0, 1) && sayi(x.y, 0, 1);
 const test = (x: unknown): x is TestSonucu =>
   nesne(x) && typeof x.bitti === "boolean" && (x.doldu === undefined || typeof x.doldu === "boolean")
-  && (x.sureMs === null || sayi(x.sureMs, 0, 36e5)) && (x.yanlis === null || tam(x.yanlis, 0, 1e4)) && (x.kisi === undefined || x.kisi === null);
+  && (x.sureMs === null || sayi(x.sureMs, 0, EN_UZUN_MS)) && (x.yanlis === null || tam(x.yanlis, 0, 1e4)) && (x.kisi === undefined || x.kisi === null);
 const tur = (x: unknown) =>
   nesne(x) && secimGecerli(x.secim) && test(x.test) && (x.risk === undefined || anahtar(RISKLER, x.risk))
   && (x.geri === undefined || (GERI_BILDIRIMLER as readonly unknown[]).includes(x.geri));
