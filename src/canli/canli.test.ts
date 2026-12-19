@@ -12,7 +12,7 @@ function oynanmis(): KurDurum {
   return d;
 }
 const paket = (d: KurDurum, ek: Partial<DurumPaketi> = {}): DurumPaketi => ({
-  v: 1, id: takimKimligi(), sira: 1, ...durumParcasi(d, 0), gorunum: { bolum: null, aranan: "" }, pencere: { en: 900, boy: 700, rem: 16 }, kaydirma: 0, bakis: null, tik: null, ...ek,
+  v: 1, id: takimKimligi(), sira: 1, ...durumParcasi(d, 0), gorunum: { bolum: null, aranan: "" }, pencere: { en: 900, boy: 700 }, kaydirma: 0, bakis: null, tik: null, ...ek,
 });
 
 describe("oda kodu", () => {
@@ -48,7 +48,7 @@ describe("paket", () => {
       null, "metin", { ...p, v: 2 }, { ...p, id: "Ayşe" }, { ...p, asama: "constructor" }, { ...p, yontem: "toString" },
       { ...p, secim: { ...p.secim, konu: "constructor" } }, { ...p, secim: { ...p.secim, fazla: 1 } }, { ...p, ihtiyac: "__proto__" },
       { ...p, gorunum: { bolum: "<img src=x onerror=alert(1)>", aranan: "" } }, { ...p, gorunum: { bolum: null, aranan: "x".repeat(41) } },
-      { ...p, pencere: { en: 1e9, boy: 700 } }, { ...p, pencere: { en: 900, boy: 700, rem: 99 } }, { ...p, kaydirma: 2 }, { ...p, bakis: { i: 0, x: 0.5, y: Number.NaN } },
+      { ...p, pencere: { en: 1e9, boy: 700 } }, { ...p, kaydirma: 2 }, { ...p, bakis: { i: 0, x: 0.5, y: Number.NaN } },
       { ...p, takimlar: Array(11).fill(p.takimlar[0]) }, { ...p, takimlar: [{ ...p.takimlar[0], turlar: [{ secim: p.secim, test: p.takimlar[0]!.teslim, geri: "<b>serbest</b>" }] }] },
     ];
     for (const b of bozuk) expect(durumPaketi(b), JSON.stringify(b)?.slice(0, 80)).toBeNull();

@@ -64,7 +64,7 @@ Kit: FAI ailesi `kit/tokens/fai.tokens.json`; kodda `src/index.css`.
 - Bölge tablosunda sitede olmayan bölge "Bu sitede yok", ortalamada kimsenin görmediği "Ölçülmedi" yazar; %0 yalnız vardı ama bakılmadı demektir.
 - Canlı yansıtma: Kur üst satırında **Projektöre bağlan** (anahtar varsa); bağlıyken yeşil "Projektöre yansıtılıyor" (kopuksa turuncu
   "bağlantı bekleniyor") + **Ayrıl**, testte yalnız yazı. İzleyici: oda kodu kahraman (mono, birincil renk); takımlar en çok 3 sütun yan yana,
-  test edilen kutunun kenarı birincil; site takımın alanı oranında `zoom` ile küçülür (`data-onizleme`: punto testinden muaf). Bakış noktası
+  test edilen kutunun kenarı birincil; site kutuyu doldurur, kutu genişliğine göre dizilir (telefon görünümü büyütülmez; `data-onizleme`: punto testinden muaf). Bakış noktası
   birincil halka, son tıklama turuncu halka (1,5 sn, bir kez; yanıp sönmez). "Bağlantı koptu" kutunun altında turuncu şerit, son durum görünür kalır.
 - Isı haritası tek renk (turuncudan koyu kırmızıya, seyrekte saydam), lekenin yarıçapı ölçülen sapma kadardır (50–250 piksel); sayılar yanındaki
   bölge tablosunda, sapma hep görünür. Turuncu yalnız haritada, yöntem rengi sayılmaz.

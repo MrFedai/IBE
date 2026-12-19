@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, Maximize2, Minimize2, Unplug, Users } from "lucide-react";
 import { turAdi, type Asama } from "../kur/durum";
 import { Filtre } from "../kur/Filtre";
@@ -14,7 +14,6 @@ import { capaYeri } from "./yayin";
 /** Bu kadar süredir paket gelmeyen takımın kutusu "Bağlantı koptu" yazar (takım 5 sn'de bir tam durum gönderir) */
 export const KOPMA_MS = 11_000;
 /** Takım henüz site alanını göndermediyse */
-const VARSAYILAN = { en: 1280, boy: 800 };
 
 /** Oda ve teslim sonuçları yalnız bu tarayıcıda tutulur (sunucuda kayıt yok) */
 interface Oda { kod: string; konu: KonuId; ihtiyac: Ihtiyac; teslimler: Teslim[] }
@@ -180,29 +179,25 @@ function Kutu({ ad, p, koptu, buyuk, degis }: { ad: string; p: DurumPaketi; kopt
 
 type Yer = { x: number; y: number } | null;
 
-/** Takımın sitesi seçimlerden, takımın alanı (en × boy) oranında yeniden çizilir; testte filtre, bakış noktası ve son tıklama üstünde */
+/**
+ * Takımın sitesi seçimlerden yeniden çizilir ve kutuyu doldurur (Etkinlik 2'deki paneller gibi): telefondaki ince uzun görünüm
+ * projektörde kutunun genişliğine göre dizilir. Bakış ve tıklama `data-bolge`ye çapalı olduğu için düzen farklıyken de doğru öğede;
+ * kaydırma oranla. Testte filtre, bakış noktası ve son tıklama üstünde.
+ */
 function Sahne({ p }: { p: DurumPaketi }) {
   const kutu = useRef<HTMLDivElement>(null);
   const site = useRef<HTMLDivElement>(null);
-  const { en, boy } = p.pencere ?? VARSAYILAN;
-  const [olcek, setOlcek] = useState(0);
-  const [kokRem, setKokRem] = useState(16);
-  // Site takımdaki yazı birimiyle çizilir: izleyicinin kökü (geniş ekranda daha iri) siteyi büyütüp dizilişi bozmasın
-  const zum = p.pencere?.rem ? p.pencere.rem / kokRem : 1;
+  const [boyut, setBoyut] = useState("");
   const [yer, setYer] = useState<{ bakis: Yer; tik: Yer }>({ bakis: null, tik: null });
   const [tikGorunur, setTikGorunur] = useState(false);
 
   useLayoutEffect(() => {
     const k = kutu.current!;
-    const olc = () => {
-      setOlcek(Math.min(k.clientWidth / en, k.clientHeight / boy) * 0.999);
-      setKokRem(Number.parseFloat(getComputedStyle(document.documentElement).fontSize) || 16);
-    };
-    olc(); // boyut değişince (ör. telefonda site tam ekran) hemen; gözlemcinin ilk çağrısını beklemeden
-    const o = new ResizeObserver(olc);
+    // Kutu boyu değişince (büyüt, yeni takım) bakış ve tıklamanın yeri yeniden hesaplanır
+    const o = new ResizeObserver(() => setBoyut(`${k.clientWidth}x${k.clientHeight}`));
     o.observe(k);
     return () => o.disconnect();
-  }, [en, boy]);
+  }, []);
 
   // Tıklama bir kez, kısa süre görünür (yanıp sönmez)
   const tikNo = p.tik?.n ?? 0;
@@ -221,16 +216,14 @@ function Sahne({ p }: { p: DurumPaketi }) {
     const k = kutu.current!.getBoundingClientRect();
     const bul = (c: Capa | null): Yer => { if (!c) return null; const n = capaYeri(s, c); return { x: n.x - k.left, y: n.y - k.top }; };
     setYer({ bakis: bul(p.bakis), tik: bul(p.tik) });
-  }, [p, olcek]);
+  }, [p, boyut]);
 
   const govde = <ModulerSite key={p.secim.konu} secim={p.secim} gorunum={p.gorunum} />;
   return (
-    <div ref={kutu} className="relative grid min-h-0 flex-1 place-items-center overflow-hidden bg-surface2">
-      {olcek > 0 && (
-        <div ref={site} inert data-onizleme data-test="izle-site" className="overflow-hidden" style={{ width: en, height: boy, zoom: olcek, "--ms-zum": zum } as CSSProperties}>
-          {p.asama === "test" && p.ihtiyac ? <Filtre ihtiyac={p.ihtiyac}>{govde}</Filtre> : govde}
-        </div>
-      )}
+    <div ref={kutu} className="relative min-h-0 flex-1 overflow-hidden bg-surface2">
+      <div ref={site} inert data-onizleme data-test="izle-site" className="absolute inset-0 overflow-hidden">
+        {p.asama === "test" && p.ihtiyac ? <Filtre ihtiyac={p.ihtiyac}>{govde}</Filtre> : govde}
+      </div>
       {yer.bakis && <span aria-hidden data-test="izle-bakis" className="pointer-events-none absolute size-8 -translate-x-1/2 -translate-y-1/2 rounded-full border-4 border-primary bg-primary-soft" style={{ left: yer.bakis.x, top: yer.bakis.y }} />}
       {tikGorunur && yer.tik && <span aria-hidden data-test="izle-tik" className="pointer-events-none absolute size-6 -translate-x-1/2 -translate-y-1/2 rounded-full border-4 border-warn" style={{ left: yer.tik.x, top: yer.tik.y }} />}
     </div>

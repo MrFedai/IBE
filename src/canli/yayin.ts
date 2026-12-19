@@ -108,8 +108,7 @@ export class Yayinci {
     const ms = kok?.querySelector<HTMLElement>(".ms");
     if (kok) {
       const r = kok.getBoundingClientRect();
-      const rem = Number.parseFloat(getComputedStyle(document.documentElement).fontSize) * (ms ? Number.parseFloat(getComputedStyle(ms).zoom) || 1 : 1);
-      if (r.width >= 100 && r.height >= 100) this.pencere = { en: Math.round(r.width), boy: Math.round(r.height), ...(rem >= 6 && rem <= 48 ? { rem: Math.round(rem * 100) / 100 } : {}) };
+      if (r.width >= 100 && r.height >= 100) this.pencere = { en: Math.round(r.width), boy: Math.round(r.height) };
     }
     const testte = this.d.asama === "test";
     const b = this.bakisNokta;

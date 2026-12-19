@@ -5,6 +5,14 @@ import { dugme } from "./yardimci";
 test.use({ launchOptions: { args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream", "--auto-accept-this-tab-capture"] } });
 
 const kutular = (v: Page) => v.locator('[data-test="izle-kutu"]');
+/** İzleyicide site, kutunun başlık altındaki bütün alanını kaplar */
+async function dolduruyor(k: ReturnType<Page["locator"]>) {
+  const s = (await k.locator('[data-test="izle-site"]').boundingBox())!;
+  const sahne = (await k.locator('[data-test="izle-site"]').locator("..").boundingBox())!;
+  expect(Math.abs(s.width - sahne.width)).toBeLessThan(2);
+  expect(Math.abs(s.height - sahne.height)).toBeLessThan(2);
+  expect(s.width).toBeGreaterThan(200);
+}
 
 test("üç takım yan yana yansır: seçim ≤ 1 sn'de, testte filtre, bakış ve tıklama doğru yerde; teslimler karşılaştırılır", async ({ page: v, context }) => {
   test.setTimeout(120_000);
@@ -28,13 +36,12 @@ test("üç takım yan yana yansır: seçim ≤ 1 sn'de, testte filtre, bakış v
   const k = await Promise.all([0, 1, 2].map((i) => kutular(v).nth(i).boundingBox()));
   for (let i = 1; i < 3; i++) { expect(Math.abs(k[i]!.y - k[0]!.y)).toBeLessThan(2); expect(k[i]!.x).toBeGreaterThanOrEqual(k[i - 1]!.x + k[i - 1]!.width); }
 
-  // Seçim değişikliği bir saniyede yansır; site takımın alanı oranında çizilir
+  // Seçim değişikliği bir saniyede yansır; site kutuyu doldurur (Etkinlik 2'deki paneller gibi)
   const sl = kutu(v, "Şelale");
   await expect(sl.locator(".ms")).toHaveAttribute("data-boyut", "normal");
   await sec(a, "Yazı boyu", "Büyük");
   await expect(sl.locator(".ms")).toHaveAttribute("data-boyut", "buyuk", { timeout: 1000 });
-  const oran = async (l: ReturnType<Page["locator"]>) => { const r = (await l.boundingBox())!; return r.width / r.height; };
-  expect(Math.abs((await oran(sl.locator('[data-test="izle-site"]'))) - (await oran(a.locator("[data-yansit]"))))).toBeLessThan(0.02);
+  await dolduruyor(sl);
 
   // Şelale teslim testi göz takibiyle: izleyicide "test ediliyor", filtre, bakış noktası, tıklama ve açılan bölüm
   await dugme(a, "Şartnameyi onayla ve kilitle").click();
@@ -136,9 +143,8 @@ for (const [g, y] of [[1920, 1080], [1366, 768], [1280, 720], [1024, 768]])
     if (y! >= 768) for (const r of await t.getByRole("radio").all()) await expect(r).toBeInViewport({ ratio: 1 });
   });
 
-test("tek telefon takımı: izleyici kutusu ekrana sığar, site kutunun içinde bütün görünür", async ({ page: v, context }) => {
+test("tek telefon takımı: ince uzun site projektörde kutuyu doldurur, geniş dizilir; kutu ekrana sığar", async ({ page: v, context }) => {
   await sahteAktarim(context);
-  // Projektör genişliği: kök yazı burada telefondakinden iri (18+ px), site yine telefondaki gibi dizilmeli
   await v.setViewportSize({ width: 2000, height: 1090 });
   const kod = await izleyiciAc(v);
   const t = await context.newPage();
@@ -147,18 +153,15 @@ test("tek telefon takımı: izleyici kutusu ekrana sığar, site kutunun içinde
   await oyunBasla(t, "Şelale");
   const sl = kutu(v, "Şelale");
   await expect(sl.locator('[data-test="izle-site"]')).toBeVisible();
-  const k = (await sl.boundingBox())!;
-  const s = (await sl.locator('[data-test="izle-site"]').boundingBox())!;
-  expect(k.y + k.height).toBeLessThanOrEqual(1090);
-  expect(s.y).toBeGreaterThanOrEqual(k.y);
-  expect(s.y + s.height).toBeLessThanOrEqual(k.y + k.height + 1);
-  expect(s.x + s.width).toBeLessThanOrEqual(k.x + k.width + 1);
-  // Site takımdaki gibi dizilir: izleyicinin sunum büyütmesi telefondaki siteye eklenmez (menü aynı satır sayısında)
+  expect((await sl.boundingBox())!.y + (await sl.boundingBox())!.height).toBeLessThanOrEqual(1090);
+  await dolduruyor(sl);
+  // Telefonda menü iki satıra kırılabilir; projektörde geniş kutuda tek satır (telefon görünümünün büyütülmüşü değil)
   const satir = (l: ReturnType<Page["locator"]>) => l.locator(".ms-menu button").evaluateAll((b) => new Set(b.map((e) => Math.round(e.getBoundingClientRect().top))).size);
-  expect(await satir(sl.locator('[data-test="izle-site"]'))).toBe(await satir(t.locator("[data-yansit]")));
+  expect(await satir(sl.locator('[data-test="izle-site"]'))).toBe(1);
+  expect((await sl.locator('[data-test="izle-site"]').boundingBox())!.width).toBeGreaterThan(1500);
 });
 
-test("telefonda site tam ekran: ekranı kaplar, izleyici telefonun bütün ekranını çizer, küçült geri getirir", async ({ page: v, context }) => {
+test("telefonda site tam ekran: telefonu kaplar, izleyici kutuyu doldurmaya devam eder, küçült geri getirir", async ({ page: v, context }) => {
   await sahteAktarim(context);
   await v.setViewportSize({ width: 2000, height: 1090 });
   const kod = await izleyiciAc(v);
@@ -167,22 +170,19 @@ test("telefonda site tam ekran: ekranı kaplar, izleyici telefonun bütün ekran
   await takimBagla(t, kod);
   await oyunBasla(t, "Çevik");
   const sl = kutu(v, "Çevik");
-  const oran = async (l: ReturnType<Page["locator"]>) => { const r = (await l.boundingBox())!; return r.width / r.height; };
   await expect(sl.locator('[data-test="izle-site"]')).toBeVisible();
-  expect(await oran(sl.locator('[data-test="izle-site"]'))).toBeGreaterThan(0.8); // kutu: telefonun üst ~%44'ü
 
   await t.getByRole("button", { name: "Siteyi tam ekran aç" }).click();
   const r = (await t.locator("[data-yansit]").boundingBox())!;
   expect([r.x, r.y, r.width, r.height]).toEqual([0, 0, 390, 844]);
-  await expect.poll(() => oran(sl.locator('[data-test="izle-site"]')), { timeout: 1000 }).toBeCloseTo(390 / 844, 2);
-  expect((await sl.locator('[data-test="izle-site"]').boundingBox())!.height).toBeLessThan(1090); // yeni boyutta hemen sığar, ara karede taşmaz
+  await dolduruyor(sl);
   // Tam ekranda da seçim yansır: site çalışır, menü açılır
   await dugme(t.locator("[data-yansit]"), "Giyim").click();
   await expect(sl.locator(".ms-bolum")).toHaveText("Giyim");
 
   await t.getByRole("button", { name: "Siteyi küçült" }).click();
   expect((await t.locator("[data-yansit]").boundingBox())!.height).toBeLessThan(500);
-  await expect.poll(() => oran(sl.locator('[data-test="izle-site"]')), { timeout: 1000 }).toBeGreaterThan(0.8);
+  await dolduruyor(sl);
   await t.getByRole("button", { name: "Siteyi tam ekran aç" }).click();
   await t.keyboard.press("Escape");
   await expect(t.getByRole("button", { name: "Siteyi tam ekran aç" })).toBeVisible();

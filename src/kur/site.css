@@ -18,10 +18,6 @@
     zoom: 1.27;
   }
 }
-/* İzleyicide takımın sitesi takımdaki yazı birimiyle çizilir (--ms-zum = takımın rem'i / izleyicinin rem'i); izleyicinin kendi genişliği ve sunum büyütmesi değil */
-:root [data-test="izle-site"] .ms {
-  zoom: var(--ms-zum, 1);
-}
 .ms-ic {
   display: grid;
   grid-template: "bant" "bas" "govde" 1fr / minmax(0, 1fr);
