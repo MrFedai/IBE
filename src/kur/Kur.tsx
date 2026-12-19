@@ -53,6 +53,10 @@ export function Kur({ d, gonder }: Ozellik) {
 
   // Test bitince, vazgeçilince ya da sayfadan çıkılınca kamera ve ekran akışı kapanır.
   useEffect(() => () => goz?.oturum.kapat(), [goz]);
+  // Devir ya da test dışında bir aşamaya geçilirse (ör. "Takımı baştan başlat") kamera ve bekleyen test bırakılır.
+  useEffect(() => {
+    if (d.asama !== "devret" && d.asama !== "test") { setGoz(null); setBekleyen(null); }
+  }, [d.asama]);
 
   const gozBirak = (neden: string | null) => { setGoz(null); setGozNotu(neden); };
   const canli = useCanli();
@@ -120,15 +124,19 @@ export function Kur({ d, gonder }: Ozellik) {
 
 /** Her testin başında ekranı kaplayan görev kartı: önce okunur, süre ve bakış ölçümü "Okudum, başla" ile başlar (test sırasında görev yazısı ekranda durmaz) */
 function GorevOku({ gorev, basla }: { gorev: string; basla: () => void }) {
+  // Modal pencere: arkadaki düğmeler (ör. "Takımı baştan başlat") klavyeyle de seçilemez. Esc kapatmaz.
+  const pencere = useRef<HTMLDialogElement>(null);
+  useEffect(() => pencere.current?.showModal(), []);
   return (
-    <div role="dialog" aria-modal="true" aria-labelledby="gorev-oku" className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-bg p-4">
+    <dialog ref={pencere} aria-labelledby="gorev-oku" onCancel={(e) => e.preventDefault()} onKeyDown={(e) => e.key === "Escape" && e.preventDefault()}
+      className="fixed inset-0 m-0 h-dvh max-h-none w-screen max-w-none place-items-center overflow-y-auto bg-bg p-4 text-text open:grid">
       <div className="kart w-full max-w-[46rem] space-y-5 p-6">
         <p className="font-semibold text-primary-ink s18">Görevin</p>
         <h2 id="gorev-oku" className="text-[clamp(1.6rem,3vw,2.2rem)] font-bold leading-tight" data-test="gorev-karti">{gorev}</h2>
         <p className="text-[1.05rem] s18">Okuyup hazır olunca başlat. Süre ancak o zaman işler. Test sırasında görev ekranda yazmaz; unutursan üstteki <b>Görevi göster</b>.</p>
         <button type="button" autoFocus className="dgm dgm-ana w-full !py-3 text-[1.1rem]" onClick={basla}><Play aria-hidden />Okudum, başla</button>
       </div>
-    </div>
+    </dialog>
   );
 }
 
