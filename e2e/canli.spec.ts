@@ -120,3 +120,18 @@ test("anahtar yokken canlı düğmesi yok; izleyici nasıl açılacağını yaza
   await page.goto("/#/izle");
   await expect(page.getByRole("heading", { name: "Canlı izleme kapalı" })).toBeVisible();
 });
+
+for (const [g, y] of [[1920, 1080], [1366, 768], [1280, 720], [1024, 768]])
+  test(`${g}x${y}: yansıtılırken de seçimler ve devretme düğmesi sığar`, async ({ page: v, context }) => {
+    await sahteAktarim(context);
+    const kod = await izleyiciAc(v);
+    const t = await context.newPage();
+    await t.setViewportSize({ width: g!, height: y! });
+    await t.goto("/#/kur");
+    await expect(dugme(t, "Projektöre bağlan")).toBeInViewport({ ratio: 1 });
+    await takimBagla(t, kod);
+    await oyunBasla(t, "Şelale");
+    await expect(dugme(t, "Ayrıl")).toBeInViewport({ ratio: 1 });
+    await expect(dugme(t, "Şartnameyi onayla ve kilitle")).toBeInViewport({ ratio: 1 });
+    if (y! >= 768) for (const r of await t.getByRole("radio").all()) await expect(r).toBeInViewport({ ratio: 1 });
+  });

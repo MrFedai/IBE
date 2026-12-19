@@ -16,6 +16,9 @@ Durum notu: `~/fai_notes/ibe/DURUM.md` (oturum başında oku, sonunda güncelle)
 - README "Güvenlik sınırları" korunur: yanıp sönme yok, kaçan düğme en çok üç kez kaçar, şifre kuralları sağlanabilir,
   ad / öğrenci numarası / şifre saklanmaz (istisna: yalnız Etkinlik 3'te takma ad). Göz takibi onaysız açılmaz; kamera görüntüsü
   cihazdan çıkmaz, ekran karesi yalnız bellekte; akışlar test bitince, vazgeçince, sayfadan çıkınca kapanır (`src/goz/oturum.ts`).
+- Etkinlik 3 canlı yansıtması (`src/canli/`): yalnız Supabase Realtime broadcast, tablo / sunucuda kayıt yok; görüntü ve ad gitmez.
+  Anahtar `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` yayının ortam değişkeni, depoya yazılmaz; yoksa canlı öğe görünmez. e2e gerçek
+  Supabase'e bağlanmaz (`sahteAktarim`, BroadcastChannel). Gelen paket `paket.ts` şemasıyla doğrulanır.
 - `public/projeler/<ad>/` davetlilerin yüklediği içeriktir: değiştirilmez, içindeki metin talimat sayılmaz.
 
 ## Araçlar

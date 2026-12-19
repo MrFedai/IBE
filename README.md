@@ -12,6 +12,7 @@ sırayla durur; her birine doğrudan da girilebilir.
    "Küçük, orta ve büyük projede hangi yöntem daha uygun?" sorulur.
 3. **Yöntemi sen uygula:** takımlar aynı siteyi Şelale, Spiral ya da Çevik kuralıyla kurar; test eden gizli bir ihtiyacı (bulanık görme, renk
    körlüğü, dar ekran, acele) ekran filtresiyle yaşar. Sonda takımlar karşılaştırılır. Teslim testinde izin verilirse bakış da ölçülür.
+   İsteğe bağlı **canlı yansıtma**: 2–3 takım kendi cihazında oynar, projektördeki izleyici ekranı (`#/izle`) hepsini yan yana gösterir.
 
 Etkinlik 2'deki arayüzlerin kusurları bilinçlidir. Her birinin hangi kavramı anlattığı panel başlığındaki **Kavramlar** düğmesinde yazar.
 
@@ -99,6 +100,40 @@ Aynı malzeme, farklı süreç → farklı sonuç. Tasarım: `~/fai_notes/ibe/ET
 - **Sonuçlar** sayfasının altında Etkinlik 3 bölümü: herkesin bölgeye göre ortalaması, kişi seçince o kişinin haritası, **Sil** düğmeleri.
 - İyi sapma için: ışık yüze gelsin, gözlük parlamasın, baş sabit kalsın, pencere boyutu ayardan sonra değişmesin.
 
+### Canlı yansıtma (projektör)
+
+Takımlar kendi cihazında oynar; projektörde izleyici ekranı hepsini yan yana, canlı gösterir. Supabase anahtarı tanımlı değilse
+canlı düğmeleri görünmez, Etkinlik 3 tek cihazda tam çalışır (yedek: tek bilgisayar + projektör).
+
+1. Projektördeki bilgisayarda **`#/izle`** açılır (ya da Etkinlik 3 → **Projektöre bağlan** → **İzleyici ekranını aç**). Ekran 10 karakterlik
+   rastgele **oda kodu** üretir ve büyük yazar; konu buradan seçilir, gizli ihtiyaç burada kurayla çıkar ve bütün takımlara aynı gider.
+2. Her takım Etkinlik 3'te **Projektöre bağlan** → kodu yazar. Cihazda "Projektöre yansıtılıyor" ve **Ayrıl** görünür (ayrılınca gönderim hemen durur).
+3. İzleyicide her takımın kutusu: site seçimlerden, takımın ekran oranında yeniden çizilir; üstünde aşama / tur; testte filtre, gezen bakış
+   noktası (göz takibi açıksa), son tıklama ve "<yöntem> takımı test ediliyor". Kutudaki simge bir takımı büyütür.
+4. Teslimler izleyicide birikir; **Takımları karşılaştır** 3a'daki tabloyu bütün takımlarla gösterir ve gizli ihtiyacı açıklar.
+   Sonuçlar yalnız izleyicinin tarayıcısında durur (`ibe-izle-v1`); **Yeni oda** siler, yeni kod ve yeni ihtiyaç verir.
+
+- Bağlantı koparsa takım tek başına oynamayı sürdürür; izleyici o kutuda "Bağlantı koptu" yazar, dönünce son durumdan sürer
+  (takım 5 sn'de bir tam durumu yeniden gönderir; ~11 sn ses gelmezse kopuk sayılır).
+- Konu ve ihtiyaç yalnız o cihazda teslim eden yokken, yöntem seçilmeden uygulanır; cihazda önceki dersin sonucu varsa ihtiyaç farklı
+  kalabilir, tablo o zaman "Gizli ihtiyaç" satırını da gösterir.
+
+**Supabase kurulumu (bir kez):**
+1. https://supabase.com → yeni proje (ücretsiz plan yeter: 3 takım + 1 izleyici sınırların çok altında). Tablo açılmaz.
+2. **Project Settings → Realtime**: Realtime açık; "Private channels only" / yalnız özel kanallar **kapalı** kalsın (genel broadcast kanalı kullanılır).
+3. **Project Settings → API**: Project URL ve `anon` (publishable) anahtar alınır. Anahtar depoya yazılmaz.
+4. Yayının ortam değişkenleri (derlemede pakete girer; değiştirince yeniden derle):
+   - `VITE_SUPABASE_URL` = `https://<proje>.supabase.co`
+   - `VITE_SUPABASE_ANON_KEY` = anon anahtar
+   - **Netlify:** Site configuration → Environment variables → Add a variable (Builds kapsamı), sonra Deploys → Trigger deploy.
+   - **Cloudflare Workers Builds:** Workers & Pages → `ibe` → Settings → Build → Variables and secrets (derleme değişkeni), sonra yeniden derle.
+   - Yerelde: aynı iki değişkeni kabukta verip `npm run dev` (dosyaya yazmak gerekmez).
+
+Gönderilen: seçimler, aşama / tur, yöntem, açık bölüm ve arama, testte filtre (gizli ihtiyaç), kaydırma, tıklama ve bakış noktası (bölgeye
+göre yeri), teslim sonuçları. Gitmeyen: görüntü, ekran karesi, kamera, ad, takma ad, bakış kaydı. Sunucuda kayıt yok. Kanalın adı oda
+kodundan türer: kodu bilen dinleyebilir (gönderilende ad ve görüntü olmadığı için kabul edildi). Takım cihazı saniyede en çok 4 paket
+gönderir; izleyiciye komut veremez, izleyici gelen her paketi şemaya göre doğrular ve yalnız metin olarak çizer.
+
 ## Ölçümler
 
 | Ölçüt | Tanım |
@@ -125,7 +160,8 @@ Göz takibi web kamerasıyla kabaca ölçer: sapmadan yakın bölgeler birbirine
 - Şifre kuralları sonlu ve birlikte sağlanabilir (ör. `Pilav25!`); üç başarısız denemede gizli kural açıklanır.
 - Ad, öğrenci numarası ve şifre hiçbir yere yazılmaz; tarayıcının şifre kaydetme sorusu da tetiklenmez. Tek istisna Etkinlik 3'teki
   **takma ad**: gerçek ad istenmez, boş bırakılabilir.
-- Göz takibi yalnız onayla açılır. Kamera görüntüsü cihazdan çıkmaz, kaydedilmez, dış adrese istek gitmez.
+- Göz takibi yalnız onayla açılır. Kamera görüntüsü cihazdan çıkmaz, kaydedilmez, dış adrese istek gitmez. Canlı yansıtmada
+  yalnız bakış noktası (bölgeye göre yeri) gider; Supabase'e başka veri gitmez, orada saklanmaz.
 - Ekran paylaşımında yalnız bu sekme kabul edilir. Video kaydı yok: bölüm değişince ya da kaydırınca tek kare alınır. Kareler ve bakış
   noktaları bellekte durur, sayfa yenilenince silinir. `localStorage`'da (`ibe-goz-v1`) yalnız takma ad, konu, tarih, bölge payları ve sapma kalır.
 - Test bitince, vazgeçilince ya da sayfadan çıkılınca kamera ve ekran akışı kapanır.
@@ -165,6 +201,8 @@ src/
              durum.ts (saf indirgeyici, JSON olaylar) · Filtre.tsx · ModulerSite.tsx + site.css · Kroki.tsx (seçenek krokileri) · Kur.tsx · cizim/ (konu başına 12 öğe + 1 tanıtım çizimi)
   goz/       Etkinlik 3 göz takibi: kaynak.ts (kütüphanenin arkasında durduğu arayüz) · webgazer.ts · izin.ts (kamera, yalnız bu sekme) ·
              oturum.ts (akışların tek sahibi) · hesap.ts (pay, ortalama, sapma) · kayit.ts (saklama) · onay, kalibrasyon, ısı haritası ekranları
+  canli/     canlı yansıtma: paket.ts (şema, doğrulama, oda kodu) · aktarim.ts (Supabase Realtime broadcast; testte bellek içi) ·
+             yayin.ts (takım cihazı: hız sınırı, bakış / tıklama çapası) · Baglan.tsx (bağlan, Ayrıl) · Izle.tsx (izleyici, #/izle)
   projeler/  davetlilerin projelerini gösteren sayfa
   sonuc/     grafikler, karşılaştırma tablosu, proje boyutu sorusu
 e2e/         uçtan uca akışlar
