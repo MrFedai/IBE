@@ -1,0 +1,11 @@
+// Cloudflare Workers: depo bağlıyken her push'ta Workers Builds bunu okur.
+// Yalnız statik dosyalar (dist/); sunucu kodu yok. _headers derlemede dist/'e yazılır.
+{
+  "name": "ibe",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    // React router: bilinmeyen yollar index.html'e düşer
+    "not_found_handling": "single-page-application"
+  }
+}
