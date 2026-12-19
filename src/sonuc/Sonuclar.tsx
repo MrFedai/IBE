@@ -12,13 +12,14 @@ const sayi = (n: number) => n.toLocaleString("tr-TR", { maximumFractionDigits: 1
 const yuzde = (n: number) => `%${Math.round(n * 100)}`;
 
 type SayiAlani = { [K in keyof Ozet]: Ozet[K] extends number | null ? K : never }[keyof Ozet];
-const OLCUTLER: { alan: SayiAlani; ad: string; yon: string; yaz: (n: number) => string; enCok?: number }[] = [
-  { alan: "sure", ad: "Görev süresi", yon: "kısa iyi", yaz: sureYaz },
-  { alan: "yanlisTiklama", ad: "Yanlış tıklama", yon: "az iyi", yaz: sayi },
-  { alan: "hata", ad: "Hata sayısı", yon: "az iyi", yaz: sayi },
-  { alan: "memnuniyet", ad: "Memnuniyet", yon: "5 üzerinden", yaz: sayi, enCok: 5 },
-  { alan: "tamamlamaOrani", ad: "Görev tamamlama", yon: "yüksek iyi", yaz: yuzde, enCok: 1 },
-  { alan: "geriBildirim", ad: "Geri bildirim", yon: "katılım ölçüsü", yaz: sayi },
+/** `boyut`: Hafta 12 kullanılabilirlik ölçütü (etkinlik, verimlilik, memnuniyet); `tanim`: README "Ölçümler" */
+const OLCUTLER: { alan: SayiAlani; ad: string; yon: string; yaz: (n: number) => string; enCok?: number; boyut: string; tanim: string }[] = [
+  { alan: "sure", ad: "Görev süresi", yon: "kısa iyi", yaz: sureYaz, boyut: "Verimlilik", tanim: "Başlatmadan siparişin tamamlanmasına; duraklatmalar sayılmaz." },
+  { alan: "yanlisTiklama", ad: "Yanlış tıklama", yon: "az iyi", yaz: sayi, boyut: "Verimlilik", tanim: "Tıklanamayan yere ya da göreve götürmeyen öğeye tıklama; üç sitede aynı kural." },
+  { alan: "hata", ad: "Hata sayısı", yon: "az iyi", yaz: sayi, boyut: "Etkinlik", tanim: "Ekranda beliren her hata iletisi, nedeniyle birlikte." },
+  { alan: "memnuniyet", ad: "Memnuniyet", yon: "5 üzerinden", yaz: sayi, enCok: 5, boyut: "Memnuniyet", tanim: "Görev sonunda verilen 1–5 puan." },
+  { alan: "tamamlamaOrani", ad: "Görev tamamlama", yon: "yüksek iyi", yaz: yuzde, enCok: 1, boyut: "Etkinlik", tanim: "Tamamlayan / deneyen; bırakılan görev de deneme sayılır." },
+  { alan: "geriBildirim", ad: "Geri bildirim", yon: "katılım ölçüsü", yaz: sayi, boyut: "Katılım", tanim: "Şelale'de talep, Spiral'de prototip görüşü, Çevik'te geri bildirim." },
 ];
 
 export function Sonuclar() {
@@ -63,6 +64,7 @@ export function Sonuclar() {
 
       <div className="grid flex-1 gap-3 min-[1200px]:grid-cols-[1.5fr_1fr] sunum:grid-cols-1">
         <div className="flex min-w-0 flex-col gap-3">
+          {olculen === 0 ? <BosSonuc /> : <>
           <div className="grid flex-1 gap-3 min-[600px]:grid-cols-2 [@media(min-width:900px)_and_(max-height:950px)]:grid-cols-3 sunum:grid-cols-2">
             {OLCUTLER.map((m) => (
               <CubukGrafik key={m.alan} baslik={m.ad} yon={m.yon} yaz={m.yaz} enCok={m.enCok} bos={(t) => bosYazi(m.alan, t)} degerler={{ selale: ozet.selale[m.alan], spiral: ozet.spiral[m.alan], cevik: ozet.cevik[m.alan] }} />
@@ -93,11 +95,12 @@ export function Sonuclar() {
               </tbody>
             </table>
           </div>
+          </>}
         </div>
 
         <div className="flex min-w-0 flex-col gap-3">
-          {secili && <AdimGrafigi olcumler={secili.olcumler} />}
-          <Takilmalar olcumler={olcumler} />
+          {olculen > 0 && secili && <AdimGrafigi olcumler={secili.olcumler} />}
+          {olculen > 0 && <Takilmalar olcumler={olcumler} />}
           <section className="kart p-3 text-[0.83rem] s12">
             <h3 className="font-semibold s18">Sonuçları okurken</h3>
             <ul className="mt-1 list-disc space-y-1 pl-5 text-muted">
@@ -112,6 +115,27 @@ export function Sonuclar() {
 
       <GozSonuclari />
     </main>
+  );
+}
+
+/** Hiç ölçüm yokken 6 ölçüt × 3 tasarım "Ölçülmedi" yerine: grafiklerin yerinde her ölçütün ne olduğu yazar, değer uydurulmaz */
+function BosSonuc() {
+  return (
+    <div className="flex flex-1 flex-col gap-3" data-test="sonuc-bos">
+      <p className="px-1 text-[0.9rem] text-muted s18">Bir görev bitince her kutuda üç tasarımın değeri yan yana çizilir. Ölçülmeyen değer uydurulmaz.</p>
+      <ul aria-label="Ölçülecekler" className="grid flex-1 gap-3 min-[600px]:grid-cols-2 [@media(min-width:900px)_and_(max-height:950px)]:grid-cols-3 sunum:grid-cols-2">
+        {OLCUTLER.map((m) => (
+          <li key={m.alan} className="kart flex min-w-0 flex-col gap-2 p-3">
+            <p className="flex items-baseline justify-between gap-2">
+              <span className="font-semibold s18">{m.ad}</span>
+              <span className="rounded-full bg-primary-soft px-2 py-0.5 text-[0.75rem] font-medium text-primary-ink s12">{m.boyut}</span>
+            </p>
+            <p className="text-[0.85rem] s18">{m.tanim}</p>
+            <p className="mt-auto text-[0.75rem] text-muted s12">{m.yon}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 

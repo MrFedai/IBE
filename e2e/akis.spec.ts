@@ -68,7 +68,7 @@ test("uçtan uca: üç sipariş, puanlar, sonuç tablosu, yeni katılımcı, sı
   await expect(page.getByText("Katılımcı 2", { exact: true })).toBeVisible();
   await expect(page.getByText("Sırada Spiral")).toBeVisible();
   await dugme(page, "Sonuçlar").click();
-  await expect(tablo.getByText("Ölçülmedi").first()).toBeVisible();
+  await expect(page.locator('[data-test="sonuc-bos"]')).toBeVisible(); // yeni katılımcının ölçümü yok: tablo yerine ölçüt tanımları
   await page.getByRole("combobox", { name: "Göster" }).selectOption("hepsi");
   await expect(tablo.getByRole("row", { name: /Memnuniyet/ })).toContainText("5 / 5");
   await expect(soru.getByText("1 katılımcı yanıtladı.", { exact: false })).toBeVisible();
@@ -103,7 +103,12 @@ test("1024 pikselde panel başlığında kesik yazı yok", async ({ page }) => {
 test("ölçüm yokken sonuç uydurulmaz", async ({ page }) => {
   await page.goto("/#/sonuclar");
   await expect(page.getByText("Henüz ölçüm yok.", { exact: false })).toBeVisible();
-  await expect(page.locator('[data-test="sonuc-tablosu"]').getByText("Ölçülmedi")).toHaveCount(21);
+  // Grafik ve tablo yerine ölçütlerin tanımı: değer yok, "Ölçülmedi" kalabalığı yok
+  await expect(page.locator('[data-test="sonuc-tablosu"]')).toHaveCount(0);
+  const olcutler = page.locator('[data-test="sonuc-bos"]').getByRole("listitem");
+  await expect(olcutler).toHaveCount(6);
+  for (const [i, ad] of ["Görev süresi", "Yanlış tıklama", "Hata sayısı", "Memnuniyet", "Görev tamamlama", "Geri bildirim"].entries()) await expect(olcutler.nth(i)).toContainText(ad);
+  await expect(page.getByRole("figure")).toHaveCount(0);
 });
 
 test.describe("Şelale", () => {
