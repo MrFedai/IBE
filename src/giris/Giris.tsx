@@ -37,9 +37,10 @@ export function Giris({ kur }: { kur: KurDurum }) {
       <ol className="grid flex-1 gap-4 min-[900px]:grid-cols-3">
         <Etkinlik no={1} ad="Tasarım Pusulası" adres="/pusula" siradaki={siradaki} durum="16 kategori, 160 soru"
           metin="Gerçek sitelerin tasarım kararlarını incele: aynı soruya farklı siteler nasıl yanıt vermiş?">
-          <div className="m-auto flex w-full flex-wrap items-center justify-center gap-x-8 gap-y-4 p-4">
-            <Compass aria-hidden strokeWidth={1.1} className="size-20 shrink-0 text-primary-ink min-[900px]:size-28" />
-            <ul aria-label="Kategoriler" className="grid grid-cols-2 gap-x-6 text-[0.95rem] leading-[1.9] max-[899px]:hidden sunum:hidden [@media(max-height:850px)]:hidden">
+          <div className="m-auto flex w-full items-center justify-center gap-x-4 gap-y-4 p-4 min-[900px]:flex-wrap min-[900px]:gap-x-8">
+            <Compass aria-hidden strokeWidth={1.1} className="size-16 shrink-0 text-primary-ink min-[900px]:size-28" />
+            {/* Telefonda da görünür (kutu boş kalmasın), küçük satır aralığıyla 192 piksele sığar */}
+            <ul aria-label="Kategoriler" className="grid grid-cols-2 gap-x-6 text-[0.95rem] leading-[1.9] max-[899px]:gap-x-4 max-[899px]:text-[0.8rem] max-[899px]:leading-[1.45] sunum:hidden min-[900px]:[@media(max-height:850px)]:hidden">
               {KATEGORILER.map((k) => <li key={k}>{k}</li>)}
             </ul>
           </div>
@@ -63,7 +64,7 @@ export function Giris({ kur }: { kur: KurDurum }) {
         </Etkinlik>
         <Etkinlik no={3} ad="Yöntemi sen uygula" adres="/kur" siradaki={siradaki} durum={`${KONULAR[kur.secim.konu].ad}: ${KUR_DURUMU[kur.asama]}${kur.takimlar.length ? `, ${kur.takimlar.length} takım teslim etti` : ""}`}
           metin="Aynı siteyi Şelale, Spiral ya da Çevik kuralıyla kur. Siteyi deneyen gizli bir ihtiyaç yaşar; hangi süreç onu yakaladı?">
-          <div inert aria-hidden className="h-full w-full [zoom:.6] sunum:[zoom:.5]" data-onizleme><ModulerSite key={kur.secim.konu} secim={kur.secim} /></div>
+          <div inert aria-hidden className="h-full w-full [zoom:.6] sunum:[zoom:.5] [&_*]:[scrollbar-width:none]" data-onizleme><ModulerSite key={kur.secim.konu} secim={kur.secim} /></div>
         </Etkinlik>
       </ol>
     </main>
