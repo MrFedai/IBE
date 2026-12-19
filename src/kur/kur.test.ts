@@ -209,6 +209,9 @@ describe("yöntem kuralları", () => {
   it("acelede süre dolan görev bitmedi sayılır; telefonda ölçüm uydurulmaz; yarıda kalan test sayılmaz", () => {
     const d = oynat([...basla("selale", "acele"), { tip: "devret" }, ...test(30000, false, true)]);
     expect(d.teslim).toEqual({ bitti: false, doldu: true, sureMs: 30000, yanlis: 1 });
+    // Zamanlayıcı arka planda gecikse de (ekran kilidi) süre dolan testin süresi 30 sn yazar
+    const gec = oynat([...basla("selale", "acele"), { tip: "devret" }, ...test(90000, false, true)]);
+    expect(gec.teslim?.sureMs).toBe(30000);
     const tel = oynat([...basla("selale"), { tip: "devret" }, { tip: "testBaslat", simdi: 0, olculur: false }, { tip: "tik", yanlis: true }, { tip: "testBitir", simdi: 10, bitti: true }]);
     expect(tel.teslim).toEqual({ bitti: true, sureMs: null, yanlis: null });
     expect(oynat([...basla("cevik"), { tip: "devret" }, { tip: "testBaslat", simdi: 0, olculur: true }, { tip: "testIptal" }])).toMatchObject({ asama: "devret", turlar: [], suren: null, yarim: true });

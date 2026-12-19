@@ -1,4 +1,4 @@
-import { IHTIYACLAR, RISKLER, SPRINT_SINIRI, YONTEMLER, type Ihtiyac, type Risk, type Yontem } from "./oyun";
+import { ACELE_MS, IHTIYACLAR, RISKLER, SPRINT_SINIRI, YONTEMLER, type Ihtiyac, type Risk, type Yontem } from "./oyun";
 import { BASLANGIC, KONULAR, MODULLER, RENKLER, YAZILAR, farklar, kimlikler, type KonuId, type Parca, type Secim } from "./secenekler";
 
 /**
@@ -134,7 +134,7 @@ export function indirgeKur(d: KurDurum, e: KurEylem): KurDurum {
     case "testBitir": {
       if (!d.suren) return d;
       const { basi, yanlis, olculur } = d.suren;
-      const test: TestSonucu = { bitti: e.bitti, ...(e.doldu && { doldu: true }), sureMs: olculur ? Math.max(0, e.simdi - basi) : null, yanlis: olculur ? yanlis : null, kisi: e.kisi };
+      const test: TestSonucu = { bitti: e.bitti, ...(e.doldu && { doldu: true }), sureMs: olculur ? (e.doldu ? ACELE_MS : Math.max(0, e.simdi - basi)) : null, yanlis: olculur ? yanlis : null, kisi: e.kisi };
       if (d.teslimde) return { ...d, asama: "teslim", suren: null, teslim: test };
       return { ...d, asama: "ara", suren: null, turlar: [...d.turlar, { secim: d.secim, test, ...(d.risk && { risk: d.risk }) }] };
     }
