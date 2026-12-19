@@ -3,6 +3,9 @@
 {
   "name": "ibe",
   "compatibility_date": "2026-12-01",
+  // Panelden kapanmasın: her yayında açık kalır
+  "workers_dev": true,   // ibe.<hesap>.workers.dev
+  "preview_urls": true,  // dal / sürüm önizleme adresleri
   "assets": {
     "directory": "./dist",
     // React router: bilinmeyen yollar index.html'e düşer
