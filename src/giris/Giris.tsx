@@ -12,18 +12,21 @@ import { Sembol } from "../ortak/Sembol";
 const KATEGORILER = ["E-Ticaret", "Sözlük", "Sağlık / Kamu", "Yemek", "Eğitim", "Seyahat", "Medya", "Harita", "Haber", "Finans", "Sosyal Ağ", "Yapay Zeka", "Kariyer", "Oyun", "Bulut", "Emlak"];
 
 const KUR_DURUMU: Record<KurDurum["asama"], string> = {
-  kur: "Kurulmayı bekliyor",
+  basla: "Yöntem seçilmeyi bekliyor",
+  risk: "Kuruluyor",
+  kur: "Kuruluyor",
   devret: "Test edilmeyi bekliyor",
   test: "Test sürüyor",
-  sonuc: "Test edildi, düzeltme sırada",
-  duzelt: "Düzeltiliyor",
-  karsilastir: "Tamamlandı",
+  ara: "Test edildi",
+  teslim: "Teslim edildi",
+  istek: "Teslim edildi",
+  karsilastir: "Karşılaştırma hazır",
 };
 
 export function Giris({ kur }: { kur: KurDurum }) {
   const { d } = useLab();
   const olculen = TASARIMLAR.filter((t) => sonlandi(d.olcumler[t])).length;
-  const siradaki = olculen === 3 || kur.asama !== "kur" ? 3 : olculen > 0 ? 2 : 1;
+  const siradaki = olculen === 3 || kur.asama !== "basla" || kur.takimlar.length ? 3 : olculen > 0 ? 2 : 1;
 
   return (
     <main className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4 min-[900px]:p-6">
@@ -58,8 +61,8 @@ export function Giris({ kur }: { kur: KurDurum }) {
             })}
           </ul>
         </Etkinlik>
-        <Etkinlik no={3} ad="Kendi siteni kur" adres="/kur" siradaki={siradaki} durum={`${KONULAR[kur.secim.konu].ad}: ${KUR_DURUMU[kur.asama]}`}
-          metin="Konusunu, rengini, menüden düğmeye her parçasını seç. Siteni başkası denesin; gördüğüne göre bir kez düzelt.">
+        <Etkinlik no={3} ad="Yöntemi sen uygula" adres="/kur" siradaki={siradaki} durum={`${KONULAR[kur.secim.konu].ad}: ${KUR_DURUMU[kur.asama]}${kur.takimlar.length ? `, ${kur.takimlar.length} takım teslim etti` : ""}`}
+          metin="Aynı siteyi Şelale, Spiral ya da Çevik kuralıyla kur. Siteyi deneyen gizli bir ihtiyaç yaşar; hangi süreç onu yakaladı?">
           <div inert aria-hidden className="h-full w-full [zoom:.6] sunum:[zoom:.5]" data-onizleme><ModulerSite key={kur.secim.konu} secim={kur.secim} /></div>
         </Etkinlik>
       </ol>

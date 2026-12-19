@@ -30,6 +30,7 @@ export function Lab({ gizli, tamEkran }: { gizli: boolean; tamEkran: TasarimId |
           ))}
         </div>
       )}
+      {!tamEkran && <p className="px-3 pt-2 text-[0.9rem] text-muted s12" data-test="canlandirma-notu">Bu siteler yöntemin tipik sonucunu canlandırır, yöntemin kendisini değil.</p>}
       <div className={`grid min-h-0 flex-1 ${gorunen ? "grid-cols-1" : "grid-cols-3 gap-3 p-3"}`}>
         {TASARIMLAR.map((t) => (
           <Panel key={t} id={t} gizli={gorunen !== null && gorunen !== t} tamEkran={tamEkran === t} telefon={telefon} gecis={setSekme} />

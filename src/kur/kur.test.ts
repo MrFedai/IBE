@@ -1,21 +1,23 @@
 import { Fragment, createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { ilkKur, indirgeKur, yukleKur, type KurDurum, type KurEylem } from "./durum";
+import { ilkKur, indirgeKur, karsilananTur, kaydetKur, yukleKur, type KurDurum, type KurEylem } from "./durum";
+import { Filtre } from "./Filtre";
+import { FILTRE, IHTIYACLAR, IHTIYAC_LISTESI, kura, type Ihtiyac } from "./oyun";
 import { ModulerSite, ara, oneCikanlar } from "./ModulerSite";
-import { BANT, BOLGELER, KONULAR, METIN, MODULLER, RENKLER, YAZILAR, bolgeleri, kimlikler, type Konu, type Moduller, type Secim } from "./secenekler";
+import { BANT, BASLANGIC, BOLGELER, DURUM_RENGI, KONULAR, METIN, MODULLER, RENKLER, YAZILAR, bolgeleri, kimlikler, type Konu, type Moduller, type Secim } from "./secenekler";
 
 const oynat = (eylemler: KurEylem[], d: KurDurum = ilkKur()) => eylemler.reduce(indirgeKur, d);
-const devret: KurEylem[] = [{ tip: "sec", secim: { konu: "yemek", renk: "mor" } }, { tip: "devret" }];
 
-/** Yedi modülün bütün birleşimleri (972) */
+/** Dokuz modülün bütün birleşimleri (3888) */
 const birlesimler = kimlikler(MODULLER).reduce<Partial<Moduller>[]>(
   (liste, m) => liste.flatMap((s) => kimlikler(MODULLER[m].secenekler).map((k) => ({ ...s, [m]: k }))), [{}]) as Moduller[];
+const ilk = ilkKur().secim;
 const ciz = (secim: Secim) => renderToStaticMarkup(createElement(ModulerSite, { secim }));
 
 describe("modüler site", () => {
   it.each(kimlikler(KONULAR))("%s: her modül birleşimi çizilir ve yalnız kendi bölgelerini taşır", (konu) => {
-    expect(birlesimler).toHaveLength(972);
+    expect(birlesimler).toHaveLength(3888);
     for (const m of birlesimler) {
       const secim: Secim = { konu, yazi: "duz", renk: "mavi", ...m };
       const html = ciz(secim);
@@ -27,12 +29,12 @@ describe("modüler site", () => {
       const ad = JSON.stringify(m);
       expect(new Set([...html.matchAll(/data-bolge="([^"]+)"/g)].map((e) => e[1])), ad).toEqual(beklenen);
       expect(new Set<string>(bolgeleri(secim)), ad).toEqual(beklenen);
-      for (const d of ["menu", "tanitim", "duzen", "kart", "dugme"] as const) expect(html).toContain(`data-${d}="${m[d]}"`);
+      for (const d of ["boyut", "durum", "menu", "tanitim", "duzen", "kart", "dugme"] as const) expect(html).toContain(`data-${d}="${m[d]}"`);
     }
   });
 
   it("simgeli menüde ve düğmede yazı yoktur, erişilebilir ad vardır", () => {
-    const html = ciz({ ...ilkKur().secim, menu: "simge", dugme: "simge" });
+    const html = ciz({ ...ilk, menu: "simge", dugme: "simge" });
     const dugmeler = [...html.matchAll(/<button([^>]*)>(.*?)<\/button>/g)];
     expect(dugmeler).toHaveLength(7);
     for (const [, oz, ic] of dugmeler) {
@@ -49,7 +51,7 @@ describe("modüler site", () => {
     expect(adlar("file yüzey")).toEqual([]); // açıklamada geçer, adda geçmez
   });
 
-  it("her konuda görevin hedefi tektir, açılışta görünmez ve bölümünün en ucuzudur", () => {
+  it("her konuda görevin hedefi tektir, açılışta görünmez; ancak durumuna bakan bulur", () => {
     const tutar = (f: string) => (f === "Ücretsiz" ? 0 : Number(f.replace(/\D/g, "")) || Infinity);
     for (const k of Object.values(KONULAR) as Konu[]) {
       const adlar = k.bolumler.flatMap((b) => b.ogeler.map((o) => o.ad));
@@ -57,9 +59,20 @@ describe("modüler site", () => {
       expect(oneCikanlar(k).map((o) => o.ad)).not.toContain(k.hedef);
       expect(oneCikanlar(k)).toHaveLength(3);
       const bolum = k.bolumler.find((b) => b.ogeler.some((o) => o.ad === k.hedef))!;
-      const hedef = tutar(bolum.ogeler.find((o) => o.ad === k.hedef)!.fiyat);
-      expect(bolum.ogeler.filter((o) => tutar(o.fiyat) <= hedef)).toHaveLength(1);
+      const hedef = bolum.ogeler.find((o) => o.ad === k.hedef)!;
+      expect(hedef.yok, k.ad).toBeUndefined();
+      const ucuz = bolum.ogeler.filter((o) => tutar(o.fiyat) <= tutar(hedef.fiyat));
+      expect(ucuz.filter((o) => !o.yok), k.ad).toEqual([hedef]); // durumu uygun olanların en ucuzu
+      expect(ucuz.length, k.ad).toBeGreaterThanOrEqual(2); // durumu görmeyen yanlış öğeyi de seçebilir
     }
+  });
+
+  it("durum yalnız renkte ya da renk + yazıda; uygun olmayan öğe görevi bitirmez", () => {
+    const yazili = ciz({ ...ilk, konu: "eticaret", durum: "yazi" }), renkli = ciz({ ...ilk, konu: "eticaret", durum: "renk" });
+    const haller = (h: string) => [...h.matchAll(/<span class="ms-hal"( data-yok="")?><i aria-hidden="true"><\/i>([^<]*)<\/span>/g)].map((e) => [!!e[1], e[2]]);
+    expect(haller(yazili)).toEqual([[false, "Stokta"], [true, "Tükendi"], [false, "Stokta"]]); // tişört, kulaklık, lamba
+    expect(haller(renkli)).toEqual([[false, ""], [true, ""], [false, ""]]);
+    expect(renkli).not.toMatch(/Stokta|Tükendi/);
   });
 
   it("60 öğenin ve 5 tanıtımın kendi çizimi vardır, hiçbiri tekrar etmez ya da tema renginden beslenmez", () => {
@@ -87,58 +100,139 @@ describe("modüler site", () => {
         expect(oran(m, z), `${m} / ${z}`).toBeGreaterThanOrEqual(4.5);
     expect(oran(METIN.ana, BANT)).toBeGreaterThanOrEqual(4.5);
   });
+
+  it("iki durum rengi beyazda okunur; döteranopide birbirine karışır", () => {
+    const dogrusal = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+    const isik = (h: string) => { const [r, g, b] = dogrusal(h); return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!; };
+    for (const r of Object.values(DURUM_RENGI)) expect(1.05 / (isik(r) + 0.05)).toBeGreaterThanOrEqual(4.5);
+    const gor = (h: string) => FILTRE.doteranopi.map((satir) => satir.reduce((t, k, i) => t + k * dogrusal(h)[i]!, 0));
+    const fark = (a: number[], b: number[]) => Math.max(...a.map((x, i) => Math.abs(x - b[i]!)));
+    expect(fark(dogrusal(DURUM_RENGI.var), dogrusal(DURUM_RENGI.yok))).toBeGreaterThan(0.4);
+    expect(fark(gor(DURUM_RENGI.var), gor(DURUM_RENGI.yok))).toBeLessThan(0.05); // normal görüşteki farkın onda biri
+  });
 });
 
-describe("kur → devret → test → düzelt", () => {
-  it("süre ve yanlış tıklama yalnız test sürerken işler", () => {
-    const d = oynat([{ tip: "tik", yanlis: true }, ...devret, { tip: "testBaslat", simdi: 1000, olculur: true }, { tip: "tik", yanlis: true }, { tip: "tik", yanlis: false }, { tip: "testBitir", simdi: 8000, bitti: true }, { tip: "tik", yanlis: true }]);
-    expect(d).toMatchObject({ asama: "sonuc", suren: null, test: { bitti: true, sureMs: 7000, yanlis: 1 } });
+describe("gizli ihtiyaç", () => {
+  const filtre = (i: Ihtiyac) => renderToStaticMarkup(createElement(Filtre, { ihtiyac: i, children: "site" }));
+
+  it("dört filtre sabittir: bulanık, döteranopi matrisi, 390 piksel çerçeve; acelede görüntü değişmez", () => {
+    expect(filtre("gozluk")).toContain(`filter:${FILTRE.bulaniklik}`);
+    expect(FILTRE.bulaniklik).toMatch(/^blur\(1(\.\d)?px\)$/);
+    const matris = filtre("renkkoru").match(/<feColorMatrix type="matrix" values="([^"]+)"/)![1]!.split(" ").map(Number);
+    expect(matris).toHaveLength(20);
+    expect(matris.slice(15)).toEqual([0, 0, 0, 1, 0]);
+    expect(filtre("renkkoru")).toContain("filter:url(#ibe-doteranopi)");
+    expect(filtre("telefon")).toContain("max-width:390px");
+    expect(filtre("acele")).not.toMatch(/filter:|max-width/);
+    for (const i of IHTIYAC_LISTESI) {
+      expect(filtre(i)).toContain(`data-filtre="${i}"`);
+      expect(filtre(i)).not.toMatch(/animat|transition|<animate/);
+    }
   });
 
-  it("düzeltme önceki seçimi saklar, konuyu değiştirmez ve bir kezdir", () => {
-    const d = oynat([...devret, { tip: "testBaslat", simdi: 0, olculur: true }, { tip: "testBitir", simdi: 10, bitti: true }, { tip: "duzelt" }, { tip: "sec", secim: { konu: "haber", renk: "yesil" } }, { tip: "duzeltmeBitir" }, { tip: "duzelt" }, { tip: "sec", secim: { renk: "kirmizi" } }]);
+  it("kura dört ihtiyaçtan birini seçer", () => {
+    expect([0, 0.25, 0.5, 0.75].map(kura)).toEqual(IHTIYAC_LISTESI);
+    expect(kura(0.999999)).toBe("acele");
+  });
+
+  it("başlangıç sitesi hiçbirini karşılamaz; tablodaki çözüm karşılar, yarım çözüm karşılamaz", () => {
+    const s = (p: Partial<Secim>): Secim => ({ ...ilk, ...p });
+    for (const i of IHTIYAC_LISTESI) expect(IHTIYACLAR[i].karsilar(s({})), i).toBe(false);
+    const tablo: [Ihtiyac, Partial<Secim>, boolean][] = [
+      ["gozluk", { boyut: "buyuk" }, true], ["gozluk", { boyut: "buyuk", dugme: "cerceve" }, true], ["gozluk", { boyut: "buyuk", dugme: "simge" }, false], ["gozluk", { dugme: "cerceve" }, false],
+      ["renkkoru", { durum: "yazi" }, true], ["renkkoru", { renk: "yesil" }, false],
+      ["telefon", { duzen: "tek" }, true], ["telefon", { duzen: "tek", menu: "simge" }, true], ["telefon", { duzen: "tek", menu: "yan" }, false], ["telefon", { duzen: "liste" }, false],
+      ["acele", { arama: "var", tanitim: "ince" }, true], ["acele", { arama: "var", tanitim: "yok" }, true], ["acele", { arama: "var", tanitim: "ince", kampanya: "var" }, false], ["acele", { tanitim: "yok" }, false],
+    ];
+    for (const [i, p, beklenen] of tablo) expect(IHTIYACLAR[i].karsilar(s(p)), `${i} ${JSON.stringify(p)}`).toBe(beklenen);
+  });
+});
+
+const test = (simdi: number, bitti = true, doldu = false): KurEylem[] => [{ tip: "testBaslat", simdi: 0, olculur: true }, { tip: "tik", yanlis: true }, { tip: "testBitir", simdi, bitti, doldu }];
+const basla = (yontem: "selale" | "spiral" | "cevik", ihtiyac: Ihtiyac = "telefon"): KurEylem[] => [{ tip: "sec", secim: { konu: "yemek" } }, { tip: "basla", yontem, ihtiyac }];
+
+describe("yöntem kuralları", () => {
+  it("Şelale: şartname onaylanınca kilitlenir, ara test yok; teslimden sonraki istek kaydedilir, test edilmez", () => {
+    let d = oynat([...basla("selale"), { tip: "sec", secim: { duzen: "tek", renk: "mor", konu: "haber" } }, { tip: "devret" }]);
+    expect(d).toMatchObject({ asama: "devret", teslimde: true, secim: { konu: "yemek", duzen: "tek", renk: "mor" } });
+    expect(oynat([{ tip: "kurmayaDon" }, { tip: "sec", secim: { renk: "yesil" } }], d)).toEqual(d);
+    d = oynat([...test(9000), { tip: "istekAc" }, { tip: "sec", secim: { durum: "yazi", menu: "yan" } }, { tip: "istekGonder" }], d);
+    expect(d).toMatchObject({ asama: "teslim", turlar: [], teslim: { bitti: true, sureMs: 9000, yanlis: 1 }, secim: { durum: "renk", menu: "ust" }, istek: { durum: "yazi", menu: "yan" } });
+    d = oynat([{ tip: "takimBitir", karsilastir: true }], d);
     expect(d.asama).toBe("karsilastir");
-    expect(d.ilk).toMatchObject({ konu: "yemek", renk: "mor" });
-    expect(d.secim).toMatchObject({ konu: "yemek", renk: "yesil" });
+    expect(d.takimlar).toMatchObject([{ yontem: "selale", degisiklik: 2, istek: 2 }]);
+    expect(karsilananTur(d.takimlar[0]!, "telefon")).toBe("Şartnamede");
+    expect(karsilananTur(d.takimlar[0]!, "renkkoru")).toBeNull(); // istek test edilmedi, sayılmaz
   });
 
-  it("telefonda ölçüm uydurulmaz", () => {
-    const d = oynat([...devret, { tip: "testBaslat", simdi: 0, olculur: false }, { tip: "tik", yanlis: true }, { tip: "testBitir", simdi: 10, bitti: true }]);
-    expect(d.test).toEqual({ bitti: true, sureMs: null, yanlis: null });
+  it("Spiral: 2 tur; turda yalnız seçilen riskin parçaları değişir; Gitme teslim ettirir", () => {
+    let d = oynat([...basla("spiral"), { tip: "sec", secim: { durum: "yazi" } }]);
+    expect(d).toMatchObject({ asama: "risk", secim: { durum: "renk" } });
+    d = oynat([{ tip: "riskSec", risk: "renk" }, { tip: "sec", secim: { durum: "yazi", menu: "simge", duzen: "tek" } }, { tip: "devret" }, ...test(5000)], d);
+    expect(d).toMatchObject({ asama: "ara", secim: { durum: "yazi", menu: "ust", duzen: "izgara" }, turlar: [{ risk: "renk", test: { sureMs: 5000 } }] });
+    d = oynat([{ tip: "sonrakiTur" }, { tip: "riskSec", risk: "ekran" }, { tip: "sec", secim: { duzen: "tek", durum: "renk" } }, { tip: "devret" }, ...test(4000)], d);
+    expect(d).toMatchObject({ asama: "ara", secim: { duzen: "tek", durum: "yazi" } });
+    expect(oynat([{ tip: "sonrakiTur" }], d)).toEqual(d); // üçüncü tur yok
+    d = oynat([{ tip: "teslimeGec" }, { tip: "kurmayaDon" }, ...test(3000), { tip: "takimBitir", karsilastir: false }], d);
+    expect(d).toMatchObject({ asama: "basla", ihtiyac: "telefon", yontem: null, turlar: [] });
+    expect(d.takimlar[0]).toMatchObject({ yontem: "spiral", degisiklik: 2, istek: null, teslim: { sureMs: 3000 } });
+    expect(karsilananTur(d.takimlar[0]!, "telefon")).toBe("2. tur");
+    expect(karsilananTur(d.takimlar[0]!, "renkkoru")).toBe("1. tur");
+    expect(karsilananTur(d.takimlar[0]!, "acele")).toBeNull();
+    const gitme = oynat([...basla("spiral"), { tip: "riskSec", risk: "dikkat" }, { tip: "devret" }, ...test(1), { tip: "teslimeGec" }]);
+    expect(gitme).toMatchObject({ asama: "devret", teslimde: true });
   });
 
-  it("yarıda kalan test sayılmaz, devretme adımına döner", () => {
-    expect(oynat([...devret, { tip: "testBaslat", simdi: 0, olculur: true }, { tip: "testIptal" }])).toMatchObject({ asama: "devret", test: null, suren: null, yarim: true });
+  it("Çevik: sprintte en çok 2 parça; geri bildirim olmadan sprint kapanmaz; 2. sprintte yeniden 2", () => {
+    let d = oynat([...basla("cevik"), { tip: "sec", secim: { duzen: "tek" } }, { tip: "sec", secim: { menu: "simge" } }, { tip: "sec", secim: { arama: "var" } }]);
+    expect(d.secim).toMatchObject({ duzen: "tek", menu: "simge", arama: "yok" });
+    d = oynat([{ tip: "sec", secim: { menu: "yan" } }, { tip: "sec", secim: { menu: "ust" } }, { tip: "sec", secim: { arama: "var" } }], d); // değişeni geri al, yerine başkası
+    expect(d.secim).toMatchObject({ duzen: "tek", menu: "ust", arama: "var" });
+    d = oynat([{ tip: "devret" }, ...test(2000)], d);
+    expect(oynat([{ tip: "sonrakiTur" }], d)).toEqual(d);
+    expect(oynat([{ tip: "teslimeGec" }], d)).toEqual(d);
+    d = oynat([{ tip: "geriBildirim", metin: "Aradığımı bulmak uzun sürdü." }, { tip: "sonrakiTur" }, { tip: "sec", secim: { tanitim: "ince" } }, { tip: "sec", secim: { boyut: "buyuk" } }, { tip: "sec", secim: { durum: "yazi" } }], d);
+    expect(d).toMatchObject({ asama: "kur", turlar: [{ geri: "Aradığımı bulmak uzun sürdü." }], secim: { tanitim: "ince", boyut: "buyuk", durum: "renk" } });
+    d = oynat([{ tip: "devret" }, ...test(1500), { tip: "geriBildirim", metin: "Bir sorun yaşamadım." }, { tip: "sonrakiTur" }, { tip: "teslimeGec" }, ...test(1000), { tip: "takimBitir", karsilastir: true }], d);
+    expect(d.takimlar[0]).toMatchObject({ yontem: "cevik", degisiklik: 4, turlar: [{}, { geri: "Bir sorun yaşamadım." }] });
+    expect(karsilananTur(d.takimlar[0]!, "acele")).toBe("2. sprint");
+  });
+
+  it("gizli ihtiyaç ve konu ders boyunca sabit; takım baştan başlayınca teslim edenler kalır", () => {
+    let d = oynat([...basla("selale", "gozluk"), { tip: "devret" }, ...test(10), { tip: "takimBitir", karsilastir: false }]);
+    d = oynat([{ tip: "sec", secim: { konu: "haber" } }, { tip: "basla", yontem: "cevik", ihtiyac: "acele" }, { tip: "sec", secim: { boyut: "buyuk" } }, { tip: "takimBastan" }], d);
+    expect(d).toMatchObject({ asama: "basla", ihtiyac: "gozluk", secim: { konu: "yemek", boyut: "normal" } });
+    expect(d.takimlar).toHaveLength(1);
+    expect(oynat([{ tip: "karsilastirAc" }, { tip: "bastan" }], d)).toEqual(ilkKur());
+  });
+
+  it("acelede süre dolan görev bitmedi sayılır; telefonda ölçüm uydurulmaz; yarıda kalan test sayılmaz", () => {
+    const d = oynat([...basla("selale", "acele"), { tip: "devret" }, ...test(30000, false, true)]);
+    expect(d.teslim).toEqual({ bitti: false, doldu: true, sureMs: 30000, yanlis: 1 });
+    const tel = oynat([...basla("selale"), { tip: "devret" }, { tip: "testBaslat", simdi: 0, olculur: false }, { tip: "tik", yanlis: true }, { tip: "testBitir", simdi: 10, bitti: true }]);
+    expect(tel.teslim).toEqual({ bitti: true, sureMs: null, yanlis: null });
+    expect(oynat([...basla("cevik"), { tip: "devret" }, { tip: "testBaslat", simdi: 0, olculur: true }, { tip: "testIptal" }])).toMatchObject({ asama: "devret", turlar: [], suren: null, yarim: true });
   });
 });
 
-describe("saklı eski seçim", () => {
+describe("saklama", () => {
   const depo = new Map<string, string>();
   beforeEach(() => {
     depo.clear();
-    vi.stubGlobal("localStorage", { getItem: (a: string) => depo.get(a) ?? null });
+    vi.stubGlobal("localStorage", { getItem: (a: string) => depo.get(a) ?? null, setItem: (a: string, v: string) => depo.set(a, v) });
   });
-  const sakla = (d: object) => depo.set("ibe-kur-v1", JSON.stringify(d));
-  const eski = (yerlesim: string) => ({ konu: "haber", yazi: "tirnakli", renk: "mor", yerlesim });
 
-  it("üç eski yerleşim modül karşılığıyla açılır, test sonucu korunur", () => {
-    const test = { bitti: true, sureMs: 4200, yanlis: 2, kisi: null };
-    sakla({ asama: "duzelt", secim: eski("yan"), ilk: eski("akis"), test, suren: null, yarim: false });
-    expect(yukleKur()).toEqual({
-      asama: "duzelt", test, suren: null, yarim: false,
-      secim: { konu: "haber", yazi: "tirnakli", renk: "mor", menu: "yan", tanitim: "ince", duzen: "liste", kart: "kucuk", dugme: "dolu", arama: "yok", kampanya: "yok" },
-      ilk: { konu: "haber", yazi: "tirnakli", renk: "mor", menu: "ust", tanitim: "ince", duzen: "tek", kart: "buyuk", dugme: "dolu", arama: "yok", kampanya: "yok" },
-    });
-    sakla({ asama: "kur", secim: eski("vitrin"), ilk: null, test: null, suren: null, yarim: false });
-    expect(yukleKur().secim).toMatchObject({ menu: "ust", tanitim: "buyuk", duzen: "izgara" });
-  });
-  it("yeni seçim olduğu gibi, bozuk seçim baştan açılır", () => {
-    const d = { ...ilkKur(), secim: { ...ilkKur().secim, menu: "simge", arama: "var" } };
-    sakla(d);
+  it("kayıt aynen açılır, süren test sayılmaz; bozuk ve eski (v1) kayıt baştan açılır", () => {
+    const d = oynat([...basla("spiral"), { tip: "riskSec", risk: "renk" }, { tip: "sec", secim: { durum: "yazi" } }, { tip: "devret" }, ...test(5)]);
+    kaydetKur(d);
     expect(yukleKur()).toEqual(d);
-    for (const bozuk of [eski("yok-boyle"), { ...d.secim, kart: "dev" }]) {
-      sakla({ ...d, secim: bozuk });
-      expect(yukleKur()).toEqual(ilkKur());
-    }
+    kaydetKur(oynat([{ tip: "sonrakiTur" }, { tip: "riskSec", risk: "dikkat" }, { tip: "devret" }, { tip: "testBaslat", simdi: 0, olculur: true }], d));
+    expect(yukleKur()).toMatchObject({ asama: "devret", yarim: true, suren: null });
+    depo.set("ibe-kur-v2", JSON.stringify({ ...d, secim: { ...d.secim, kart: "dev" } }));
+    expect(yukleKur()).toEqual(ilkKur());
+    depo.clear();
+    depo.set("ibe-kur-v1", JSON.stringify({ asama: "kur", secim: { konu: "haber", yazi: "duz", renk: "mor", yerlesim: "yan" } }));
+    expect(yukleKur()).toEqual(ilkKur());
+    expect(ilkKur().secim).toEqual({ konu: "eticaret", ...BASLANGIC });
   });
 });

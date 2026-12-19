@@ -1,6 +1,6 @@
 import { useState, type CSSProperties } from "react";
 import { Search } from "lucide-react";
-import { BANT, KONULAR, METIN, RENKLER, YAZILAR, type Konu, type Oge, type Secim } from "./secenekler";
+import { BANT, DURUM_RENGI, KONULAR, METIN, RENKLER, YAZILAR, type Konu, type Oge, type Secim } from "./secenekler";
 import { Resim } from "./cizim/Resim";
 import "./site.css";
 
@@ -36,18 +36,24 @@ export function ModulerSite({ secim, gorevde = false, tamam, bolumAcildi }: Ozel
 
   const bolumAc = (ad: string) => { setBolum(ad); setAranan(""); setDurum(null); bolumAcildi?.(ad); };
   const arat = (yeni: string) => { setAranan(yeni); setDurum(null); bolumAcildi?.(sade(yeni) ? `Arama: ${yeni.trim()}` : bolum ?? ACILIS); };
-  const al = (ad: string) => { bildir(`${ad} ${konu.oldu}`, ad === konu.hedef); if (ad === konu.hedef) tamam?.(); };
+  const al = (o: Oge) => {
+    if (o.yok) return bildir(`${o.ad}: ${konu.durumlar[1].toLocaleLowerCase("tr")}.`, false);
+    bildir(`${o.ad} ${konu.oldu}`, o.ad === konu.hedef);
+    if (o.ad === konu.hedef) tamam?.();
+  };
   const bildir = (ileti: string, istenen: boolean) => setDurum(gorevde && !istenen ? `${ileti} Görevde istenen bu değil, aramayı sürdür.` : ileti);
 
   return (
     <div
       className="ms"
+      data-boyut={secim.boyut}
+      data-durum={secim.durum}
       data-menu={secim.menu}
       data-tanitim={secim.tanitim}
       data-duzen={secim.duzen}
       data-kart={secim.kart}
       data-dugme={secim.dugme}
-      style={{ "--ms-ana": renk.ana, "--ms-acik": renk.acik, "--ms-metin": METIN.ana, "--ms-soluk": METIN.soluk, "--ms-bant": BANT, fontFamily: `${YAZILAR[secim.yazi].aile}, system-ui, sans-serif` } as CSSProperties}
+      style={{ "--ms-ana": renk.ana, "--ms-acik": renk.acik, "--ms-metin": METIN.ana, "--ms-soluk": METIN.soluk, "--ms-bant": BANT, "--ms-var": DURUM_RENGI.var, "--ms-yok": DURUM_RENGI.yok, fontFamily: `${YAZILAR[secim.yazi].aile}, system-ui, sans-serif` } as CSSProperties}
     >
       <div className="ms-ic">
         {secim.kampanya === "var" && (
@@ -89,8 +95,12 @@ export function ModulerSite({ secim, gorevde = false, tamam, bolumAcildi }: Ozel
                   <p className="ms-baslik" data-bolge="baslik">{o.ad}</p>
                   <p className="ms-aciklama" data-bolge="aciklama">{o.aciklama}</p>
                   <div className="ms-alt">
-                    <p className="ms-fiyat" data-bolge="fiyat">{o.fiyat}</p>
-                    <button type="button" className="ms-ana" data-bolge="ana-dugme" aria-label={`${konu.dugme}: ${o.ad}`} data-yanlis={o.ad === konu.hedef ? undefined : "Görevde olmayan öğe"} onClick={() => al(o.ad)}>
+                    <p className="ms-fiyat" data-bolge="fiyat">
+                      {o.fiyat}
+                      {/* "Yalnız renk": durum yalnız noktanın renginde (bilinçli kusur, Etkinlik 3'ün gizli ihtiyacı) */}
+                      <span className="ms-hal" data-yok={o.yok ? "" : undefined}><i aria-hidden />{secim.durum === "yazi" && konu.durumlar[o.yok ? 1 : 0]}</span>
+                    </p>
+                    <button type="button" className="ms-ana" data-bolge="ana-dugme" aria-label={`${konu.dugme}: ${o.ad}`} data-yanlis={o.ad === konu.hedef ? undefined : "Görevde olmayan öğe"} onClick={() => al(o)}>
                       {secim.dugme === "simge" ? <konu.DugmeSimge aria-hidden /> : konu.dugme}
                     </button>
                   </div>

@@ -5,7 +5,7 @@ const METIN: [string, string][] = [
   ["Ne toplanır", "Takma adın, ekranda baktığın noktalar ve izin verirsen sitenin ekran karesi."],
   ["Kamera", "Görüntün bu bilgisayardan çıkmaz ve kaydedilmez. Yalnız nereye baktığını hesaplamak için kullanılır."],
   ["Nerede durur", "Yalnız bu tarayıcıda. Ekran kareleri ve bakış noktaları sayfa yenilenince silinir; takma adın ve bölge yüzdeleri sen silene dek kalır."],
-  ["Ne için", "Siteyi kuran, nereye bakıldığını görüp tasarımını düzeltsin; derste herkesin ortalaması alınsın."],
+  ["Ne için", "Takım, teslim testinde nereye bakıldığını görsün; derste herkesin ortalaması alınsın."],
   ["Vazgeçmek", "İstediğin an Ölçümden vazgeç'e bas. Sonra da Sonuçlar sayfasından kaydını silebilirsin."],
 ];
 

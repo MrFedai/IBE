@@ -340,6 +340,10 @@
   gap: 0.35em 0.75em;
 }
 .ms-fiyat {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.2em 0.6em;
   font-size: 1.15em;
   font-weight: 700;
 }
@@ -472,4 +476,27 @@
 .ms[data-dugme="simge"] .ms-ana svg {
   width: 1.35em;
   height: 1.35em;
+}
+
+/* ---------- Yazı boyu: normal · buyuk (sitenin bütün yazıları em ile büyür) ---------- */
+.ms[data-boyut="buyuk"] {
+  font-size: 1.3rem;
+}
+
+/* ---------- Durum gösterimi: renk (yalnız nokta) · yazi (nokta + kelime) ---------- */
+.ms-hal {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  color: var(--ms-var);
+  font-size: 0.8em;
+}
+.ms-hal[data-yok] {
+  color: var(--ms-yok);
+}
+.ms-hal i {
+  width: 0.85em;
+  height: 0.85em;
+  border-radius: 999px;
+  background: currentColor;
 }

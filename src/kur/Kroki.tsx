@@ -9,6 +9,14 @@ const Nokta = ({ x, y }: { x: number; y: number }) => <circle cx={x} cy={y} r="2
 const Uclu = ({ y, h }: { y: number; h: number }) => <>{[1, 17, 33].map((x) => <A key={x} x={x} y={y} w={14} h={h} />)}</>;
 
 const KROKI: { [M in ModulId]: Record<Moduller[M], ReactNode> } = {
+  boyut: {
+    normal: <>{[6, 12, 18].map((y) => <D key={y} x={8} y={y} w={32} h={2.5} />)}</>,
+    buyuk: <>{[4, 14].map((y) => <D key={y} x={4} y={y} w={40} h={6} />)}</>,
+  },
+  durum: {
+    renk: <><circle cx={10} cy={13.5} r={4} fill="var(--primary-ink)" /><A x={18} y={12} w={24} h={3} /></>,
+    yazi: <><circle cx={8} cy={13.5} r={4} fill="var(--primary-ink)" /><D x={15} y={11} w={27} h={5} /></>,
+  },
   menu: {
     ust: <><D x={1} y={1} w={46} h={5} /><A x={1} y={8} w={46} h={18} /></>,
     yan: <><D x={1} y={1} w={13} h={25} /><A x={16} y={1} w={31} h={25} /></>,
