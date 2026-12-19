@@ -96,7 +96,7 @@ export function Kur({ d, gonder }: Ozellik) {
       {d.asama === "risk" && <RiskSec d={d} gonder={gonder} />}
       {(d.asama === "kur" || d.asama === "istek" || d.asama === "ara" || d.asama === "teslim") && <Masa d={d} gonder={gonder} gozNotu={gozNotu} />}
       {d.asama === "devret" && <Devret d={d} gonder={gonder} gozNotu={gozNotu} olc={olc} basla={(olculur) => { setGozNotu(null); testBaslat(olculur); }} />}
-      {d.asama === "devret" && goz && <Kalibrasyon oturum={goz.oturum} acilis={goz.acilis} hazir={() => testBaslat(true)} vazgec={gozBirak} />}
+      {d.asama === "devret" && goz && <Kalibrasyon oturum={goz.oturum} acilis={goz.acilis} hazir={() => testBaslat(true)} vazgec={gozBirak} gorev={KONULAR[d.secim.konu].gorev} />}
       {d.asama === "test" && <Test d={d} gonder={gonder} goz={goz?.oturum ?? null} bitir={testBitir} gozBirak={() => gozBirak("Deneyen ölçümden vazgeçti, bakış verisi silindi.")} />}
       {d.asama === "karsilastir" && <Karsilastir d={d} />}
 
@@ -390,7 +390,7 @@ function Devret({ d, gonder, gozNotu, olc, basla }: Ozellik & { gozNotu: string 
           {" "}Her testi bir öncekinden başka biri yapsın.
         </p>
         <div className="kart mt-4 p-4">
-          <p className="text-muted">Deneyecek kişiye</p>
+          <p className="text-muted">Deneyecek kişiye: görevi şimdi oku, test sırasında ekranda durmaz</p>
           <p className="mt-1 text-[1.25rem] font-semibold s18">{KONULAR[d.secim.konu].gorev}</p>
           <p className="mt-1">{telefon ? "Telefonda ölçüm yapılmaz; siteyi yine de deneyebilirsin." : "Başlatınca süre işler, yanlış tıklamalar sayılır. Ölçülen sen değilsin, tasarım."} Ekran sana farklı görünebilir; bu, testin parçası. İstediğin an bırakabilirsin.</p>
           {telefon || !d.teslimde ? <button type="button" className="dgm dgm-ana mt-4 w-full" onClick={() => basla(!telefon)}><Play aria-hidden />Siteyi ben kurmadım, başlat</button>
@@ -406,6 +406,7 @@ function Test({ d, gonder, goz, bitir, gozBirak }: Ozellik & { goz: GozOturumu |
   const canli = useCanli();
   const { basi, olculur } = d.suren!;
   const [simdi, setSimdi] = useState(basi);
+  const [gorevAcik, setGorevAcik] = useState(false);
   useEffect(() => {
     const t = setInterval(() => setSimdi(Date.now()), 250);
     return () => clearInterval(t);
@@ -420,7 +421,14 @@ function Test({ d, gonder, goz, bitir, gozBirak }: Ozellik & { goz: GozOturumu |
   return (
     <>
       <div className="sticky top-0 z-10 flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-line bg-surface px-4 py-2">
-        <h3 id="kur-baslik" tabIndex={-1} className="min-w-0 flex-1 basis-60 text-[1.05rem] font-semibold s18 outline-none"><span className="font-normal text-muted">Görevin: </span>{KONULAR[d.secim.konu].gorev}</h3>
+        {/* Görev testten önce okunur; test sırasında yazı ekranda durmaz (göz onu okur, ısı haritası bozulur). Unutulursa düğme bir an gösterir. */}
+        <div className="flex min-w-0 flex-1 basis-60 flex-wrap items-center gap-x-3 gap-y-1">
+          <h3 id="kur-baslik" tabIndex={-1} className="text-[1.05rem] font-semibold s18 outline-none">
+            <span aria-hidden>Görev sürüyor</span><span className="sr-only">Görevin: {KONULAR[d.secim.konu].gorev}</span>
+          </h3>
+          <button type="button" className="dgm !min-h-0 !px-2 !py-1 text-[0.9rem]" aria-expanded={gorevAcik} onClick={() => setGorevAcik(!gorevAcik)}>{gorevAcik ? "Görevi gizle" : "Görevi göster"}</button>
+          {gorevAcik && <p className="basis-full s18" data-test="kur-gorev">{KONULAR[d.secim.konu].gorev}</p>}
+        </div>
         {acele ? <p className="font-mono text-[1.4rem] font-semibold leading-none text-warn" data-test="kur-kalan"><span className="font-sans text-[1rem] font-normal s18">Kalan </span>{sureYaz(kalan + 999)}</p>
           : olculur ? <p className="font-mono text-[1.4rem] font-semibold leading-none" aria-label="Görev süresi" data-test="kur-sure">{sureYaz(Math.max(0, simdi - basi))}</p> : <p className="text-muted">Ölçülmüyor</p>}
         {goz && <button type="button" className="dgm" onClick={gozBirak}><EyeOff aria-hidden />Ölçümden vazgeç</button>}

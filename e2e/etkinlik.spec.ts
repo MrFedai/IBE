@@ -69,6 +69,12 @@ test("Şelale: şartname kilitlenir, ara test yok; teslimden sonra istek sabit y
   await cek(page, "92-devret");
   await dugme(page, "Siteyi ben kurmadım, başlat").click();
   await expect(page.getByRole("heading", { name: GOREV })).toBeFocused();
+  // Görev yazısı test sırasında görünmez (göz onu okumasın); düğme bir an gösterir
+  await expect(page.getByText(GOREV, { exact: true })).toBeHidden();
+  await dugme(page, "Görevi göster").click();
+  await expect(page.locator('[data-test="kur-gorev"]')).toHaveText(GOREV);
+  await dugme(page, "Görevi gizle").click();
+  await expect(page.locator('[data-test="kur-gorev"]')).toHaveCount(0);
   await expect(site(page).locator('[data-filtre="renkkoru"]')).toHaveCSS("filter", 'url("#ibe-doteranopi")');
 
   // Sayfadan çıkılan test sayılmaz
