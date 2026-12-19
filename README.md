@@ -108,6 +108,8 @@ canlı düğmeleri görünmez, Etkinlik 3 tek cihazda tam çalışır (yedek: te
 1. Projektördeki bilgisayarda **`#/izle`** açılır (ya da Etkinlik 3 → **Projektöre bağlan** → **İzleyici ekranını aç**). Ekran 10 karakterlik
    rastgele **oda kodu** üretir ve büyük yazar; konu buradan seçilir, gizli ihtiyaç burada kurayla çıkar ve bütün takımlara aynı gider.
 2. Her takım Etkinlik 3'te **Projektöre bağlan** → kodu yazar. Cihazda "Projektöre yansıtılıyor" ve **Ayrıl** görünür (ayrılınca gönderim hemen durur).
+   Telefonda site önizlemesinin sağ üstündeki simge siteyi tam ekran açar; açıkken projektör telefonun bütün ekranını gösterir (Esc / simge kapatır).
+   Üst çubuktaki tam ekran simgesi tarayıcının adres çubuğunu gizler (iPhone Safari desteklemez, orada çıkmaz).
 3. İzleyicide her takımın kutusu: site seçimlerden, takımın ekran oranında yeniden çizilir; üstünde aşama / tur; testte filtre, gezen bakış
    noktası (göz takibi açıksa), son tıklama ve "<yöntem> takımı test ediliyor". Kutudaki simge bir takımı büyütür.
 4. Teslimler izleyicide birikir; **Takımları karşılaştır** 3a'daki tabloyu bütün takımlarla gösterir ve gizli ihtiyacı açıklar.

@@ -68,6 +68,7 @@ export class Yayinci {
     const s = this.birak.signal;
     document.addEventListener("click", (e) => this.tiklandi(e), { capture: true, signal: s });
     document.addEventListener("scroll", (e) => { if ((e.target as Element).closest?.("[data-yansit]")) this.planla(); }, { capture: true, passive: true, signal: s });
+    window.addEventListener("resize", () => this.planla(), { passive: true, signal: s });
   }
 
   durum(d: KurDurum) {

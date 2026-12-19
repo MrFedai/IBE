@@ -126,7 +126,7 @@ function IzleAcik({ aktarim }: { aktarim: Aktarim }) {
             <p className="kart max-w-[40rem] p-5 text-[1.1rem] s18">Takım bekleniyor. Bağlanan her takım burada yan yana görünür; teslim sonuçları bu tarayıcıda birikir.</p>
           </div>
         ) : (
-          <div className="grid min-h-0 flex-1 gap-3 px-3 pb-3" style={{ gridTemplateColumns: `repeat(${Math.min(3, gorunen.length)}, minmax(0, 1fr))` }}>
+          <div className="grid min-h-0 flex-1 gap-3 px-3 pb-3" style={{ gridTemplateColumns: `repeat(${Math.min(3, gorunen.length)}, minmax(0, 1fr))`, gridAutoRows: "minmax(0, 1fr)" }}>
             {gorunen.map((e) => (
               <Kutu key={e!.paket.id} ad={ad(e!.paket)} p={e!.paket} koptu={simdi - e!.son > KOPMA_MS} buyuk={buyuk === e!.paket.id}
                 degis={() => setBuyuk(buyuk === e!.paket.id ? null : e!.paket.id)} />
@@ -194,10 +194,12 @@ function Sahne({ p }: { p: DurumPaketi }) {
 
   useLayoutEffect(() => {
     const k = kutu.current!;
-    const o = new ResizeObserver(() => {
+    const olc = () => {
       setOlcek(Math.min(k.clientWidth / en, k.clientHeight / boy) * 0.999);
       setKokRem(Number.parseFloat(getComputedStyle(document.documentElement).fontSize) || 16);
-    });
+    };
+    olc(); // boyut değişince (ör. telefonda site tam ekran) hemen; gözlemcinin ilk çağrısını beklemeden
+    const o = new ResizeObserver(olc);
     o.observe(k);
     return () => o.disconnect();
   }, [en, boy]);

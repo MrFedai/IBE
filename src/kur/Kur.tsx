@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type Dispatch, type ReactNode } from "react";
 import { useNavigate } from "react-router";
-import { ArrowRight, Check, EyeOff, Flag, House, Lock, Play, RotateCcw, Send, Undo2, UserRound, Users } from "lucide-react";
+import { ArrowRight, Check, EyeOff, Flag, House, Lock, Maximize2, Minimize2, Play, RotateCcw, Send, Undo2, UserRound, Users } from "lucide-react";
 import { IsiHaritasi, OlcumNotu, PayTablosu } from "../goz/BakisSonucu";
 import { Kalibrasyon } from "../goz/Kalibrasyon";
 import { kayitSil, sahneleri, useKayitlar, type BakisKaydi } from "../goz/kayit";
@@ -213,6 +213,17 @@ function Masa({ d, gonder, gozNotu }: Ozellik & { gozNotu: string | null }) {
   const kilitli = (p: Parca) => acik !== "hepsi" && (acik === "konu" || !acik.includes(p));
   const sec = (s: Partial<Secim>) => gonder({ tip: "sec", secim: s });
   const modul = (m: ModulId, ust?: boolean) => <Modul key={m} modul={m} secim={secim} sec={sec} kilitli={kilitli(m)} ust={ust} />;
+  // Telefonda site önizlemesi tam ekran (Etkinlik 2'deki gibi); açıkken projektör de telefonun bütün ekranını gösterir. Esc kapatır.
+  const telefon = useTelefon();
+  const [siteTam, setSiteTam] = useState(false);
+  const tamAcik = telefon && siteTam;
+  useEffect(() => {
+    canli?.yenile();
+    if (!tamAcik) return;
+    const f = (e: KeyboardEvent) => { if (e.key === "Escape") setSiteTam(false); };
+    document.addEventListener("keydown", f);
+    return () => document.removeEventListener("keydown", f);
+  }, [tamAcik, canli]);
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3 p-3 min-[900px]:grid min-[900px]:grid-cols-[26rem_minmax(0,1fr)] sunum:grid-cols-[27rem_minmax(0,1fr)]">
       <div className={`kart flex min-h-0 flex-col ${kuruluyor ? "overflow-hidden" : "gap-4 overflow-y-auto p-4"}`}>
@@ -255,8 +266,14 @@ function Masa({ d, gonder, gozNotu }: Ozellik & { gozNotu: string | null }) {
           <IsiHaritasi kayit={bakis} />
           <OlcumNotu kayit={bakis} />
         </div>
-      ) : <section aria-label="Önizleme" inert={!kuruluyor} data-yansit className="kart min-w-0 overflow-hidden max-[899px]:sticky max-[899px]:top-0 max-[899px]:z-10 max-[899px]:order-first max-[899px]:h-[44dvh] min-[900px]:min-h-0">
-        <ModulerSite key={secim.konu} secim={secim} gorunumDegisti={canli?.gorunum} />
+      ) : <section aria-label="Önizleme" data-yansit data-tam={tamAcik || undefined}
+        className={`kart relative min-w-0 overflow-hidden max-[899px]:sticky max-[899px]:top-0 max-[899px]:z-10 max-[899px]:order-first max-[899px]:h-[44dvh] min-[900px]:min-h-0 ${tamAcik ? "max-[899px]:!fixed max-[899px]:inset-0 max-[899px]:!z-50 max-[899px]:!h-dvh max-[899px]:rounded-none max-[899px]:border-0" : ""}`}>
+        <div inert={!kuruluyor} className="h-full"><ModulerSite key={secim.konu} secim={secim} gorunumDegisti={canli?.gorunum} /></div>
+        {telefon && (
+          <button type="button" className="dgm dgm-ikon absolute right-2 top-2 z-10 shadow-md" aria-label={tamAcik ? "Siteyi küçült" : "Siteyi tam ekran aç"} aria-pressed={tamAcik} onClick={() => setSiteTam(!siteTam)}>
+            {tamAcik ? <Minimize2 aria-hidden /> : <Maximize2 aria-hidden />}
+          </button>
+        )}
       </section>}
     </div>
   );

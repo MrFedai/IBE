@@ -16,6 +16,8 @@ export interface Canli {
   ayril(): void;
   gorunum(g: Gorunum): void;
   bakis(n: { x: number; y: number } | null): void;
+  /** Yansıtılan alan değişti (ör. site tam ekran): izleyiciye hemen yeni boyut gider */
+  yenile(): void;
 }
 export const CanliBaglam = createContext<Canli | null>(null);
 export const useCanli = () => useContext(CanliBaglam);
@@ -62,6 +64,7 @@ export function useYansit(kur: KurDurum, kurGonder: Dispatch<KurEylem>): Canli |
     ayril: () => { yayinci.current?.ayril(); yayinci.current = null; yaz(null); setOturum(null); },
     gorunum: (g) => yayinci.current?.gorunumDegisti(g),
     bakis: (n) => yayinci.current?.bakis(n),
+    yenile: () => yayinci.current?.planla(),
   }, [aktarim, oturum, bagli, oda]);
 }
 

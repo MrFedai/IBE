@@ -157,3 +157,58 @@ test("tek telefon takımı: izleyici kutusu ekrana sığar, site kutunun içinde
   const satir = (l: ReturnType<Page["locator"]>) => l.locator(".ms-menu button").evaluateAll((b) => new Set(b.map((e) => Math.round(e.getBoundingClientRect().top))).size);
   expect(await satir(sl.locator('[data-test="izle-site"]'))).toBe(await satir(t.locator("[data-yansit]")));
 });
+
+test("telefonda site tam ekran: ekranı kaplar, izleyici telefonun bütün ekranını çizer, küçült geri getirir", async ({ page: v, context }) => {
+  await sahteAktarim(context);
+  await v.setViewportSize({ width: 2000, height: 1090 });
+  const kod = await izleyiciAc(v);
+  const t = await context.newPage();
+  await t.setViewportSize({ width: 390, height: 844 });
+  await takimBagla(t, kod);
+  await oyunBasla(t, "Çevik");
+  const sl = kutu(v, "Çevik");
+  const oran = async (l: ReturnType<Page["locator"]>) => { const r = (await l.boundingBox())!; return r.width / r.height; };
+  await expect(sl.locator('[data-test="izle-site"]')).toBeVisible();
+  expect(await oran(sl.locator('[data-test="izle-site"]'))).toBeGreaterThan(0.8); // kutu: telefonun üst ~%44'ü
+
+  await t.getByRole("button", { name: "Siteyi tam ekran aç" }).click();
+  const r = (await t.locator("[data-yansit]").boundingBox())!;
+  expect([r.x, r.y, r.width, r.height]).toEqual([0, 0, 390, 844]);
+  await expect.poll(() => oran(sl.locator('[data-test="izle-site"]')), { timeout: 1000 }).toBeCloseTo(390 / 844, 2);
+  expect((await sl.locator('[data-test="izle-site"]').boundingBox())!.height).toBeLessThan(1090); // yeni boyutta hemen sığar, ara karede taşmaz
+  // Tam ekranda da seçim yansır: site çalışır, menü açılır
+  await dugme(t.locator("[data-yansit]"), "Giyim").click();
+  await expect(sl.locator(".ms-bolum")).toHaveText("Giyim");
+
+  await t.getByRole("button", { name: "Siteyi küçült" }).click();
+  expect((await t.locator("[data-yansit]").boundingBox())!.height).toBeLessThan(500);
+  await expect.poll(() => oran(sl.locator('[data-test="izle-site"]')), { timeout: 1000 }).toBeGreaterThan(0.8);
+  await t.getByRole("button", { name: "Siteyi tam ekran aç" }).click();
+  await t.keyboard.press("Escape");
+  await expect(t.getByRole("button", { name: "Siteyi tam ekran aç" })).toBeVisible();
+});
+
+test("masaüstünde site tam ekran düğmesi yok", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/#/kur");
+  await oyunBasla(page, "Şelale");
+  await expect(page.getByRole("button", { name: "Siteyi tam ekran aç" })).toHaveCount(0);
+});
+
+test("dört takım: iki satıra bölünür, hepsi ekrana sığar", async ({ page: v, context }) => {
+  test.setTimeout(90_000);
+  await sahteAktarim(context);
+  await v.setViewportSize({ width: 1920, height: 1080 });
+  const kod = await izleyiciAc(v);
+  const takimlar = [await context.newPage(), await context.newPage(), await context.newPage(), await context.newPage()];
+  for (const t of takimlar) await takimBagla(t, kod);
+  const yontemler = ["Şelale", "Spiral", "Çevik", "Çevik"] as const;
+  for (let i = 0; i < 4; i++) await oyunBasla(takimlar[i]!, yontemler[i]);
+  await expect(kutular(v)).toHaveCount(4);
+  for (let i = 0; i < 4; i++) {
+    const r = (await kutular(v).nth(i).boundingBox())!;
+    expect(r.y + r.height).toBeLessThanOrEqual(1080);
+    expect(r.height).toBeGreaterThan(200);
+  }
+  await expect(v.locator('[data-test="izle-baslik"]').filter({ hasText: /^Çevik/ })).toHaveCount(2);
+});
