@@ -1,4 +1,4 @@
-import { expect, type Page } from "@playwright/test";
+import { expect, type BrowserContext, type Page } from "@playwright/test";
 import { dugme, panel, selaleSiparis, spiralKapi, yanYana } from "./yardimci";
 
 /** Bir ekran göründüğünde çağrılır; `ad` tablo ve dosya adıdır. */
@@ -283,4 +283,148 @@ export async function etkinlikUc(p: Page, bak: Bak) {
   await bak("sonuçlar, bakış ortalaması");
   await bolum.getByLabel("Göster").selectOption({ label: "Ada" });
   await bak("sonuçlar, bakış kişi");
+}
+
+// — Canlı yansıtma (src/canli) —
+type CanliPencere = Window & { __ibeKopuk: boolean; __ibeGiden: { t: number; tur: string }[]; __ibeKopukYap: (k: boolean) => void };
+/**
+ * Bellek içi aktarım: aynı tarayıcı bağlamındaki sayfalar BroadcastChannel ile konuşur; gerçek Supabase'e bağlanılmaz.
+ * `__ibeKopukYap(true)` o sayfanın bağlantısını koparır (gelen ve giden paket atılır); `__ibeGiden` giden paketlerin zamanı.
+ */
+export const sahteAktarim = (c: BrowserContext) =>
+  c.addInitScript(() => {
+    const w = window as unknown as CanliPencere;
+    const acik = new Set<() => void>();
+    Object.assign(w, { __ibeKopuk: false, __ibeGiden: [], __ibeKopukYap: (k: boolean) => { w.__ibeKopuk = k; for (const f of acik) f(); } });
+    window.__ibeAktarim = (kod, dinle, durum) => {
+      const kanal = new BroadcastChannel(`ibe-oda-${kod}`);
+      let bagli = false;
+      const guncelle = () => { if (bagli !== !w.__ibeKopuk) { bagli = !w.__ibeKopuk; durum(bagli); } };
+      acik.add(guncelle);
+      kanal.onmessage = (m) => { if (bagli) dinle(m.data.tur, m.data.veri); };
+      setTimeout(guncelle, 30);
+      return {
+        gonder: (tur, veri) => { if (!bagli) return; w.__ibeGiden.push({ t: Date.now(), tur }); kanal.postMessage({ tur, veri }); },
+        kapat: () => { acik.delete(guncelle); bagli = false; kanal.close(); },
+      };
+    };
+  });
+export const kopar = (t: Page, k: boolean) => t.evaluate((k) => (window as unknown as CanliPencere).__ibeKopukYap(k), k);
+/** Herhangi bir 1 saniyelik pencerede giden en çok paket */
+export const enCokPaket = (t: Page) => t.evaluate(() => {
+  const g = (window as unknown as CanliPencere).__ibeGiden.map((p) => p.t);
+  return Math.max(0, ...g.map((a) => g.filter((b) => b >= a && b < a + 1000).length));
+});
+
+/** İzleyiciyi açar; `ihtiyac` verilirse odanın gizli ihtiyacı o olur (kura yerine). Oda kodunu döndürür. */
+export async function izleyiciAc(p: Page, ihtiyac?: Ihtiyac) {
+  await p.goto("/#/izle");
+  const kod = p.locator('[data-test="oda-kodu"]');
+  await expect(kod).toBeVisible();
+  if (ihtiyac) {
+    await p.evaluate((i) => { const o = JSON.parse(localStorage.getItem("ibe-izle-v1")!); localStorage.setItem("ibe-izle-v1", JSON.stringify({ ...o, ihtiyac: i })); }, ihtiyac);
+    await p.reload();
+  }
+  return (await kod.textContent())!;
+}
+export const yansitiliyor = (t: Page) => t.locator('[data-test="yansitiliyor"]');
+export async function takimBagla(t: Page, kod: string) {
+  if (!t.url().includes("#/kur")) await t.goto("/#/kur");
+  await dugme(t, "Projektöre bağlan").click();
+  await t.getByLabel("Oda kodu").fill(kod);
+  await dugme(t, "Bağlan").click();
+  await expect(yansitiliyor(t)).toHaveText("Projektöre yansıtılıyor");
+  await expect(t.getByText("Konu projektör ekranından gelir", { exact: false })).toBeVisible(); // odanın ihtiyacı geldi
+}
+/** İzleyicide adı `ad` ile başlayan takımın kutusu */
+export const kutu = (v: Page, ad: string) => v.locator('[data-test="izle-kutu"]').filter({ has: v.locator('[data-test="izle-baslik"]', { hasText: new RegExp(`^${ad} takımı`) }) });
+
+/** Spiral (hangi adımdaysa oradan): tek tur, ölçümsüz teslim; sonda sıradaki takıma geçer (teslim izleyiciye gider) */
+export async function spiralTeslim(t: Page) {
+  if (await dugme(t, "Spiral ile başla").isVisible()) await oyunBasla(t, "Spiral");
+  if (await dugme(t, "Bu riskle turu başlat").isVisible()) {
+    await t.getByRole("radio", { name: /^Ekran boyu/ }).check();
+    await dugme(t, "Bu riskle turu başlat").click();
+  }
+  await dugme(t, "Prototipi test ettir").click();
+  await dugme(t, "Siteyi ben kurmadım, başlat").click();
+  await dugme(t, "Görevi bırak").click();
+  await dugme(t, "Gitme: şimdi teslim et").click();
+  await dugme(t, "Siteyi ben kurmadım, başlat").click();
+  await dugme(t, "Görevi bırak").click();
+  await dugme(t, "Sıradaki takım başlasın").click();
+}
+export async function cevikTeslim(t: Page) {
+  if (await dugme(t, "Çevik ile başla").isVisible()) await oyunBasla(t, "Çevik");
+  await dugme(t, "Sprinti test ettir").click();
+  await dugme(t, "Siteyi ben kurmadım, başlat").click();
+  await dugme(t, "Görevi bırak").click();
+  await t.getByRole("radio", { name: "Bir sorun yaşamadım." }).check();
+  await dugme(t, "Teslim testine geç").click();
+  await dugme(t, "Siteyi ben kurmadım, başlat").click();
+  await dugme(t, "Görevi bırak").click();
+  await dugme(t, "Sıradaki takım başlasın").click();
+}
+
+/** Canlı yansıtma: takım cihazında bağlanma (p takım), sonra izleyici (p izleyici) üç takımla, kopan bağlantı ve karşılaştırma */
+export async function canliEkranlar(p: Page, bak: Bak) {
+  const c = p.context();
+  await sahteAktarim(c);
+  const ilk = await c.newPage();
+  const kod = await izleyiciAc(ilk, "gozluk");
+
+  await p.goto("/#/kur");
+  await dugme(p, "Projektöre bağlan").click();
+  await p.getByLabel("Oda kodu").fill("ABC");
+  await dugme(p, "Bağlan").click();
+  await expect(p.getByRole("alert")).toBeVisible();
+  await bak("projektöre bağlan, hatalı kod");
+  await p.getByLabel("Oda kodu").fill(kod);
+  await dugme(p, "Bağlan").click();
+  await expect(p.getByText("Konu projektör ekranından gelir", { exact: false })).toBeVisible();
+  await bak("yöntem seç, yansıtılıyor");
+  await oyunBasla(p, "Çevik");
+  await bak("çevik sprint, yansıtılıyor");
+  // Aynı tarayıcıdaki takım sayfaları Etkinlik 3 kaydını paylaşır: sıradakiler yöntem seçiminden başlasın
+  await dugme(p, "Takımı baştan başlat").click();
+  await dugme(p, "Sil ve baştan başlat").click();
+  await dugme(p, "Ayrıl").click();
+  await ilk.close();
+
+  await p.goto("/#/izle"); // aynı oda: tarayıcıda saklı
+  await expect(p.locator('[data-test="oda-kodu"]')).toHaveText(kod);
+  await bak("izleyici, takım bekleniyor");
+  const [a, b, d] = [await c.newPage(), await c.newPage(), await c.newPage()];
+  for (const t of [a, b, d]) await takimBagla(t, kod);
+  await oyunBasla(a, "Şelale");
+  await sec(a, "Yazı boyu", "Büyük");
+  await dugme(a, "Şartnameyi onayla ve kilitle").click();
+  await dugme(a, "Siteyi ben kurmadım, başlat").click();
+  await dugme(site(a), "Ayakkabı").click();
+  await oyunBasla(b, "Spiral");
+  await b.getByRole("radio", { name: /^Okunabilirlik/ }).check();
+  await dugme(b, "Bu riskle turu başlat").click();
+  await oyunBasla(d, "Çevik");
+  await sec(d, "Durum gösterimi", "Renk + yazı");
+  await expect(p.locator('[data-test="izle-kutu"]')).toHaveCount(3);
+  await expect(kutu(p, "Şelale").locator('[data-filtre="gozluk"]')).toBeVisible();
+  await bak("izleyici, üç takım");
+  await dugme(p, "Spiral: büyüt").click();
+  await bak("izleyici, büyütülmüş");
+  await dugme(p, "Spiral: küçült").click();
+  await kopar(d, true);
+  await expect(kutu(p, "Çevik").locator('[data-test="izle-koptu"]')).toBeVisible({ timeout: 15_000 });
+  await bak("izleyici, bağlantı koptu");
+  await kopar(d, false);
+
+  await dugme(site(a), "Sepete ekle: Bez ayakkabı").click();
+  await dugme(a, "Sıradaki takım başlasın").click();
+  await spiralTeslim(b);
+  await cevikTeslim(d);
+  await expect(p.locator('[data-test="teslim-edenler"]')).toHaveText("Teslim eden: Şelale, Spiral, Çevik");
+  await bak("izleyici, teslim edenler");
+  await dugme(p, "Takımları karşılaştır").click();
+  await expect(p.locator('[data-test="karsilastirma"]')).toBeVisible();
+  await bak("izleyici, karşılaştırma");
+  for (const t of [a, b, d]) await t.close();
 }

@@ -102,10 +102,13 @@ export function CanliDugme({ testte }: { testte: boolean }) {
             aria-invalid={!!hata} aria-describedby={hata ? "oda-hata" : undefined}
             className="mt-1 w-full rounded-[8px] border border-line2 bg-surface px-3 py-2 font-mono text-[1.3rem] uppercase tracking-widest" />
           {hata && <p id="oda-hata" role="alert" className="mt-1 text-neg">{hata}</p>}
-          <div className="mt-4 flex flex-wrap items-center justify-end gap-2">
-            <Link to="/izle" className="dgm mr-auto" onClick={() => pencere.current?.close()}><Projector aria-hidden />Bu bilgisayar projektörde</Link>
+          <div className="mt-4 flex flex-wrap justify-end gap-2">
             <button type="button" className="dgm" onClick={() => pencere.current?.close()}>Vazgeç</button>
             <button type="submit" className="dgm dgm-ana">Bağlan</button>
+          </div>
+          <div className="mt-4 border-t border-line pt-3">
+            <p className="text-muted">Bu bilgisayar projektöre bağlıysa kodu o ekran üretir.</p>
+            <Link to="/izle" className="dgm mt-2" onClick={() => pencere.current?.close()}><Projector aria-hidden />İzleyici ekranını aç</Link>
           </div>
         </form>
       </dialog>

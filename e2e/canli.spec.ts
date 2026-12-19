@@ -1,0 +1,122 @@
+import { expect, test, type Page } from "@playwright/test";
+import { ayarla, cevikTeslim, enCokPaket, izleyiciAc, kopar, kutu, oyunBasla, sahteAktarim, sahteBakis, sec, site, spiralTeslim, takimBagla, yansitiliyor } from "./ekranlar";
+import { dugme } from "./yardimci";
+
+test.use({ launchOptions: { args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream", "--auto-accept-this-tab-capture"] } });
+
+const kutular = (v: Page) => v.locator('[data-test="izle-kutu"]');
+
+test("üç takım yan yana yansır: seçim ≤ 1 sn'de, testte filtre, bakış ve tıklama doğru yerde; teslimler karşılaştırılır", async ({ page: v, context }) => {
+  test.setTimeout(120_000);
+  await sahteAktarim(context);
+  const kod = await izleyiciAc(v, "gozluk");
+  expect(kod).toMatch(/^[A-HJ-NP-Z2-9]{5}-[A-HJ-NP-Z2-9]{5}$/);
+  await expect(v.getByText("Takım bekleniyor", { exact: false })).toBeVisible();
+
+  const [a, b, c] = [await context.newPage(), await context.newPage(), await context.newPage()];
+  await sahteBakis(a);
+  for (const t of [a, b, c]) await takimBagla(t, kod);
+  await expect(kutular(v)).toHaveCount(3);
+  await expect(kutular(v).locator('[data-test="izle-baslik"]')).toHaveText(["Yeni takım", "Yeni takım", "Yeni takım"]);
+  await oyunBasla(a, "Şelale");
+  await oyunBasla(b, "Spiral");
+  await oyunBasla(c, "Çevik");
+  await expect(kutular(v).locator('[data-test="izle-baslik"]')).toHaveText(["Şelale takımı", "Spiral takımı", "Çevik takımı"]);
+  await expect(kutu(v, "Spiral").locator('[data-test="izle-asama"]')).toHaveText("1. tur: risk seçiyor");
+
+  // Yan yana: aynı satırda, soldan sağa, üst üste binmeden
+  const k = await Promise.all([0, 1, 2].map((i) => kutular(v).nth(i).boundingBox()));
+  for (let i = 1; i < 3; i++) { expect(Math.abs(k[i]!.y - k[0]!.y)).toBeLessThan(2); expect(k[i]!.x).toBeGreaterThanOrEqual(k[i - 1]!.x + k[i - 1]!.width); }
+
+  // Seçim değişikliği bir saniyede yansır; site takımın alanı oranında çizilir
+  const sl = kutu(v, "Şelale");
+  await expect(sl.locator(".ms")).toHaveAttribute("data-boyut", "normal");
+  await sec(a, "Yazı boyu", "Büyük");
+  await expect(sl.locator(".ms")).toHaveAttribute("data-boyut", "buyuk", { timeout: 1000 });
+  const oran = async (l: ReturnType<Page["locator"]>) => { const r = (await l.boundingBox())!; return r.width / r.height; };
+  expect(Math.abs((await oran(sl.locator('[data-test="izle-site"]'))) - (await oran(a.locator("[data-yansit]"))))).toBeLessThan(0.02);
+
+  // Şelale teslim testi göz takibiyle: izleyicide "test ediliyor", filtre, bakış noktası, tıklama ve açılan bölüm
+  await dugme(a, "Şartnameyi onayla ve kilitle").click();
+  await a.getByRole("checkbox", { name: /Göz takibine izin/ }).check();
+  await dugme(a, "Onaylıyorum, kamerayı aç").click();
+  await dugme(a, "Ayara başla").click();
+  await ayarla(a);
+  await dugme(a, "Görevi başlat").click();
+  await expect(sl.locator('[data-test="izle-baslik"]')).toHaveText("Şelale takımı test ediliyor");
+  await expect(sl.locator('[data-test="izle-asama"]')).toHaveText("Teslim testi");
+  await expect(sl.locator('[data-filtre="gozluk"]')).toHaveCSS("filter", "blur(1.6px)");
+  await expect(site(a).locator('[data-filtre="gozluk"]')).toBeVisible();
+
+  await dugme(site(a), "Ayakkabı").click();
+  await expect(sl.locator('[data-test="izle-tik"]')).toBeVisible();
+  await expect(sl.locator(".ms-bolum")).toHaveText("Ayakkabı");
+  const takimFiyat = site(a).locator('[data-bolge="fiyat"]').nth(1);
+  await takimFiyat.hover();
+  const nokta = sl.locator('[data-test="izle-bakis"]');
+  await expect(nokta).toBeVisible();
+  // Bakış izleyicide de aynı ürünün fiyatında: takımda hangi fiyatsa izleyicide de o
+  const izleyiciFiyat = sl.locator('[data-test="izle-site"] [data-bolge="fiyat"]').nth(1);
+  await expect.poll(async () => {
+    const [n, f] = [(await nokta.boundingBox())!, (await izleyiciFiyat.boundingBox())!];
+    const [x, y] = [n.x + n.width / 2, n.y + n.height / 2];
+    return x >= f.x && x <= f.x + f.width && y >= f.y && y <= f.y + f.height;
+  }).toBe(true);
+  await dugme(site(a), "Sepete ekle: Bez ayakkabı").click();
+  await expect(sl.locator('[data-test="izle-asama"]')).toHaveText("Teslim testi bitti: görev tamamlandı");
+  await expect(nokta).toHaveCount(0);
+  await dugme(a, "Sıradaki takım başlasın").click();
+  await expect(v.locator('[data-test="teslim-edenler"]')).toHaveText("Teslim eden: Şelale");
+
+  await spiralTeslim(b);
+  await cevikTeslim(c);
+  await expect(v.locator('[data-test="teslim-edenler"]')).toHaveText("Teslim eden: Şelale, Spiral, Çevik");
+  await dugme(v, "Takımları karşılaştır").click();
+  await expect(v.getByRole("heading", { name: "Gizli ihtiyaç: Gözlüğünü unutmuş" })).toBeVisible();
+  const tablo = v.locator('[data-test="karsilastirma"]');
+  await expect(tablo.locator("thead th")).toHaveText([/Konu: E-Ticaret/, "Şelale", "Spiral", "Çevik"]);
+  await expect(tablo.getByRole("row", { name: /İhtiyaç karşılandı/ })).toHaveText("İhtiyaç karşılandıŞartnamedeKarşılanmadıKarşılanmadı");
+  await expect(tablo.getByRole("row", { name: /Gizli ihtiyaç/ })).toHaveCount(0); // hepsine aynı ihtiyaç
+
+  // Sonuçlar izleyicinin tarayıcısında kalır
+  await v.reload();
+  await expect(v.locator('[data-test="teslim-edenler"]')).toHaveText("Teslim eden: Şelale, Spiral, Çevik");
+  for (const t of [a, b, c]) expect(await enCokPaket(t)).toBeLessThanOrEqual(5);
+});
+
+test("kopan bağlantıda takım oynamaya devam eder, izleyici bildirir ve dönünce son durumdan sürer; Ayrıl gönderimi hemen durdurur", async ({ page: v, context }) => {
+  test.setTimeout(90_000);
+  await sahteAktarim(context);
+  const kod = await izleyiciAc(v);
+  const t = await context.newPage();
+  await takimBagla(t, kod);
+  await oyunBasla(t, "Çevik");
+  const cv = kutu(v, "Çevik");
+  await expect(cv).toBeVisible();
+
+  await kopar(t, true);
+  await expect(yansitiliyor(t)).toHaveText("Projektör bağlantısı bekleniyor; oyun sürüyor");
+  await sec(t, "Durum gösterimi", "Renk + yazı"); // oyun tek başına sürer
+  await expect(t.locator("[data-yansit] .ms")).toHaveAttribute("data-durum", "yazi");
+  await expect(cv.locator('[data-test="izle-koptu"]')).toBeVisible({ timeout: 15_000 });
+  await expect(cv.locator(".ms")).toHaveAttribute("data-durum", "renk");
+  await kopar(t, false);
+  await expect(cv.locator('[data-test="izle-koptu"]')).toHaveCount(0);
+  await expect(cv.locator(".ms")).toHaveAttribute("data-durum", "yazi");
+
+  await dugme(t, "Ayrıl").click();
+  await expect(dugme(t, "Projektöre bağlan")).toBeVisible();
+  await expect(kutular(v)).toHaveCount(0);
+  const giden = await t.evaluate(() => (window as unknown as { __ibeGiden: unknown[] }).__ibeGiden.length);
+  await sec(t, "Arama kutusu", "Var");
+  await t.waitForTimeout(5500); // nabız aralığı
+  expect(await t.evaluate(() => (window as unknown as { __ibeGiden: unknown[] }).__ibeGiden.length)).toBe(giden);
+});
+
+test("anahtar yokken canlı düğmesi yok; izleyici nasıl açılacağını yazar", async ({ page }) => {
+  await page.goto("/#/kur");
+  await expect(dugme(page, "Şelale ile başla")).toBeVisible();
+  await expect(dugme(page, "Projektöre bağlan")).toHaveCount(0);
+  await page.goto("/#/izle");
+  await expect(page.getByRole("heading", { name: "Canlı izleme kapalı" })).toBeVisible();
+});

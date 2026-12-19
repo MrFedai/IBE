@@ -115,7 +115,7 @@ function IzleAcik({ aktarim }: { aktarim: Aktarim }) {
           <span className="text-muted">Teslim eden: </span>{teslimEdenler.length ? teslimEdenler.join(", ") : "henüz yok"}
         </p>
         {karsilastir ? <button type="button" className="dgm" onClick={() => setKarsilastir(false)}><ArrowLeft aria-hidden />Canlı görünüme dön</button>
-          : <button type="button" className="dgm dgm-ana" disabled={!oda.teslimler.length} onClick={() => { setKarsilastir(true); setBuyuk(null); }}><Users aria-hidden />Takımları karşılaştır</button>}
+          : <button type="button" className="dgm dgm-ana disabled:opacity-45" disabled={!oda.teslimler.length} onClick={() => { setKarsilastir(true); setBuyuk(null); }}><Users aria-hidden />Takımları karşılaştır</button>}
         <SilDugmesi ad="Yeni oda" baslik="Yeni oda açılsın mı?" aciklama="Bu odanın teslim sonuçları silinir; yeni kod ve yeni gizli ihtiyaç çıkar. Takımlar yeni kodla yeniden bağlanır."
           sil={() => { setOda(yeniOda(oda.konu)); setKarsilastir(false); setBuyuk(null); }} />
       </div>
@@ -163,7 +163,7 @@ function Kutu({ ad, p, koptu, buyuk, degis }: { ad: string; p: DurumPaketi; kopt
     <figure className={`kart relative flex min-h-0 min-w-0 flex-col overflow-hidden ${testte ? "!border-primary-ink" : ""}`} data-test="izle-kutu" data-takim={p.id}>
       <figcaption className="flex items-center gap-3 border-b border-line px-3 py-1.5">
         <div className="min-w-0 flex-1">
-          <p className="font-semibold s18" data-test="izle-baslik">{testte ? `${ad} takımı test ediliyor` : `${ad} takımı`}</p>
+          <p className="font-semibold s18" data-test="izle-baslik">{!p.yontem ? ad : testte ? `${ad} takımı test ediliyor` : `${ad} takımı`}</p>
           <p className="text-[0.9rem] text-muted s18" data-test="izle-asama">{asamaYazisi(p)}</p>
         </div>
         <button type="button" className="dgm dgm-ikon" aria-label={`${ad}: ${buyuk ? "küçült" : "büyüt"}`} aria-pressed={buyuk} onClick={degis}>{buyuk ? <Minimize2 aria-hidden /> : <Maximize2 aria-hidden />}</button>
