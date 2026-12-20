@@ -11,6 +11,7 @@
   --cv-boy: 0.9rem;
   background: var(--cv-zemin);
   color: var(--cv-yazi);
+  font-family: "IBM Plex Sans", system-ui, sans-serif;
   color-scheme: light;
   font-size: var(--cv-boy);
   transition: background 220ms, color 220ms;

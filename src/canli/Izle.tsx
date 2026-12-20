@@ -104,7 +104,7 @@ function IzleAcik({ aktarim }: { aktarim: Aktarim }) {
         </div>
         <p className="flex items-baseline gap-3">
           <span className="text-muted s18">Oda kodu</span>
-          <span data-test="oda-kodu" className="font-mono text-[2.4rem] font-semibold leading-none tracking-wider text-primary-ink">{kodYaz(oda.kod)}</span>
+          <span data-test="oda-kodu" className="tabular-nums text-[2.4rem] font-semibold leading-none tracking-wider text-primary-ink">{kodYaz(oda.kod)}</span>
         </p>
         {!bagli && <p role="status" className="font-medium text-warn s18">Bağlanıyor…</p>}
       </div>

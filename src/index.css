@@ -6,19 +6,20 @@
   --surface: #0c1528;
   --surface2: #101c33;
   --line: #1a2843;
-  --line2: #2d4063;
+  --line2: #273958;
   --text: #e7ecf6;
   --muted: #93a0b8;
   --primary: #2f6fe4;
-  --primary-ink: #7fa8f5;
+  --primary-ink: #5d93ff;
   --primary-soft: rgb(47 111 228 / 0.16);
-  --pos: #2bc48a;
+  --pos: #07d693;
   --neg: #f0565e;
-  --warn: #f2a93b;
-  /* Yöntem renkleri: dataviz doğrulayıcısından geçti (koyu yüzey #0C1528) */
-  --selale: #d9622b;
-  --spiral: #8a63d2;
-  --cevik: #12a08a;
+  --warn: #ffaa06;
+  /* Yöntem renkleri: dataviz doğrulayıcısından geçti (yüzey koyu #0C1528, açık #FFFFFF); üstlerindeki beyaz simge ≥ 3:1 */
+  --selale: #e0601c;
+  --spiral: #8f60e6;
+  --cevik: #01a584;
+  --yontem-oran: 16%;
   color-scheme: dark;
 }
 :root[data-theme="light"] {
@@ -26,18 +27,19 @@
   --surface: #ffffff;
   --surface2: #f1f4f9;
   --line: #e0e5ee;
-  --line2: #c3ccdb;
+  --line2: #cbd3e1;
   --text: #0e1626;
   --muted: #566178;
   --primary: #2563d6;
   --primary-ink: #1f55be;
-  --primary-soft: rgb(37 99 214 / 0.1);
-  --pos: #0e8a5c;
+  --primary-soft: rgb(37 99 214 / 0.12);
+  --pos: #027f53;
   --neg: #cf3039;
-  --warn: #a86300;
-  --selale: #c2521c;
-  --spiral: #7a52c7;
-  --cevik: #0c8f7b;
+  --warn: #a25f02;
+  --selale: #c94f0c;
+  --spiral: #7748d6;
+  --cevik: #028f73;
+  --yontem-oran: 12%;
   color-scheme: light;
 }
 
@@ -55,7 +57,8 @@
   --color-pos: var(--pos);
   --color-neg: var(--neg);
   --color-warn: var(--warn);
-  --font-sans: "IBM Plex Sans", system-ui, sans-serif;
+  --font-sans: "Geist Variable", system-ui, sans-serif;
+  /* Yalnız Spiral ve Çevik sitelerinin sayıları; kabukta sayı = Geist + tabular-nums */
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
 }
 
@@ -161,6 +164,10 @@
   .dgm-ikon {
     width: 2.25rem;
     padding: 0;
+  }
+  /* Yöntemin hafif renkli zemini; rengi `--yontem` verir (Sembol.tsx `yontemRengi`) */
+  .yontem-zemin {
+    background: color-mix(in srgb, var(--yontem) var(--yontem-oran), var(--surface));
   }
   .kart {
     background: var(--surface);

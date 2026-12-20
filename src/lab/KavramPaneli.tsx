@@ -23,8 +23,8 @@ export function KavramPaneli({ id, kapat, siradaki, sonrakineGec }: { id: Tasari
           <p className="mt-1 text-[0.95rem] s18">{set.ozet}</p>
           {bitti && (
             <p className="mt-2 text-[0.85rem] text-muted">
-              Senin ölçümün: <b className="font-mono text-text">{sureYaz(o.birikenMs)}</b> süre, <b className="font-mono text-text">{o.yanlisTiklama}</b> yanlış tıklama, <b className="font-mono text-text">{o.hatalar.length}</b> hata
-              {o.memnuniyet !== null && <>, memnuniyet <b className="font-mono text-text">{o.memnuniyet}/5</b></>}
+              Senin ölçümün: <b className="tabular-nums text-text">{sureYaz(o.birikenMs)}</b> süre, <b className="tabular-nums text-text">{o.yanlisTiklama}</b> yanlış tıklama, <b className="tabular-nums text-text">{o.hatalar.length}</b> hata
+              {o.memnuniyet !== null && <>, memnuniyet <b className="tabular-nums text-text">{o.memnuniyet}/5</b></>}
             </p>
           )}
           <dl className="mt-4 grid gap-x-8 gap-y-4 @3xl:grid-cols-2">

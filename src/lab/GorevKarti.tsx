@@ -49,7 +49,7 @@ export function GorevKarti({ id, puanlandi }: { id: TasarimId; puanlandi: () => 
         <div role="group" aria-label="Memnuniyet puanı" className="mt-3 grid grid-cols-5 gap-1.5 sunum:grid-cols-[repeat(auto-fit,minmax(4.6rem,1fr))]">
           {PUANLAR.map((ad, i) => (
             <button key={ad} type="button" className="dgm !h-auto flex-col !gap-0 !whitespace-normal !px-1 py-1.5" onClick={() => { gonder({ tip: "puan", id, puan: i + 1 }); puanlandi(); }}>
-              <span className="font-mono text-[1.2rem] font-semibold s18">{i + 1}</span>
+              <span className="tabular-nums text-[1.2rem] font-semibold s18">{i + 1}</span>
               <span className="text-[0.7rem] text-muted s18">{ad}</span>
             </button>
           ))}

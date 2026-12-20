@@ -103,7 +103,7 @@ export function CanliDugme({ testte }: { testte: boolean }) {
           <label className="mt-3 block font-semibold s18" htmlFor="oda-kodu">Oda kodu</label>
           <input id="oda-kodu" value={girdi} onChange={(e) => setGirdi(e.target.value)} autoComplete="off" spellCheck={false} placeholder="ABCDE-FGHJK"
             aria-invalid={!!hata} aria-describedby={hata ? "oda-hata" : undefined}
-            className="mt-1 w-full rounded-[8px] border border-line2 bg-surface px-3 py-2 font-mono text-[1.3rem] uppercase tracking-widest" />
+            className="mt-1 w-full rounded-[8px] border border-line2 bg-surface px-3 py-2 tabular-nums text-[1.3rem] uppercase tracking-widest" />
           {hata && <p id="oda-hata" role="alert" className="mt-1 text-neg">{hata}</p>}
           <div className="mt-4 flex flex-wrap justify-end gap-2">
             <button type="button" className="dgm" onClick={() => pencere.current?.close()}>Vazgeç</button>

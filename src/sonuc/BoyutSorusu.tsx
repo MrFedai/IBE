@@ -107,7 +107,7 @@ function Dagilim({ kayitlar }: { kayitlar: Kayit[] }) {
           <div key={b}>
             <dt className="text-[0.85rem] text-muted">{BOYUT_ADI[b]}</dt>
             <dd className="flex flex-wrap gap-x-4">
-              {TASARIMLAR.map((t) => <span key={t} className="flex items-center gap-1.5 s18"><Sembol id={t} className="size-5" />{TASARIM_ADI[t]} <b className="font-mono">{yanitlar.filter((y) => y[b].yontem === t).length}</b></span>)}
+              {TASARIMLAR.map((t) => <span key={t} className="flex items-center gap-1.5 s18"><Sembol id={t} className="size-5" />{TASARIM_ADI[t]} <b className="tabular-nums">{yanitlar.filter((y) => y[b].yontem === t).length}</b></span>)}
             </dd>
           </div>
         ))}

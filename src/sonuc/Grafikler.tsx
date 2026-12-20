@@ -33,7 +33,7 @@ export function CubukGrafik({ baslik, yon, degerler, yaz, enCok, bos = () => "Ö
                     <span className="flex h-3.5 min-w-0 flex-1 border-l border-line2">
                       <motion.span initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 0.4, ease: [0.2, 0.7, 0.2, 1] }} className="h-full origin-left rounded-r-[4px]" style={{ width: `${Math.min(100, (v / tavan) * 100)}%`, background: `var(--${t})` }} />
                     </span>
-                    <span className="w-12 shrink-0 text-right font-mono text-[0.9rem] font-semibold s18">{yaz(v)}</span>
+                    <span className="w-12 shrink-0 text-right tabular-nums text-[0.9rem] font-semibold s18">{yaz(v)}</span>
                   </>
                 )}
               </dd>
@@ -70,7 +70,7 @@ export function AdimGrafigi({ olcumler }: { olcumler: Olcumler }) {
             {cizilen.map((t) => (
               <li key={t} className="flex items-center gap-2">
                 <span className="h-0.5 w-5 rounded-full" style={{ background: `var(--${t})` }} />
-                {TASARIM_ADI[t]} <span className="font-mono text-muted">{sureYaz(olcumler[t].birikenMs)}{olcumler[t].durum === "birakildi" && ", bırakıldı"}</span>
+                {TASARIM_ADI[t]} <span className="tabular-nums text-muted">{sureYaz(olcumler[t].birikenMs)}{olcumler[t].durum === "birakildi" && ", bırakıldı"}</span>
               </li>
             ))}
           </ul>
@@ -82,7 +82,7 @@ export function AdimGrafigi({ olcumler }: { olcumler: Olcumler }) {
               </g>
             ))}
             {Array.from({ length: Math.floor(son / aralik) + 1 }, (_, i) => (
-              <text key={i} x={x(i * aralik)} y={Y - 6} textAnchor="middle" fontSize="11" fill="var(--muted)" className="font-mono">{sureYaz(i * aralik)}</text>
+              <text key={i} x={x(i * aralik)} y={Y - 6} textAnchor="middle" fontSize="11" fill="var(--muted)" className="tabular-nums">{sureYaz(i * aralik)}</text>
             ))}
             {cizilen.map((t) => {
               const o = olcumler[t];

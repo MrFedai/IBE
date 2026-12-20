@@ -4,7 +4,7 @@ import { UserPlus } from "lucide-react";
 import { GozSonuclari } from "../goz/GozSonuclari";
 import { useLab } from "../olcum/baglam";
 import { TASARIMLAR, TASARIM_ADI, ozetle, sonlandi, sureYaz, type Olcum, type Ozet, type TasarimId } from "../olcum/durum";
-import { Sembol } from "../ortak/Sembol";
+import { Sembol, yontemRengi } from "../ortak/Sembol";
 import { BoyutSorusu } from "./BoyutSorusu";
 import { AdimGrafigi, CubukGrafik } from "./Grafikler";
 
@@ -75,7 +75,7 @@ export function Sonuclar() {
               <thead>
                 <tr className="border-b border-line">
                   <th className="font-medium text-muted">Ölçüt</th>
-                  {TASARIMLAR.map((t) => <th key={t}><span className="flex items-center gap-2 font-semibold s18"><Sembol id={t} className="size-5" />{TASARIM_ADI[t]}</span></th>)}
+                  {TASARIMLAR.map((t) => <th key={t} style={yontemRengi(t)} className="yontem-zemin"><span className="flex items-center gap-2 font-semibold s18"><Sembol id={t} className="size-5" />{TASARIM_ADI[t]}</span></th>)}
                 </tr>
               </thead>
               <tbody className="[&_tr+tr]:border-t [&_tr+tr]:border-line">
@@ -84,7 +84,7 @@ export function Sonuclar() {
                     <th scope="row" className="font-normal">{m.ad}</th>
                     {TASARIMLAR.map((t) => {
                       const v = ozet[t][m.alan];
-                      return <td key={t} className={v === null ? "text-muted s18" : "font-mono font-semibold s18"}>{v === null ? bosYazi(m.alan, t) : `${m.yaz(v)}${m.alan === "memnuniyet" ? " / 5" : ""}`}</td>;
+                      return <td key={t} className={v === null ? "text-muted s18" : "tabular-nums font-semibold s18"}>{v === null ? bosYazi(m.alan, t) : `${m.yaz(v)}${m.alan === "memnuniyet" ? " / 5" : ""}`}</td>;
                     })}
                   </tr>
                 ))}
@@ -157,7 +157,7 @@ function Takilmalar({ olcumler }: { olcumler: (t: TasarimId) => Olcum[] }) {
                 <p className="text-[0.83rem] text-muted s12">{denenen.length ? "Hata iletisi görülmedi." : "Ölçülmedi."}</p>
               ) : (
                 <ul className="text-[0.83rem] s12">
-                  {liste.map(([h, n]) => <li key={h} className="flex justify-between gap-3"><span>{h}</span><span className="font-mono text-muted">{n} kez</span></li>)}
+                  {liste.map(([h, n]) => <li key={h} className="flex justify-between gap-3"><span>{h}</span><span className="tabular-nums text-muted">{n} kez</span></li>)}
                 </ul>
               )}
             </div>

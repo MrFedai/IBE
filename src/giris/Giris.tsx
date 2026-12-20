@@ -6,7 +6,7 @@ import { ModulerSite } from "../kur/ModulerSite";
 import { KONULAR } from "../kur/secenekler";
 import { useLab } from "../olcum/baglam";
 import { TASARIMLAR, TASARIM_ADI, sonlandi, sureYaz } from "../olcum/durum";
-import { Sembol } from "../ortak/Sembol";
+import { Sembol, yontemRengi } from "../ortak/Sembol";
 
 /** Tasarım Pusulası'nın kategorileri (public/projeler/tasarım-pusulası/README.md) */
 const KATEGORILER = ["E-Ticaret", "Sözlük", "Sağlık / Kamu", "Yemek", "Eğitim", "Seyahat", "Medya", "Harita", "Haber", "Finans", "Sosyal Ağ", "Yapay Zeka", "Kariyer", "Oyun", "Bulut", "Emlak"];
@@ -47,11 +47,11 @@ export function Giris({ kur }: { kur: KurDurum }) {
         </Etkinlik>
         <Etkinlik no={2} ad="Şelale, Spiral, Çevik" adres="/tasarimlar" siradaki={siradaki} durum={`Katılımcı ${d.katilimciNo}: ${olculen}/3 tasarım ölçüldü`}
           metin="Aynı yemek siparişini üç yöntemin arayüzünde ver. Sonunda hangi projeye hangi yöntemin uyduğunu seç.">
-          <ul className="m-auto flex w-full flex-col gap-3 px-5 py-3 min-[900px]:gap-[clamp(0.75rem,4vh,3rem)] sunum:gap-1.5 sunum:py-1.5">
+          <ul className="m-auto flex w-full flex-col gap-1.5 px-4 py-2 min-[900px]:px-5 min-[900px]:py-3 min-[900px]:gap-[clamp(0.75rem,4vh,3rem)] sunum:gap-1.5 sunum:py-1.5">
             {TASARIMLAR.map((t) => {
               const o = d.olcumler[t];
               return (
-                <li key={t} className="flex items-center gap-4">
+                <li key={t} style={yontemRengi(t)} className="yontem-zemin flex items-center gap-4 rounded-[10px] px-3 py-1 min-[900px]:py-2.5 sunum:py-1.5">
                   <Sembol id={t} className="size-10 shrink-0 min-[900px]:size-[clamp(2.5rem,8vh,5rem)] sunum:size-9" />
                   <p className="min-w-0 flex-1">
                     <span className="block text-[1.1rem] font-semibold s18">{TASARIM_ADI[t]}</span>
@@ -76,7 +76,7 @@ function Etkinlik({ no, ad, metin, durum, adres, siradaki, children }: { no: num
     <li className={`kart flex min-w-0 flex-col overflow-hidden ${no === siradaki ? "!border-primary-ink" : ""}`}>
       <div className="flex h-48 overflow-hidden border-b border-line bg-surface2 min-[900px]:h-auto min-[900px]:min-h-40 min-[900px]:flex-1 min-[900px]:basis-0">{children}</div>
       <div className="flex flex-col p-4">
-        <h3 className="text-[1.25rem] font-bold s18"><span className="font-mono text-primary-ink">{no}</span> {ad}</h3>
+        <h3 className="text-[1.25rem] font-bold s18"><span className="tabular-nums text-primary-ink">{no}</span> {ad}</h3>
         <p className="mt-1 text-[0.95rem] min-[900px]:min-h-[4.2em]">{metin}</p>
         <p className="mt-2 text-[0.85rem] text-muted">{durum}</p>
         <Link to={adres} aria-label={`Etkinlik ${no}: ${ad}`} className={`dgm mt-3 ${no === siradaki ? "dgm-ana" : ""}`}>{no === siradaki ? "Başla" : "Aç"}<ArrowRight aria-hidden /></Link>

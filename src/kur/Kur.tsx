@@ -83,7 +83,7 @@ export function Kur({ d, gonder }: Ozellik) {
         <ol aria-label="Adımlar" className="flex flex-wrap gap-x-5 gap-y-1 text-[0.9rem] s18">
           {liste.map((a, i) => (
             <li key={a} aria-current={i === simdiki ? "step" : undefined} className={`flex items-center gap-1.5 ${i === simdiki ? "font-semibold" : "text-muted"}`}>
-              <span className={`grid size-6 place-items-center rounded-full font-mono text-[0.8rem] s12 ${i === simdiki ? "bg-primary text-white" : i < simdiki ? "bg-primary-soft text-primary-ink" : "border border-line2"}`}>
+              <span className={`grid size-6 place-items-center rounded-full tabular-nums text-[0.8rem] s12 ${i === simdiki ? "bg-primary text-white" : i < simdiki ? "bg-primary-soft text-primary-ink" : "border border-line2"}`}>
                 {i < simdiki ? <Check role="img" aria-label="Tamam" className="size-3.5" /> : i + 1}
               </span>
               {a}
@@ -385,7 +385,7 @@ function Grup({ ad, children }: { ad: string; children: ReactNode }) {
 /** `ust`: ad seçeneklerin üstünde (yarım genişlikte uzun seçenek adı sığsın) */
 function Secenekler<T extends string>({ ad, kimlikler, secili, sec, ciz, sutun, dikey, kilitli, ust }: { ad: string; kimlikler: T[]; secili: T; sec: (k: T) => void; ciz: (k: T) => ReactNode; sutun: string; dikey?: boolean; kilitli?: boolean; ust?: boolean }) {
   return (
-    <div role="radiogroup" aria-label={ad} aria-disabled={kilitli || undefined} className={`grid items-center sunum:grid-cols-1 sunum:gap-0.5 ${ust ? "grid-cols-1 gap-0.5" : "grid-cols-[4.75rem_minmax(0,1fr)] gap-2"} ${kilitli ? "opacity-45" : ""}`}>
+    <div role="radiogroup" aria-label={ad} aria-disabled={kilitli || undefined} className={`grid items-center sunum:grid-cols-1 sunum:gap-0.5 ${ust ? "grid-cols-1 gap-0.5" : `grid-cols-[4.75rem_minmax(0,1fr)] gap-2 ${kimlikler.length > 4 ? "max-[899px]:grid-cols-1" : ""}`} ${kilitli ? "opacity-45" : ""}`}>
       <span aria-hidden className="flex items-center gap-1 text-[0.85rem] leading-tight s18">{kilitli && <Lock className="size-3 shrink-0" />}{ad}</span>
       <div className={`grid gap-1 sunum:flex sunum:flex-wrap sunum:*:flex-auto ${sutun}`}>
         {kimlikler.map((k) => (
@@ -458,8 +458,8 @@ function Test({ d, gonder, goz, bitir, gozBirak }: Ozellik & { goz: GozOturumu |
           <button type="button" className="dgm !min-h-0 !px-2 !py-1 text-[0.9rem]" aria-expanded={gorevAcik} onClick={() => setGorevAcik(!gorevAcik)}>{gorevAcik ? "Görevi gizle" : "Görevi göster"}</button>
           {gorevAcik && <p className="basis-full s18" data-test="kur-gorev">{KONULAR[d.secim.konu].gorev}</p>}
         </div>
-        {acele ? <p className="font-mono text-[1.4rem] font-semibold leading-none text-warn" data-test="kur-kalan"><span className="font-sans text-[1rem] font-normal s18">Kalan </span>{sureYaz(kalan + 999)}</p>
-          : olculur ? <p className="font-mono text-[1.4rem] font-semibold leading-none" aria-label="Görev süresi" data-test="kur-sure">{sureYaz(Math.max(0, simdi - basi))}</p> : <p className="text-muted">Ölçülmüyor</p>}
+        {acele ? <p className="tabular-nums text-[1.4rem] font-semibold leading-none text-warn" data-test="kur-kalan"><span className="font-sans text-[1rem] font-normal s18">Kalan </span>{sureYaz(kalan + 999)}</p>
+          : olculur ? <p className="tabular-nums text-[1.4rem] font-semibold leading-none" aria-label="Görev süresi" data-test="kur-sure">{sureYaz(Math.max(0, simdi - basi))}</p> : <p className="text-muted">Ölçülmüyor</p>}
         {goz && <button type="button" className="dgm" onClick={gozBirak}><EyeOff aria-hidden />Ölçümden vazgeç</button>}
         <button type="button" className="dgm" onClick={() => bitir(false)}><Flag aria-hidden />Görevi bırak</button>
       </div>
@@ -483,7 +483,7 @@ function Sonuc({ test, bakis, gozNotu }: { test: TestSonucu; bakis: BakisKaydi |
         {olcutler.map(([ad, deger]) => (
           <div key={ad} className="flex flex-col-reverse justify-end last:odd:col-span-2 rounded-[8px] bg-surface2 p-3">
             <dt className="text-[0.85rem] text-muted">{ad}</dt>
-            <dd className={deger === null ? "text-[1.1rem] font-semibold s18" : "font-mono text-[2rem] font-semibold leading-tight"}>{deger ?? "Ölçülmedi"}</dd>
+            <dd className={deger === null ? "text-[1.1rem] font-semibold s18" : "tabular-nums text-[2rem] font-semibold leading-tight"}>{deger ?? "Ölçülmedi"}</dd>
           </div>
         ))}
       </dl>

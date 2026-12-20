@@ -21,7 +21,7 @@ export function PayTablosu({ paylar, baslik, kisi }: { paylar: Paylar; baslik: s
             {paylar[b] === null ? <td colSpan={2} className="py-0.5 text-right">{kisi ? "Ölçülmedi" : "Bu sitede yok"}</td> : (
               <>
                 <td className="w-full py-0.5"><div aria-hidden className={`h-3 min-w-px rounded-r-[4px] ${b === "dis" ? "bg-line2" : "bg-primary"}`} style={{ width: `${(paylar[b] / enCok) * 100}%` }} /></td>
-                <td className="py-0.5 pl-3 text-right font-mono font-semibold s18">{yuzde(paylar[b])}</td>
+                <td className="py-0.5 pl-3 text-right tabular-nums font-semibold s18">{yuzde(paylar[b])}</td>
               </>
             )}
             {kisi && <td className="whitespace-nowrap py-0.5 pl-3 text-right text-muted s12">{kisi[b]} kişi</td>}

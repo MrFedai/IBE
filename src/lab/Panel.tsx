@@ -4,7 +4,7 @@ import { Lightbulb, Maximize2, Minimize2 } from "lucide-react";
 import { SiteSaglayici, siteEtkin, useLab, useSure } from "../olcum/baglam";
 import { ADIMLAR, TASARIM_ADI, TASARIM_ALT, onerilenSira, sonlandi, sureYaz, type TasarimId } from "../olcum/durum";
 import { yanlisTik } from "../olcum/tik";
-import { Sembol } from "../ortak/Sembol";
+import { Sembol, yontemRengi } from "../ortak/Sembol";
 import { CevikSite } from "../siteler/cevik/CevikSite";
 import { SelaleSite } from "../siteler/selale/SelaleSite";
 import { SpiralSite } from "../siteler/spiral/SpiralSite";
@@ -55,7 +55,7 @@ export function Panel({ id, gizli, tamEkran, telefon, gecis }: { id: TasarimId; 
       data-tasarim={id}
       className={`min-h-0 min-w-0 flex-col ${gizli ? "hidden" : "flex"} ${tamEkran || telefon ? "" : "kart overflow-hidden"} ${d.aktif === id && !tamEkran && !telefon ? "!border-primary-ink" : ""}`}
     >
-      <header className={`@container border-b border-line bg-surface px-3 py-2 ${tamEkran ? "flex flex-wrap items-center gap-x-8 gap-y-1" : ""}`}>
+      <header style={yontemRengi(id)} className={`@container yontem-zemin border-b border-line px-3 py-2 ${tamEkran ? "flex flex-wrap items-center gap-x-8 gap-y-1" : ""}`}>
         <div className={`flex items-center gap-2 ${tamEkran ? "" : "justify-between sunum:flex-wrap"}`}>
           <h2 className="flex min-w-0 items-center gap-2">
             <Sembol id={id} className="size-7 shrink-0" />
@@ -71,7 +71,7 @@ export function Panel({ id, gizli, tamEkran, telefon, gecis }: { id: TasarimId; 
         </div>
 
         <div className={`flex items-end gap-3 ${tamEkran ? "min-w-0 flex-1" : "mt-2 sunum:flex-wrap"}`}>
-          <p className="font-mono text-[1.5rem] font-semibold leading-none" data-test={`sure-${id}`} aria-label="Görev süresi">{sureYaz(sure)}</p>
+          <p className="tabular-nums text-[1.5rem] font-semibold leading-none" data-test={`sure-${id}`} aria-label="Görev süresi">{sureYaz(sure)}</p>
           <div className={`min-w-0 flex-1 ${tamEkran ? "" : "sunum:basis-28"}`}>
             <p className="truncate text-[0.75rem] text-muted sunum:whitespace-normal sunum:leading-tight s12">
               {o.durum === "bitti" ? "Görev tamamlandı" : o.durum === "birakildi" ? `${varilan}. adımda bırakıldı` : varilan === 0 ? "6 adımlık görev" : `Sıradaki: ${ADIMLAR[varilan]}`}
@@ -106,5 +106,5 @@ export function Panel({ id, gizli, tamEkran, telefon, gecis }: { id: TasarimId; 
 }
 
 const Sayac = ({ ad, n }: { ad: string; n: number }) => (
-  <div className="flex flex-col-reverse"><dt>{ad}</dt><dd className="font-mono text-[0.95rem] font-semibold text-text s18">{n}</dd></div>
+  <div className="flex flex-col-reverse"><dt>{ad}</dt><dd className="tabular-nums text-[0.95rem] font-semibold text-text s18">{n}</dd></div>
 );

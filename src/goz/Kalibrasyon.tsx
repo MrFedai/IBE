@@ -108,7 +108,7 @@ function Noktalar({ oturum, bitti, vazgec }: { oturum: GozOturumu; bitti: () => 
       <div className="absolute inset-x-0 top-[21%] mx-auto w-[min(26rem,38vw)] text-center sunum:top-[15%] sunum:w-[min(32rem,calc(50vw-4rem))]">
         <h2 className="text-[1.25rem] font-bold s18">{ogretir ? "Noktaya bak ve tıkla" : "Son kontrol: yine bak ve tıkla"}</h2>
         <p className="mt-1">Nokta dolana dek gözünü ayırma, başını oynatma.</p>
-        <p className="mt-1 font-mono text-muted">{ogretir ? `${i + 1} / ${KALIBRASYON.length}` : `${i - KALIBRASYON.length + 1} / ${DOGRULAMA.length}`}</p>
+        <p className="mt-1 tabular-nums text-muted">{ogretir ? `${i + 1} / ${KALIBRASYON.length}` : `${i - KALIBRASYON.length + 1} / ${DOGRULAMA.length}`}</p>
         <p role="status" className="mt-1 min-h-[1.5em] font-medium text-warn">{uyari && "Yüzün görünmedi. Aynı noktaya yeniden tıkla."}</p>
         <button type="button" className="dgm" onClick={vazgec}><X aria-hidden />Ölçümden vazgeç</button>
       </div>

@@ -18,6 +18,8 @@ Kit: FAI ailesi `kit/tokens/fai.tokens.json`; kodda `src/index.css`.
   Çevik'in kendi tema ve palet ayarı vardır.
 - Vurgu (mavi): birincil düğme, süren panelin kenarı, seçili segment, odak.
 - Yöntem renkleri `--selale`, `--spiral`, `--cevik`: simge, adım çubuğu, grafik serisi. Anlam ya da etkileşim rengi olarak kullanılmaz.
+  `Sembol` yöntem renginde dolu kutu + beyaz simgedir; `.yontem-zemin` + `yontemRengi(id)` hafif renkli zemin verir
+  (panel başlığı, giriş kartı satırı, sonuç tablosu başlığı). Yazı yöntem renginde olmaz.
 - Yazı boyu `rem`; kök `clamp(15px, 0.42vw + 10px, 21px)`: masaüstünde. Projektör için sunum modu (aşağıda).
 
 ## Yerleşim
@@ -63,32 +65,38 @@ Kit: FAI ailesi `kit/tokens/fai.tokens.json`; kodda `src/index.css`.
   1024 × 768 ve üstünde hepsi kaydırmadan sığar; ana düğme kaydırma alanının dışındadır, daha kısa ekranda da görünür.
 - Bölge tablosunda sitede olmayan bölge "Bu sitede yok", ortalamada kimsenin görmediği "Ölçülmedi" yazar; %0 yalnız vardı ama bakılmadı demektir.
 - Canlı yansıtma: Kur üst satırında **Projektöre bağlan** (anahtar varsa); bağlıyken yeşil "Projektöre yansıtılıyor" (kopuksa turuncu
-  "bağlantı bekleniyor") + **Ayrıl**, testte yalnız yazı. İzleyici: oda kodu kahraman (mono, birincil renk); takımlar en çok 3 sütun yan yana,
+  "bağlantı bekleniyor") + **Ayrıl**, testte yalnız yazı. İzleyici: oda kodu kahraman (birincil renk); takımlar en çok 3 sütun yan yana,
   test edilen kutunun kenarı birincil; site kutuyu doldurur, kutu genişliğine göre dizilir (telefon görünümü büyütülmez; `data-onizleme`: punto testinden muaf). Bakış noktası
   birincil halka, son tıklama turuncu halka (1,5 sn, bir kez; yanıp sönmez). "Bağlantı koptu" kutunun altında turuncu şerit, son durum görünür kalır.
 - Isı haritası tek renk (turuncudan koyu kırmızıya, seyrekte saydam), lekenin yarıçapı ölçülen sapma kadardır (50–250 piksel); sayılar yanındaki
   bölge tablosunda, sapma hep görünür. Turuncu yalnız haritada, yöntem rengi sayılmaz.
 
 ## Tokenlar (`src/index.css`)
-Kod 16.12.2026. Hedef = kit v1.2.0, yalnız farklıysa yazılı.
-| Token | Koyu | Koyu hedef | Açık | Açık hedef |
-|---|---|---|---|---|
-| bg | #070D1C | | #F3F5F9 | |
-| surface | #0C1528 | | #FFFFFF | |
-| surface2 | #101C33 | | #F1F4F9 | |
-| line | #1A2843 | | #E0E5EE | |
-| line2 | #2D4063 | #273958 | #C3CCDB | #CBD3E1 |
-| text | #E7ECF6 | | #0E1626 | |
-| muted | #93A0B8 | | #566178 | |
-| primary | #2F6FE4 | | #2563D6 | |
-| primary-ink | #7FA8F5 | #5D93FF | #1F55BE | |
-| primary-soft | %16 | | %10 | %12 |
-| pos | #2BC48A | #07D693 | #0E8A5C | #027F53 |
-| neg | #F0565E | | #CF3039 | |
-| warn | #F2A93B | #FFAA06 | #A86300 | #A25F02 |
-| selale | #D9622B | proje rengi | #C2521C | proje rengi |
-| spiral | #8A63D2 | proje rengi | #7A52C7 | proje rengi |
-| cevik | #12A08A | proje rengi | #0C8F7B | proje rengi |
+Kabuk renkleri = kit v1.2.0 (20.12.2026); yöntem renkleri projenin kendi rengi.
+| Token | Koyu | Açık |
+|---|---|---|
+| bg | #070D1C | #F3F5F9 |
+| surface | #0C1528 | #FFFFFF |
+| surface2 | #101C33 | #F1F4F9 |
+| line | #1A2843 | #E0E5EE |
+| line2 | #273958 | #CBD3E1 |
+| text | #E7ECF6 | #0E1626 |
+| muted | #93A0B8 | #566178 |
+| primary | #2F6FE4 | #2563D6 |
+| primary-ink | #5D93FF | #1F55BE |
+| primary-soft | %16 | %12 |
+| pos | #07D693 | #027F53 |
+| neg | #F0565E | #CF3039 |
+| warn | #FFAA06 | #A25F02 |
+| selale | #E0601C | #C94F0C |
+| spiral | #8F60E6 | #7748D6 |
+| cevik | #01A584 | #028F73 |
+| yontem-oran | %16 | %12 |
+
+- Çevik'in chroma'sı TEMEL eşiğinin altında (koyu 0.125, açık 0.112): turkuazda sRGB sınırı bu, ton değişmesin diye kalır.
+- Yazı tipi: Geist (`@fontsource-variable/geist`), sayı `tabular-nums`. Spiral ve Çevik siteleri ile kurulan sitenin "Düz" / "Daktilo"
+  seçeneği IBM Plex'te kalır (`font-mono` yalnız sitelerde). Geist'te ₺ yok; kabukta geçmez.
+- Yazı tipi dosyası ağırlık adıyla alınır (`400.css`), alt küme adıyla değil: alt küme dosyası `unicode-range` taşımaz, "a" ile "b" karışır.
 
 - Köşe: kart 10, kontrol 8, modal 14 (TEMEL ölçeği).
 - Kabuk düğmesi `.dgm` (birincil `.dgm-ana`, ikon `.dgm-ikon`), kart `.kart`. En az yükseklik 2.25rem, dokunmatikte 44 px.
@@ -100,6 +108,5 @@ Kod 16.12.2026. Hedef = kit v1.2.0, yalnız farklıysa yazılı.
 - Çekim: `EKRAN=<klasör> npm run e2e`.
 
 ## TEMEL'den fark ve geçmiş kararlar
-- 16.12.2026 (kullanıcı): yazı tipi IBM Plex Sans + Mono kalır (TEMEL: Geist, ayrı mono yok). Sayaç ve süre mono; bütün kabuk.
-- 16.12.2026 (kullanıcı): kabuk renkleri kit v1.2.0'a çekilecek (tablodaki hedefler); kod henüz eski tonlarda. Siteler etkilenmez.
+- 20.12.2026 (kullanıcı): kabuk Geist + kit v1.2.0 renkleri; 16.12.2026'daki "IBM Plex kalır" kararı kalktı. Siteler etkilenmez.
 - Kodda böyle, ayrıca karara bağlanmadı: telefonda alt menü yerine üstte segment (üç tasarım arasında geçiş, ana bölüm değil).
