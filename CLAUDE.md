@@ -27,8 +27,11 @@ Durum notu: `~/fai_notes/ibe/DURUM.md` (oturum başında oku, sonunda güncelle)
 
 ## Yol: ufak
 `/proje-kur`'da seçildi (ponytail + superpowers; `/surum`, işçi ve graphify kurulu değil). Büyürse: `/proje-kur yol`.
-- Kod işinde ponytail anlayışı varsayılan: işi tam çözen en küçük değişiklik. Sıra: gerek var mı → depoda var mı → standart
+- Ponytail otomatik: oturumun ilk kod işinden önce `~/PROJECTS/claude-ortak/skills/ponytail/SKILL.md` ve gösterdiği `ponytail` metnini
+  `Read` ile aç, `full` kipinde uygula; kullanıcı `/ponytail` yazmaz. Seviye değiştirme / kapatma: `/ponytail lite|ultra|off`.
+- Özü: işi tam çözen en küçük değişiklik. Sıra: gerek var mı → depoda var mı → standart
   kütüphane → kurulu bağımlılık → en az kod. İstenmeyen seçenek, katman, "ileride lazım olur" kodu yok; doğrulama, hata yönetimi,
-  güvenlik ve istenen hiçbir şey eksiltilmez. Yeni mantık küçük bir test bırakır. Tam metin ve seviyeler: `/ponytail`.
-- Hata: önce kök neden, sonra düzeltme. Takılırsa kullanıcıya `/superpowers hata <iş>` öner.
-- Yön belirsiz ya da iş birkaç adımlı: başlamadan `/superpowers tasarım <iş>` öner; net ve küçük işte önerme, yap.
+  güvenlik ve istenen hiçbir şey eksiltilmez. Yeni mantık küçük bir test bırakır.
+- Superpowers otomatik: aşağıdaki durumda `~/PROJECTS/claude-ortak/skills/superpowers/SKILL.md`'yi, sonra yalnız o yöntemin metnini
+  `Read` ile aç, uygula; hangisini seçtiğini tek satırla söyle. Nedeni belli olmayan hata / düşen test → `hata` · yön belirsiz → `tasarım`
+  · yön belli, iş çok adımlı → `plan`. Net ve küçük işte yöntem açma, doğrudan yap. Öteki yöntemler kullanıcı isterse.
