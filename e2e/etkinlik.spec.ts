@@ -246,6 +246,32 @@ for (const [ihtiyac, filtre] of FILTRELER)
     await expect(page.locator("[data-filtre]")).toHaveCount(0);
   });
 
+test("telefon ihtiyacı: Izgara ve Solda dar çerçevede sıkışır, Tek sütun rahat; her düğme yine tıklanır", async ({ page }) => {
+  const sutun: Record<string, number> = {};
+  for (const menu of ["Üstte", "Solda", "Simgeli"])
+    for (const duzen of ["Izgara", "Liste", "Tek sütun"]) {
+      const ad = `${menu} + ${duzen}`;
+      await page.evaluate(() => localStorage.clear());
+      await page.goto("/#/kur");
+      await page.reload();
+      await selaleTeslim(page, "telefon", [["Menü", menu], ["Düzen", duzen]]);
+      await dugme(page, "Siteyi ben kurmadım, başlat").click();
+      await gorevOku(page);
+      await dugme(site(page), "Ayakkabı").click();
+      expect(await siteTasmasi(page), ad).toBeLessThanOrEqual(0);
+      const dugmeler = site(page).locator(".ms-ana");
+      await expect(dugmeler).toHaveCount(3);
+      // Dört köşe ve orta o düğmeye aittir: komşusu ya da yazı üstüne binmez
+      for (const d of await dugmeler.all()) {
+        await d.scrollIntoViewIfNeeded();
+        expect(await d.evaluate((e) => { const r = e.getBoundingClientRect(); return [[0.5, 0.5], [0.1, 0.2], [0.9, 0.2], [0.1, 0.8], [0.9, 0.8]].every(([x, y]) => e.contains(document.elementFromPoint(r.left + r.width * x!, r.top + r.height * y!))); }), ad).toBe(true);
+      }
+      sutun[ad] = new Set(await dugmeler.evaluateAll((l) => l.map((e) => Math.round(e.getBoundingClientRect().left)))).size;
+      await cek(page, `76-telefon-${menu}-${duzen}`);
+    }
+  expect(sutun).toMatchObject({ "Üstte + Izgara": 3, "Solda + Izgara": 3, "Üstte + Tek sütun": 1 });
+});
+
 for (const [g, y] of [[1920, 1080], [1366, 768], [1280, 720], [1024, 768]])
   test(`${g}x${y}: seçimler ve devretme düğmesi sığar, sol menü solda kalır`, async ({ page }) => {
     await page.setViewportSize({ width: g!, height: y! });
@@ -297,7 +323,7 @@ test("arama çalışır ve yanlış tıklama sayılmaz; kampanya bandı sayılı
   await kutu.fill("uçak");
   await expect(site(page).getByText('"uçak" için sonuç yok')).toBeVisible();
   await kutu.fill("AYAKKABI");
-  await expect(site(page).getByRole("listitem")).toHaveCount(2);
+  await expect(site(page).getByRole("listitem")).toHaveCount(3); // "Yürüyüş botu" bölüm adından
   await cek(page, "72-arama");
   await dugme(site(page), "Sepete ekle: Bez ayakkabı").click();
   await expect(page.locator('[data-test="kur-sonuc"]').getByRole("definition").nth(1)).toHaveText("1");

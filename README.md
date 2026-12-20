@@ -65,7 +65,7 @@ Aynı malzeme, farklı süreç → farklı sonuç. Tasarım: `~/fai_notes/ibe/ET
    |---|---|---|
    | Gözlüğünü unutmuş | site hafif bulanık (`blur`, sabit) | Yazı boyu Büyük ve yazılı düğme |
    | Renk körü (kırmızı-yeşil) | SVG `feColorMatrix` döteranopi | Durum gösterimi: Renk + yazı |
-   | Telefonda tek el | site 390 piksel çerçevede | Menü Üstte / Simgeli ve Düzen Tek sütun |
+   | Telefonda tek el | site 390 piksel çerçevede; Solda, Izgara ve Liste masaüstü dizilişini korur, sıkışır | Menü Üstte / Simgeli ve Düzen Tek sütun |
    | Acelesi var | 30 sn sınır, kalan süre görünür; dolunca "Süre doldu" | Arama Var, Kampanya Yok, Tanıtım İnce / Yok |
 
    Her konunun öğelerinin durumu vardır (Stokta / Tükendi, Randevu var / Dolu …); görev durumu da ister. En ucuz görünen öğe uygun değildir.
@@ -81,7 +81,7 @@ Aynı malzeme, farklı süreç → farklı sonuç. Tasarım: `~/fai_notes/ibe/ET
      9 noktaya bakıp tıklar, 3 noktayla sapma ölçülür. Sapma büyükse yeniden ayar önerilir. Görev saati bundan sonra işler.
    - İzin vermezse siteyi yine dener; bakış "Ölçülmedi" yazar. Test sürerken **Ölçümden vazgeç** kamerayı ve paylaşımı kapatır, veriyi atar.
 4. **Karşılaştır:** bu cihazda teslim eden takımlar (takımın adı yöntemidir). Gizli ihtiyaç ve çözümü açıklanır; teslim testi, süre, yanlış
-   tıklama, test sayısı, değişiklik sayısı, ihtiyacın karşılandığı tur ("Karşılanmadı"), takım başına ısı haritası ya da site.
+   tıklama, test sayısı, değişiklik sayısı, ihtiyacın karşılandığı tur (teslim edilen site karşılamıyorsa "Karşılanmadı"), takım başına ısı haritası ya da site.
 
    | Modül | Seçenekler |
    |---|---|
@@ -89,7 +89,7 @@ Aynı malzeme, farklı süreç → farklı sonuç. Tasarım: `~/fai_notes/ibe/ET
    | Durum gösterimi | Yalnız renk (bilinçli kusur) · Renk + yazı |
    | Menü | Üstte · Solda · Simgeli (yalnız simge) |
    | Tanıtım alanı | Büyük (çizimli) · İnce · Yok |
-   | Arama kutusu | Var · Yok (bütün öğelerde ada göre arar) |
+   | Arama kutusu | Var · Yok (bütün öğelerde öğe ve bölüm adına göre arar) |
    | Kampanya bandı | Var · Yok (görevle ilgisizdir, tıklaması yanlış tıklama sayılır) |
    | Düzen | Izgara · Liste · Tek sütun |
    | Ürün kartı | Büyük görsel · Küçük görsel · Yalnız yazı |

@@ -19,14 +19,16 @@ import { ACILIS, ModulerSite } from "./ModulerSite";
 import { Kroki } from "./Kroki";
 import { Resim } from "./cizim/Resim";
 import { Filtre } from "./Filtre";
-import { ACELE_MS, GERI_BILDIRIMLER, IHTIYACLAR, RISKLER, SELALE_YANITI, SPRINT_SINIRI, YONTEMLER, kura, type Risk, type Yontem } from "./oyun";
+import { ACELE_MS, GERI_BILDIRIMLER, IHTIYACLAR, RISKLER, SELALE_YANITI, SPRINT_SINIRI, YONTEMLER, kura, type Risk } from "./oyun";
 import { KONULAR, MODULLER, RENKLER, YAZILAR, bolgeleri, farklar, kimlikler, parcaAdi, type KonuId, type ModulId, type Parca, type Secim } from "./secenekler";
 
 type Ozellik = { d: KurDurum; gonder: Dispatch<KurEylem> };
 /** Süren göz takibi; akışların sahibi oturumdur */
 interface Goz { oturum: GozOturumu; acilis: Promise<void>; ad: string }
 
-const adimlar = (y: Yontem | null) => ["Yöntem", ...(y === "selale" ? ["Şartname"] : y ? [turAdi(y, 0), turAdi(y, 1)] : ["Kur ve test et"]), "Teslim testi", "Karşılaştır"];
+/** Erken teslimde yapılmayan tur adımlardan çıkar: "tamam" görünmesin */
+const adimlar = ({ yontem: y, teslimde, turlar }: KurDurum) =>
+  ["Yöntem", ...(y === "selale" ? ["Şartname"] : y ? [0, 1].slice(0, teslimde ? turlar.length : 2).map((i) => turAdi(y, i)) : ["Kur ve test et"]), "Teslim testi", "Karşılaştır"];
 function simdikiAdim(d: KurDurum, uzunluk: number) {
   if (d.asama === "basla") return 0;
   if (d.asama === "karsilastir") return uzunluk - 1;
@@ -43,7 +45,7 @@ export function Kur({ d, gonder }: Ozellik) {
   const [gozNotu, setGozNotu] = useState<string | null>(null);
   /** Başlatıldı ama görev kartı henüz okunmadı: süre ve ölçüm kartın düğmesiyle başlar (değer: ölçülecek mi) */
   const [bekleyen, setBekleyen] = useState<boolean | null>(null);
-  const liste = adimlar(d.yontem);
+  const liste = adimlar(d);
   const simdiki = simdikiAdim(d, liste.length);
 
   // Adım değişince klavye ve ekran okuyucu yeni adımın başlığından sürsün.
@@ -107,7 +109,7 @@ export function Kur({ d, gonder }: Ozellik) {
       {d.asama === "devret" && goz && bekleyen === null && <Kalibrasyon oturum={goz.oturum} acilis={goz.acilis} hazir={() => setBekleyen(true)} vazgec={gozBirak} />}
       {d.asama === "devret" && bekleyen !== null && <GorevOku gorev={KONULAR[d.secim.konu].gorev} basla={() => { setBekleyen(null); testBaslat(bekleyen); }} />}
       {d.asama === "test" && <Test d={d} gonder={gonder} goz={goz?.oturum ?? null} bitir={testBitir} gozBirak={() => gozBirak("Deneyen ölçümden vazgeçti, bakış verisi silindi.")} />}
-      {d.asama === "karsilastir" && <Karsilastir d={d} />}
+      {d.asama === "karsilastir" && <Karsilastir d={d} gonder={gonder} />}
 
       <dialog ref={onay} aria-labelledby="bastan-baslik" className="kart m-auto w-[min(28rem,92vw)] rounded-[14px] p-5 text-text backdrop:bg-black/60">
         <h2 id="bastan-baslik" className="text-[1.05rem] font-bold s18">{bastanmi ? "Yeni ders başlasın mı?" : "Bu takım baştan başlasın mı?"}</h2>
@@ -188,7 +190,7 @@ function Basla({ d, gonder }: Ozellik) {
             </li>
           ))}
         </ul>
-        {konuKilitli && (
+        {d.takimlar.length > 0 && (
           <div className="flex flex-wrap items-center justify-between gap-3 px-1">
             <p className="s18"><span className="text-muted">Bu cihazda teslim eden: </span>{d.takimlar.map((t) => YONTEMLER[t.yontem].ad).join(", ")}</p>
             <button type="button" className="dgm" onClick={() => gonder({ tip: "karsilastirAc" })}><Users aria-hidden />Takımları karşılaştır</button>
@@ -298,7 +300,7 @@ function Masa({ d, gonder, gozNotu }: Ozellik & { gozNotu: string | null }) {
         {d.asama === "teslim" && <TeslimSonuc d={d} gonder={gonder} bakis={bakis} gozNotu={gozNotu} />}
         {kuruluyor && (
           <>
-            <div className="flex min-h-0 flex-1 flex-col justify-between gap-3 overflow-y-auto p-4 [@media(max-height:850px)]:gap-1.5 [@media(max-height:850px)]:px-3 [@media(max-height:850px)]:py-2">
+            <div className="flex min-h-0 flex-1 flex-col justify-between gap-3 overflow-y-auto p-4 [@media(max-height:1049px)]:gap-1.5 [@media(max-height:1049px)]:px-3 [@media(max-height:1049px)]:py-2">
               <div><Kural d={d} /></div>
               <Grup ad="Görünüm">
                 <Secenekler ad="Yazı tipi" sutun="grid-cols-4" secili={secim.yazi} kilitli={kilitli("yazi")} sec={(yazi) => sec({ yazi })} kimlikler={kimlikler(YAZILAR)}
@@ -313,7 +315,7 @@ function Masa({ d, gonder, gozNotu }: Ozellik & { gozNotu: string | null }) {
               </Grup>
               <Grup ad="Ürünler">{(["duzen", "kart", "dugme"] as const).map((m) => modul(m))}</Grup>
             </div>
-            <div className="flex flex-col gap-2 border-t border-line p-4 sunum:gap-1.5 sunum:px-4 sunum:py-2 [@media(max-height:850px)]:px-3 [@media(max-height:850px)]:py-2">
+            <div className="flex flex-col gap-2 border-t border-line p-4 sunum:gap-1.5 sunum:px-4 sunum:py-2 [@media(max-height:1049px)]:px-3 [@media(max-height:1049px)]:py-2">
               {d.asama === "istek" ? (
                 <button type="button" className="dgm dgm-ana" onClick={() => gonder({ tip: "istekGonder" })}><Send aria-hidden />Değişiklik isteğini gönder</button>
               ) : (
@@ -387,6 +389,7 @@ function AraSonuc({ d, gonder }: Ozellik) {
 
 function TeslimSonuc({ d, gonder, bakis, gozNotu }: Ozellik & { bakis: BakisKaydi | undefined; gozNotu: string | null }) {
   const istek = d.istek ? farklar(d.secim, d.istek).length : 0;
+  const ilkTakim = d.takimlar.length === 0; // karşılaştıracak takım yok; karşılaştırma gizli ihtiyacı açıklar
   return (
     <>
       <div>
@@ -402,8 +405,9 @@ function TeslimSonuc({ d, gonder, bakis, gozNotu }: Ozellik & { bakis: BakisKayd
       ) : <p>Teslimden sonra bir şeyi değiştirmek ister misiniz?</p>)}
       <div className="mt-auto flex flex-col gap-2">
         {d.yontem === "selale" && <button type="button" className="dgm" onClick={() => gonder({ tip: "istekAc" })}>Değişiklik iste</button>}
-        <button type="button" className="dgm" onClick={() => gonder({ tip: "takimBitir", karsilastir: false })}><Users aria-hidden />Sıradaki takım başlasın</button>
-        <button type="button" className="dgm dgm-ana" onClick={() => gonder({ tip: "takimBitir", karsilastir: true })}>Takımları karşılaştır<ArrowRight aria-hidden /></button>
+        {ilkTakim && <p className="text-[0.9rem] text-muted s12">Karşılaştırma gizli ihtiyacı açıklar: önce öteki takımlar teslim etsin.</p>}
+        <button type="button" className={`dgm ${ilkTakim ? "dgm-ana" : ""}`} onClick={() => gonder({ tip: "takimBitir", karsilastir: false })}><Users aria-hidden />Sıradaki takım başlasın</button>
+        <button type="button" className={`dgm ${ilkTakim ? "" : "dgm-ana"}`} onClick={() => gonder({ tip: "takimBitir", karsilastir: true })}>Takımları karşılaştır<ArrowRight aria-hidden /></button>
       </div>
     </>
   );
@@ -412,7 +416,7 @@ function TeslimSonuc({ d, gonder, bakis, gozNotu }: Ozellik & { bakis: BakisKayd
 /** Grupları çizgi ayırır; ad yalnız ekran okuyucuda (on iki seçim tek ekrana sığsın) */
 function Grup({ ad, children }: { ad: string; children: ReactNode }) {
   return (
-    <section aria-label={ad} className="flex flex-col gap-1.5 border-t border-line pt-1.5 [@media(max-height:850px)]:gap-1">
+    <section aria-label={ad} className="flex flex-col gap-1.5 border-t border-line pt-1.5 [@media(max-height:1049px)]:gap-1">
       <h4 className="sr-only">{ad}</h4>
       {children}
     </section>
@@ -427,7 +431,7 @@ function Secenekler<T extends string>({ ad, kimlikler, secili, sec, ciz, sutun, 
       <span aria-hidden className="flex items-center gap-1 text-[0.85rem] leading-tight s18">{kilitli && <Lock className="size-3 shrink-0" />}{ad}</span>
       <div className={`grid gap-1 sunum:flex sunum:flex-wrap sunum:*:flex-auto ${sutun}`}>
         {kimlikler.map((k) => (
-          <label key={k} className={`dgm relative min-w-0 !gap-1 !px-0.5 leading-tight ${kimlikler.length > 4 ? "text-[0.75rem]" : "text-[0.8rem]"} [@media(min-width:900px)_and_(max-height:850px)]:!min-h-8 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primary-ink ${dikey ? "flex-col !gap-0.5 !py-1 [@media(max-height:850px)]:!py-0.5" : ""} ${k === secili ? "!border-primary-ink !bg-primary-soft font-semibold" : ""} ${kilitli ? "!cursor-not-allowed" : ""}`}>
+          <label key={k} className={`dgm relative min-w-0 !gap-1 !px-0.5 leading-tight ${kimlikler.length > 4 ? "text-[0.75rem]" : "text-[0.8rem]"} [@media(min-width:900px)_and_(max-height:1049px)]:!min-h-8 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primary-ink ${dikey ? "flex-col !gap-0.5 !py-1 [@media(max-height:1049px)]:!py-0.5" : ""} ${k === secili ? "!border-primary-ink !bg-primary-soft font-semibold" : ""} ${kilitli ? "!cursor-not-allowed" : ""}`}>
             <input type="radio" name={ad} value={k} checked={k === secili} disabled={kilitli} onChange={() => sec(k)} className="absolute inset-0 size-full cursor-pointer opacity-0 disabled:cursor-not-allowed" />
             {ciz(k)}
           </label>
@@ -441,7 +445,7 @@ function Modul({ modul, secim, sec, kilitli, ust }: { modul: ModulId; secim: Sec
   const { ad, secenekler } = MODULLER[modul];
   return (
     <Secenekler ad={ad} sutun={kimlikler(secenekler).length === 2 ? "grid-cols-2" : "grid-cols-3"} dikey kilitli={kilitli} ust={ust} secili={secim[modul]} sec={(k) => sec({ [modul]: k })} kimlikler={kimlikler(secenekler) as Secim[ModulId][]}
-      ciz={(k) => <><Kroki modul={modul} deger={k} className="!h-7 !w-auto max-w-[85%] sunum:!h-[1.15rem] [@media(max-height:850px)]:!h-[1.15rem]" />{(secenekler as Record<string, string>)[k]}</>} />
+      ciz={(k) => <><Kroki modul={modul} deger={k} className="!h-7 !w-auto max-w-[85%] sunum:!h-[1.15rem] [@media(max-height:1049px)]:!h-[1.15rem]" />{(secenekler as Record<string, string>)[k]}</>} />
   );
 }
 
@@ -537,7 +541,7 @@ function Sonuc({ test, bakis, gozNotu }: { test: TestSonucu; bakis: BakisKaydi |
 }
 
 /** Gizli ihtiyaç burada açıklanır; bu cihazda teslim eden takımlar yan yana. */
-function Karsilastir({ d }: { d: KurDurum }) {
+function Karsilastir({ d, gonder }: Ozellik) {
   const git = useNavigate();
   const kayitlar = useKayitlar();
   const ihtiyac = IHTIYACLAR[d.ihtiyac!];
@@ -564,7 +568,8 @@ function Karsilastir({ d }: { d: KurDurum }) {
           );
         })}
       </div>
-      <div className="flex justify-end">
+      <div className="flex flex-wrap items-center justify-end gap-2">
+        <button type="button" className="dgm" onClick={() => gonder({ tip: "takimBastan" })}><Users aria-hidden />Başka takım da denesin</button>
         <button type="button" className="dgm dgm-ana" onClick={() => git("/")}><House aria-hidden />Etkinliklere dön</button>
       </div>
     </div>

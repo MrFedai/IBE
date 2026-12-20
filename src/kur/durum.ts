@@ -161,7 +161,7 @@ export function indirgeKur(d: KurDurum, e: KurEylem): KurDurum {
     case "karsilastirAc":
       return d.asama === "basla" && d.takimlar.length ? { ...d, asama: "karsilastir" } : d;
     case "takimBastan":
-      return d.asama === "test" || d.asama === "karsilastir" ? d : { ...d, ...takimSifir(d.secim.konu) };
+      return d.asama === "test" ? d : { ...d, ...takimSifir(d.secim.konu) };
     case "bastan":
       return ilkKur();
   }
@@ -170,12 +170,11 @@ export function indirgeKur(d: KurDurum, e: KurEylem): KurDurum {
 /** Çevikte sprint, test edenin geri bildirimiyle kapanır */
 const geriVerildi = (d: KurDurum) => d.yontem !== "cevik" || !!d.turlar.at(-1)?.geri;
 
-/** İhtiyacın ilk karşılandığı tur ("1. tur", "2. sprint", "Şartnamede"); karşılanmadıysa null */
+/** İhtiyacın ilk karşılandığı tur ("1. tur", "2. sprint", "Şartnamede"); teslim edilen site karşılamıyorsa (sonradan bozulduysa da) null */
 export function karsilananTur(t: Takim, ihtiyac: Ihtiyac): string | null {
   const karsilar = IHTIYACLAR[ihtiyac].karsilar;
-  const i = t.turlar.findIndex((u) => karsilar(u.secim));
-  if (i >= 0) return turAdi(t.yontem, i);
-  return karsilar(t.secim) ? (t.yontem === "selale" ? "Şartnamede" : "Teslimde") : null;
+  if (!karsilar(t.secim)) return null;
+  return t.yontem === "selale" ? "Şartnamede" : turAdi(t.yontem, t.turlar.findIndex((u) => karsilar(u.secim)));
 }
 
 export const turAdi = (y: Yontem, i: number) => `${i + 1}. ${y === "cevik" ? "sprint" : "tur"}`;

@@ -129,7 +129,7 @@
 .ms[data-menu="yan"] .ms-menu :focus-visible {
   outline-color: #fff;
 }
-@container (min-width: 36rem) or ((min-width: 24rem) and style(--sunum: 1)) {
+@container (min-width: 36rem) or ((min-width: 24rem) and style(--sunum: 1)) or style(--masaustu: 1) {
   .ms[data-menu="yan"] .ms-ic {
     grid-template: "bant bant" "bas govde" 1fr / clamp(9.5em, 22cqi, 13em) minmax(0, 1fr);
   }
@@ -426,7 +426,7 @@
 .ms[data-duzen="liste"][data-kart="yazi"] li {
   grid-template: "baslik" "aciklama" "alt" / minmax(0, 1fr);
 }
-@container (min-width: 40rem) {
+@container (min-width: 40rem) or style(--masaustu: 1) {
   .ms[data-duzen="liste"]:not([data-kart="yazi"]) li {
     grid-template: "gorsel baslik alt" 1fr "gorsel aciklama alt" 1fr / var(--en) minmax(0, 1fr) auto;
   }
@@ -447,6 +447,41 @@
     display: grid;
     grid-template-columns: 8em auto;
   }
+}
+
+/* "Telefonda tek el" (Filtre.tsx): Solda, Izgara ve Liste masaüstü dizilişini dar çerçevede de korur, sıkışır; Üstte / Simgeli ve Tek sütun
+   rahat sığar. Kendiliğinden tek sütuna inselerdi ihtiyacın çözümü ile öteki seçimler arasında fark kalmazdı. */
+[data-filtre="telefon"] {
+  --masaustu: 1;
+}
+[data-filtre="telefon"] .ms[data-duzen="izgara"] ul {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5em;
+}
+/* Sıkışır ama kullanılır kalır: yazı ve düğme birbirine binmez, çerçeveden taşmaz */
+[data-filtre="telefon"] .ms:not([data-duzen="tek"]) li {
+  overflow-wrap: anywhere;
+}
+[data-filtre="telefon"] .ms:not([data-duzen="tek"]):not([data-dugme="simge"]) .ms-ana {
+  width: 100%;
+  padding: 0.2em;
+}
+[data-filtre="telefon"] .ms[data-duzen="izgara"] .ms-ana {
+  max-width: 100%;
+}
+[data-filtre="telefon"] .ms[data-duzen="liste"] li {
+  --en: 5em;
+  column-gap: 0.5em;
+}
+[data-filtre="telefon"] .ms[data-duzen="liste"] .ms-gorsel {
+  width: 100%;
+}
+[data-filtre="telefon"] .ms[data-duzen="liste"] .ms-alt {
+  grid-template-columns: 6.5em;
+}
+/* Solda menü listeye yer bırakmaz: liste dar dizilişine iner */
+[data-filtre="telefon"] .ms[data-menu="yan"] .ms-liste {
+  --masaustu: 0;
 }
 
 /* ---------- Düğme: dolu · cerceve · simge ---------- */

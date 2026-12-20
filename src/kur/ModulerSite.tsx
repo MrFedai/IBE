@@ -13,7 +13,8 @@ export const ACILIS = "Öne çıkanlar";
 
 /** Türkçe harf yazılamayan klavyede de bulunsun: "ayakkabi" = "Ayakkabı" */
 const sade = (s: string) => s.toLocaleLowerCase("tr").normalize("NFD").replace(/\p{M}/gu, "").replace(/ı/g, "i").trim();
-export const ara = (k: Konu, aranan: string): Oge[] => k.bolumler.flatMap((b) => b.ogeler).filter((o) => sade(o.ad).includes(sade(aranan)));
+/** Bölüm adı da aranır: görevdeki "tatlı", "spor", "yazılım" hiçbir öğenin adında geçmez */
+export const ara = (k: Konu, aranan: string): Oge[] => k.bolumler.flatMap((b) => b.ogeler.filter((o) => [o.ad, b.ad].some((ad) => sade(ad).includes(sade(aranan)))));
 
 interface Ozellik {
   secim: Secim;

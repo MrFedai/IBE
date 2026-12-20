@@ -43,11 +43,14 @@ describe("modüler site", () => {
     }
   });
 
-  it("arama öğeleri ada göre süzer; büyük harf ve Türkçe harf fark etmez", () => {
+  it("arama öğe ve bölüm adına göre süzer; büyük harf ve Türkçe harf fark etmez", () => {
     const adlar = (s: string) => ara(KONULAR.eticaret, s).map((o) => o.ad);
-    expect(adlar("AYAKKABI")).toEqual(["Koşu ayakkabısı", "Bez ayakkabı"]);
+    expect(adlar("AYAKKABI")).toEqual(["Koşu ayakkabısı", "Bez ayakkabı", "Yürüyüş botu"]);
     expect(adlar(" ayakkabi ")).toEqual(adlar("AYAKKABI"));
     expect(adlar("İ")).toContain("Pamuklu tişört");
+    // Görevdeki bölüm sözcüğü hedefi bulur ("Acelesi var"ın çözümü aramadır)
+    const sozcuk = { eticaret: "ayakkabı", yemek: "tatlı", haber: "spor", egitim: "yazılım", saglik: "göz" };
+    for (const [k, s] of Object.entries(sozcuk)) expect(ara(KONULAR[k as keyof typeof sozcuk], s).map((o) => o.ad), k).toContain(KONULAR[k as keyof typeof sozcuk].hedef);
     expect(adlar("file yüzey")).toEqual([]); // açıklamada geçer, adda geçmez
   });
 
@@ -196,6 +199,9 @@ describe("yöntem kuralları", () => {
     d = oynat([{ tip: "devret" }, ...test(1500), { tip: "geriBildirim", metin: "Bir sorun yaşamadım." }, { tip: "sonrakiTur" }, { tip: "teslimeGec" }, ...test(1000), { tip: "takimBitir", karsilastir: true }], d);
     expect(d.takimlar[0]).toMatchObject({ yontem: "cevik", degisiklik: 4, turlar: [{}, { geri: "Bir sorun yaşamadım." }] });
     expect(karsilananTur(d.takimlar[0]!, "acele")).toBe("2. sprint");
+    // 1. sprintte karşılanan ihtiyaç 2. sprintte bozulduysa teslim edilen site karşılamaz
+    const t = d.takimlar[0]!;
+    expect(karsilananTur({ ...t, turlar: [{ ...t.turlar[0]!, secim: { ...t.secim, durum: "yazi" } }, t.turlar[1]!] }, "renkkoru")).toBeNull();
   });
 
   it("gizli ihtiyaç ve konu ders boyunca sabit; takım baştan başlayınca teslim edenler kalır", () => {
@@ -203,6 +209,8 @@ describe("yöntem kuralları", () => {
     d = oynat([{ tip: "sec", secim: { konu: "haber" } }, { tip: "basla", yontem: "cevik", ihtiyac: "acele" }, { tip: "sec", secim: { boyut: "buyuk" } }, { tip: "takimBastan" }], d);
     expect(d).toMatchObject({ asama: "basla", ihtiyac: "gozluk", secim: { konu: "yemek", boyut: "normal" } });
     expect(d.takimlar).toHaveLength(1);
+    // Karşılaştırmadan sonra başka takım eklenebilir, teslim edenler silinmez
+    expect(oynat([{ tip: "karsilastirAc" }, { tip: "takimBastan" }], d)).toMatchObject({ asama: "basla", ihtiyac: "gozluk", takimlar: d.takimlar });
     expect(oynat([{ tip: "karsilastirAc" }, { tip: "bastan" }], d)).toEqual(ilkKur());
   });
 
