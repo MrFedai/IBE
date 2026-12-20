@@ -108,8 +108,8 @@ export function GeriBildirimLevhasi({ ayar, gonderildi, kabul, kapat }: { ayar: 
   );
 }
 
-export function SurumLevhasi({ surumler, don, kapat }: { surumler: Surum[]; don: (i: number) => void; kapat: () => void }) {
-  const [i, setI] = useState(surumler.length - 1);
+export function SurumLevhasi({ surumler, kullanilan, don, kapat }: { surumler: Surum[]; kullanilan: number; don: (i: number) => void; kapat: () => void }) {
+  const [i, setI] = useState(kullanilan);
   const s = surumler[i];
   return (
     <Levha baslik="Sürümler" kapat={kapat}>

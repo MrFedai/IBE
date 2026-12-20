@@ -72,7 +72,7 @@ export function Kapi({ dongu, proje, urunAdi, git, projeyiGuncelle }: {
                 const degisen = RISKLER.filter((r) => sonra.riskler[r] !== baslangic.riskler[r]);
                 return (
                   <label key={s} className={`sp-kart block p-3 ${secenek === s ? "!border-[var(--sp-vurgu)] !bg-[var(--sp-vurgu-acik)]" : ""}`}>
-                    <span className="flex items-baseline justify-between gap-2">
+                    <span className="flex items-baseline justify-between gap-2 @4xl:flex-col @4xl:gap-0">
                       <span className="font-bold">
                         <input type="radio" name={`sp-karar-${dongu}`} className="mr-2 accent-[var(--sp-vurgu)]" checked={secenek === s} onChange={() => setSecenek(s)} />
                         {ad}

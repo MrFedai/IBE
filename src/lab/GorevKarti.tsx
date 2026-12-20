@@ -62,10 +62,10 @@ export function GorevKarti({ id, puanlandi }: { id: TasarimId; puanlandi: () => 
     return (
       <Kart>
         <p className="font-semibold s18">Etkinlik duraklatıldı</p>
-        <p className="mt-0.5 text-[0.8rem] text-muted s12">{sonlandi(o) ? "Sürdürünce bu sitede serbestçe gezebilirsin." : "Saat durdu, site olduğu gibi bekliyor."}</p>
+        <p className="mt-0.5 text-[0.8rem] text-muted s12">{!sonlandi(o) ? "Saat durdu, site olduğu gibi bekliyor." : d.aktif ? `${TASARIM_ADI[d.aktif]} görevi yarım; bu sitede o bitince gezebilirsin.` : "Sürdürünce bu sitede serbestçe gezebilirsin."}</p>
         <div className="mt-3 flex gap-2 sunum:flex-wrap">
           {!sonlandi(o) && <button type="button" className="dgm" onClick={() => gonder({ tip: "birak", id, simdi: Date.now() })}>Görevi bırak</button>}
-          <button type="button" className={`dgm flex-1 ${sonlandi(o) ? "" : "dgm-ana"}`} onClick={() => { gonder({ tip: "etkinlikBaslat", simdi: Date.now() }); tamAc(d.aktif ?? id); }}><Play aria-hidden />Sürdür</button>
+          <button type="button" className={`dgm flex-1 ${sonlandi(o) ? "" : "dgm-ana"}`} onClick={() => { gonder({ tip: "etkinlikBaslat", simdi: Date.now() }); tamAc(d.aktif ?? id); }}><Play aria-hidden />{sonlandi(o) && d.aktif ? `Sürdür: ${TASARIM_ADI[d.aktif]}` : "Sürdür"}</button>
         </div>
       </Kart>
     );

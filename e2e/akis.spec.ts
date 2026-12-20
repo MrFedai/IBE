@@ -284,7 +284,11 @@ test.describe("Çevik", () => {
     await dugme(s, /Sürümleri aç/, false).click();
     await dugme(s, "Sürüm 2").click();
     await expect(s.locator('[data-test="once-sonra"] .cv').first()).toHaveAttribute("data-yazi", "0");
-    await page.keyboard.press("Escape");
+    await dugme(s, "Sürüm 2 ile devam et").click();
+    await expect(dugme(s, /^Sürüm 2, /, false)).toBeVisible(); // altta kullanılan sürüm yazar
+    await dugme(s, /Sürümleri aç/, false).click();
+    await dugme(s, "Sürüm 6").click();
+    await dugme(s, "Sürüm 6 ile devam et").click();
 
     await dugme(s, /Izgara köfte/, false).click(); // tek ekranda sipariş
     await s.getByLabel("Adın").fill("Deniz");

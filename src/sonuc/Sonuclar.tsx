@@ -106,6 +106,7 @@ export function Sonuclar() {
             <ul className="mt-1 list-disc space-y-1 pl-5 text-muted">
               <li>Yanlış tıklama: tıklanamayan yere ya da göreve götürmeyen öğeye tıklama. Kural üç sitede aynı.</li>
               <li>Süre, duraklatmaları saymaz; yarım kalan görev ortalamaya girmez.</li>
+              <li>Spiral'in süresine üç değerlendirme kapısı da girer: fark yalnız arayüzden değil, sürecin yükünden de gelir.</li>
               <li>Aynı görev üç kez yapıldığı için öğrenme etkisi var. Önerilen sıra bu yüzden katılımcıya göre değişir.</li>
               <li>Az sayıda katılımcı eğilim gösterir, kanıt sayılmaz. Arayüzler de yöntemleri anlatmak için abartıldı.</li>
             </ul>
@@ -157,7 +158,7 @@ function Takilmalar({ olcumler }: { olcumler: (t: TasarimId) => Olcum[] }) {
                 <p className="text-[0.83rem] text-muted s12">{denenen.length ? "Hata iletisi görülmedi." : "Ölçülmedi."}</p>
               ) : (
                 <ul className="text-[0.83rem] s12">
-                  {liste.map(([h, n]) => <li key={h} className="flex justify-between gap-3"><span>{h}</span><span className="tabular-nums text-muted">{n} kez</span></li>)}
+                  {liste.map(([h, n]) => <li key={h} className="flex justify-between gap-3"><span>{h}</span><span className="shrink-0 tabular-nums text-muted">{n} kez</span></li>)}
                 </ul>
               )}
             </div>

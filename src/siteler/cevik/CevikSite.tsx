@@ -14,6 +14,8 @@ export function CevikSite() {
   const { adim, hata, geriBildirim } = useSite();
   const [ayar, setAyar] = useState(ILK_AYAR);
   const [surumler, setSurumler] = useState<Surum[]>([ILK_SURUM]);
+  /** Kullanılan sürümün sırası; eski sürüme dönülünce sonuncu değildir */
+  const [surumNo, setSurumNo] = useState(0);
   const [levha, setLevha] = useState<null | "geri" | "surum" | "tercih">(null);
   /** Döngüdeki yer (0–4), DONGU dizisinin sırası */
   const [asama, setAsama] = useState(0);
@@ -79,11 +81,11 @@ export function CevikSite() {
         </div>
 
         <footer className="flex items-center gap-3 border-t border-[var(--cv-cizgi)] px-4 py-2 @4xl:px-10">
-          <button type="button" className="min-w-0 flex-1 text-left text-[0.86em]" onClick={() => setLevha("surum")} aria-label={`Sürüm ${surumler.length}, ${DONGU[asama]}. Sürümleri aç`}>
+          <button type="button" className="min-w-0 flex-1 text-left text-[0.86em]" onClick={() => setLevha("surum")} aria-label={`Sürüm ${surumNo + 1}, ${DONGU[asama]}. Sürümleri aç`}>
             <span className="mb-1 flex gap-1" aria-hidden>
               {DONGU.map((ad, i) => <span key={ad} className="h-1 max-w-10 flex-1 rounded-full" style={{ background: i <= asama ? "var(--cv-ana)" : "var(--cv-cizgi)" }} />)}
             </span>
-            <span className="block truncate"><b className="font-semibold">Sürüm {surumler.length}</b> · {asama + 1}. {DONGU[asama]}</span>
+            <span className="block truncate"><b className="font-semibold">Sürüm {surumNo + 1}</b> · {asama + 1}. {DONGU[asama]}</span>
           </button>
           <button type="button" className="cv-sade flex shrink-0 items-center gap-2" onClick={() => { setAsama(2); setLevha("geri"); }}>
             <MessageSquareText aria-hidden className="size-4" />Geri bildirim
@@ -98,6 +100,7 @@ export function CevikSite() {
           gonderildi={(s) => { geriBildirim(s.metin); setAsama(3); }}
           kabul={(s, yeni) => {
             setSurumler((l) => [...l, { once: ayar, ayar: yeni, neden: s.metin, degisen: s.degisen, ekran: s.ekran }]);
+            setSurumNo(surumler.length);
             setAyar(yeni);
             if (s.id === "menu") setKategori(null);
             setAsama(4);
@@ -105,7 +108,7 @@ export function CevikSite() {
           }}
         />
       )}
-      {levha === "surum" && <SurumLevhasi surumler={surumler} kapat={() => setLevha(null)} don={(i) => { setAyar(surumler[i].ayar); setLevha(null); }} />}
+      {levha === "surum" && <SurumLevhasi surumler={surumler} kullanilan={surumNo} kapat={() => setLevha(null)} don={(i) => { setSurumNo(i); setAyar(surumler[i].ayar); setLevha(null); }} />}
       {levha === "tercih" && <TercihLevhasi ayar={ayar} degistir={setAyar} kapat={() => setLevha(null)} />}
     </div>
   );
