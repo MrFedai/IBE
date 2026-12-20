@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { ayarla, canliEkranlar, etkinlikIki, etkinlikUc, genelEkranlar, pusulaYerine, sahteBakis, selaleTeslim, site, sonuc, type Bak } from "./ekranlar";
-import { cek, dugme, panel } from "./yardimci";
+import { cek, dugme, gorevOku, panel } from "./yardimci";
 
 test.use({ launchOptions: { args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream", "--auto-accept-this-tab-capture"] } });
 
@@ -150,7 +150,7 @@ test("bakış büyütülmüş sitede doğru bölgeye düşer, ısı haritasında
   await dugme(page, "Ayara başla").click();
   await ayarla(page);
   await dugme(page, "Görevi başlat").click();
-  await dugme(page, "Okudum, başla").click();
+  await gorevOku(page);
 
   // Her bölgenin ortası, ekranda göründüğü yerde kendi bölgesini verir
   const yanlis = await site(page).locator("[data-bolge]").evaluateAll((l) => l.filter((e) => {

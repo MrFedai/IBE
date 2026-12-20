@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { oyunBasla, selaleTeslim } from "./ekranlar";
-import { cek, dugme } from "./yardimci";
+import { cek, dugme, gorevOku } from "./yardimci";
 
 // Sahte kamera ve kendiliğinden kabul edilen sekme paylaşımı: izin pencereleri testi durdurmasın.
 test.use({ launchOptions: { args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream", "--auto-accept-this-tab-capture"] } });
@@ -109,7 +109,7 @@ test("onay → izin → kalibrasyon → teslim testi → ısı haritası → kar
   await page.evaluate(() => Object.assign(window, { __kayma: 0 }));
   await page.waitForTimeout(1500); // beklerken görev saati işlemez
   await dugme(page, "Görevi başlat").click();
-  await dugme(page, "Okudum, başla").click();
+  await gorevOku(page);
   await expect(page.locator('[data-test="kur-sure"]')).toHaveText("0:00");
   expect(await izler(page)).toEqual(["live", "live"]);
   await gorevYap(page);
@@ -147,7 +147,7 @@ test("onay → izin → kalibrasyon → teslim testi → ısı haritası → kar
   await dugme(page, "Ayara başla").click();
   await ayarla(page);
   await dugme(page, "Görevi başlat").click();
-  await dugme(page, "Okudum, başla").click();
+  await gorevOku(page);
   await gorevYap(page, '[data-bolge="logo"]');
   await expect(sonuc(page).getByRole("row").nth(1)).toHaveText(/^Logo%[5-9]\d$/);
   await expect(page.getByRole("region", { name: "Önizleme" })).toBeVisible();
@@ -187,7 +187,7 @@ test("onay → izin → kalibrasyon → teslim testi → ısı haritası → kar
 test("izin vermeyen yine dener: süre ve yanlış tıklama ölçülür, bakış ölçülmez", async ({ page }) => {
   await kur(page);
   await dugme(page, "Siteyi ben kurmadım, başlat").click();
-  await dugme(page, "Okudum, başla").click();
+  await gorevOku(page);
   await expect(dugme(page, "Ölçümden vazgeç")).toHaveCount(0);
   await dugme(site(page), "Ayakkabı").click();
   await dugme(site(page), "Sepete ekle: Bez ayakkabı").click();
@@ -206,7 +206,7 @@ test("tarayıcı kamerayı reddederse ekran da kapanır, site ölçümsüz denen
   await cek(page, "b3-ret");
   await goz(page).uncheck();
   await dugme(page, "Siteyi ben kurmadım, başlat").click();
-  await dugme(page, "Okudum, başla").click();
+  await gorevOku(page);
   await dugme(page, "Görevi bırak").click();
   await expect(sonuc(page).getByRole("definition").last()).toHaveText("Ölçülmedi");
 });
@@ -250,7 +250,7 @@ test("yarıda bırakma: ayarda, testte ve sayfadan çıkınca akışlar kapanır
   await izinVer(page, "Ece");
   await ayarla(page);
   await dugme(page, "Görevi başlat").click();
-  await dugme(page, "Okudum, başla").click();
+  await gorevOku(page);
   expect((await izler(page)).slice(2)).toEqual(["live", "live"]);
   await page.waitForTimeout(800);
   await dugme(page, "Ölçümden vazgeç").click(); // test sürer, bakış biter
@@ -265,7 +265,7 @@ test("yarıda bırakma: ayarda, testte ve sayfadan çıkınca akışlar kapanır
   await izinVer(page, "Ece");
   await ayarla(page);
   await dugme(page, "Görevi başlat").click();
-  await dugme(page, "Okudum, başla").click();
+  await gorevOku(page);
   await page.waitForTimeout(800);
   expect(await izler(page)).toEqual([...Array(4).fill("ended"), "live", "live"]); // üçüncü kişide de aynı sekme tanınır
   await dugme(page, "Sonuçlar").click();
@@ -279,7 +279,7 @@ test("telefonda izin istenmez", async ({ page }) => {
   await expect(page.getByText("Telefonda ölçüm yapılmaz", { exact: false })).toBeVisible();
   await expect(page.getByRole("checkbox")).toHaveCount(0);
   await dugme(page, "Siteyi ben kurmadım, başlat").click();
-  await dugme(page, "Okudum, başla").click();
+  await gorevOku(page);
   await dugme(page, "Görevi bırak").click();
   expect(await izler(page)).toEqual([]);
   await page.goto("/#/sonuclar");

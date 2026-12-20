@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { oyunBasla, pusulaYerine, sec, secenek, selaleTeslim, site, type Ihtiyac } from "./ekranlar";
-import { cek, dugme } from "./yardimci";
+import { cek, dugme, gorevOku } from "./yardimci";
 
 const tasma = (p: Page) => p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
 /** Dikey kaydırma çubuğu hariç: ne sayfa ne site yana taşar. */
@@ -75,10 +75,11 @@ test("Şelale: şartname kilitlenir, ara test yok; teslimden sonra istek sabit y
   await dugme(page, "Siteyi ben kurmadım, başlat").click();
   // Önce görev kartı: ekranı kaplar, görev yazılı, süre henüz işlemez
   await expect(page.locator('[data-test="gorev-karti"]')).toHaveText(GOREV);
-  await expect(dugme(page, "Okudum, başla")).toBeFocused();
+  await expect(page.getByRole("checkbox", { name: "Görevi anladım" })).toBeFocused();
+  await expect(dugme(page, "Okudum, başla")).toBeDisabled(); // kutu işaretlenmeden başlamaz
   await expect(page.locator('[data-test="kur-sure"]')).toHaveCount(0);
   await cek(page, "92b-gorev-karti");
-  await dugme(page, "Okudum, başla").click();
+  await gorevOku(page);
   await expect(page.locator('[data-test="gorev-karti"]')).toHaveCount(0);
   await expect(page.getByRole("heading", { name: GOREV })).toBeFocused();
   // Görev yazısı test sırasında görünmez (göz onu okumasın); düğme bir an gösterir
@@ -95,7 +96,7 @@ test("Şelale: şartname kilitlenir, ara test yok; teslimden sonra istek sabit y
   await page.goBack();
   await expect(page.getByText("Önceki deneme yarıda kaldı ve sayılmadı.", { exact: false })).toBeVisible();
   await dugme(page, "Siteyi ben kurmadım, başlat").click();
-  await dugme(page, "Okudum, başla").click();
+  await gorevOku(page);
 
   await dugme(site(page), "Çorbalar").click(); // yanlış 1: görevde olmayan bölüm
   await dugme(site(page), "Tatlılar").click();
@@ -152,7 +153,7 @@ test("Spiral: 2 tur; turda yalnız seçilen riskin parçaları değişir; Git, s
   await dugme(page, "Prototipi test ettir").click();
   await expect(page.getByText("Her testi bir öncekinden başka biri yapsın.", { exact: false })).toBeVisible();
   await dugme(page, "Siteyi ben kurmadım, başlat").click();
-  await dugme(page, "Okudum, başla").click();
+  await gorevOku(page);
   expect(await site(page).locator('[data-filtre="telefon"] > div').evaluate((e) => e.clientWidth)).toBeLessThanOrEqual(390);
   await dugme(page, "Görevi bırak").click();
   await expect(page.getByRole("heading", { name: "1. tur test edildi" })).toBeVisible();
@@ -164,14 +165,14 @@ test("Spiral: 2 tur; turda yalnız seçilen riskin parçaları değişir; Git, s
   await sec(page, "Düzen", "Tek sütun");
   await dugme(page, "Prototipi test ettir").click();
   await dugme(page, "Siteyi ben kurmadım, başlat").click();
-  await dugme(page, "Okudum, başla").click();
+  await gorevOku(page);
   await dugme(site(page), "Ayakkabı").click();
   await dugme(site(page), "Sepete ekle: Bez ayakkabı").click();
   await expect(dugme(page, /^Git:/)).toHaveCount(0); // üçüncü tur yok
   await dugme(page, "Teslim testine geç").click();
   await expect(dugme(page, "Kurmaya dön")).toHaveCount(0);
   await dugme(page, "Siteyi ben kurmadım, başlat").click();
-  await dugme(page, "Okudum, başla").click();
+  await gorevOku(page);
   await dugme(site(page), "Ayakkabı").click();
   await dugme(site(page), "Sepete ekle: Bez ayakkabı").click();
   await expect(sonuc(page)).toContainText("Görev tamamlandı");
@@ -192,7 +193,7 @@ test("Çevik: 2 sprint; sprintte üçüncü parça değişmez; test edenin geri 
   await expect(secenek(page, "Tanıtım alanı", "Yok")).toBeEnabled(); // değişen parça yeniden seçilebilir
   await dugme(page, "Sprinti test ettir").click();
   await dugme(page, "Siteyi ben kurmadım, başlat").click();
-  await dugme(page, "Okudum, başla").click();
+  await gorevOku(page);
   await expect(page.locator('[data-test="kur-kalan"]')).toHaveText("Kalan 0:30");
   await dugme(page, "Görevi bırak").click();
   await expect(dugme(page, "2. sprinte geç")).toBeDisabled();
@@ -203,14 +204,14 @@ test("Çevik: 2 sprint; sprintte üçüncü parça değişmez; test edenin geri 
   await sec(page, "Yazı boyu", "Büyük");
   await dugme(page, "Sprinti test ettir").click();
   await dugme(page, "Siteyi ben kurmadım, başlat").click();
-  await dugme(page, "Okudum, başla").click();
+  await gorevOku(page);
   await dugme(page, "Görevi bırak").click();
   await expect(dugme(page, "Teslim testine geç")).toBeDisabled();
   await page.getByRole("radio", { name: "Bir sorun yaşamadım." }).check();
   await expect(dugme(page, /sprinte geç/)).toHaveCount(0);
   await dugme(page, "Teslim testine geç").click();
   await dugme(page, "Siteyi ben kurmadım, başlat").click();
-  await dugme(page, "Okudum, başla").click();
+  await gorevOku(page);
   await site(page).getByRole("searchbox").fill("ayakkabi");
   await dugme(site(page), "Sepete ekle: Bez ayakkabı").click();
   await dugme(page, "Takımları karşılaştır").click();
@@ -226,7 +227,7 @@ for (const [ihtiyac, filtre] of FILTRELER)
     await selaleTeslim(page, ihtiyac);
     await expect(page.locator("[data-filtre]")).toHaveCount(0);
     await dugme(page, "Siteyi ben kurmadım, başlat").click();
-    await dugme(page, "Okudum, başla").click();
+    await gorevOku(page);
     const kutu = site(page).locator(`[data-filtre="${ihtiyac}"]`);
     await expect(kutu).toHaveCSS("filter", filtre);
     await expect(kutu).toHaveCSS("animation-name", "none");
@@ -274,7 +275,7 @@ for (const [ad, { secim, bolum, hedef, bolge }] of Object.entries(UCLAR))
     expect(new Set(await page.locator("[data-bolge]").evaluateAll((e) => e.map((x) => (x as HTMLElement).dataset.bolge))).size).toBe(bolge);
     await dugme(page, "Şartnameyi onayla ve kilitle").click();
     await dugme(page, "Siteyi ben kurmadım, başlat").click();
-    await dugme(page, "Okudum, başla").click();
+    await gorevOku(page);
     await cek(page, `71-${ad}-test`);
     await dugme(site(page), bolum).click();
     expect(await siteTasmasi(page)).toBeLessThanOrEqual(0);
@@ -288,7 +289,7 @@ test("arama çalışır ve yanlış tıklama sayılmaz; kampanya bandı sayılı
   await page.goto("/#/kur");
   await selaleTeslim(page, "renkkoru", [["Arama kutusu", "Var"], ["Kampanya bandı", "Var"]]);
   await dugme(page, "Siteyi ben kurmadım, başlat").click();
-  await dugme(page, "Okudum, başla").click();
+  await gorevOku(page);
   await dugme(site(page), "Ev ürünlerinde üç al, iki öde").click(); // tek yanlış
   await expect(site(page).getByRole("status")).toHaveText("Koşul: yalnız hafta sonu geçerli. Görevde istenen bu değil, aramayı sürdür.");
   const kutu = site(page).getByRole("searchbox", { name: "Çarşı içinde ara" });
@@ -322,7 +323,7 @@ test("telefon: yatay taşma yok, site ölçümsüz denenir", async ({ page }) =>
   await dugme(page, "Şartnameyi onayla ve kilitle").click();
   await expect(page.getByText("Telefonda ölçüm yapılmaz", { exact: false })).toBeVisible();
   await dugme(page, "Siteyi ben kurmadım, başlat").click();
-  await dugme(page, "Okudum, başla").click();
+  await gorevOku(page);
   await dugme(site(page), "Ayakkabı").click();
   expect(await tasma(page)).toBeLessThanOrEqual(0);
   await cek(page, "98-test-390");

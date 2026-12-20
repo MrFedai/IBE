@@ -122,10 +122,11 @@ export function Kur({ d, gonder }: Ozellik) {
   );
 }
 
-/** Her testin başında ekranı kaplayan görev kartı: önce okunur, süre ve bakış ölçümü "Okudum, başla" ile başlar (test sırasında görev yazısı ekranda durmaz) */
+/** Her testin başında ekranı kaplayan görev kartı: önce okunur, "Görevi anladım" işaretlenir, süre ve bakış ölçümü "Okudum, başla" ile başlar (test sırasında görev yazısı ekranda durmaz) */
 function GorevOku({ gorev, basla }: { gorev: string; basla: () => void }) {
   // Modal pencere: arkadaki düğmeler (ör. "Takımı baştan başlat") klavyeyle de seçilemez. Esc kapatmaz.
   const pencere = useRef<HTMLDialogElement>(null);
+  const [anladim, setAnladim] = useState(false);
   useEffect(() => pencere.current?.showModal(), []);
   return (
     <dialog ref={pencere} aria-labelledby="gorev-oku" onCancel={(e) => e.preventDefault()} onKeyDown={(e) => e.key === "Escape" && e.preventDefault()}
@@ -133,8 +134,11 @@ function GorevOku({ gorev, basla }: { gorev: string; basla: () => void }) {
       <div className="kart w-full max-w-[46rem] space-y-5 p-6">
         <p className="font-semibold text-primary-ink s18">Görevin</p>
         <h2 id="gorev-oku" className="text-[clamp(1.6rem,3vw,2.2rem)] font-bold leading-tight" data-test="gorev-karti">{gorev}</h2>
-        <p className="text-[1.05rem] s18">Okuyup hazır olunca başlat. Süre ancak o zaman işler. Test sırasında görev ekranda yazmaz; unutursan üstteki <b>Görevi göster</b>.</p>
-        <button type="button" autoFocus className="dgm dgm-ana w-full !py-3 text-[1.1rem]" onClick={basla}><Play aria-hidden />Okudum, başla</button>
+        <label className={`flex cursor-pointer items-center gap-3 rounded-[8px] border p-3 text-[1.05rem] font-semibold s18 ${anladim ? "border-primary-ink bg-primary-soft" : "border-line2"}`}>
+          <input type="checkbox" autoFocus checked={anladim} onChange={(e) => setAnladim(e.target.checked)} className="size-6 shrink-0 accent-[var(--primary)]" />
+          Görevi anladım
+        </label>
+        <button type="button" disabled={!anladim} className="dgm dgm-ana w-full !py-3 text-[1.1rem] disabled:opacity-45" onClick={basla}><Play aria-hidden />Okudum, başla</button>
       </div>
     </dialog>
   );

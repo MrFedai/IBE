@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { ayarla, cevikTeslim, enCokPaket, izleyiciAc, kopar, kutu, oyunBasla, sahteAktarim, sahteBakis, sec, site, spiralTeslim, takimBagla, yansitiliyor } from "./ekranlar";
-import { dugme } from "./yardimci";
+import { dugme, gorevOku } from "./yardimci";
 
 test.use({ launchOptions: { args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream", "--auto-accept-this-tab-capture"] } });
 
@@ -50,7 +50,7 @@ test("üç takım yan yana yansır: seçim ≤ 1 sn'de, testte filtre, bakış v
   await dugme(a, "Ayara başla").click();
   await ayarla(a);
   await dugme(a, "Görevi başlat").click();
-  await dugme(a, "Okudum, başla").click();
+  await gorevOku(a);
   await expect(sl.locator('[data-test="izle-baslik"]')).toHaveText("Şelale takımı test ediliyor");
   await expect(sl.locator('[data-test="izle-asama"]')).toHaveText("Teslim testi");
   await expect(sl.locator('[data-filtre="gozluk"]')).toHaveCSS("filter", "blur(1.6px)");
