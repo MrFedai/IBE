@@ -70,7 +70,7 @@ export function Panel({ id, gizli, tamEkran, telefon, gecis }: { id: TasarimId; 
           </div>
         </div>
 
-        <div className={`flex items-end gap-3 ${tamEkran ? "min-w-0 flex-1" : "mt-2 sunum:flex-wrap"}`}>
+        <div className={`flex items-end gap-3 ${tamEkran ? "min-w-0 flex-1 max-[899px]:basis-full" : "mt-2 sunum:flex-wrap"}`}>
           <p className="tabular-nums text-[1.5rem] font-semibold leading-none" data-test={`sure-${id}`} aria-label="Görev süresi">{sureYaz(sure)}</p>
           <div className={`min-w-0 flex-1 ${tamEkran ? "" : "sunum:basis-28"}`}>
             <p className="truncate text-[0.75rem] text-muted sunum:whitespace-normal sunum:leading-tight s12">
