@@ -185,13 +185,15 @@ Eklenenler uygulamanın **Projeler** sayfasında açılır. Bu bilgisayara almak
 
 - Davet ve izin kaldırma: https://github.com/MrFedai/IBE/settings/access
 - Eklenen proje yalıtık çalışır: yeni sekme açabilir, ölçümleri okuyamaz. Yeni sekmedeki yalıtımı `npm run dev` / `preview` sunucusu
-  başlıkla sağlar; `dist/` başka sunucuya konursa `/projeler/` için aynı başlık gerekir (`arac/projeler.ts`, `YALITIM`); Netlify için derleme
-  `dist/_headers` dosyasını kendisi yazar.
+  başlıkla sağlar; `dist/` başka sunucuya konursa `/projeler/` için aynı başlık gerekir (`arac/projeler.ts`, `YALITIM`); Cloudflare ve
+  Netlify için derleme `dist/_headers` dosyasını kendisi yazar.
 
-## Yayın (Netlify)
+## Yayın (Cloudflare Workers)
 
-Netlify'da **Add new project → Import an existing project → GitHub → MrFedai/IBE**. Ayarlar `netlify.toml`'dan gelir
-(`npm run build`, `dist`, Node 22). Seçilen dala her push siteyi yeniden kurar; yüklenen projeler de böyle yayına girer.
+Depo Cloudflare'de **Workers & Pages → `ibe`** projesine bağlı; ayarlar `wrangler.jsonc`'den gelir (yalnız statik `dist/`).
+`dev` dalına her push siteyi yeniden kurar; yüklenen projeler de böyle yayına girer.
+- Derleme sonucu: GitHub'da commit'in yanındaki "Workers Builds: ibe" denetimi.
+- Yedek: Netlify da aynı dala bağlı (`netlify.toml`), her push onu da günceller.
 - Yazma izni bütün depoyu kapsar. Çekmeden önce yabancı değişiklik var mı bak: `git fetch && git diff --stat HEAD origin/dev`
 
 ## Yapı
