@@ -100,6 +100,15 @@ test("1024 pikselde panel başlığında kesik yazı yok", async ({ page }) => {
   await cek(page, "01-ana-1024");
 });
 
+test("telefonda Tam ekran yana taşmaz, sayaçlar görünür", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const t of ["selale", "spiral", "cevik"]) {
+    await page.goto(`/#/tasarim/${t}`);
+    await expect(page.locator(`[data-test="sayac-${t}"]`)).toBeInViewport({ ratio: 1 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), t).toBeLessThanOrEqual(0);
+  }
+});
+
 test("ölçüm yokken sonuç uydurulmaz", async ({ page }) => {
   await page.goto("/#/sonuclar");
   await expect(page.getByText("Henüz ölçüm yok.", { exact: false })).toBeVisible();
@@ -112,17 +121,20 @@ test("ölçüm yokken sonuç uydurulmaz", async ({ page }) => {
 });
 
 test.describe("Şelale", () => {
-  test("yanlış yol: işlevsiz düğme, anlamsız hata, çalışmayan liste, şartname yanıtı", async ({ page }) => {
+  test("yanlış yol: kurum menüsü, belirsiz hata, şartname yanıtı", async ({ page }) => {
     const s = panel(page, "selale");
     await dugme(s, "Görevi başlat").click();
-    await dugme(s, "SİPARİŞ VER").click();
+    await dugme(s, "Kurumsal").click();
+    await dugme(s, "Giriş").click();
     await s.getByText("İşbu sistem").click();
     expect(await sayac(page, "selale")).toMatchObject({ yanlis: 2, hata: 0 });
 
     await s.getByRole("navigation").getByRole("button", { name: "Gıda Talep İşlemleri" }).click();
-    await dugme(s, "LİSTELE").click();
+    await dugme(s, "Listele").click();
     await expect(s.getByRole("alert")).toHaveText("Hata: Listeleme yapılamadı.");
     expect((await sayac(page, "selale")).hata).toBe(1);
+    await dugme(s, "Seçimi onayla").click(); // seçili görünen ilk satır onaylanır
+    await expect(s.getByText("Onaylanan: 01 - Kırtasiye talebi")).toBeVisible();
 
     await dugme(s, "Değişiklik talebi").click();
     await s.getByLabel("Talep edilen değişiklik").fill("Menü sabit dursun");
@@ -135,90 +147,56 @@ test.describe("Şelale", () => {
     expect((await sayac(page, "selale")).bildirim).toBe(2);
   });
 
-  for (const [ad, sunum] of [["", false], [", sunum modunda da", true]] as const)
-    test(`bildirim düğmesi en çok üç kez kaçar${ad}; Esc ve klavye kapatır`, async ({ page }) => {
-      if (sunum) await page.getByRole("button", { name: /^Sunum modu/ }).click();
-      await page.clock.install();
-      const s = panel(page, "selale");
-      await dugme(s, "Görevi başlat").click();
-      const b = s.locator('[data-test="selale-bildirim"]');
-      await page.clock.runFor(7500);
-      await expect(b).toBeVisible();
-      const kapat = dugme(b, "Bildirimi kapat");
-      /** Konum değil köşe okunur: kayma sürerken ölçülen konum yanıltır */
-      const kose = () => kapat.evaluate((e) => ["left", "right", "top", "bottom"].filter((k) => e.style.getPropertyValue(k)).join());
-      const yaklas = async () => {
-        const k = (await kapat.boundingBox())!;
-        await page.mouse.move(1, 1);
-        await page.mouse.move(k.x + k.width * 0.9, k.y + k.height / 2); // büyütülmüş düğmenin kenarı da kaçırır
-      };
-      const kutu = (await b.boundingBox())!;
-      for (let i = 0; i < 3; i++) {
-        const once = await kose();
-        await yaklas();
-        await expect.poll(kose).not.toBe(once);
-        for (let t = 0; t < 8; t++) { // kayarken de bildirimin içinde kalır
-          await page.clock.runFor(60);
-          const k = (await kapat.boundingBox())!;
-          expect(k.x).toBeGreaterThanOrEqual(kutu.x - 1);
-          expect(k.x + k.width).toBeLessThanOrEqual(kutu.x + kutu.width + 1);
-        }
-        await page.clock.runFor(600);
-      }
-      const son = await kose();
-      for (let i = 0; i < 4; i++) {
-        await yaklas();
-        await page.clock.runFor(700);
-        await page.waitForTimeout(100);
-        expect(await kose()).toBe(son);
-      }
-      await page.keyboard.press("Escape");
-      await expect(b).toBeHidden();
-      await page.clock.runFor(15500);
-      await expect(b).toBeVisible();
-      await kapat.focus();
-      await page.keyboard.press("Enter");
-      await expect(b).toBeHidden();
-    });
-
-  test("reklamlar üst üste binmez, kapatılır ve içerik genişler", async ({ page }) => {
+  test("bütün düğmeler çalışır; menü ve işlem düğmeleri her sayfada aynı yerde; kendiliğinden pencere açılmaz", async ({ page }) => {
+    await page.clock.install();
     const s = panel(page, "selale");
     await dugme(s, "Görevi başlat").click();
-    const reklam = s.getByRole("complementary");
-    await expect(reklam).toHaveCount(3);
-    const k = await Promise.all([0, 1, 2].map(async (i) => (await reklam.nth(i).boundingBox())!));
-    for (const [a, b] of [[0, 1], [0, 2], [1, 2]]) {
-      const ortusme = k[a].x < k[b].x + k[b].width && k[b].x < k[a].x + k[a].width && k[a].y < k[b].y + k[b].height && k[b].y < k[a].y + k[a].height;
-      expect(ortusme).toBe(false);
+    const menu = s.getByRole("navigation", { name: "Ana menü" });
+    const yer = JSON.stringify(await menu.boundingBox());
+    const ilerleten = async () => { const k = (await s.locator(".sl-islem button").last().boundingBox())!; return Math.round(k.x + k.width); };
+    for (const ad of ["Kurumsal", "Mevzuat"]) {
+      await dugme(menu, ad).click();
+      await expect(s.getByRole("heading", { name: ad })).toBeVisible();
     }
-    const once = (await s.locator("main").boundingBox())!.width;
-    await dugme(s, "HALI YIKAMA reklamını kapat").click();
-    expect((await s.locator("main").boundingBox())!.width).toBeGreaterThan(once);
+    expect((await sayac(page, "selale")).yanlis).toBe(2); // çalışır ama göreve götürmez
+    await dugme(menu, "Giriş").click();
+    await dugme(s, "Gıda Talep İşlemleri modülü").click();
+    const sag = await ilerleten();
+    await s.getByLabel("Hizmet kalemi:").selectOption("corba");
+    await dugme(s, "Seçimi onayla").click();
+    await dugme(s, "Listele").click();
+    expect(await ilerleten()).toBe(sag);
+    await s.getByRole("radio").first().check();
+    await dugme(s, "İleri").click();
+    expect(await ilerleten()).toBe(sag);
+    expect(JSON.stringify(await menu.boundingBox())).toBe(yer);
+    await page.clock.runFor(40_000);
+    await expect(s.getByRole("dialog")).toHaveCount(0);
+    await expect(s.getByRole("complementary")).toHaveCount(0);
+    await dugme(s, "Değişiklik talebi").click();
+    await page.keyboard.press("Escape");
+    await expect(s.getByRole("dialog")).toHaveCount(0);
+    expect((await sayac(page, "selale")).hata).toBe(0);
   });
 
-  test("form: kurallar birer birer açılır, üçüncü başarısız denemede ipucu çıkar", async ({ page }) => {
+  test("form: kurallar baştan yazar, hata belirsizdir, üçüncü başarısız denemede ipucu çıkar", async ({ page }) => {
     const s = panel(page, "selale");
     await dugme(s, "Görevi başlat").click();
     await s.getByRole("navigation").getByRole("button", { name: "Gıda Talep İşlemleri" }).click();
     await s.getByLabel("Hizmet kalemi:").selectOption("corba");
-    await dugme(s, "seçimi onayla").click();
-    await dugme(s, "LİSTELE").click();
+    await dugme(s, "Seçimi onayla").click();
+    await dugme(s, "Listele").click();
     await s.getByRole("radio").first().check();
-    await dugme(s, "ileri >>").click();
+    await dugme(s, "İleri").click();
     await s.getByRole("checkbox").check();
     await cek(page, "10-selale-kunye");
-    await dugme(s, "talep sepetine aktar").click();
+    await dugme(s, "Talep sepetine aktar").click();
     await dugme(s, "Devam").click();
     await expect(s.getByRole("alert")).toHaveText("Hata: Sepet tutarsız.");
     await s.getByLabel("Adet").fill("1");
-    await dugme(s, "sepeti güncelle").click();
+    await dugme(s, "Sepeti güncelle").click();
     await dugme(s, "Devam").click();
-    const kurallar = s.locator("#sl-kurallar li");
-    await expect(kurallar).toHaveCount(1);
-    await s.getByLabel("Şifre:").fill("abcdef");
-    await expect(kurallar).toHaveCount(2);
-    await s.getByLabel("Şifre:").fill("abcd12");
-    await expect(kurallar).toHaveCount(3);
+    await expect(s.locator("#sl-kurallar li")).toHaveCount(4);
     await cek(page, "11-selale-form");
     for (let i = 0; i < 3; i++) await dugme(s, "Kaydet").click();
     await expect(s.getByRole("alert")).toHaveText("Hata: Geçersiz giriş.");

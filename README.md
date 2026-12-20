@@ -153,6 +153,8 @@ gönderir; izleyiciye komut veremez, izleyici gelen her paketi şemaya göre do�
 
 Ölçülmeyen değer **Ölçülmedi** yazar; örnek veri üretilmez. Spiral'deki bütçe, hafta ve risk sayıları kurgudur ve
 ekranda "simülasyon değeri" diye belirtilir. Ölçümler yalnız bu tarayıcıda (`localStorage`) durur.
+Şelale sitesi 20.12.2026'da yenilendi: yöntemden gelmeyen abartılar (reklam, kaçan ve çalışmayan düğme, gezen menü, çift olumsuz soru) kalktı.
+Bundan önceki Şelale ölçümleri yenileriyle karşılaştırılmaz (eski ölçümler silinmez).
 Görevler artık tam genişlikte yapılır; eski yan yana ölçümlerle karşılaştırırken bunu hesaba kat (eski ölçümler silinmez).
 Etkinlik 3'ün süresi ve yanlış tıklaması ayrı saklanır (`ibe-kur-v2`; eski `ibe-kur-v1` yok sayılır), Etkinlik 2 ortalamalarına girmez.
 Göz takibi web kamerasıyla kabaca ölçer: sapmadan yakın bölgeler birbirine karışabilir; bu yüzden sapma her sonucun yanında yazar.
@@ -160,8 +162,8 @@ Göz takibi web kamerasıyla kabaca ölçer: sapmadan yakın bölgeler birbirine
 ## Güvenlik sınırları
 
 - Yanıp sönme yok; "hareketi azalt" ayarına uyulur.
-- Kaçan kapatma düğmesi en çok üç kez kaçar. Esc ve klavye her zaman kapatır.
-- Şifre kuralları sonlu ve birlikte sağlanabilir (ör. `Pilav25!`); üç başarısız denemede gizli kural açıklanır.
+- Kaçan düğme, kendiliğinden açılan pencere ve reklam yok. Açık pencereyi Esc ve klavye kapatır.
+- Şifre kuralları baştan yazar ve birlikte sağlanabilir (ör. `Pilav25!`); üç başarısız denemede öğrenci no biçimi açıklanır.
 - Ad, öğrenci numarası ve şifre hiçbir yere yazılmaz; tarayıcının şifre kaydetme sorusu da tetiklenmez. Tek istisna Etkinlik 3'teki
   **takma ad**: gerçek ad istenmez, boş bırakılabilir.
 - Göz takibi yalnız onayla açılır. Kamera görüntüsü cihazdan çıkmaz, kaydedilmez, dış adrese istek gitmez. Canlı yansıtmada

@@ -108,7 +108,7 @@ export function Sonuclar() {
               <li>Süre, duraklatmaları saymaz; yarım kalan görev ortalamaya girmez.</li>
               <li>Spiral'in süresine üç değerlendirme kapısı da girer: fark yalnız arayüzden değil, sürecin yükünden de gelir.</li>
               <li>Aynı görev üç kez yapıldığı için öğrenme etkisi var. Önerilen sıra bu yüzden katılımcıya göre değişir.</li>
-              <li>Az sayıda katılımcı eğilim gösterir, kanıt sayılmaz. Arayüzler de yöntemleri anlatmak için abartıldı.</li>
+              <li>Az sayıda katılımcı eğilim gösterir, kanıt sayılmaz. Arayüzler de yöntemin tipik sonucunu canlandırır; aynı yöntemle daha iyisi de daha kötüsü de çıkabilir.</li>
             </ul>
           </section>
         </div>

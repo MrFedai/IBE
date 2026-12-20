@@ -15,17 +15,17 @@ export interface KavramSeti {
 
 export const KAVRAMLAR: Record<TasarimId, KavramSeti> = {
   selale: {
-    ozet: "Gereksinimler başta donduruldu. Ekrandaki her pürüz, şartnameye uygun olduğu için yerinde duruyor.",
+    ozet: "Gereksinimler başta donduruldu. Her düğme çalışıyor, çünkü sistem testi yapıldı. Pürüzler şartnameye uygun olduğu için yerinde duruyor.",
     kavramlar: [
       {
         ad: "Doğrusal geliştirme",
         aciklama: "Gereksinim, tasarım, kodlama, test ve bakım sırayla yapılır. Biten aşamaya dönmek süreçte öngörülmez.",
-        arayuzde: "Seç, onayla, listele, ilerle: her ekran bir öncekinin onayını bekler. Yanlış düğme seni en başa gönderir.",
+        arayuzde: "Seç, onayla, listele, ilerle: her ekran bir öncekinin onayını bekler. Vazgeç seni en başa gönderir.",
       },
       {
         ad: "Geç kullanıcı testi",
         aciklama: "Kullanıcı ürünü ilk kez kod bittikten sonra görür. Sorun, düzeltmenin en zor olduğu anda ortaya çıkar.",
-        arayuzde: "Çalışmayan büyük SİPARİŞ VER düğmesi, kaçan kapatma düğmesi, her sayfada yer değiştiren menü.",
+        arayuzde: "Adet 0'dan başlar, “Sepeti güncelle” denmeden ilerlenmez, hata iletisi nedenini söylemez. Teslimden önce deneyen bir kullanıcı bunları gösterirdi.",
       },
       {
         ad: "Değişiklik maliyeti",
@@ -35,12 +35,12 @@ export const KAVRAMLAR: Record<TasarimId, KavramSeti> = {
       {
         ad: "İletişim eksikliği",
         aciklama: "Ekip ile kullanıcı belge üzerinden konuşur. Belgedeki dil, kullanıcının dili değildir.",
-        arayuzde: "“Gıda Talep İşlemleri”, “Hata: Geçersiz giriş.” ve çift olumsuz onay sorusu.",
+        arayuzde: "“Gıda Talep İşlemleri”, “Hizmet kalemi”, “Sicil / Ö. No”: hepsi şartnamenin dili.",
       },
       {
         ad: "Kullanıcı ihtiyacının geç anlaşılması",
         aciklama: "Gereksinim bir kez yazılır. Yanlış anlaşılan ihtiyaç, teslim edilen üründe de yanlış kalır.",
-        arayuzde: "Şifre kuralları birer birer açılır. Sorun bildirimin kaydedilir ama ekranda hiçbir şey değişmez.",
+        arayuzde: "Bir tabak yemek için hizmet kodu, künye onayı ve üyelik istenir. Sorun bildirimin kaydedilir ama ekranda hiçbir şey değişmez.",
       },
     ],
     soru: "Hangi sorunu, hangi aşamada bir kullanıcıya göstersen önlerdin?",

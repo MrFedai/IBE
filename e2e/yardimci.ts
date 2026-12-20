@@ -20,20 +20,20 @@ export async function selaleSiparis(p: Page, basla = true) {
   if (basla) await dugme(s, "Görevi başlat").click();
   await s.getByRole("navigation").getByRole("button", { name: "Gıda Talep İşlemleri" }).click();
   await s.getByLabel("Hizmet kalemi:").selectOption("ana");
-  await dugme(s, "seçimi onayla").click();
-  await dugme(s, "LİSTELE").click();
+  await dugme(s, "Seçimi onayla").click();
+  await dugme(s, "Listele").click();
   await s.getByRole("radio").first().check();
-  await dugme(s, "ileri >>").click();
+  await dugme(s, "İleri").click();
   await s.getByRole("checkbox").check();
-  await dugme(s, "talep sepetine aktar").click();
+  await dugme(s, "Talep sepetine aktar").click();
   await s.getByLabel("Adet").fill("1");
-  await dugme(s, "sepeti güncelle").click();
+  await dugme(s, "Sepeti güncelle").click();
   await dugme(s, "Devam").click();
   await s.getByLabel("Ad soyad:").fill("Deniz Test");
   await s.getByLabel("Sicil / Ö. No:").fill("202612345");
   await s.getByLabel("Şifre:").fill("Pilav25!");
   await dugme(s, "Kaydet").click();
-  await dugme(s, "Hayır").click();
+  await dugme(s, "Onayla").click();
   await expect(s.getByText("Talebiniz kayda alınmıştır.")).toBeVisible();
 }
 

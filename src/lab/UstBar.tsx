@@ -32,7 +32,7 @@ function useSunum() {
   return [sunum, () => { setSunum(!sunum); void tamEkran(!sunum); }] as const;
 }
 
-/** Tarayıcı çubuklarını gizler. Esc, Şelale bildirimini kapatabilsin diye (destekleyen tarayıcıda) sayfaya bırakılır. */
+/** Tarayıcı çubuklarını gizler. Esc, açık pencereyi kapatabilsin diye (destekleyen tarayıcıda) sayfaya bırakılır. */
 async function tamEkran(ac: boolean) {
   try {
     if (!ac) return document.fullscreenElement ? await document.exitFullscreen() : undefined;

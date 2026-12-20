@@ -12,19 +12,19 @@ const sunumAc = (p: Page) => p.addInitScript(() => { try { localStorage.setItem(
 interface Yazi { punto: number; ana: boolean; metin: string }
 
 /** Görünen her yazının slayt puntosu: yazı boyu × üst öğelerin zoom'u / pencere yüksekliği × 540. Kaydırma alanının dışındakiler de sayılır.
-    Muaf: Şelale'nin kendi yazıları (bilinçli kötü), genel bakış ve giriş kartındaki site önizlemeleri. */
+    Muaf: genel bakış ve giriş kartındaki site önizlemeleri. */
 const yazilar = (p: Page): Promise<Yazi[]> => p.evaluate(() => {
   const ANA_YAZI = [
     "button, a, h1, h2, h3, h4, legend, select, input, .s18", "[data-test='sapma'], [data-test^='sure-'], [data-test='kur-sure'], [data-test^='sayac-'] dd",
     "[data-test='kur-sonuc'] dd, [data-test='kur-secimler'] dd, figure dd, [data-test='sonuc-tablosu'] td, [data-test='bakis-tablosu'] td:nth-child(3)",
-    ".sp label[for], [data-test='spiral-kapi'] label .font-bold, .cv label:not(:has(.sr-only))",
+    ".sl label[for], .sp label[for], [data-test='spiral-kapi'] label .font-bold, .cv label:not(:has(.sr-only))",
   ].join();
   /** Ana öğenin içindeki ikincil yazı: adım numarası, kategori düğmesindeki ürün sayısı */
   const IKINCIL = ".s12, .sp button .text-\\[var\\(--sp-soluk\\)\\]";
   const gorunur = (e: Element) => { const k = e.getBoundingClientRect(); return k.width > 2 && k.height > 2 && e.checkVisibility({ visibilityProperty: true, opacityProperty: true }); };
   const liste: Yazi[] = [];
   const ekle = (e: Element, metin: string) => {
-    if (e.closest(".sl, [data-onizleme], option, [aria-hidden] svg") || !gorunur(e)) return;
+    if (e.closest("[data-onizleme], option, [aria-hidden] svg") || !gorunur(e)) return;
     let carpan = e.currentCSSZoom;
     if (e instanceof SVGGraphicsElement) carpan = e.getBoundingClientRect().height / e.getBBox().height; // çizimin ölçeği, zoom içinde
     liste.push({ punto: (parseFloat(getComputedStyle(e).fontSize) * carpan / innerHeight) * 540, ana: !!e.closest(ANA_YAZI) && !e.matches(IKINCIL), metin: metin.trim().slice(0, 40) });
@@ -43,7 +43,7 @@ const kusurlar = (p: Page): Promise<string[]> => p.evaluate(() => {
   if (tas > 0) l.push(`sayfa ${tas} piksel taşıyor`);
   const pencere = [...document.querySelectorAll("dialog[open]")].at(-1);
   for (const e of document.querySelectorAll("body *")) {
-    if (e.closest(".sl, [data-onizleme]") || !e.checkVisibility()) continue;
+    if (e.closest("[data-onizleme]") || !e.checkVisibility()) continue;
     if (/auto|scroll/.test(getComputedStyle(e).overflowX) && !(e instanceof HTMLSelectElement) && e.scrollWidth > e.clientWidth + 1) l.push(`yana taşan alan: ${ad(e)}`);
     if (!e.matches(".dgm")) continue;
     if (!(e instanceof HTMLSelectElement) && e.scrollWidth > e.clientWidth + 1) l.push(`yazısı sığmayan düğme: ${ad(e)}`);

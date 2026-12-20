@@ -7,7 +7,8 @@ Kit: FAI ailesi `kit/tokens/fai.tokens.json`; kodda `src/index.css`.
 
 ## Kimlik
 - İki katman: **kabuk** (üst bar, paneller, sonuçlar, projeler) TEMEL'e uyar; **üç site** ve Etkinlik 3'te kurulan site kendi görünümünü taşır, TEMEL dışıdır.
-- Şelale bilinçli kötüdür: beş yazı ailesi, dört düğme biçimi, gradyan. Tutarlı hale getirilmez (`src/siteler/selale/selale.css`).
+- Şelale resmi, tutarlı ve çalışan bir kurum sitesidir. Kusurları yalnız yöntemin sonucudur ve bilinçlidir: kurum dili, onay adımları, belirsiz hata
+  iletileri, reddedilen değişiklik talebi. Bunlar düzeltilmez; yöntemden gelmeyen abartı (reklam, kaçan / çalışmayan düğme, dağınık görünüm) eklenmez.
 - Spiral ve Çevik kendi değişkenleriyle çalışır (`--sp-*`, `--cv-*`); kabuk tokenları sitelere, siteninkiler kabuğa taşınmaz.
 - Kurulan site (`src/kur/site.css`) yalnız `--ms-*` kullanır; renkler `secenekler.ts`'te, karşıtlık ≥ 4.5 birim testinde. Her modül kendi
   `data-*` özniteliğiyle biçimlenir, ötekini bilmez; `data-bolge` adları değişmez, kapatılan modülün bölgesi işaretlemeden çıkar.
@@ -39,8 +40,8 @@ Kit: FAI ailesi `kit/tokens/fai.tokens.json`; kodda `src/index.css`.
   sonuç değeri) ≥ 18, öteki ≥ 12. `--punto` bir puntonun pikselidir; 4:3'ten dar pencerede genişliğe bağlanır.
 - **Kabuk** `rem` ile büyür (kök 14.2 punto). Yeni ana yazı 1.27rem'den küçükse `s18`, ikincil yazı 0.85rem'den küçükse `s12` sınıfını alır;
   `.dgm` kendiliğinden 18'dir. Yalnız bu moda özgü düzen `sunum:` önekiyle yazılır, normal mod değişmez.
-- **Siteler** tek `zoom` ile, kendi oranları bozulmadan büyür: Şelale / Spiral / Çevik 1.64 (üçü aynı), kurulan site 1.27. Şelale'nin kötü yazıları
-  tabandan muaftır. Genel bakıştaki ve giriş kartındaki önizlemeler (`data-onizleme`) de muaf; yanlarındaki ad, durum ve düğmeler değil.
+- **Siteler** tek `zoom` ile, kendi oranları bozulmadan büyür: Şelale / Spiral / Çevik 1.64 (üçü aynı), kurulan site 1.27. Genel bakıştaki
+  ve giriş kartındaki önizlemeler (`data-onizleme`) tabandan muaf; yanlarındaki ad, durum ve düğmeler değil.
 - Pusula'nın içeriğine dokunulmaz, çerçevesi `zoom` ile büyür (1 piksel = 1 punto): en küçük yazısı 12, düğmeleri 14 punto.
 - Gizlenen ikincil bilgi: alt başlıklar, giriş kartındaki kategori listesi, Etkinlik 2 ekranlarında gezinme düğmelerinin adı (simge ve erişilebilir ad kalır).
 - Sığmayan dikey kayar. Kur'da "Solda" ve "Simgeli" menü önizlemede ≥ 24rem'de yanda durur; 4:3 ekranda önizleme bundan dardır, menü üstte görünür.

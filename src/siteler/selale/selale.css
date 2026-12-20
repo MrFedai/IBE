@@ -1,73 +1,76 @@
-/* Bilinçli tutarsızlık: beş yazı ailesi, dört düğme biçimi, üç mavi.
-   Yanıp sönen ya da hızlı değişen hiçbir öğe yok (fotosensitif güvenlik). */
+/* Tutarlı, resmi ve çalışan bir kurum sitesi: kusurları görünüşünde değil, kullanıcıya sorulmadan yazılmış şartnamededir
+   (kurum dili, onay adımları, belirsiz iletiler). Yanıp sönen ya da hızlı değişen hiçbir öğe yok (fotosensitif güvenlik). */
 .sl {
-  background: #d9dccb;
-  color: #1c1c1c;
+  background: #f1f3f7;
+  color: #1c2330;
   color-scheme: light;
   font-family: Arial, Helvetica, sans-serif;
-  font-size: 0.8rem;
-  line-height: 1.3;
+  font-size: 0.9rem;
+  line-height: 1.4;
 }
 .sl :focus-visible {
   outline: 2px solid #000;
   outline-offset: 1px;
 }
-.sl-ust {
-  background: linear-gradient(#1b4f8f, #0d2c57);
-  color: #fff;
-  border-bottom: 4px ridge #c9a227;
-}
-.sl-baslik {
-  font-family: "Times New Roman", Times, serif;
+.sl h2 {
+  margin-bottom: 0.5rem;
+  font-size: 1.15rem;
   font-weight: 700;
+  color: #123a6e;
 }
-.sl-komik {
-  font-family: "Comic Sans MS", "Comic Neue", cursive;
+.sl h3 {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #123a6e;
 }
-.sl-dakt {
-  font-family: "Courier New", Courier, monospace;
+.sl-ust {
+  background: #123a6e;
+  color: #fff;
+}
+.sl-menu {
+  background: #dbe2ee;
+  border-bottom: 1px solid #b9c0cc;
+}
+.sl-menu button {
+  padding: 0.55rem 0.9rem;
+  border-right: 1px solid #b9c0cc;
+  color: #123a6e;
+  font-size: 0.95rem;
+  font-weight: 700;
 }
 .sl-kutu {
-  background: #fffef2;
-  border: 1px solid #8d8d73;
+  background: #fff;
+  border: 1px solid #b9c0cc;
 }
-.sl-gri {
-  background: #e4e4e4;
-  border: 2px outset #f4f4f4;
-  color: #111;
-  padding: 0.15rem 0.5rem;
-}
-.sl-gri:active {
-  border-style: inset;
-}
-.sl-yesil {
-  background: linear-gradient(#69b53b, #2f7a12);
-  border: 1px solid #1d5208;
-  border-radius: 999px;
-  color: #fff;
+.sl-dugme {
+  background: #fff;
+  border: 1px solid #123a6e;
+  color: #123a6e;
+  font-size: 0.95rem;
   font-weight: 700;
-  padding: 0.55rem 1.1rem;
-  text-shadow: 0 1px 0 #1d5208;
+  padding: 0.5rem 1rem;
 }
-.sl-mavi {
-  background: #2d7dd2;
+.sl-ana {
+  background: #123a6e;
   color: #fff;
-  border-radius: 0.5rem;
-  padding: 0.35rem 0.9rem;
+}
+/* Sayfanın işlem düğmeleri her ekranda aynı yerde: sağ altta, ilerleten en sağda */
+.sl-islem {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 1rem;
 }
 .sl-bag {
-  color: #5a5a7a;
+  color: #123a6e;
   text-decoration: underline;
-  font-size: 0.68rem;
 }
 .sl input[type="text"],
 .sl input[type="number"],
-.sl textarea {
-  background: #fff;
-  border: 2px inset #ccc;
-  padding: 0.15rem 0.3rem;
-}
+.sl textarea,
 .sl select {
   background: #fff;
-  border: 1px solid #777;
+  border: 1px solid #6b7688;
+  padding: 0.35rem 0.5rem;
 }
