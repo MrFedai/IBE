@@ -93,10 +93,11 @@ export function UstBar({ sayfa }: { sayfa: Sayfa }) {
             {d.aktif ? `${TASARIM_ADI[d.aktif]} ${calisiyor ? "sürüyor" : "duraklatıldı"}` : siradaki ? `Sırada ${TASARIM_ADI[siradaki]}` : "Üç görev de bitti"}
           </p>
         )}
-        {sayfa === "lab" && (
-          <button type="button" className={`dgm ${calisiyor ? "" : "dgm-ana"}`} onClick={() => { gonder({ tip: calisiyor ? "duraklat" : "etkinlikBaslat", simdi: Date.now() }); if (!calisiyor && d.aktif && !telefon) git(`/tasarim/${d.aktif}`); }}>
+        {/* Etkinliği ilk "Görevi başlat" açar; bu düğme yalnız duraklatıp sürdürür */}
+        {sayfa === "lab" && d.etkinlik !== "hazir" && (
+          <button type="button" className="dgm" onClick={() => { gonder({ tip: calisiyor ? "duraklat" : "etkinlikBaslat", simdi: Date.now() }); if (!calisiyor && d.aktif && !telefon) git(`/tasarim/${d.aktif}`); }}>
             {calisiyor ? <Pause aria-hidden /> : <Play aria-hidden />}
-            {calisiyor ? "Duraklat" : d.etkinlik === "duraklatildi" ? "Sürdür" : "Etkinliği başlat"}
+            {calisiyor ? "Duraklat" : "Sürdür"}
           </button>
         )}
         {etkinlik2 && <button type="button" className="dgm" onClick={() => onay.current?.showModal()}><RotateCcw aria-hidden /><span className={kisa}>Sıfırla</span></button>}

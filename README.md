@@ -46,7 +46,7 @@ ekranda daha az şey görünür, daha çok kaydırılır. Girişe **Etkinlikler*
 ### Etkinlik 2: Şelale, Spiral, Çevik
 
 1. Girişten Etkinlik 2'yi aç.
-2. **Etkinliği başlat**, sonra önerilen sıradaki tasarımda **Görevi başlat**.
+2. Önerilen sıradaki tasarımda (düğmesi dolu) **Görevi başlat**.
 3. Sipariş bitince 1–5 puan verilir, akademik açıklama açılır, **Sıradaki** ile devam edilir.
 4. Üçü bitince **Sonuçları göster**; üstteki proje boyutu sorusu yanıtlanır (görüştür, puanlanmaz). Başka öğrenci için sonuç ekranında **Yeni katılımcı**.
 

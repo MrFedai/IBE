@@ -16,7 +16,7 @@ test("üç site eşit genişlikte yan yana açılır, sayfa kaymaz", async ({ pa
 });
 
 test("uçtan uca: üç sipariş, puanlar, sonuç tablosu, yeni katılımcı, sıfırlama", async ({ page }) => {
-  await dugme(page, "Etkinliği başlat").click();
+  await expect(dugme(page, "Duraklat")).toHaveCount(0); // ilk görev başlamadan duraklatılacak bir şey yok
   await selaleSiparis(page);
   await cek(page, "02-selale-puan");
   await dugme(panel(page, "selale"), "2 Kötü").click();

@@ -3,7 +3,7 @@ import { useLocation, useNavigate } from "react-router";
 import { motion } from "framer-motion";
 import { Play } from "lucide-react";
 import { useLab } from "../olcum/baglam";
-import { ADIMLAR, TASARIM_ADI, onerilenSira, sonlandi, sureYaz, type TasarimId } from "../olcum/durum";
+import { TASARIM_ADI, onerilenSira, sonlandi, sureYaz, type TasarimId } from "../olcum/durum";
 import { useTelefon } from "../ortak/telefon";
 
 const PUANLAR = ["Çok kötü", "Kötü", "Orta", "İyi", "Çok iyi"];
@@ -25,9 +25,11 @@ export function GorevKarti({ id, puanlandi }: { id: TasarimId; puanlandi: () => 
     const oneri = d.aktif === null && siradaki === id;
     return (
       <Kart>
-        <p className="font-semibold s18">Yemekhaneden bir yemek sipariş et</p>
-        <p className="mt-0.5 text-[0.8rem] text-muted s12">{ADIMLAR.length} adım. Bu katılımcı için önerilen sıra: {sira.indexOf(id) + 1}.</p>
-        <button type="button" className={`dgm mt-3 w-full ${oneri ? "dgm-ana" : ""}`} onClick={baslat}><Play aria-hidden />Görevi başlat</button>
+        {/* Görev metni üst çubukta; burada tekrarlanmaz, kart siteyi az örter */}
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          <p className="text-[0.85rem] s12">Önerilen sıra: <b className="font-semibold">{sira.indexOf(id) + 1}</b></p>
+          <button type="button" className={`dgm flex-1 ${oneri ? "dgm-ana" : ""}`} onClick={baslat}><Play aria-hidden />Görevi başlat</button>
+        </div>
       </Kart>
     );
   }
@@ -63,7 +65,7 @@ export function GorevKarti({ id, puanlandi }: { id: TasarimId; puanlandi: () => 
         <p className="mt-0.5 text-[0.8rem] text-muted s12">{sonlandi(o) ? "Sürdürünce bu sitede serbestçe gezebilirsin." : "Saat durdu, site olduğu gibi bekliyor."}</p>
         <div className="mt-3 flex gap-2 sunum:flex-wrap">
           {!sonlandi(o) && <button type="button" className="dgm" onClick={() => gonder({ tip: "birak", id, simdi: Date.now() })}>Görevi bırak</button>}
-          <button type="button" className="dgm dgm-ana flex-1" onClick={() => { gonder({ tip: "etkinlikBaslat", simdi: Date.now() }); tamAc(d.aktif ?? id); }}><Play aria-hidden />Sürdür</button>
+          <button type="button" className={`dgm flex-1 ${sonlandi(o) ? "" : "dgm-ana"}`} onClick={() => { gonder({ tip: "etkinlikBaslat", simdi: Date.now() }); tamAc(d.aktif ?? id); }}><Play aria-hidden />Sürdür</button>
         </div>
       </Kart>
     );
@@ -72,8 +74,8 @@ export function GorevKarti({ id, puanlandi }: { id: TasarimId; puanlandi: () => 
 
 function Kart({ children }: { children: ReactNode }) {
   return (
-    <div className="absolute inset-0 z-40 flex items-end bg-gradient-to-t from-black/35 to-transparent to-60% p-4 sunum:p-2">
-      <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.22, ease: [0.2, 0.7, 0.2, 1] }} className="kart mx-auto w-full max-w-[32rem] p-4 sunum:max-h-full sunum:overflow-y-auto sunum:p-3 shadow-xl">
+    <div className="absolute inset-0 z-40 flex items-end p-4 sunum:p-2">
+      <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.22, ease: [0.2, 0.7, 0.2, 1] }} className="kart mx-auto w-full max-w-[32rem] p-3 sunum:max-h-full sunum:overflow-y-auto sunum:p-3 shadow-xl">
         {children}
       </motion.div>
     </div>
