@@ -2,9 +2,9 @@ import type { Parca, Secim } from "./secenekler";
 
 /** Etkinlik 3 oyununun sabitleri: yöntem, gizli ihtiyaç, risk (~/fai_notes/ibe/ETKINLIK3_YONTEM.md). */
 export const YONTEMLER = {
-  selale: { ad: "Şelale", kural: "Bütün seçimleri baştan yap ve onayla. Onaydan sonra değişmez, ara test yok; site doğrudan teslim testine gider.", tur: 0 },
-  spiral: { ad: "Spiral", kural: "2 tur. Her turda bir risk seç; yalnız o riskin parçaları değişir. Prototipi test et, sonra devam et ya da teslim et.", tur: 2 },
-  cevik: { ad: "Çevik", kural: "2 sprint. Her sprintte en çok 2 parça değişir. Sprint sonunda test eden geri bildirim verir.", tur: 2 },
+  selale: { ad: "Şelale", akis: "Tek geçiş, geri dönüş yok", adimlar: ["Bütün seçimleri baştan yap", "Onayla: sonra değişmez, ara test yok", "Teslim testi"], tur: 0 },
+  spiral: { ad: "Spiral", akis: "2 tur: ilk iki adım tekrarlanır", adimlar: ["Bir risk seç, yalnız onu değiştir", "Test et: devam et ya da teslim et", "Teslim testi"], tur: 2 },
+  cevik: { ad: "Çevik", akis: "2 sprint: ilk iki adım tekrarlanır", adimlar: ["En çok 2 parça değiştir", "Test et: test eden geri bildirim verir", "Teslim testi"], tur: 2 },
 } as const;
 export type Yontem = keyof typeof YONTEMLER;
 

@@ -8,6 +8,7 @@ import { Onay, type OnayCevabi } from "../goz/Onay";
 import { GozOturumu } from "../goz/oturum";
 import { sureYaz } from "../olcum/durum";
 import { yanlisTik } from "../olcum/tik";
+import { Sembol, yontemRengi } from "../ortak/Sembol";
 import { SilDugmesi } from "../ortak/SilDugmesi";
 import { useTelefon } from "../ortak/telefon";
 import { CanliDugme, useCanli } from "../canli/Baglan";
@@ -16,9 +17,10 @@ import { KarsilastirmaTablosu, gorevDurumu, takimAdlari } from "./Karsilastirma"
 import "./fontlar";
 import { ACILIS, ModulerSite } from "./ModulerSite";
 import { Kroki } from "./Kroki";
+import { Resim } from "./cizim/Resim";
 import { Filtre } from "./Filtre";
 import { ACELE_MS, GERI_BILDIRIMLER, IHTIYACLAR, RISKLER, SELALE_YANITI, SPRINT_SINIRI, YONTEMLER, kura, type Risk, type Yontem } from "./oyun";
-import { KONULAR, MODULLER, RENKLER, YAZILAR, bolgeleri, farklar, kimlikler, parcaAdi, type ModulId, type Parca, type Secim } from "./secenekler";
+import { KONULAR, MODULLER, RENKLER, YAZILAR, bolgeleri, farklar, kimlikler, parcaAdi, type KonuId, type ModulId, type Parca, type Secim } from "./secenekler";
 
 type Ozellik = { d: KurDurum; gonder: Dispatch<KurEylem> };
 /** Süren göz takibi; akışların sahibi oturumdur */
@@ -152,22 +154,37 @@ function Basla({ d, gonder }: Ozellik) {
   const konuKilitli = d.takimlar.length > 0 || !!oda;
   return (
     <div className="grid min-h-0 flex-1 place-items-center overflow-y-auto p-4">
-      <div className="w-full max-w-[72rem] space-y-4">
+      <div className="w-full max-w-[84rem] space-y-4 sunum:space-y-2">
         <div>
           <Baslik>Aynı site, farklı süreç</Baslik>
           <p className="mt-1 text-[1.05rem] s18">Siteyi seçtiğiniz yöntemin kuralıyla kurun ve test edin. Siteyi deneyen kişi gizli bir ihtiyaç yaşayacak; ne olduğunu sonda öğreneceksiniz.</p>
         </div>
-        <div className="kart p-4">
-          <Secenekler ad="Konu" sutun="grid-cols-5" dikey secili={d.secim.konu} kilitli={konuKilitli} sec={(konu) => gonder({ tip: "sec", secim: { konu } })} kimlikler={kimlikler(KONULAR)}
-            ciz={(k) => { const { Simge, ad } = KONULAR[k]; return <><Simge aria-hidden className="size-4 shrink-0" />{ad}</>; }} />
-          <p className="mt-2 text-[0.9rem] text-muted s12">{oda && !d.takimlar.length ? "Konu projektör ekranından gelir: bütün takımlar aynı konuyu kurar." : konuKilitli ? "Konu bu ders için sabit: takımlar karşılaştırılabilsin." : "Konuyu öğretmen seçer; bütün takımlar aynı konuyu kurar."} Görev: {KONULAR[d.secim.konu].gorev}</p>
+        <div className="kart space-y-3 p-4 sunum:space-y-1 sunum:p-2">
+          <KonuSec secili={d.secim.konu} kilitli={konuKilitli} sec={(konu) => gonder({ tip: "sec", secim: { konu } })} />
+          <div className="flex flex-wrap items-baseline justify-between gap-x-6">
+            <p className="text-[1.05rem] font-semibold s18"><span className="font-normal text-muted">Görev: </span>{KONULAR[d.secim.konu].gorev}</p>
+            <p className="text-[0.9rem] text-muted s12">{oda && !d.takimlar.length ? "Konu projektör ekranından gelir: bütün takımlar aynı konuyu kurar." : konuKilitli ? "Konu bu ders için sabit: takımlar karşılaştırılabilsin." : "Konuyu öğretmen seçer; bütün takımlar aynı konuyu kurar."}</p>
+          </div>
         </div>
-        <ul aria-label="Yöntemler" className="grid gap-3 min-[900px]:grid-cols-3">
+        <ul aria-label="Yöntemler" className="grid gap-4 min-[900px]:grid-cols-3">
           {kimlikler(YONTEMLER).map((y) => (
-            <li key={y} className="kart flex flex-col gap-2 p-4">
-              <h4 className="text-[1.25rem] font-bold s18">{YONTEMLER[y].ad}</h4>
-              <p className="flex-1">{YONTEMLER[y].kural}</p>
-              <button type="button" className="dgm dgm-ana" onClick={() => gonder({ tip: "basla", yontem: y, ihtiyac: oda?.ihtiyac ?? kura(Math.random()) })}><Play aria-hidden />{YONTEMLER[y].ad} ile başla</button>
+            <li key={y} style={yontemRengi(y)} className="kart flex flex-col overflow-hidden">
+              <div className="yontem-zemin flex items-center gap-3 p-4 sunum:px-3 sunum:py-1.5">
+                <Sembol id={y} className="size-12 shrink-0" />
+                <div className="min-w-0">
+                  <h4 className="text-[1.4rem] font-bold leading-tight s18">{YONTEMLER[y].ad}</h4>
+                  <p className="text-[0.95rem] s12">{YONTEMLER[y].akis}</p>
+                </div>
+              </div>
+              <ol className="flex-1 space-y-2.5 p-4 text-[1rem] sunum:space-y-1 sunum:px-3 sunum:py-2">
+                {YONTEMLER[y].adimlar.map((a, i) => (
+                  <li key={a} className="flex gap-2.5">
+                    <span aria-hidden className="yontem-zemin grid size-6 shrink-0 place-items-center rounded-full text-[0.85rem] font-semibold tabular-nums s12">{i + 1}</span>
+                    {a}
+                  </li>
+                ))}
+              </ol>
+              <button type="button" className="dgm dgm-ana mx-4 mb-4 !min-h-11 text-[1rem] sunum:mx-3 sunum:mb-2" onClick={() => gonder({ tip: "basla", yontem: y, ihtiyac: oda?.ihtiyac ?? kura(Math.random()) })}><Play aria-hidden />{YONTEMLER[y].ad} ile başla</button>
             </li>
           ))}
         </ul>
@@ -178,6 +195,27 @@ function Basla({ d, gonder }: Ozellik) {
           </div>
         )}
       </div>
+    </div>
+  );
+}
+
+/** Konu, kurulacak sitenin kendi görseliyle seçilir */
+function KonuSec({ secili, kilitli, sec }: { secili: KonuId; kilitli: boolean; sec: (k: KonuId) => void }) {
+  return (
+    <div role="radiogroup" aria-label="Konu" aria-disabled={kilitli || undefined} className="grid grid-cols-5 gap-1.5 min-[900px]:gap-3">
+      {kimlikler(KONULAR).map((k) => {
+        const { Simge, ad, resim } = KONULAR[k];
+        const bu = k === secili;
+        return (
+          <label key={k} className={`relative flex min-w-0 flex-col overflow-hidden rounded-[8px] border-2 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primary-ink ${bu ? "border-primary" : "border-line2"} ${kilitli ? `!cursor-not-allowed ${bu ? "" : "opacity-45"}` : bu ? "" : "hover:border-muted"}`}>
+            <input type="radio" name="Konu" value={k} checked={bu} disabled={kilitli} onChange={() => sec(k)} className="absolute inset-0 z-10 size-full cursor-pointer opacity-0 disabled:cursor-not-allowed" />
+            <span className="flex h-11 justify-center overflow-hidden *:h-full *:shrink-0 min-[900px]:h-[clamp(3rem,13vh,8.5rem)] sunum:h-[6vh]" style={{ background: resim.zemin }}><Resim cizim={resim} /></span>
+            <span className={`flex min-h-9 flex-1 items-center justify-center gap-1.5 text-[0.75rem] font-semibold min-[900px]:text-[1rem] s18 ${bu ? "bg-primary text-white" : "bg-surface2"}`}>
+              {kilitli && bu ? <Lock aria-hidden className="size-4 shrink-0 max-[899px]:hidden" /> : <Simge aria-hidden className="size-4 shrink-0 max-[899px]:hidden" />}{ad}
+            </span>
+          </label>
+        );
+      })}
     </div>
   );
 }

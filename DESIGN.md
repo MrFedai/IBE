@@ -60,6 +60,9 @@ Kit: FAI ailesi `kit/tokens/fai.tokens.json`; kodda `src/index.css`.
 - Silme geri alınmaz, önce onay penceresi sorar (Sıfırla, bakış kayıtları: `SilDugmesi`).
 - Göz takibi izinleri (Etkinlik 3): kutular işaretsiz gelir, reddetmek de düğmeye tek tıktır; ekran izni göz takibi seçilmeden açılmaz.
   Ayar tam ekran pencerededir (Esc = vazgeç), tek hareket öğretilir: bak ve tıkla.
+- Etkinlik 3 başlangıcı: konu, sitenin kendi tanıtım görseliyle seçilir (seçilinin adı dolu mavi; kilitliyken ötekiler soluk). Yöntem kartı = yöntem
+  zemininde simge + ad + akış cümlesi, altında üç numaralı adım. Metinler `oyun.ts`'te, adım tek satıra sığacak kadar kısa. Üç düğme de doludur: eşit seçenek.
+  16:9 sunum modunda kaydırmadan sığar; 4:3'te dikey kayar.
 - Etkinlik 3 seçim paneli üç gruptur (Görünüm, Sayfa, Ürünler); grupları çizgi ayırır, adları yalnız ekran okuyucuda (12 parça sığsın).
   Solda ad, sağda seçenek; Yazı boyu ve Durum gösterimi yarım genişlikte, ad üstte. Modüllerde küçük kroki (dolu = modülün kendisi).
   Yöntemin kilitlediği parça `disabled` + kilit simgesi + %45 opaklık.
