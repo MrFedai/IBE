@@ -1,7 +1,8 @@
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { useNavigate } from "react-router";
 import { ArrowRight, ExternalLink, Maximize2 } from "lucide-react";
 import { useEkip } from "../katilim/ekip";
+import { tamAd, useKatilimci } from "../katilim/kimlik";
 
 /**
  * Akışın ilk adımı: Hafta 12 sunumu, yayındaki haliyle (Netlify). Canlı sunum (ekip geçince katılımcının slaytı da geçer),
@@ -14,6 +15,19 @@ export function Sunum({ gizli }: { gizli: boolean }) {
   const git = useNavigate();
   const ekip = useEkip();
   const gosterim = useRef<HTMLDivElement>(null);
+  const ben = useKatilimci();
+  const ad = ben ? tamAd(ben) : "";
+  // Bakış raporundaki ad sunumda yeniden sorulmaz: sunum isteyince girişteki ad yalnız o adrese (Netlify) iletilir.
+  // Sunum onu yalnız kamerayla bakış takibine katılınca, şifreli rapora koyar.
+  useEffect(() => {
+    const kaynak = new URL(SUNUM_ADRESI).origin;
+    const cerceve = () => gosterim.current?.querySelector("iframe")?.contentWindow ?? null;
+    const gonder = () => cerceve()?.postMessage({ ibe: "kimlik", ad }, kaynak);
+    const dinle = (e: MessageEvent) => { if (e.origin === kaynak && e.source === cerceve() && (e.data as { ibe?: unknown } | null)?.ibe === "kimlik-iste") gonder(); };
+    addEventListener("message", dinle);
+    gonder();
+    return () => removeEventListener("message", dinle);
+  }, [ad]);
   const adres = `${SUNUM_ADRESI}?rol=${ekip ? "ekip" : "ogrenci"}`;
   return (
     <main className={gizli ? "hidden" : "flex min-h-0 flex-1 flex-col"}>

@@ -188,8 +188,9 @@ Göz takibi web kamerasıyla kabaca ölçer: sapmadan yakın bölgeler birbirine
 - Kaçan düğme, kendiliğinden açılan pencere ve reklam yok. Açık pencereyi Esc ve klavye kapatır.
 - Şifre kuralları baştan yazar ve birlikte sağlanabilir (ör. `Pilav25!`); üç başarısız denemede öğrenci no biçimi açıklanır.
 - Sitelerdeki siparişte yazılan ad, öğrenci numarası ve şifre hiçbir yere yazılmaz; tarayıcının şifre kaydetme sorusu da tetiklenmez.
-- Katılımdaki **ad ve soyad** yalnız bu cihazda (`ibe-katilimci-v1`, `ibe-katilimcilar-v1`) durur; canlı yansıtmaya, Supabase'e ve başka
-  cihaza gitmez. Katılımcı şifresi yok; öğretmen ve takım tarafındaki koruma (izleyici ekranının kodu) olduğu gibi.
+- Katılımdaki **ad ve soyad** bu cihazda (`ibe-katilimci-v1`, `ibe-katilimcilar-v1`) durur; canlı yansıtmaya ve Supabase'e gitmez.
+  Tek istisna Hafta 12 sunumu: sunum isteyince ad yalnız onun adresine iletilir (sunum adı ayrıca sormaz) ve yalnız kamerayla bakış
+  takibine katılan kişinin şifreli raporuna girer. Katılımcı şifresi yok; öğretmen ve takım tarafındaki koruma (izleyici ekranının kodu) olduğu gibi.
 - Göz takibi yalnız onayla açılır. Kamera görüntüsü cihazdan çıkmaz, kaydedilmez, dış adrese istek gitmez. Canlı yansıtmada
   yalnız bakış noktası (bölgeye göre yeri) gider; Supabase'e başka veri gitmez, orada saklanmaz.
 - Ekran paylaşımında yalnız bu sekme kabul edilir. Video kaydı yok: bölüm değişince ya da kaydırınca tek kare alınır. Kareler ve bakış

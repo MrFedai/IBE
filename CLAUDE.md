@@ -14,7 +14,7 @@ Durum notu: `~/fai_notes/ibe/DURUM.md` (oturum başında oku, sonunda güncelle)
 - Test: `npm test` (birim) · `npm run e2e` (sistemdeki Chrome) · `npm run build` (tip denetimi + `dist/`). Ayrı lint yok.
 - `npm` PATH'te yoksa Node `~/dev/gradle/nodejs/node-*/bin` altında; `calistir.sh` kendisi bulur.
 - README "Güvenlik sınırları" korunur: yanıp sönme yok, kaçan düğme ve reklam yok, şifre kuralları sağlanabilir,
-  sitelerdeki ad / öğrenci numarası / şifre saklanmaz; katılımdaki ad soyad yalnız cihazda (`src/katilim/`), hiçbir yere gönderilmez. Göz takibi onaysız açılmaz; kamera görüntüsü
+  sitelerdeki ad / öğrenci numarası / şifre saklanmaz; katılımdaki ad soyad cihazda (`src/katilim/`); yalnız Hafta 12 sunumuna (Netlify, bakış raporu için) iletilir. Göz takibi onaysız açılmaz; kamera görüntüsü
   cihazdan çıkmaz, ekran karesi yalnız bellekte; akışlar test bitince, vazgeçince, sayfadan çıkınca kapanır (`src/goz/oturum.ts`).
 - Etkinlik 3 canlı yansıtması (`src/canli/`): yalnız Supabase Realtime broadcast, tablo / sunucuda kayıt yok; görüntü ve ad gitmez.
   Anahtar `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` yayının ortam değişkeni, depoya yazılmaz; yoksa canlı öğe görünmez. e2e gerçek
