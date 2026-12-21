@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router";
-import { ArrowRight, Compass, Presentation } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { usePusulaKayitlari } from "../katilim/pusulaKayit";
 import { useKatilimci } from "../katilim/kimlik";
 import type { KurDurum } from "../kur/durum";
@@ -10,8 +10,6 @@ import { useLab } from "../olcum/baglam";
 import { TASARIMLAR, TASARIM_ADI, sonlandi, sureYaz } from "../olcum/durum";
 import { Sembol, yontemRengi } from "../ortak/Sembol";
 
-/** Tasarım Pusulası'nın kategorileri (public/projeler/tasarım-pusulası/README.md) */
-const KATEGORILER = ["E-Ticaret", "Sözlük", "Sağlık / Kamu", "Yemek", "Eğitim", "Seyahat", "Medya", "Harita", "Haber", "Finans", "Sosyal Ağ", "Yapay Zeka", "Kariyer", "Oyun", "Bulut", "Emlak"];
 
 const KUR_DURUMU: Record<KurDurum["asama"], string> = {
   basla: "Yöntem seçilmeyi bekliyor",
@@ -43,7 +41,8 @@ export function Giris({ kur }: { kur: KurDurum }) {
       <ol className="grid flex-1 gap-4 min-[900px]:grid-cols-2 min-[1400px]:grid-cols-4">
         <Etkinlik no={0} ad="Sunum: Tasarım süreci" adres="/sunum" siradaki={siradaki} durum="Hafta 12, 17 slayt"
           metin="Önce konuyu dinle: kullanıcı merkezli tasarım, yaşam döngüsü modelleri ve tasarımcının rolü.">
-          <div className="m-auto flex w-full items-center justify-center p-4"><Presentation aria-hidden strokeWidth={1.1} className="size-16 text-primary-ink min-[900px]:size-28" /></div>
+          {/* Sunumun ilk slaytı (yerel kopyadan alınmış kare): kart açılışta 19 MB'lık sunumu yüklemesin */}
+          <img src="./onizleme/sunum.jpg" alt="" aria-hidden className="h-full w-full object-cover object-[5%_50%]" data-onizleme />
         </Etkinlik>
         <Etkinlik no={1} ad="Şelale, Spiral, Çevik" adres="/tasarimlar" siradaki={siradaki} durum={`${d.kimlik?.ad ?? `Katılımcı ${d.katilimciNo}`}: ${olculen}/3 tasarım ölçüldü`}
           metin="Aynı yemek siparişini üç yöntemin arayüzünde ver. Sonunda hangi projeye hangi yöntemin uyduğunu seç.">
@@ -64,13 +63,8 @@ export function Giris({ kur }: { kur: KurDurum }) {
         </Etkinlik>
         <Etkinlik no={2} ad="Tasarım Pusulası" adres="/pusula" siradaki={siradaki} durum={pusulaBiten ? `${pusulaBiten}/16 kategori tamamlandı` : "16 kategori, 80 soru"}
           metin="Gerçek sitelerin tasarım kararlarını incele: aynı soruya farklı siteler nasıl yanıt vermiş?">
-          <div className="m-auto flex w-full items-center justify-center gap-x-4 gap-y-4 p-4 min-[900px]:flex-wrap min-[900px]:gap-x-8">
-            <Compass aria-hidden strokeWidth={1.1} className="size-16 shrink-0 text-primary-ink min-[900px]:size-28" />
-            {/* Telefonda da görünür (kutu boş kalmasın), küçük satır aralığıyla 192 piksele sığar */}
-            <ul aria-label="Kategoriler" className="grid grid-cols-2 gap-x-6 text-[0.95rem] leading-[1.9] max-[899px]:gap-x-4 max-[899px]:text-[0.8rem] max-[899px]:leading-[1.45] sunum:hidden min-[900px]:[@media(max-height:850px)]:hidden">
-              {KATEGORILER.map((k) => <li key={k}>{k}</li>)}
-            </ul>
-          </div>
+          {/* Pusula'nın ilk sayfası (alınmış kare): ikonlu sorular */}
+          <img src="./onizleme/pusula.jpg" alt="" aria-hidden className="h-full w-full object-cover object-top" data-onizleme />
         </Etkinlik>
         <Etkinlik no={3} ad="Yöntemi sen uygula" adres="/kur" siradaki={siradaki} durum={`${KONULAR[kur.secim.konu].ad}: ${KUR_DURUMU[kur.asama]}${kur.takimlar.length ? `, ${kur.takimlar.length} takım teslim etti` : ""}`}
           metin="Aynı siteyi Şelale, Spiral ya da Çevik kuralıyla kur. Siteyi deneyen gizli bir ihtiyaç yaşar; hangi süreç onu yakaladı?">
