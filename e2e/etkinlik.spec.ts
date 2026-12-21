@@ -31,7 +31,7 @@ test("sunum ve üç etkinlik girişten sırayla açılır; Projeler ve Sonuçlar
 
   await page.getByRole("link", { name: /^Sunum/ }).click();
   await expect(page.getByRole("heading", { name: /Sunum: Hafta 12/ })).toBeVisible();
-  await expect(page.locator('iframe[title="site/index.html"]')).toHaveAttribute("sandbox", /^allow-scripts (?!.*allow-same-origin)/);
+  await expect(page.locator('iframe[title="Hafta 12 sunumu"]')).toHaveAttribute("src", /netlify\.app\/\?rol=ogrenci$/); // canlı sunum yayındaki adreste
   await dugme(page, "Sıradaki: Etkinlik 1").click();
   await expect(page.locator('[data-tasarim="selale"]')).toBeVisible();
 

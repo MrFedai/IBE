@@ -1,8 +1,9 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Navigate, useNavigate, useSearchParams } from "react-router";
-import { LogIn, UserRound } from "lucide-react";
+import { KeyRound, LogIn, UserRound } from "lucide-react";
 import { useCanli } from "../canli/Baglan";
 import { KOD_UZUNLUGU, kodCoz, kodYaz } from "../canli/paket";
+import { ekipParolasiDogru, ekipYap } from "./ekip";
 import { adHatasi, girisYap, odaDegistir, tamAd, useKatilimci } from "./kimlik";
 
 /** QR'nin açtığı adres: `#/katil?oda=KOD`. Kod sorguda gelir, sayfa yenilense de kaybolmaz. */
@@ -20,6 +21,9 @@ export function Katil() {
   const [soyad, setSoyad] = useState(ben?.soyad ?? "");
   const [kod, setKod] = useState(gelenKod ? kodYaz(gelenKod) : "");
   const [hata, setHata] = useState<Record<string, string>>({});
+  const [ekip, setEkip] = useState(sorgu.get("rol") === "ekip");
+  const [parola, setParola] = useState("");
+  const [denetleniyor, setDenetleniyor] = useState(false);
 
   // Zaten girişli: aynı oturuma dönen (QR'yi yeniden okutan) ad sorulmadan geçer. Başka oturumun kodu yeni kimlik ister.
   const gecer = !!ben && (!gelenKod || ben.oda === gelenKod || ben.oda === null);
@@ -30,17 +34,27 @@ export function Katil() {
   }, [gecer, gelenKod, canli]);
   if (gecer) return <Navigate to={geri ?? "/sunum"} replace />;
 
-  const gonder = (e: FormEvent) => {
+  const gonder = async (e: FormEvent) => {
     e.preventDefault();
+    if (denetleniyor) return;
     const h: Record<string, string> = {};
     const a = adHatasi(ad, "Ad"), s = adHatasi(soyad, "Soyad");
     if (a) h.ad = a;
     if (s) h.soyad = s;
     const oda = kod.trim() ? kodCoz(kod) : null;
     if (kod.trim() && !oda) h.kod = `Katılım kodu ${KOD_UZUNLUGU} harf ve rakamdır (ör. ABCDE-FGHJK); projektör ekranında yazar. Kodun yoksa boş bırak.`;
+    if (ekip && !parola) h.parola = "Sunum ekibi parolasını yaz.";
+    if (ekip && !h.parola && !Object.keys(h).length) {
+      setDenetleniyor(true);
+      const dogru = await ekipParolasiDogru(parola);
+      setDenetleniyor(false);
+      if (!dogru) h.parola = "Parola yanlış. Katılımcıysan üstten Katılımcı'yı seç.";
+    }
     setHata(h);
     if (Object.keys(h).length) { document.getElementById(`katil-${Object.keys(h)[0]}`)?.focus(); return; }
+    setParola("");
     girisYap(ad, soyad, oda);
+    ekipYap(ekip);
     if (oda && canli) canli.baglan(oda);
     git(geri ?? "/sunum", { replace: true });
   };
@@ -48,10 +62,18 @@ export function Katil() {
   return (
     <main className="grid flex-1 place-items-center overflow-y-auto p-4">
       <form onSubmit={gonder} noValidate className="kart w-[min(32rem,100%)] p-5 min-[900px]:p-7" aria-labelledby="katil-baslik">
-        <UserRound aria-hidden className="size-10 text-primary-ink" />
-        <h2 id="katil-baslik" className="mt-2 text-[1.5rem] font-bold leading-tight">Derse katıl</h2>
+        <div role="tablist" aria-label="Giriş türü" className="mb-4 grid grid-cols-2 gap-1 rounded-[10px] bg-surface2 p-1">
+          {([[false, "Katılımcı", UserRound], [true, "Sunum ekibi", KeyRound]] as const).map(([deger, ad, Simge]) => (
+            <button key={ad} type="button" role="tab" aria-selected={ekip === deger} onClick={() => { setEkip(deger); setHata({}); }}
+              className={`flex min-h-11 items-center justify-center gap-2 rounded-[8px] font-semibold s18 ${ekip === deger ? "bg-surface text-primary-ink shadow-sm" : "text-muted"}`}>
+              <Simge aria-hidden className="size-5" />{ad}
+            </button>
+          ))}
+        </div>
+        <h2 id="katil-baslik" className="text-[1.5rem] font-bold leading-tight">{ekip ? "Sunum ekibi girişi" : "Derse katıl"}</h2>
         <p className="mt-1 text-muted">
           {ben ? <>Bu cihazda <b className="text-text">{tamAd(ben)}</b> girişli; bu yeni bir oturumun kodu. Adını onayla, sonuçların bu oturumda ayrı tutulsun.</>
+            : ekip ? <>Ekip parolasıyla girersen sunumu sen yönetirsin: slaytları geçtiğinde katılımcıların ekranı da geçer; sunucu notları, kamera ve sınıf raporları açılır.</>
             : <>Adını ve soyadını bir kez yaz. Sunum ve üç etkinlik bu adla açılır; tekrar sorulmaz. Şifre yok.</>}
         </p>
         <div className="mt-4 grid gap-3 min-[600px]:grid-cols-2">
@@ -62,19 +84,24 @@ export function Katil() {
           <Alan id="katil-kod" etiket="Katılım kodu" deger={kod} degis={setKod} hata={hata.kod} otomatik="off" kod
             not={gelenKod ? "QR koddan geldi." : "QR ile geldiysen kendiliğinden dolar. Kodun yoksa boş bırakabilirsin."} />
         </div>
-        <button type="submit" className="dgm dgm-ana mt-5 w-full !min-h-12 text-[1.05rem]"><LogIn aria-hidden />Katıl ve sunumu aç</button>
+        {ekip && (
+          <div className="mt-3">
+            <Alan id="katil-parola" etiket="Ekip parolası" deger={parola} degis={setParola} hata={hata.parola} otomatik="current-password" gizli />
+          </div>
+        )}
+        <button type="submit" disabled={denetleniyor} className="dgm dgm-ana mt-5 w-full !min-h-12 text-[1.05rem] disabled:opacity-60"><LogIn aria-hidden />{denetleniyor ? "Parola denetleniyor…" : ekip ? "Ekip olarak gir" : "Katıl ve sunumu aç"}</button>
         <p className="mt-3 text-[0.85rem] text-muted">Adın yalnız bu cihazda saklanır; projektöre ve sunucuya gitmez. Üst çubuktaki adına basıp çıkış yapabilirsin.</p>
       </form>
     </main>
   );
 }
 
-function Alan({ id, etiket, deger, degis, hata, otomatik, not, kod }: { id: string; etiket: string; deger: string; degis: (v: string) => void; hata?: string; otomatik: string; not?: string; kod?: boolean }) {
+function Alan({ id, etiket, deger, degis, hata, otomatik, not, kod, gizli }: { id: string; etiket: string; deger: string; degis: (v: string) => void; hata?: string; otomatik: string; not?: string; kod?: boolean; gizli?: boolean }) {
   const aciklama = [hata && `${id}-hata`, not && `${id}-not`].filter(Boolean).join(" ") || undefined;
   return (
     <div>
       <label className="block font-semibold s18" htmlFor={id}>{etiket}</label>
-      <input id={id} value={deger} onChange={(e) => degis(e.target.value)} autoComplete={otomatik} spellCheck={false} maxLength={kod ? 14 : 40}
+      <input id={id} type={gizli ? "password" : "text"} value={deger} onChange={(e) => degis(e.target.value)} autoComplete={otomatik} spellCheck={false} maxLength={kod ? 14 : gizli ? 200 : 40}
         aria-invalid={!!hata} aria-describedby={aciklama} placeholder={kod ? "ABCDE-FGHJK" : undefined} inputMode={kod ? "text" : undefined}
         className={`mt-1 block h-12 w-full rounded-[8px] border bg-bg px-3 text-[1.05rem] ${kod ? "uppercase tracking-widest tabular-nums" : ""} ${hata ? "border-neg" : "border-line2"}`} />
       {hata && <span id={`${id}-hata`} role="alert" className="mt-1 block text-[0.9rem] text-neg">{hata}</span>}

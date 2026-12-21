@@ -429,7 +429,7 @@ function setUI(html,msg=''){ui.innerHTML=html;if(role&&phase==='off'){const back
 function gateOpen(){if(!gate.open)gate.showModal()}
 let role=null;
 const teamPublic='MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEA2Pb2bV6bNxulkPj1ZTc6wnrkvOhdXwA6X3/09qUqhd4Jw1hGIZNRCZp1NAHnGCCslLdYjgiuhxiCyIvd4HYbUW4f7udyaLQIozrt1ZsFI/Y+yq+RqyLbdBe0SVL2bT4AsiK8eK42gbkQNWaRiaX+aqjBXnC7KxrJxUakLzp7t269154nlQ4UuF0hZO6rq0yWqS/w17EK+RU6Vn6iqS03L5U8Iao1l3m4Q+LFThC039Vrtp21RlvgdoeboOtYBmGCfB+7893JeR2l/NzDCY0OKaFRLcl7gt4B9BA6raMf1VSl8ITpDEPw/ETZ9Kjag3+r+oRlbXFrEFh8YN2P/XzBMsgxbRxLff66FDk9nFxthhI+idIToOrjItpspmMo+6+A5lrF1ssrbumtXW5p5RigWReck6H9W31pDaCUOvAtOPDhj4DfEmnlTg/jsspIAay//zW6Sd9blRp/RHqg0l04O6aeuc7Ru7b44ZF32i4rfdajKvd1kmdFhvr6dsmxXUwRAgMBAAE=';
-function roles(){if(window.parent!==window){role='student';document.body.dataset.role='student';try{gate.close()}catch{}return}role=null;document.body.dataset.role='';gateOpen();setUI('<h2>Sunuma nasıl katılıyorsunuz?</h2><div class="roleChoices"><button data-g="team"><b>Sunum ekibi</b><span>Sunumu yönet ve sunucu notlarını kullan.</span></button><button data-g="student"><b>Öğrenci</b><span>Etkinliklere katıl ve isteğe bağlı bakış takibini başlat.</span></button></div>')}
+function roles(){role=null;document.body.dataset.role='';gateOpen();setUI('<h2>Sunuma nasıl katılıyorsunuz?</h2><div class="roleChoices"><button data-g="team"><b>Sunum ekibi</b><span>Sunumu yönet ve sunucu notlarını kullan.</span></button><button data-g="student"><b>Öğrenci</b><span>Etkinliklere katıl ve isteğe bağlı bakış takibini başlat.</span></button></div>')}
 function welcome(){
  gateOpen();
  if(!role){roles();return}
@@ -589,7 +589,7 @@ gate.addEventListener('click',async e=>{const a=e.target.closest('[data-g]')?.da
  if(a==='back')welcome();if(a==='erase'){cancel('Bu katılımcının bakış verisi silindi.');sets=[];viewEl=null}
  if(a==='skip'){ui.querySelector('#personForm')?.reset();if(phase==='loading')cancel('');token++;gate.close()}
 });
-camera.onclick=welcome;if(window.parent!==window)camera.hidden=true;
+camera.onclick=welcome;
 let scrollSettles=0;
 deck.addEventListener('scroll',()=>{dirty=true;lastSample=null;scrollSettles=performance.now()+220},true);
 gate.oncancel=e=>{if(!role){e.preventDefault();return}if(phase==='saving'||phase==='unsaved'){e.preventDefault();return}if(phase==='loading'){e.preventDefault();cancel('');gate.close()}else{token++;lastSample=null}};

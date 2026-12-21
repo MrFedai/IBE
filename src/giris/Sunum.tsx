@@ -1,29 +1,33 @@
 import { useRef } from "react";
 import { useNavigate } from "react-router";
-import { ArrowRight, Maximize2 } from "lucide-react";
-import projeler from "virtual:projeler";
-import { Gosterim, adres } from "../projeler/Projeler";
+import { ArrowRight, ExternalLink, Maximize2 } from "lucide-react";
+import { useEkip } from "../katilim/ekip";
 
-export const SUNUM_KLASORU = "IBE-Hafta12-Sunum";
-export const SUNUM_DOSYASI = "site/index.html";
+/**
+ * Akışın ilk adımı: Hafta 12 sunumu, yayındaki haliyle (Netlify). Canlı sunum (ekip geçince katılımcının slaytı da geçer),
+ * kamera ile bakış takibi ve sınıf raporları yalnız orada çalışır; bu yüzden yerel kopya (public/projeler/IBE-Hafta12-Sunum) değil
+ * o adres açılır. Rol adresten gider: ekip parolasıyla girene "ekip", ötekilere "ogrenci"; rol penceresi atlanır.
+ */
+export const SUNUM_ADRESI = "https://algiyi-tasarlamak-ibe-atolyesi.netlify.app/";
 
-/** Akışın ilk adımı: Hafta 12 sunumu (eklenen proje olduğu gibi, yalıtılmış gösterimle). Sonra Etkinlik 1 gelir. */
 export function Sunum({ gizli }: { gizli: boolean }) {
   const git = useNavigate();
+  const ekip = useEkip();
   const gosterim = useRef<HTMLDivElement>(null);
-  const varMi = projeler.some((p) => p.klasor.normalize() === SUNUM_KLASORU && p.dosyalar.includes(SUNUM_DOSYASI));
+  const adres = `${SUNUM_ADRESI}?rol=${ekip ? "ekip" : "ogrenci"}`;
   return (
     <main className={gizli ? "hidden" : "flex min-h-0 flex-1 flex-col"}>
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-2">
-        <h2 className="text-[1.15rem] font-bold s18">Sunum: Hafta 12, Tasarım Süreci ve Tasarımcılar</h2>
+        <h2 className="text-[1.15rem] font-bold s18">Sunum: Hafta 12, Tasarım Süreci ve Tasarımcılar{ekip && <span className="ml-2 rounded-full bg-primary-soft px-2 py-0.5 align-middle text-[0.8rem] text-primary-ink">Sunum ekibi</span>}</h2>
         <div className="flex flex-wrap gap-2">
+          <a className="dgm" href={adres} target="_blank" rel="noopener"><ExternalLink aria-hidden />Yeni sekmede aç</a>
           <button type="button" className="dgm" onClick={() => gosterim.current?.requestFullscreen?.().catch(() => {})}><Maximize2 aria-hidden />Tam ekran</button>
           <button type="button" className="dgm dgm-ana" onClick={() => git("/tasarimlar")}>Sıradaki: Etkinlik 1<ArrowRight aria-hidden /></button>
         </div>
       </div>
       <div ref={gosterim} className="flex min-h-[75dvh] flex-1 flex-col bg-surface min-[900px]:min-h-0">
-        {varMi ? <Gosterim yol={adres(SUNUM_KLASORU, SUNUM_DOSYASI)} dosya={SUNUM_DOSYASI} />
-          : <p className="m-auto p-6 text-muted">Sunum bu kopyada yok: <code>public/projeler/{SUNUM_KLASORU}/{SUNUM_DOSYASI}</code></p>}
+        {/* Ayrı kaynakta (Netlify) çalışır: laboratuvarın kayıtlarına erişemez. Kamera ve tam ekran izni yalnız bu çerçeveye. */}
+        <iframe key={adres} src={adres} title="Hafta 12 sunumu" allow="camera; fullscreen; display-capture; clipboard-write" className="h-full min-h-[75dvh] w-full flex-1 bg-white min-[900px]:min-h-0" />
       </div>
     </main>
   );

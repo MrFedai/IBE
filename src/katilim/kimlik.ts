@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { ekipYap } from "./ekip";
 
 /**
  * Katılımcının tek seferlik girişi. Ad ve soyad yalnız bu tarayıcıda (localStorage) durur; canlı yansıtmaya,
@@ -89,6 +90,7 @@ export const cikistanSonra = () => cikisSonrasi;
  *  Giriş ekranına uygulamanın kapısı (App) götürür; `sonra` girişten sonra açılacak sayfadır. */
 export function cikisYap(sonra: string | null = null) {
   cikisSonrasi = sonra;
+  ekipYap(false);
   bellek = null;
   try { localStorage.removeItem(ETKIN); } catch { /* yukarıdaki gibi */ }
   duyur();

@@ -54,3 +54,11 @@ describe("Pusula iletisi", () => {
     expect(pusulaKaydi("kisi")?.yanitlar).toEqual({});
   });
 });
+
+describe("sunum ekibi", () => {
+  it("yanlış parola reddedilir (doğrusu depoda yazmaz; EKIP_PAROLASI verilirse o da denenir)", async () => {
+    const { ekipParolasiDogru } = await import("./ekip");
+    expect(await ekipParolasiDogru("yanlis")).toBe(false);
+    if (process.env.EKIP_PAROLASI) expect(await ekipParolasiDogru(process.env.EKIP_PAROLASI)).toBe(true);
+  });
+});

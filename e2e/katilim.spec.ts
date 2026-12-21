@@ -102,3 +102,23 @@ test("projektör ekranı girişsiz açılır; giriş sayfası dış adrese yönl
   await yeniKatilimciGir(page, "Ali", "Veli");
   await expect(page).toHaveURL(/#\/sunum$/);
 });
+
+test("sunum ekibi parolayla girer; yanlış parola reddedilir, sunum ekip rolüyle açılır, çıkışta rol düşer", async ({ page }) => {
+  test.skip(!process.env.EKIP_PAROLASI, "EKIP_PAROLASI ortam değişkeni yok (parola depoya yazılmaz)");
+  await page.goto("/#/katil");
+  await page.getByRole("tab", { name: "Sunum ekibi" }).click();
+  await page.getByLabel("Ad", { exact: true }).fill("Efe");
+  await page.getByLabel("Soyad", { exact: true }).fill("Bulut");
+  await page.getByLabel("Ekip parolası").fill("yanlis-parola");
+  await dugme(page, "Ekip olarak gir").click();
+  await expect(page.getByRole("alert")).toContainText("Parola yanlış", { timeout: 15000 });
+  await page.getByLabel("Ekip parolası").fill(process.env.EKIP_PAROLASI!);
+  await dugme(page, "Ekip olarak gir").click();
+  await expect(page).toHaveURL(/#\/sunum$/, { timeout: 15000 });
+  await expect(page.locator('iframe[title="Hafta 12 sunumu"]')).toHaveAttribute("src", /\?rol=ekip$/);
+  await expect(page.getByText("Sunum ekibi", { exact: true })).toBeVisible();
+  await page.locator('[data-test="katilimci"]').click();
+  await page.getByRole("dialog").getByRole("button", { name: "Çıkış yap" }).click();
+  await yeniKatilimciGir(page, "Ece", "Kaya");
+  await expect(page.locator('iframe[title="Hafta 12 sunumu"]')).toHaveAttribute("src", /\?rol=ogrenci$/);
+});

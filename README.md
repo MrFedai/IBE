@@ -3,7 +3,10 @@
 İnsan-Bilgisayar Etkileşimi dersinin 12. haftası (Tasarım Süreci, KOST) için etkileşimli uygulama. Katılımcı bir kez ad ve soyadını
 yazar (QR ya da katılım koduyla, şifresiz); girişte sunum ve üç etkinlik sırayla durur, her birine doğrudan da girilebilir.
 
-0. **Sunum:** Hafta 12 sunumu (`public/projeler/IBE-Hafta12-Sunum/site/index.html`), yalıtılmış açılır.
+0. **Sunum:** Hafta 12 sunumu, yayındaki adresinden (https://algiyi-tasarlamak-ibe-atolyesi.netlify.app/) açılır: canlı sunum
+   (ekip geçince katılımcının slaytı da geçer), kamera ile bakış takibi, sunucu notları ve sınıf raporları orada çalışır.
+   Rol adresle gider (`?rol=ekip` / `?rol=ogrenci`), sunumun rol penceresi atlanır. Yerel kopya `public/projeler/IBE-Hafta12-Sunum/`
+   Projeler'de durur.
 1. **Şelale, Spiral, Çevik:** aynı site (Üniversite Yemekhane Sipariş Sistemi) ve aynı görev üç geliştirme yöntemiyle.
    Yan yana görünüm genel bakış ve karşılaştırma içindir; geniş ekranda görev tek sitede, tam genişlikte yapılır
    (**Görevi başlat** siteyi tam ekran açar, **Sıradaki** bir sonrakini yine tam ekran açar).
@@ -56,6 +59,10 @@ ekranda daha az şey görünür, daha çok kaydırılır. Girişe **Etkinlikler*
    "Bütün katılımcılar" seçilince toplu görünür. **Bu kişiyi sil** kişinin adını ve bütün sonuçlarını bu cihazdan siler.
 
 Sonuçlar katılımcının kendi cihazında durur; sınıfın sonuçları tek ekranda toplanmaz (sunucuda tablo yok).
+
+**Sunum ekibi:** giriş ekranındaki **Sunum ekibi** sekmesi ad, soyad ve ekip parolasını ister. Parola depoda yazmaz: `src/katilim/ekip.ts`
+yalnız paroladan türetilen anahtarla şifrelenmiş sabit bir değeri tutar (PBKDF2-SHA256 310 000 tur + AES-GCM); doğru parola onu açar.
+Parola değişirse bu değer yeniden üretilir. Ekip rolü cihazda tutulur; çıkışta düşer. Testte parola `EKIP_PAROLASI` ortam değişkeniyle verilir.
 
 ### Etkinlik 1: Şelale, Spiral, Çevik
 
