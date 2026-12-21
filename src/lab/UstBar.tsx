@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { ChartColumn, Columns3, FolderOpen, House, LogOut, Maximize, Minimize, Moon, Pause, Play, Projector, RotateCcw, Sun, UserRound } from "lucide-react";
 import { cikisYap, tamAd, useKatilimci } from "../katilim/kimlik";
+import { teslimleriSil, useTeslimler } from "../kur/gecmis";
 import { useLab } from "../olcum/baglam";
 import { useTelefon } from "../ortak/telefon";
 import { TASARIM_ADI, onerilenSira, sonlandi } from "../olcum/durum";
@@ -71,15 +72,17 @@ export function UstBar({ sayfa }: { sayfa: Sayfa }) {
   const onay = useRef<HTMLDialogElement>(null);
   const cikis = useRef<HTMLDialogElement>(null);
   const ben = useKatilimci();
+  const teslimVar = useTeslimler().length > 0;
   const siradaki = onerilenSira(d.katilimciNo).find((t) => !sonlandi(d.olcumler[t]));
   /** Görev ve Sıfırla yalnız örnek sitelerin (Şelale, Spiral, Çevik) ekranlarında anlamlı */
   const etkinlik1 = sayfa === "lab" || sayfa === "sonuclar";
   /** Telefonda ve projektör modunda (o ekranlarda) gezinme düğmelerinin yalnız simgesi görünür, adı ekran okuyucuda kalır:
    *  telefonda üst çubuk dört satırdan ikiye iner, site ekrana erken gelir */
   const kisa = `max-[899px]:sr-only ${etkinlik1 ? "sunum:sr-only" : ""}`;
+  const hepsiSilinir = d.gecmis.length > 0 || teslimVar;
   const calisiyor = d.etkinlik === "calisiyor";
 
-  const bitir = (tip: "sifirla" | "hepsiniSil") => { gonder({ tip }); onay.current?.close(); git("/tasarimlar"); };
+  const bitir = (tip: "sifirla" | "hepsiniSil") => { gonder({ tip }); if (tip === "hepsiniSil") teslimleriSil(); onay.current?.close(); git("/tasarimlar"); };
 
   return (
     <header className={`flex flex-wrap items-center gap-x-5 gap-y-2 ${etkinlik1 ? "max-[899px]:gap-x-2" : ""} border-b border-line px-4 py-2`}>
@@ -132,10 +135,11 @@ export function UstBar({ sayfa }: { sayfa: Sayfa }) {
 
       <dialog ref={onay} aria-labelledby="sifirla-baslik" className="kart m-auto w-[min(30rem,92vw)] rounded-[14px] p-5 text-text backdrop:bg-black/60">
         <h2 id="sifirla-baslik" className="text-[1.05rem] font-bold s18">Etkinlik sıfırlansın mı?</h2>
-        <p className="mt-1 text-muted">{d.kimlik?.ad ?? `Katılımcı ${d.katilimciNo}`} için üç tasarımın ölçümleri silinir ve siteler baştan açılır. Proje boyutu yanıtı kalır.</p>
+        <p className="mt-1 text-muted">{d.kimlik?.ad ?? `Katılımcı ${d.katilimciNo}`} için üç tasarımın ölçümleri silinir ve siteler baştan açılır. Proje boyutu yanıtı ve Yöntemi sen uygula teslimleri kalır.</p>
+        {hepsiSilinir && <p className="mt-2 text-muted">Bütün katılımcıları sil: herkesin örnek site ölçümleri, proje boyutu yanıtları ve Yöntemi sen uygula teslimleri silinir, geri getirilemez. Adlar, Pusula yanıtları ve bakış kayıtları kalır.</p>}
         <div className="mt-4 flex flex-wrap justify-end gap-2">
           <button type="button" className="dgm" onClick={() => onay.current?.close()}>Vazgeç</button>
-          {d.gecmis.length > 0 && <button type="button" className="dgm !text-neg" onClick={() => bitir("hepsiniSil")}>Bütün katılımcıları sil ({d.gecmis.length + 1})</button>}
+          {hepsiSilinir && <button type="button" className="dgm !text-neg" onClick={() => bitir("hepsiniSil")}>Bütün katılımcıları sil</button>}
           <button type="button" className="dgm dgm-ana" onClick={() => bitir("sifirla")}>Bu katılımcıyı sıfırla</button>
         </div>
       </dialog>

@@ -73,10 +73,15 @@ test("kod elle yazılır; yanlış kod uyarır; çıkış yapınca giriş ekran�
   await page.locator('[data-test="katilimci"]').click();
   await page.getByRole("dialog").getByRole("button", { name: "Çıkış yap" }).click();
   await expect(page).toHaveURL(/#\/katil/);
-  await yeniKatilimciGir(page, "Mehmet", "Demir"); // aynı ad: ayrı kimlik
+  await yeniKatilimciGir(page, "mehmet ", "DEMİR"); // aynı ad: aynı kimlik
   await page.goto("/#/sonuclar");
   const secenekler = page.getByRole("combobox", { name: "Göster" }).getByRole("option");
-  await expect(secenekler.filter({ hasText: /^Mehmet Demir · #/ })).toHaveCount(2); // aynı adlı iki kişi karışmaz
+  await expect(secenekler).toHaveText(["Mehmet Demir (sen)", "Bütün katılımcılar, ortalama"]);
+  await page.locator('[data-test="katilimci"]').click();
+  await page.getByRole("dialog").getByRole("button", { name: "Çıkış yap" }).click();
+  await yeniKatilimciGir(page, "Mehmet", "Demirci"); // farklı ad: yeni kimlik
+  await page.goto("/#/sonuclar");
+  await expect(secenekler).toHaveText(["Mehmet Demir", "Mehmet Demirci (sen)", "Bütün katılımcılar, ortalama"]);
 });
 
 test("Pusula yanıtları kişinin kimliğiyle saklanır; Sonuçlar'da görünür, başka kişiye geçince boş açılır", async ({ page }) => {
@@ -107,9 +112,11 @@ test("Pusula yanıtları kişinin kimliğiyle saklanır; Sonuçlar'da görünür
   await page.getByRole("dialog").getByRole("button", { name: "Çıkış yap" }).click();
   await yeniKatilimciGir(page, "Can", "Er");
   await page.goto("/#/sonuclar");
-  await expect(pusula).toContainText("Ölçülmedi");
-  await page.getByRole("combobox", { name: "Göster" }).selectOption("hepsi");
+  const goster = page.getByRole("combobox", { name: "Göster" });
+  await expect(goster).toHaveValue("hepsi"); // Can'ın kaydı yok, Zeynep'in var
   await expect(pusula).toContainText("E-Ticaret");
+  await goster.selectOption({ label: "Can Er (sen)" });
+  await expect(pusula).toContainText("Ölçülmedi");
 });
 
 /** [genişlik, yükseklik, projektör modu]: 1536x864 = 1920 %125, 1280x720 = 1920 %150, 960x600 = 1440 %150 */

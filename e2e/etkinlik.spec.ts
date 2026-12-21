@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { oyunBasla, pusulaYerine, sec, secenek, selaleTeslim, site, type Ihtiyac } from "./ekranlar";
-import { cek, dugme, gorevOku } from "./yardimci";
+import { cek, dugme, gorevOku, yeniKatilimciGir } from "./yardimci";
 
 const tasma = (p: Page) => p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
 /** Dikey kaydırma çubuğu hariç: ne sayfa ne site yana taşar. */
@@ -179,6 +179,59 @@ test("Şelale: şartname kilitlenir, ara test yok; teslimden sonra istek sabit y
   await dugme(page, "Sil ve yeni ders").click();
   await expect(page.getByRole("radio", { name: "E-Ticaret" })).toBeChecked();
   await expect(page.getByRole("radio", { name: "E-Ticaret" })).toBeEnabled();
+});
+
+test("teslim geçmişi: kamerasız teslim Sonuçlar'da kalır (yenileme, yeni ders, çıkış); aynı adla dönen görür, kaydı olmayan herkesi açar; kişiyle silinir", async ({ page }) => {
+  await page.goto("/#/kur");
+  await sec(page, "Konu", "Yemek");
+  await selaleTeslim(page, "renkkoru", [["Durum gösterimi", "Renk + yazı"]]);
+  await dugme(page, "Siteyi ben kurmadım, başlat").click();
+  await gorevOku(page);
+  await dugme(site(page), "Çorbalar").click(); // yanlış tıklama
+  await dugme(site(page), "Tatlılar").click();
+  await dugme(site(page), "Sipariş ver: Fırın sütlaç").click();
+  await dugme(page, "Takımları karşılaştır").click();
+
+  const secim = page.locator('[data-test="kisi-secimi"]');
+  const gecmis = page.locator('[data-test="teslim-gecmisi"]');
+  const satirlar = gecmis.locator("tbody tr");
+  const ozet = page.locator('[data-test="katilimci-ozeti"]');
+  const ayla = "k:e2e-katilimci-0001";
+  const SATIR = /^\d{2}\.\d{2}\.\d{4} \d{2}:\d{2}YemekŞelale10:\d{2}1Şartnamede$/;
+  await dugme(page, "Sonuçlar").click();
+  await expect(secim).toHaveValue(ayla);
+  await expect(satirlar).toHaveText([SATIR]);
+  await expect(ozet).toContainText("1 teslim");
+  await page.goBack();
+  await dugme(page, "Yeni ders").click();
+  await dugme(page, "Sil ve yeni ders").click();
+  await dugme(page, "Sonuçlar").click();
+  await page.reload();
+  await expect(satirlar).toHaveText([SATIR]);
+  await secim.selectOption("hepsi");
+  await expect(satirlar).toHaveText([/Ayla ÖrnekYemekŞelale/]);
+  await expect(ozet).toContainText("1 teslim");
+
+  const cikis = async () => {
+    await page.locator('[data-test="katilimci"]').click();
+    await page.getByRole("dialog").getByRole("button", { name: "Çıkış yap" }).click();
+  };
+  await cikis();
+  await yeniKatilimciGir(page, "Can", "Er"); // kaydı yok: boş sayfa yerine herkes
+  await expect(page).toHaveURL(/sonuclar/);
+  await expect(secim).toHaveValue("hepsi");
+  await expect(satirlar).toHaveCount(1);
+  await secim.selectOption({ label: "Can Er (sen)" });
+  await expect(gecmis).toContainText("Bu kişi girişliyken teslim eden takım olmadı.");
+  await cikis();
+  await yeniKatilimciGir(page, "ayla", " ÖRNEK "); // aynı kişi
+  await expect(secim).toHaveValue(ayla);
+  await expect(satirlar).toHaveText([SATIR]);
+
+  await dugme(page, "Bu kişiyi sil").click();
+  await expect(page.getByRole("dialog", { name: "Ayla Örnek silinsin mi?" })).toContainText("Yöntemi sen uygula teslimleri");
+  await page.getByRole("dialog", { name: "Ayla Örnek silinsin mi?" }).getByRole("button", { name: "Sil", exact: true }).click();
+  expect(await page.evaluate(() => localStorage.getItem("ibe-kur-gecmis-v1"))).toBe("[]");
 });
 
 test("Spiral: 2 tur; turda yalnız seçilen riskin parçaları değişir; Git, sonra teslim", async ({ page }) => {
@@ -430,4 +483,7 @@ test("telefon: yatay taşma yok, site ölçümsüz denenir", async ({ page }) =>
   await expect(satir(page, "Teslim süresi")).toHaveText("Teslim süresiÖlçülmedi");
   expect(await tasma(page)).toBeLessThanOrEqual(0);
   await cek(page, "99-karsilastirma-390");
+  await dugme(page, "Sonuçlar").click();
+  await expect(page.locator('[data-test="teslim-gecmisi"] tbody tr')).toHaveText([/E-TicaretŞelale1ÖlçülmediÖlçülmedi/]);
+  expect(await tasma(page)).toBeLessThanOrEqual(0);
 });

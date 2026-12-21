@@ -107,7 +107,7 @@ function secimUygula(d: KurDurum, yeni: Partial<Secim>): KurDurum {
   return { ...d, secim };
 }
 
-const takimOzeti = (d: KurDurum): Takim => {
+export const takimOzeti = (d: KurDurum): Takim => {
   let onceki: Secim = { konu: d.secim.konu, ...BASLANGIC }, degisiklik = 0;
   for (const s of [...d.turlar.map((t) => t.secim), d.secim]) { degisiklik += farklar(onceki, s).length; onceki = s; }
   return { yontem: d.yontem!, secim: d.secim, turlar: d.turlar, teslim: d.teslim!, degisiklik, istek: d.istek ? farklar(d.secim, d.istek).length : null };

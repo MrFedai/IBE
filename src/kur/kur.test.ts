@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { gorevi, ilkKur, indirgeKur, karsilananTur, kaydetKur, yukleKur, type KurDurum, type KurEylem } from "./durum";
 import { Filtre } from "./Filtre";
+import { gecmisiAc, kisininTeslimleriniSil, teslimiKaydet, teslimleriSil } from "./gecmis";
 import { FILTRE, IHTIYACLAR, IHTIYAC_LISTESI, kura, type Ihtiyac } from "./oyun";
 import { ModulerSite, ara, oneCikanlar } from "./ModulerSite";
 import { BANT, BASLANGIC, BOLGELER, DURUM_RENGI, KONULAR, METIN, MODULLER, RENKLER, YAZILAR, bolgeleri, kimlikler, type Konu, type Moduller, type Secim } from "./secenekler";
@@ -270,5 +271,35 @@ describe("saklama", () => {
     depo.set("ibe-kur-v1", JSON.stringify({ asama: "kur", secim: { konu: "haber", yazi: "duz", renk: "mor", yerlesim: "yan" } }));
     expect(yukleKur()).toEqual(ilkKur());
     expect(ilkKur().secim).toEqual({ konu: "eticaret", ...BASLANGIC });
+  });
+
+  const gecmis = () => JSON.parse(depo.get("ibe-kur-gecmis-v1") ?? "null");
+  const ada = { id: "kisi-ada", ad: "Ada Ak" };
+
+  it("teslim geçmişe yazılır: her testin sonucu, ölçülmeyen null, karşılanan tur; yeni ders geçmişi silmez", () => {
+    gecmisiAc();
+    const d = oynat([...basla("spiral", "renkkoru"), { tip: "riskSec", risk: "renk" }, { tip: "sec", secim: { durum: "yazi" } }, { tip: "devret" }, ...test(5000), { tip: "teslimeGec" },
+      { tip: "testBaslat", simdi: 0, olculur: false }, { tip: "testBitir", simdi: 10, bitti: true, kisi: "goz-1" }]);
+    teslimiKaydet(d, ada);
+    kaydetKur(oynat([{ tip: "takimBitir", karsilastir: true }, { tip: "bastan" }], d));
+    gecmisiAc(); // sayfa yenilendi
+    expect(gecmis()).toEqual([{ zaman: expect.any(Number), kimlik: ada, konu: "yemek", yontem: "spiral", ihtiyac: "renkkoru", degisiklik: 1, karsilanan: "1. tur",
+      testler: [{ bitti: true, sureMs: 5000, yanlis: 1 }, { bitti: true, sureMs: null, yanlis: null, kisi: "goz-1" }] }]);
+    teslimiKaydet(d, null);
+    kisininTeslimleriniSil(ada.id);
+    expect(gecmis()).toMatchObject([{ kimlik: null }]);
+  });
+
+  it("var olan teslimler bir kez taşınır: yeniden açılınca çiftlenmez, silinen geri gelmez", () => {
+    const d = oynat([...basla("selale", "gozluk"), { tip: "devret" }, ...test(4000), { tip: "takimBitir", karsilastir: false }]);
+    kaydetKur(d);
+    gecmisiAc();
+    gecmisiAc();
+    expect(gecmis()).toHaveLength(1);
+    expect(gecmis()[0]).toMatchObject({ zaman: null, kimlik: null, yontem: "selale", ihtiyac: "gozluk", karsilanan: null, testler: [{ sureMs: 4000 }] });
+    expect(yukleKur()).toEqual(d); // süren etkinlik olduğu gibi
+    teslimleriSil();
+    gecmisiAc();
+    expect(gecmis()).toEqual([]);
   });
 });

@@ -17,6 +17,7 @@ import { BoyutSorusu } from "../sonuc/BoyutSorusu";
 import { useTelefon } from "../ortak/telefon";
 import { CanliDugme, useCanli } from "../canli/Baglan";
 import { acikParcalar, gorevi, turAdi, type KurDurum, type KurEylem, type TestSonucu } from "./durum";
+import { teslimiKaydet } from "./gecmis";
 import { KarsilastirmaTablosu, gorevDurumu, takimAdlari } from "./Karsilastirma";
 import "./fontlar";
 import { ACILIS, ModulerSite } from "./ModulerSite";
@@ -122,7 +123,7 @@ export function Kur({ d, gonder }: Ozellik) {
       <dialog ref={onay} aria-labelledby="bastan-baslik" className="kart m-auto w-[min(28rem,92vw)] rounded-[14px] p-5 text-text backdrop:bg-black/60">
         <h2 id="bastan-baslik" className="text-[1.05rem] font-bold s18">{bastanmi ? "Yeni ders başlasın mı?" : "Bu takım baştan başlasın mı?"}</h2>
         <p className="mt-1 text-muted">
-          {bastanmi ? "Bu cihazdaki takımların sonuçları silinir; yeni gizli ihtiyaç kurayla seçilir. Örnek sitelerin ölçümleri, proje boyutu yanıtları ve bakış kayıtları kalır."
+          {bastanmi ? "Bu karşılaştırma ve takımların siteleri silinir; yeni gizli ihtiyaç kurayla seçilir. Teslimler, proje boyutu yanıtları ve bakış kayıtları Sonuçlar'da kalır."
             : "Bu takımın sitesi ve testleri silinir. Teslim etmiş takımlar ve gizli ihtiyaç kalır."}
         </p>
         <div className="mt-4 flex flex-wrap justify-end gap-2">
@@ -399,6 +400,11 @@ function AraSonuc({ d, gonder }: Ozellik) {
 function TeslimSonuc({ d, gonder, bakis, gozNotu }: Ozellik & { bakis: BakisKaydi | undefined; gozNotu: string | null }) {
   const istek = d.istek ? farklar(d.secim, d.istek).length : 0;
   const ilkTakim = d.takimlar.length === 0; // karşılaştıracak takım yok; karşılaştırma gizli ihtiyacı açıklar
+  const bitir = (karsilastir: boolean) => {
+    const ben = etkinKatilimci();
+    teslimiKaydet(d, ben && { id: ben.id, ad: tamAd(ben) });
+    gonder({ tip: "takimBitir", karsilastir });
+  };
   return (
     <>
       <div>
@@ -415,8 +421,8 @@ function TeslimSonuc({ d, gonder, bakis, gozNotu }: Ozellik & { bakis: BakisKayd
       <div className="mt-auto flex flex-col gap-2">
         {d.yontem === "selale" && <button type="button" className="dgm" onClick={() => gonder({ tip: "istekAc" })}>Değişiklik iste</button>}
         {ilkTakim && <p className="text-[0.9rem] text-muted s12">Karşılaştırma gizli ihtiyacı açıklar: önce öteki takımlar teslim etsin.</p>}
-        <button type="button" className={`dgm ${ilkTakim ? "dgm-ana" : ""}`} onClick={() => gonder({ tip: "takimBitir", karsilastir: false })}><Users aria-hidden />Sıradaki takım başlasın</button>
-        <button type="button" className={`dgm ${ilkTakim ? "" : "dgm-ana"}`} onClick={() => gonder({ tip: "takimBitir", karsilastir: true })}>Takımları karşılaştır<ArrowRight aria-hidden /></button>
+        <button type="button" className={`dgm ${ilkTakim ? "dgm-ana" : ""}`} onClick={() => bitir(false)}><Users aria-hidden />Sıradaki takım başlasın</button>
+        <button type="button" className={`dgm ${ilkTakim ? "" : "dgm-ana"}`} onClick={() => bitir(true)}>Takımları karşılaştır<ArrowRight aria-hidden /></button>
       </div>
     </>
   );

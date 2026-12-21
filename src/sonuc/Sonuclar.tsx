@@ -4,9 +4,13 @@ import { GozSonuclari } from "../goz/GozSonuclari";
 import { kisininKayitlariniSil, useKayitlar } from "../goz/kayit";
 import { cikisYap, gorunenAd, kisiyiUnut, useKatilimci, useKatilimcilar, type Katilimci } from "../katilim/kimlik";
 import { pusulaSil, usePusulaKayitlari, type PusulaKaydi } from "../katilim/pusulaKayit";
+import { kisininTeslimleriniSil, useTeslimler } from "../kur/gecmis";
+import { gorevDurumu } from "../kur/Karsilastirma";
+import { YONTEMLER } from "../kur/oyun";
+import { KONULAR } from "../kur/secenekler";
 import { SilDugmesi } from "../ortak/SilDugmesi";
 import { useLab } from "../olcum/baglam";
-import { ORNEK_ADI, TASARIMLAR, TASARIM_ADI, ozetle, sonlandi, sureYaz, type Olcum, type Ozet, type TasarimId } from "../olcum/durum";
+import { ORNEK_ADI, TASARIMLAR, TASARIM_ADI, ozetle, sonlandi, sureYaz, type Kayit, type Olcum, type Ozet, type TasarimId } from "../olcum/durum";
 import { Sembol, yontemRengi } from "../ortak/Sembol";
 import { BoyutSorusu } from "./BoyutSorusu";
 import { AdimGrafigi, CubukGrafik } from "./Grafikler";
@@ -25,20 +29,35 @@ const OLCUTLER: { alan: SayiAlani; ad: string; yon: string; yaz: (n: number) => 
   { alan: "geriBildirim", ad: "Geri bildirim", yon: "katılım ölçüsü", yaz: sayi, boyut: "Katılım", tanim: "Şelale'de talep, Spiral'de prototip görüşü, Çevik'te geri bildirim." },
 ];
 
+const dolu = (k: Kayit) => TASARIMLAR.some((t) => sonlandi(k.olcumler[t])) || !!k.boyut;
+
 export function Sonuclar() {
   const { d, gonder } = useLab();
   const ben = useKatilimci();
   const dizin = useKatilimcilar();
   const kayitlar = [...d.gecmis, { no: d.katilimciNo, kimlik: d.kimlik, olcumler: d.olcumler, boyut: d.boyut }];
   // Seçim: "hepsi", "k:<kimlik>" (girişli katılımcı) ya da "n:<no>" (kimliksiz eski kayıt)
-  const [secim, setSecim] = useState<string>(() => (ben ? `k:${ben.id}` : `n:${d.katilimciNo}`));
+  const pusula = usePusulaKayitlari();
+  const bakislar = useKayitlar();
+  const teslimler = useTeslimler();
+  const [secim, setSecim] = useState<string>(() => {
+    if (!ben) return `n:${d.katilimciNo}`;
+    // Kaydı olanlar; girişli kişinin kaydı yok, başkasının varsa boş sayfa yerine herkes açılır
+    const sahipler = [
+      ...kayitlar.filter(dolu).map((k) => k.kimlik?.id),
+      ...Object.keys(pusula).filter((id) => pusula[id]!.sonuclar.length),
+      ...bakislar.map((k) => k.katilimci),
+      ...teslimler.map((k) => k.kimlik?.id),
+    ];
+    return sahipler.length && !sahipler.includes(ben.id) ? "hepsi" : `k:${ben.id}`;
+  });
   const kisiId = secim.startsWith("k:") ? secim.slice(2) : null;
   const kisiKayitlari = kisiId ? kayitlar.filter((k) => k.kimlik?.id === kisiId) : secim.startsWith("n:") ? kayitlar.filter((k) => `n:${k.no}` === secim) : kayitlar;
   const secili = secim === "hepsi" ? undefined : kisiKayitlari[kisiKayitlari.length - 1];
   const kapsam = secim === "hepsi" ? kayitlar : kisiKayitlari;
   const kisi = kisiId ? dizin.find((k) => k.id === kisiId) ?? null : null;
-  const kimliksiz = kayitlar.filter((k) => !k.kimlik && (TASARIMLAR.some((t) => sonlandi(k.olcumler[t])) || k.boyut));
-  const kisiSil = (id: string) => { gonder({ tip: "kisiSil", id }); pusulaSil(id); kisininKayitlariniSil(id); kisiyiUnut(id); setSecim("hepsi"); };
+  const kimliksiz = kayitlar.filter((k) => !k.kimlik && dolu(k));
+  const kisiSil = (id: string) => { gonder({ tip: "kisiSil", id }); pusulaSil(id); kisininKayitlariniSil(id); kisininTeslimleriniSil(id); kisiyiUnut(id); setSecim("hepsi"); };
 
   const olcumler = (t: TasarimId): Olcum[] => kapsam.map((k) => k.olcumler[t]);
   const ozet = Object.fromEntries(TASARIMLAR.map((t) => [t, ozetle(olcumler(t))])) as Record<TasarimId, Ozet>;
@@ -66,7 +85,7 @@ export function Sonuclar() {
               <option value="hepsi">Bütün katılımcılar, ortalama</option>
             </select>
           </label>
-          {kisi && <SilDugmesi key={kisi.id} ad="Bu kişiyi sil" baslik={`${gorunenAd(kisi, dizin)} silinsin mi?`} aciklama="Adı ve bütün sonuçları (etkinlikler, örnek siteler) bu cihazdan silinir; geri getirilemez." sil={() => kisiSil(kisi.id)} />}
+          {kisi && <SilDugmesi key={kisi.id} ad="Bu kişiyi sil" baslik={`${gorunenAd(kisi, dizin)} silinsin mi?`} aciklama="Bu cihazdan silinir, geri getirilemez: adı, Pusula yanıtları, Yöntemi sen uygula teslimleri, proje boyutu yanıtı, bakış kayıtları ve örnek site ölçümleri." sil={() => kisiSil(kisi.id)} />}
           {ben && simdikiOlculdu && (
             <button type="button" className="dgm" onClick={() => cikisYap("/tasarimlar")}><UserPlus aria-hidden />Yeni katılımcı</button>
           )}
@@ -130,6 +149,7 @@ export function Sonuclar() {
       </div>
 
       <PusulaSonuclari kisi={kisiId} hepsi={secim === "hepsi"} />
+      <TeslimGecmisi kisi={kisiId} hepsi={secim === "hepsi"} />
       <BoyutSorusu secili={secili ?? null} kayitlar={kapsam} />
       <GozSonuclari key={secim} katilimci={secim === "hepsi" ? undefined : kisiId} />
     </main>
@@ -190,6 +210,7 @@ function Takilmalar({ olcumler }: { olcumler: (t: TasarimId) => Olcum[] }) {
 function KatilimciOzeti({ kisi, hepsi, olculen, dizin }: { kisi: Katilimci | null; hepsi: boolean; olculen: number; dizin: Katilimci[] }) {
   const pusula = usePusulaKayitlari();
   const goz = useKayitlar();
+  const teslimler = useTeslimler();
   if (hepsi) {
     const pusulaKisi = Object.keys(pusula).filter((id) => pusula[id]!.sonuclar.length).length;
     const gozKisi = new Set(goz.map((k) => k.katilimci ?? k.id)).size;
@@ -197,7 +218,7 @@ function KatilimciOzeti({ kisi, hepsi, olculen, dizin }: { kisi: Katilimci | nul
       <section className="kart grid gap-3 p-4 min-[700px]:grid-cols-4" data-test="katilimci-ozeti" aria-label="Bütün katılımcılar">
         <Kutu baslik="Katılımcı" deger={String(dizin.length)} alt="bu cihazda giriş yapan" />
         <Kutu baslik="Etkinlik 1" deger={pusulaKisi ? String(pusulaKisi) : "Ölçülmedi"} alt="kişi Pusula'da kategori bitirdi" />
-        <Kutu baslik="Etkinlik 2" deger={goz.length ? String(gozKisi) : "Ölçülmedi"} alt="kişinin bakışı ölçüldü" />
+        <Kutu baslik="Etkinlik 2" deger={teslimler.length || goz.length ? `${teslimler.length} teslim` : "Ölçülmedi"} alt={goz.length ? `${gozKisi} kişinin bakışı ölçüldü` : "bakış ölçülmedi"} />
         <Kutu baslik="Örnek siteler" deger={olculen ? `${olculen}/3` : "Ölçülmedi"} alt="tasarım en az bir kez ölçüldü" />
       </section>
     );
@@ -205,6 +226,7 @@ function KatilimciOzeti({ kisi, hepsi, olculen, dizin }: { kisi: Katilimci | nul
   if (!kisi) return null;
   const p = pusula[kisi.id];
   const g = goz.filter((k) => k.katilimci === kisi.id);
+  const teslim = teslimler.filter((k) => k.kimlik?.id === kisi.id).length;
   const bakis = g.reduce((t, k) => t + (k.bakisMs ?? 0), 0);
   return (
     <section className="kart grid gap-3 p-4 min-[700px]:grid-cols-[1.2fr_1fr_1fr_1fr]" data-test="katilimci-ozeti" aria-label={`${gorunenAd(kisi, dizin)}: özet`}>
@@ -213,7 +235,7 @@ function KatilimciOzeti({ kisi, hepsi, olculen, dizin }: { kisi: Katilimci | nul
         <p className="text-[0.85rem] text-muted">Giriş: {new Date(kisi.giris).toLocaleString("tr-TR", { dateStyle: "short", timeStyle: "short" })}{kisi.oda ? `, oturum ${kisi.oda.slice(0, 5)}-${kisi.oda.slice(5)}` : ""}</p>
       </div>
       <Kutu baslik="Etkinlik 1" deger={p?.sonuclar.length ? `${p.sonuclar.length}/16` : "Ölçülmedi"} alt="Pusula kategorisi bitti" />
-      <Kutu baslik="Etkinlik 2" deger={g.length ? `${g.length} test` : "Ölçülmedi"} alt={g.length ? (g.some((k) => typeof k.bakisMs === "number") ? `izlenen süre ${sureYaz(bakis)}` : "izlenen süre ölçülmedi") : "göz takibi kaydı"} />
+      <Kutu baslik="Etkinlik 2" deger={teslim || g.length ? `${teslim} teslim` : "Ölçülmedi"} alt={g.length ? `${g.length} bakış kaydı, izlenen süre ${g.some((k) => typeof k.bakisMs === "number") ? sureYaz(bakis) : "ölçülmedi"}` : "bakış ölçülmedi"} />
       <Kutu baslik="Örnek siteler" deger={olculen ? `${olculen}/3` : "Ölçülmedi"} alt="tasarım ölçüldü" />
     </section>
   );
@@ -257,6 +279,46 @@ function PusulaSonuclari({ kisi, hepsi }: { kisi: string | null; hepsi: boolean 
             ))}
           </tbody>
         </table>
+      )}
+    </section>
+  );
+}
+
+/** Etkinlik 2: bu cihazdaki teslimler, yeniden eskiye. Gizli ihtiyacın adı yazmaz: takım onu karşılaştırmada öğrenir. */
+function TeslimGecmisi({ kisi, hepsi }: { kisi: string | null; hepsi: boolean }) {
+  const liste = useTeslimler().filter((k) => hepsi || (kisi !== null && k.kimlik?.id === kisi)).reverse();
+  return (
+    <section aria-labelledby="teslim-baslik" className="kart shrink-0 p-4" data-test="teslim-gecmisi">
+      <h3 id="teslim-baslik" className="text-[1.1rem] font-bold s18">Etkinlik 2: Yöntemi sen uygula</h3>
+      {!liste.length ? (
+        <p className="text-muted">Ölçülmedi. {hepsi ? "Bu cihazda teslim eden takım yok." : kisi ? "Bu kişi girişliyken teslim eden takım olmadı." : "Adsız eski kayıtlarda teslim yok."}</p>
+      ) : (
+        <div className="overflow-x-auto">
+          <table className="mt-2 w-full text-[0.9rem] [&_td]:py-1.5 [&_td]:pr-4 [&_th]:py-1.5 [&_th]:pr-4 [&_th]:text-left">
+            <thead>
+              <tr className="border-b border-line">
+                {["Tarih", ...(hepsi ? ["Kişi"] : []), "Konu", "Yöntem", "Test sayısı", "Teslim süresi", "Yanlış tıklama", "İhtiyaç karşılandı"].map((b) => <th key={b} scope="col" className="font-medium text-muted">{b}</th>)}
+              </tr>
+            </thead>
+            <tbody className="[&_tr+tr]:border-t [&_tr+tr]:border-line">
+              {liste.map((k, i) => {
+                const son = k.testler.at(-1)!;
+                return (
+                  <tr key={liste.length - i} className="align-top">
+                    <th scope="row" className="whitespace-nowrap font-normal tabular-nums">{k.zaman === null ? "Bilinmiyor" : new Date(k.zaman).toLocaleString("tr-TR", { dateStyle: "short", timeStyle: "short" })}</th>
+                    {hepsi && <td>{k.kimlik?.ad ?? "Adsız"}</td>}
+                    <td className="whitespace-nowrap">{KONULAR[k.konu].ad}</td>
+                    <td className="font-semibold s18"><span className="flex items-center gap-1.5"><Sembol id={k.yontem} className="size-5 shrink-0" />{YONTEMLER[k.yontem].ad}</span></td>
+                    <td className="tabular-nums">{k.testler.length}</td>
+                    <td className="tabular-nums">{son.sureMs === null ? <span className="text-muted">Ölçülmedi</span> : sureYaz(son.sureMs)}{!son.bitti && <span className="block text-[0.8rem] text-muted s12">{gorevDurumu(son)}</span>}</td>
+                    <td className="tabular-nums">{son.yanlis ?? <span className="text-muted">Ölçülmedi</span>}</td>
+                    <td className={`font-semibold s18 ${k.karsilanan ? "text-pos" : "text-neg"}`}>{k.karsilanan ?? "Karşılanmadı"}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
       )}
     </section>
   );

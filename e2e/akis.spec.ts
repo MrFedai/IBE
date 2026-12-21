@@ -54,12 +54,19 @@ test("uçtan uca: üç sipariş, puanlar, sonuç tablosu, yeni katılımcı, sı
   await expect(page.getByRole("banner").getByText("Ece Kaya", { exact: true }).first()).toBeVisible();
   await expect(page.getByText("Sırada Spiral")).toBeVisible();
   await dugme(page, "Sonuçlar").click();
-  await expect(page.locator('[data-test="sonuc-bos"]')).toBeVisible(); // yeni katılımcının ölçümü yok: tablo yerine ölçüt tanımları
-  await page.getByRole("combobox", { name: "Göster" }).selectOption("hepsi");
+  await expect(page.getByRole("combobox", { name: "Göster" })).toHaveValue("hepsi"); // yeni katılımcının kaydı yok: herkes açılır
   await expect(tablo.getByRole("row", { name: /Memnuniyet/ })).toContainText("5 / 5");
+  await page.getByRole("combobox", { name: "Göster" }).selectOption({ label: "Ece Kaya (sen)" });
+  await expect(page.locator('[data-test="sonuc-bos"]')).toBeVisible(); // ölçümü yok: tablo yerine ölçüt tanımları
 
+  await page.evaluate(() => localStorage.setItem("ibe-kur-gecmis-v1", JSON.stringify([{ zaman: 1, kimlik: null, konu: "yemek", yontem: "selale", ihtiyac: "acele", testler: [{ bitti: true, sureMs: 5000, yanlis: 0 }], degisiklik: 0, karsilanan: null }])));
+  await page.reload();
+  await page.locator('[data-test="kisi-secimi"]').selectOption("hepsi");
+  await expect(page.locator('[data-test="teslim-gecmisi"]')).toContainText("Karşılanmadı");
   await dugme(page, "Sıfırla").click();
-  await dugme(page, /Bütün katılımcıları sil/, false).click();
+  await expect(page.getByRole("dialog")).toContainText("herkesin örnek site ölçümleri, proje boyutu yanıtları ve Yöntemi sen uygula teslimleri silinir");
+  await dugme(page, "Bütün katılımcıları sil").click();
+  expect(await page.evaluate(() => localStorage.getItem("ibe-kur-gecmis-v1"))).toBe("[]");
   await expect(page.getByText("Sırada Şelale")).toBeVisible(); // sıra numarası 1'e döner
 });
 
