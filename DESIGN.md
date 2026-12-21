@@ -105,6 +105,9 @@ Kodda eski adıyla durur (`data-sunum`, `sunum:`, `ibe-sunum`); "Sunum" yalnız 
   kendisine uygulanır, bu yüzden ısı haritasının yerine site gelir. Açılıştaki ilk iki öğe biri uygun biri değildir: renk körlüğü örneği önizlemede görülür.
 - Karşılaştırmanın sonunda, önizlemelerden sonra ve düğmelerden önce proje boyutu sorusu (`BoyutSorusu soru`): yalnız takım cihazında, izleyicide yok.
   Sonuçlar'da aynı kutu yalnız gösterir (başlığı "Etkinlik 2: …"), **Yanıtı değiştir** yalnız karşılaştırmada.
+- Sonuçlar: girişli kişi seçili açılır; hiç kaydı yoksa ve başkasının varsa "Bütün katılımcılar". Pusula'nın altında **Etkinlik 2: Yöntemi sen uygula**
+  teslim tablosu (yeniden eskiye, "Bütün katılımcılar"da Kişi sütunu da var; bitmeyen testin süresi altında "Süre doldu" / "Görev bırakıldı"). Gizli ihtiyacın adı
+  yazmaz: takım onu karşılaştırmada öğrenir. Telefonda tablo kendi kutusunda yana kayar. Özetteki Etkinlik 2 kutusu teslim sayısını, altında bakış kaydını yazar.
 - "Telefonda tek el" testinde Solda, Izgara ve Liste masaüstü dizilişini korur (`--masaustu`, `site.css`): sıkışır ama her düğme tıklanır, site yana taşmaz (e2e).
 - Durum renkleri (`DURUM_RENGI`) beyazda ≥ 4.5, döteranopide birbirine karışır (birim testi); "Yalnız renk" bilinçli kusurdur.
   1024 × 768 ve üstünde hepsi kaydırmadan sığar; ana düğme kaydırma alanının dışındadır, daha kısa ekranda da görünür.

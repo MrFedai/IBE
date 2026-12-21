@@ -56,10 +56,11 @@ ekranda daha az şey görünür, daha çok kaydırılır. Girişe **Etkinlikler*
 2. Katılımcı QR'yi telefonla okutur (`#/katil?oda=KOD`; kod kendiliğinden dolar) ya da siteyi açıp kodu elle yazar. Ad ve soyad bir kez
    sorulur, şifre yoktur; sonra sunum açılır. Aynı QR'yi yeniden okutmak ya da sayfayı yenilemek adı yeniden sormaz;
    girişli kişi QR'yi yeniden okutunca etkinliklere döner. Kod da bir kez verilir: Etkinlik 2 o odaya kendiliğinden bağlanır.
-3. Her katılımcı rastgele bir kimlik alır: aynı adı yazan iki kişinin sonuçları karışmaz (listede `Ad Soyad · #ab12`). Başka oturumun
-   koduyla gelen yeni kimlik alır. Üst çubuktaki ada (her ekranda durur) basınca **Çıkış yap**.
-4. Pusula yanıtları, Etkinlik 2'nin boyut yanıtı ve bakış kayıtları, örnek sitelerin ölçümleri bu kimlikle saklanır; **Sonuçlar**'da kişi seçilince hepsi birlikte,
+3. Bu cihazda aynı ad ve soyad aynı kişidir (büyük / küçük harf ve fazla boşluk fark etmez): çıkış yapıp aynı adla giren, başka oturumun
+   koduyla da gelse, sonuçlarına döner. Aynı adlı iki ayrı kişiden biri adına bir harf ekler. Üst çubuktaki ada (her ekranda durur) basınca **Çıkış yap**.
+4. Pusula yanıtları, Etkinlik 2'nin teslimleri, boyut yanıtı ve bakış kayıtları, örnek sitelerin ölçümleri bu kimlikle saklanır; **Sonuçlar**'da kişi seçilince hepsi birlikte,
    "Bütün katılımcılar" seçilince toplu görünür. **Bu kişiyi sil** kişinin adını ve bütün sonuçlarını bu cihazdan siler.
+   Hiç kaydı olmayan kişi, başkalarının kaydı varsa, sayfayı "Bütün katılımcılar" seçili açar.
 
 Sonuçlar katılımcının kendi cihazında durur; sınıfın sonuçları tek ekranda toplanmaz (sunucuda tablo yok).
 
@@ -132,7 +133,8 @@ Aynı malzeme, farklı süreç → farklı sonuç. Tasarım: `~/fai_notes/ibe/ET
 
 - Test sürerken sayfadan çıkılır ya da sayfa yenilenirse deneme sayılmaz, yeniden başlatılır.
 - Telefonda (900 pikselden dar) site denenir ama ölçülmez, izin de istenmez.
-- **Sonuçlar** sayfasının altında Etkinlik 2 bölümleri: proje boyutu yanıtı, sonra bakış: herkesin bölgeye göre ortalaması, kişi seçince o kişinin testleri (bölge dağılımı en
+- **Sonuçlar** sayfasının altında Etkinlik 2 bölümleri: teslim geçmişi (satır = bir teslim; kamerasız test de yazılır, **Yeni ders** silmez;
+  satır teslim sırasında bu cihazda girişli kişiye bağlanır, deneyenin adı yazmaz), proje boyutu yanıtı, sonra bakış: herkesin bölgeye göre ortalaması, kişi seçince o kişinin testleri (bölge dağılımı en
   çoktan aza, sapma, izlenen ve toplam test süresi, sayfa yenilenmediyse ısı haritası), **Sil** düğmeleri. Eski kayıtlarda süre "ölçülmedi" yazar.
 - İyi sapma için: ışık yüze gelsin, gözlük parlamasın, baş sabit kalsın, pencere boyutu ayardan sonra değişmesin.
 
@@ -195,6 +197,7 @@ ekranda "simülasyon değeri" diye belirtilir. Ölçümler yalnız bu tarayıcı
 Bundan önceki Şelale ölçümleri yenileriyle karşılaştırılmaz (eski ölçümler silinmez).
 Görevler artık tam genişlikte yapılır; eski yan yana ölçümlerle karşılaştırırken bunu hesaba kat (eski ölçümler silinmez).
 Etkinlik 2'nin süresi ve yanlış tıklaması ayrı saklanır (`ibe-kur-v2`; eski `ibe-kur-v1` yok sayılır), örnek sitelerin ortalamalarına girmez.
+Her teslim ayrıca kalıcı geçmişe yazılır (`ibe-kur-gecmis-v1`). Bu geçmişten önceki teslimler bir kez taşınır: tarihi "Bilinmiyor", kişisi "Adsız" yazar.
 Göz takibi web kamerasıyla kabaca ölçer: sapmadan yakın bölgeler birbirine karışabilir; bu yüzden sapma her sonucun yanında yazar.
 
 ## Güvenlik sınırları
@@ -206,6 +209,8 @@ Göz takibi web kamerasıyla kabaca ölçer: sapmadan yakın bölgeler birbirine
 - Katılımdaki **ad ve soyad** bu cihazda (`ibe-katilimci-v1`, `ibe-katilimcilar-v1`) durur; canlı yansıtmaya ve Supabase'e gitmez.
   Tek istisna Hafta 12 sunumu: sunum isteyince ad yalnız onun adresine iletilir (sunum adı ayrıca sormaz) ve yalnız kamerayla bakış
   takibine katılan kişinin şifreli raporuna girer. Katılımcı şifresi yok; öğretmen ve takım tarafındaki koruma (izleyici ekranının kodu) olduğu gibi.
+- Yöntemi sen uygula teslim geçmişi (`ibe-kur-gecmis-v1`: zaman, konu, yöntem, gizli ihtiyaç, test sonuçları, girişli kişinin adı ve kimliği)
+  yalnız bu cihazda durur; canlı yansıtmaya, Supabase'e ya da başka yere gönderilmez. **Bu kişiyi sil** ve **Bütün katılımcıları sil** onu da siler.
 - Göz takibi yalnız onayla açılır. Kamera görüntüsü cihazdan çıkmaz, kaydedilmez, dış adrese istek gitmez. Canlı yansıtmada
   yalnız bakış noktası (bölgeye göre yeri) gider; Supabase'e başka veri gitmez, orada saklanmaz.
 - Ekran paylaşımında yalnız bu sekme kabul edilir. Video kaydı yok: bölüm değişince ya da kaydırınca tek kare alınır. Kareler ve bakış
