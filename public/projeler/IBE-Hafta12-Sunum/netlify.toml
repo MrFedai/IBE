@@ -1,0 +1,8 @@
+[build]
+  publish = "site"
+  functions = "netlify/functions"
+  command = ""
+
+[dev]
+  publish = "site"
+  port = 8888
