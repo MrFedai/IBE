@@ -19,9 +19,9 @@ export const pusulaYerine = (p: Page) =>
 export async function genelEkranlar(p: Page, bak: Bak) {
   await pusulaYerine(p);
   await p.goto("/");
-  await expect(p.getByRole("heading", { level: 3 })).toHaveCount(4);
+  await expect(p.getByRole("heading", { level: 3 })).toHaveCount(3);
   await bak("giriş");
-  await p.getByRole("link", { name: /Etkinlik 2/ }).click();
+  await p.getByRole("link", { name: /Etkinlik 1/ }).click();
   await expect(p.frameLocator('iframe[title="index.html"]').getByRole("button", { name: "Pusula" })).toBeVisible();
   await bak("pusula kabuğu");
   await dugme(p, "Projeler").click();
@@ -29,8 +29,8 @@ export async function genelEkranlar(p: Page, bak: Bak) {
   await bak("projeler");
 }
 
-/** Üçlü görünüm, üç sipariş (her sayfası), görev kartları, kavramlar, sonuçlar */
-export async function etkinlikIki(p: Page, bak: Bak) {
+/** Örnek siteler: üçlü görünüm, üç sipariş (her sayfası), görev kartları, kavramlar, sonuçlar */
+export async function ornekSiteler(p: Page, bak: Bak) {
   const ilerle = await saatKur(p);
   await p.goto("/#/tasarimlar");
   const [sl, sp, cv] = ["selale", "spiral", "cevik"].map((t) => panel(p, t)) as [ReturnType<typeof panel>, ReturnType<typeof panel>, ReturnType<typeof panel>];
@@ -124,17 +124,11 @@ export async function etkinlikIki(p: Page, bak: Bak) {
   await bak("üçlü görünüm, kavramlar");
   await dugme(cv, "Sonuçları göster").click();
 
-  const soru = p.locator('[data-test="boyut-sorusu"]');
-  for (const [b, y] of [["Küçük", "Şelale"], ["Orta", "Spiral"], ["Büyük", "Çevik"]] as const) await soru.getByRole("group", { name: `${b} proje` }).getByRole("radio", { name: y }).check();
-  await soru.getByRole("group", { name: "Büyük proje" }).getByRole("textbox").fill("İhtiyaçlar yolda değişir");
-  await bak("sonuçlar, soru");
-  await dugme(soru, "Yanıtı kaydet").click();
   await bak("sonuçlar, kişi");
   await dugme(p, "Yeni katılımcı").click();
   await yeniKatilimciGir(p, "Ece", "Kaya");
   await dugme(p, "Sonuçlar").click();
   await p.locator('[data-test="kisi-secimi"]').selectOption("hepsi");
-  await expect(soru.getByText("1 katılımcı yanıtladı.", { exact: false })).toBeVisible();
   await bak("sonuçlar, herkes");
 }
 
@@ -185,8 +179,8 @@ export async function ayarla(p: Page) {
   }
 }
 
-/** Etkinlik 3'ün her ekranı: Spiral (göz takibiyle teslim), Çevik, Şelale (değişiklik isteği), karşılaştırma; sonunda Sonuçlar'daki bölüm */
-export async function etkinlikUc(p: Page, bak: Bak) {
+/** Etkinlik 2'nin her ekranı: Spiral (göz takibiyle teslim), Çevik, Şelale (değişiklik isteği), karşılaştırma ve boyut sorusu; sonunda Sonuçlar'daki bölüm */
+export async function yontemiUygula(p: Page, bak: Bak) {
   const ilerle = await saatKur(p);
   await sahteBakis(p);
   await p.goto("/#/kur");
@@ -281,6 +275,13 @@ export async function etkinlikUc(p: Page, bak: Bak) {
   await dugme(p, "Takımları karşılaştır").click();
   await expect(p.locator('[data-test="karsilastirma"]')).toBeVisible();
   await bak("karşılaştırma");
+  const soru = p.locator('[data-test="boyut-sorusu"]');
+  for (const [b, y] of [["Küçük", "Şelale"], ["Orta", "Spiral"], ["Büyük", "Çevik"]] as const) await soru.getByRole("group", { name: `${b} proje` }).getByRole("radio", { name: y }).check();
+  await soru.getByRole("group", { name: "Büyük proje" }).getByRole("textbox").fill("İhtiyaçlar yolda değişir");
+  await soru.scrollIntoViewIfNeeded();
+  await bak("karşılaştırma, boyut sorusu");
+  await dugme(soru, "Yanıtı kaydet").click();
+  await bak("karşılaştırma, boyut yanıtı");
   await dugme(p, "Yeni ders").click();
   await bak("yeni ders penceresi");
   await dugme(p, "Vazgeç").click();
@@ -400,7 +401,7 @@ export async function canliEkranlar(p: Page, bak: Bak) {
   await bak("yöntem seç, yansıtılıyor");
   await oyunBasla(p, "Çevik");
   await bak("çevik sprint, yansıtılıyor");
-  // Aynı tarayıcıdaki takım sayfaları Etkinlik 3 kaydını paylaşır: sıradakiler yöntem seçiminden başlasın
+  // Aynı tarayıcıdaki takım sayfaları Etkinlik 2 kaydını paylaşır: sıradakiler yöntem seçiminden başlasın
   await dugme(p, "Takımı baştan başlat").click();
   await dugme(p, "Sil ve baştan başlat").click();
   await dugme(p, "Ayrıl").click();

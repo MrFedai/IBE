@@ -82,7 +82,7 @@ export async function cevikSiparis(p: Page, basla = true) {
   await expect(s.getByText("Afiyet olsun Deniz")).toBeVisible();
 }
 
-/** Etkinlik 3 görev kartı: onay kutusu işaretlenmeden test başlamaz */
+/** Etkinlik 2 görev kartı: onay kutusu işaretlenmeden test başlamaz */
 export async function gorevOku(p: Page) {
   await p.getByRole("checkbox", { name: "Görevi anladım" }).check();
   await dugme(p, "Okudum, başla").click();

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { ayarla, canliEkranlar, etkinlikIki, etkinlikUc, genelEkranlar, pusulaYerine, sahteBakis, selaleTeslim, site, sonuc, type Bak } from "./ekranlar";
+import { ayarla, canliEkranlar, ornekSiteler, yontemiUygula, genelEkranlar, pusulaYerine, sahteBakis, selaleTeslim, site, sonuc, type Bak } from "./ekranlar";
 import { cek, dugme, gorevOku, panel } from "./yardimci";
 
 test.use({ launchOptions: { args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream", "--auto-accept-this-tab-capture"] } });
@@ -58,7 +58,7 @@ const kusurlar = (p: Page): Promise<string[]> => p.evaluate(() => {
 });
 
 for (const [g, y] of BOYUTLAR)
-  for (const [ad, akis] of [["giriş, Pusula, Projeler", genelEkranlar], ["üçlü görünüm, üç sipariş, sonuçlar", etkinlikIki], ["Etkinlik 3 ve göz takibi", etkinlikUc], ["canlı yansıtma: takım ve izleyici", canliEkranlar]] as const)
+  for (const [ad, akis] of [["giriş, Pusula, Projeler", genelEkranlar], ["örnek siteler: üç sipariş, sonuçlar", ornekSiteler], ["Etkinlik 2 ve göz takibi", yontemiUygula], ["canlı yansıtma: takım ve izleyici", canliEkranlar]] as const)
     test(`${g}x${y}, ${ad}: punto tabanı tutar, yana taşmaz, ana düğmelere ulaşılır`, async ({ page }) => {
       test.setTimeout(180_000);
       await page.setViewportSize({ width: g, height: y });

@@ -33,7 +33,7 @@ test("QR adresi: kod kendiliğinden dolar, ad bir kez sorulur, sunum açılır; 
   await t.goto("/#/kur");
   await expect(t.getByRole("heading", { name: "Aynı site, farklı süreç" })).toBeVisible();
   await expect(yansitiliyor(t)).toHaveText("Projektöre yansıtılıyor"); // QR'deki kodla kendiliğinden bağlandı
-  // Aynı QR'yi yeniden okutmak adı yeniden sormaz; sunum açıldığı için sıradaki Etkinlik 1
+  // Aynı QR'yi yeniden okutmak adı yeniden sormaz; sunum açıldığı için sıradaki Etkinlik 1 (Pusula)
   await t.goto(adres.slice(adres.indexOf("#") - 1));
   await expect(t).toHaveURL(/#\/$/);
   await expect(t.getByRole("link", { name: /Etkinlik 1/ })).toHaveText("Başla");
@@ -64,7 +64,7 @@ test("kod elle yazılır; yanlış kod uyarır; çıkış yapınca giriş ekran�
   await expect(page.getByRole("combobox", { name: "Göster" })).toHaveValue(/^k:/);
   await expect(page.locator('[data-test="katilimci-ozeti"]')).toContainText("Mehmet Demir");
 
-  // Ad düğmesi Etkinlik 1 ve Sonuçlar dahil her ekranda, ad bir kez yazar
+  // Ad düğmesi örnek siteler ve Sonuçlar dahil her ekranda, ad bir kez yazar
   for (const adres of ["/#/", "/#/tasarimlar", "/#/sonuclar"]) {
     await page.goto(adres);
     await expect(page.locator('[data-test="katilimci"]')).toHaveText("Mehmet Demir");

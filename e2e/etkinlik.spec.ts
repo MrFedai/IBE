@@ -27,20 +27,19 @@ test.beforeEach(async ({ page }) => {
   await page.goto("/");
 });
 
-test("sunum ve üç etkinlik girişten sırayla açılır; Projeler ve Sonuçlar yerinde", async ({ page }) => {
+test("sunum ve iki etkinlik girişten sırayla açılır; örnek siteler Projeler'den açılır; Sonuçlar yerinde", async ({ page }) => {
   await pusulaYerine(page);
-  await expect(page.getByRole("heading", { level: 3 })).toHaveCount(4);
-  await expect(page.getByRole("heading", { level: 3 })).toHaveText([/Sunum/, /1\s*Şelale, Spiral, Çevik/, /2\s*Tasarım Pusulası/, /3\s*Yöntemi sen uygula/]);
+  const kartlar = page.getByRole("heading", { level: 3 });
+  await expect(kartlar).toHaveCount(3);
+  await expect(kartlar).toHaveText([/Sunum/, /1\s*Tasarım Pusulası/, /2\s*Yöntemi sen uygula/]);
+  await expect(page.getByRole("link", { name: /^Sunum/ })).toHaveText("Başla");
   await cek(page, "90-giris");
 
   await page.getByRole("link", { name: /^Sunum/ }).click();
   await expect(page.getByRole("heading", { name: /Sunum: Hafta 12/ })).toBeVisible();
   await expect(page.locator('iframe[title="Hafta 12 sunumu"]')).toHaveAttribute("src", /netlify\.app\/\?rol=ogrenci$/); // canlı sunum yayındaki adreste
   await dugme(page, "Sıradaki: Etkinlik 1").click();
-  await expect(page.locator('[data-tasarim="selale"]')).toBeVisible();
-
-  await dugme(page, "Etkinlikler").click();
-  await page.getByRole("link", { name: /Etkinlik 2/ }).click();
+  await expect(page.getByRole("heading", { name: "Etkinlik 1: Tasarım Pusulası" })).toBeVisible();
   const cerceve = page.locator('iframe[title="index.html"]');
   await expect(cerceve).toHaveAttribute("sandbox", /^allow-scripts (?!.*allow-same-origin)/);
   const ic = page.frameLocator('iframe[title="index.html"]');
@@ -49,21 +48,25 @@ test("sunum ve üç etkinlik girişten sırayla açılır; Projeler ve Sonuçlar
     await ic.getByRole("button", { name: "Pusula" }).click({ timeout: 1000 });
     await expect(ic.getByRole("button", { name: "Seçildi" })).toBeVisible({ timeout: 1000 });
   }).toPass();
-  await dugme(page, "Sıradaki: Etkinlik 3").click();
+  await dugme(page, "Sıradaki: Etkinlik 2").click();
   await expect(page.getByRole("heading", { name: "Aynı site, farklı süreç" })).toBeVisible();
   await page.goBack(); // Pusula'daki ilerleme korunur
   await expect(ic.getByRole("button", { name: "Seçildi" })).toBeVisible();
 
   await dugme(page, "Etkinlikler").click();
-  await page.getByRole("link", { name: /Etkinlik 3/ }).click();
+  await expect(page.getByRole("link", { name: /Etkinlik 1/ })).toHaveText("Başla"); // sunum açıldı: sıradaki Pusula
+  await page.getByRole("link", { name: /Etkinlik 2/ }).click();
   await expect(page.getByRole("heading", { name: "Aynı site, farklı süreç" })).toBeVisible();
   await dugme(page, "Projeler").click();
   await expect(page.getByRole("navigation", { name: "Projeler" })).toBeVisible();
+  await page.getByRole("link", { name: "Örnek siteleri aç" }).click();
+  await expect(page.locator('[data-tasarim="selale"]')).toBeVisible();
   await dugme(page, "Sonuçlar").click();
-  await expect(page.getByText("Üç görev de bitince burada yanıtlayabilirsin.")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Örnek: aynı sipariş, üç yöntem" })).toBeVisible();
+  await expect(page.getByText("Yanıtlanmadı. Yöntemi sen uygula'da takımlar karşılaştırılınca sorulur.")).toBeVisible();
 });
 
-test("Şelale: şartname kilitlenir, ara test yok; teslimden sonra istek sabit yanıt alır, test edilmez; Etkinlik 2'ye karışmaz", async ({ page }) => {
+test("Şelale: şartname kilitlenir, ara test yok; teslimden sonra istek sabit yanıt alır, test edilmez; örnek sitelere karışmaz; karşılaştırmada boyut sorusu", async ({ page }) => {
   await page.goto("/#/kur");
   const onizleme = page.getByRole("region", { name: "Önizleme" });
   await sec(page, "Konu", "Yemek");
@@ -146,6 +149,31 @@ test("Şelale: şartname kilitlenir, ara test yok; teslimden sonra istek sabit y
   await expect(satir(page, "İhtiyaç karşılandı")).toHaveText("İhtiyaç karşılandıKarşılanmadı");
   await expect(satir(page, "Yanlış tıklama")).toHaveText("Yanlış tıklama3");
   await cek(page, "96-karsilastirma");
+
+  // Sunumun bölüm sonu sorusu karşılaştırmanın sonunda: eksik yanıt kaydedilmez; kaydedilen kalıcıdır ve Sonuçlar'da görünür
+  const soru = page.locator('[data-test="boyut-sorusu"]');
+  await soru.getByRole("group", { name: "Küçük proje" }).getByRole("radio", { name: "Şelale" }).check();
+  await dugme(soru, "Yanıtı kaydet").click();
+  await expect(soru.getByRole("alert")).toHaveText("Her proje boyutu için bir yöntem seç.");
+  await soru.getByRole("group", { name: "Orta proje" }).getByRole("radio", { name: "Spiral" }).check();
+  await soru.getByRole("group", { name: "Büyük proje" }).getByRole("radio", { name: "Çevik" }).check();
+  await soru.getByRole("group", { name: "Büyük proje" }).getByRole("textbox").fill("İhtiyaçlar yolda değişir");
+  await cek(page, "96-boyut-form");
+  await dugme(soru, "Yanıtı kaydet").click();
+  await expect(soru.getByText("İhtiyaçlar yolda değişir")).toBeVisible();
+  await page.reload();
+  await expect(soru.getByRole("definition").filter({ hasText: "Spiral" })).toBeVisible();
+  await dugme(soru, "Yanıtı değiştir").click();
+  await soru.getByRole("group", { name: "Küçük proje" }).getByRole("radio", { name: "Çevik" }).check();
+  await dugme(soru, "Yanıtı kaydet").click();
+  await dugme(page, "Sonuçlar").click();
+  await expect(soru.getByRole("heading")).toHaveText("Etkinlik 2: Küçük, orta ve büyük projede hangi yöntem daha uygun?");
+  await expect(soru.getByRole("definition").filter({ hasText: "Çevik" })).toHaveCount(2);
+  await expect(soru.getByText("İhtiyaçlar yolda değişir")).toBeVisible();
+  await expect(dugme(soru, "Yanıtı değiştir")).toHaveCount(0); // Sonuçlar'da yalnız gösterilir
+  await page.locator('[data-test="kisi-secimi"]').selectOption("hepsi");
+  await expect(soru.getByText("1 katılımcı yanıtladı.", { exact: false })).toBeVisible();
+  await page.goBack();
 
   await dugme(page, "Yeni ders").click();
   await dugme(page, "Sil ve yeni ders").click();

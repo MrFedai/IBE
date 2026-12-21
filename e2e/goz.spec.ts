@@ -178,7 +178,7 @@ test("onay → izin → kalibrasyon → teslim testi → ısı haritası → kar
   const bolum = page.locator('[data-test="goz-sonuclari"]');
   await bolum.scrollIntoViewIfNeeded();
   await expect(bolum.getByRole("option")).toHaveText(["Herkes, ortalama (2 kişi)", "Ada", "Ada 2"]);
-  await expect(page.getByText("Henüz ölçüm yok.", { exact: false })).toBeVisible(); // Etkinlik 2'ye karışmaz
+  await expect(page.getByText("Henüz ölçüm yok.", { exact: false })).toBeVisible(); // örnek sitelere karışmaz
   await expect(bolum.getByRole("row", { name: "Logo" })).toContainText("2 kişi");
   await expect(bolum.getByRole("row", { name: "Arama kutusu" })).toHaveText("Arama kutusu%01 kişi"); // yalnız ikinci sitede vardı, hiç bakılmadı
   await expect(bolum.getByRole("row", { name: "Kampanya bandı" })).toHaveText("Kampanya bandıÖlçülmedi0 kişi");

@@ -36,7 +36,7 @@ test("üç takım yan yana yansır: seçim ≤ 1 sn'de, testte filtre, bakış v
   const k = await Promise.all([0, 1, 2].map((i) => kutular(v).nth(i).boundingBox()));
   for (let i = 1; i < 3; i++) { expect(Math.abs(k[i]!.y - k[0]!.y)).toBeLessThan(2); expect(k[i]!.x).toBeGreaterThanOrEqual(k[i - 1]!.x + k[i - 1]!.width); }
 
-  // Seçim değişikliği bir saniyede yansır; site kutuyu doldurur (Etkinlik 2'deki paneller gibi)
+  // Seçim değişikliği bir saniyede yansır; site kutuyu doldurur (örnek sitelerin panelleri gibi)
   const sl = kutu(v, "Şelale");
   await expect(sl.locator(".ms")).toHaveAttribute("data-boyut", "normal");
   await sec(a, "Yazı boyu", "Büyük");
