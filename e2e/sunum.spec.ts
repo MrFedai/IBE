@@ -6,7 +6,7 @@ test.use({ launchOptions: { args: ["--use-fake-device-for-media-stream", "--use-
 
 const BOYUTLAR = [[1920, 1080], [1366, 768], [1280, 800], [1024, 768]] as const;
 const ANA = 18, OTEKI = 12;
-const simge = (p: Page) => p.getByRole("button", { name: /^Sunum modu/ });
+const simge = (p: Page) => p.getByRole("button", { name: /^Projektör modu/ });
 const sunumAc = (p: Page) => p.addInitScript(() => { try { localStorage.setItem("ibe-sunum", "1"); } catch { /* yalıtık çerçeve */ } });
 
 interface Yazi { punto: number; ana: boolean; metin: string }

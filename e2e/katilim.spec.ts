@@ -64,7 +64,12 @@ test("kod elle yazılır; yanlış kod uyarır; çıkış yapınca giriş ekran�
   await expect(page.getByRole("combobox", { name: "Göster" })).toHaveValue(/^k:/);
   await expect(page.locator('[data-test="katilimci-ozeti"]')).toContainText("Mehmet Demir");
 
-  await page.goto("/#/");
+  // Ad düğmesi Etkinlik 1 ve Sonuçlar dahil her ekranda, ad bir kez yazar
+  for (const adres of ["/#/", "/#/tasarimlar", "/#/sonuclar"]) {
+    await page.goto(adres);
+    await expect(page.locator('[data-test="katilimci"]')).toHaveText("Mehmet Demir");
+    await expect(page.getByRole("banner").getByText("Mehmet Demir")).toHaveCount(2); // düğme + kapalı çıkış penceresi
+  }
   await page.locator('[data-test="katilimci"]').click();
   await page.getByRole("dialog").getByRole("button", { name: "Çıkış yap" }).click();
   await expect(page).toHaveURL(/#\/katil/);
