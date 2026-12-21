@@ -13,12 +13,12 @@ kabuk aynı sayfa gibi durur.
   (seçili segment, ilerleme, kapak / kahraman alan); yazı ya da ince çizgi rengi olmaz (kâğıtta karşıtlığı yok). Odak halkası turuncu, 3 px, 3 px boşluk.
 - **Üç yazı sesi:** büyük başlık serif (`.sayfa-baslik`: sunumla aynı yığın, normal ağırlık, sıkı harf aralığı), gövde Geist, küçük etiket (`.etiket`) mono + BÜYÜK HARF + aralıklı
   (üst bar markası, bölüm üst yazısı, sayaç `01 / 17`). Ekranda tek serif başlık; kart ve panel başlıkları Geist kalır.
-- **Düğme hap:** `.dgm` 999 köşe, 1 px çizgi, saydam zemin; dolu olan ekranda tektir. Girdi 8, modal 14. İki satırlı seçim kutusu (Etkinlik 3 parçaları,
+- **Düğme hap:** `.dgm` 999 köşe, 1 px çizgi, saydam zemin; dolu olan ekranda tektir. Girdi 8, modal 14. İki satırlı seçim kutusu (Etkinlik 2 parçaları,
   memnuniyet puanı) kontrol köşesi 8 alır; sitenin üstünde yüzen düğme `bg-surface` taşır.
-- **Kutu kalır (kullanıcı):** `.kart` (yüzey + 1 px çizgi + 10 köşe) ve Etkinlik 1 / 3'ün kutuları (yöntem zeminli başlık, numaralı adım, üç panel)
+- **Kutu kalır (kullanıcı):** `.kart` (yüzey + 1 px çizgi + 10 köşe) ve örnek sitelerle Etkinlik 2'nin kutuları (yöntem zeminli başlık, numaralı adım, üç panel)
   olduğu gibi durur; yalnız renkleri yeni tokenlardan gelir. Yöntem renkleri değişmez. Kart kenarı `line2`'dir: `line` krem zeminde kutuyu seçtirmiyordu.
 - **Önizleme paspartuda:** giriş kartlarının üstündeki görüntü kartın kenarına dayanmaz; `surface2` zemin + 12 iç boşluk + 8 köşeli `line2` çerçeve.
-  Dört ayrı görünüşlü önizleme (slayt, yöntem satırları, ekran görüntüsü, site) aynı çerçevede durur. Lime / mürekkep kenar yalnız sıradaki kartta.
+  Üç ayrı görünüşlü önizleme (slayt, ekran görüntüsü, site) aynı çerçevede durur. Üç kart ≥ 900'de üç sütun, altında tek sütun. Lime / mürekkep kenar yalnız sıradaki kartta.
 - **Az öğe:** ayrım boşluk ve kıl çizgiyle; üst bar ayrı yüzey değil, zeminde + alt çizgi. Sol üstte yaprak işareti (`50% 0 50% 0`) + mono marka.
   Aynı işi gören iki kontrol aynı ekranda durmaz (ör. sunum sayfasında kabuğun ve sunumun **Tam ekran**'ı).
 - **Bir kez sorulur:** ad soyad, oda kodu, göz takibi izni ve kalibrasyon kişi başına bir kez alınır; bilinen şey yeniden sorulmaz, yalnız
@@ -26,14 +26,14 @@ kabuk aynı sayfa gibi durur.
 - Siteler (Şelale, Spiral, Çevik, kurulan site) bu çizginin dışındadır; bilinçli kusurları ve kendi tokenları aynen kalır.
 
 ## Kimlik
-- İki katman: **kabuk** (üst bar, paneller, sonuçlar, projeler) TEMEL'e uyar; **üç site** ve Etkinlik 3'te kurulan site kendi görünümünü taşır, TEMEL dışıdır.
+- İki katman: **kabuk** (üst bar, paneller, sonuçlar, projeler) TEMEL'e uyar; **üç örnek site** ve Etkinlik 2'de kurulan site kendi görünümünü taşır, TEMEL dışıdır.
 - Şelale resmi, tutarlı ve çalışan bir kurum sitesidir. Kusurları yalnız yöntemin sonucudur ve bilinçlidir: kurum dili, onay adımları, belirsiz hata
   iletileri, reddedilen değişiklik talebi. Bunlar düzeltilmez; yöntemden gelmeyen abartı (reklam, kaçan / çalışmayan düğme, dağınık görünüm) eklenmez.
 - Spiral ve Çevik kendi değişkenleriyle çalışır (`--sp-*`, `--cv-*`); kabuk tokenları sitelere, siteninkiler kabuğa taşınmaz.
 - Kurulan site (`src/kur/site.css`) yalnız `--ms-*` kullanır; renkler `secenekler.ts`'te, karşıtlık ≥ 4.5 birim testinde. Her modül kendi
   `data-*` özniteliğiyle biçimlenir, ötekini bilmez; `data-bolge` adları değişmez, kapatılan modülün bölgesi işaretlemeden çıkar.
 - Öğe çizimleri (`src/kur/cizim/`): düz renk, çizgisiz, en az üç doygun renk, 120 birim kare; zemin rengi çizimin kendindedir, temadan renk
-  almaz. Yemeğin bir bölümü Etkinlik 1'in `Tabak` çizimidir. Fotoğraf ve dış kaynak yok.
+  almaz. Yemeğin bir bölümü örnek sitelerin `Tabak` çizimidir. Fotoğraf ve dış kaynak yok.
 - Kampanya bandı her temada aynı sarıdır (`BANT`): dikkati görevden bilerek çeker, hareket etmez. Simgeli menü ve düğmede erişilebilir ad hep var.
 - Tema koyu + açık, sistem temasını izlemez (seçim `localStorage` `ibe-tema-v2`, yalnız düğmeyle yazılır). Varsayılan koyu (gece yeşili;
   kullanıcı, 22.12.2026), açık tema durur. Kabuğun teması sitelerinkini değiştirmez; Çevik'in kendi tema ve palet ayarı vardır.
@@ -49,7 +49,7 @@ kabuk aynı sayfa gibi durur.
 | Geniş | ≥ 900 | Üst bar + üç panel yan yana; görev metni ≥ 1200'de üst barla aynı satırda | Sayfa kaymaz |
 | Telefon | < 900 | Üst bar + üstte yapışkan Şelale / Spiral / Çevik segmenti + tek site | Sayfa kayar |
 
-- Etkinlik 1: görev metni yalnız üst çubukta, sitenin üstündeki kartta tekrarlanmaz. Kart siteyi karartmaz (perde, gradyan yok).
+- Örnek siteler: görev metni yalnız üst çubukta, sitenin üstündeki kartta tekrarlanmaz. Kart siteyi karartmaz (perde, gradyan yok).
   Dolu düğme ekranda tek: önerilen sitenin **Görevi başlat**'ı ya da duran görevin **Sürdür**'ü. Üst çubukta yalnız **Duraklat / Sürdür**, ilk görevden sonra.
 - Kavramlar: ölçüm şeridi (büyük sayı) + kavram kartları; "Arayüzde" satırı yöntem zemininde, Tartışma vurgu (soft) kartta.
 - Siteler pencereye değil panele göre uyarlanır (`@container`). Tam ekranda ≥ 1500'de site 1.35 büyür (normal mod).
@@ -65,13 +65,15 @@ Kodda eski adıyla durur (`data-sunum`, `sunum:`, `ibe-sunum`); "Sunum" yalnız 
   ve giriş kartındaki önizlemeler (`data-onizleme`) tabandan muaf; yanlarındaki ad, durum ve düğmeler değil.
 - Pusula'nın çerçevesi `zoom` ile büyür (1 piksel = 1 punto): en küçük yazısı 12, düğmeleri 14 punto. İçeriği 21.12.2026'da kullanıcının
   isteğiyle sadeleşti (5 soru × 16, ikonlar; `CLAUDE.md`); başka değişiklik yine istenmeden yapılmaz.
-- Gizlenen ikincil bilgi: alt başlıklar, giriş kartındaki kategori listesi, Etkinlik 1 ekranlarında gezinme düğmelerinin adı (simge ve erişilebilir ad kalır).
+- Gizlenen ikincil bilgi: alt başlıklar, giriş kartındaki kategori listesi, örnek site ekranlarında gezinme düğmelerinin adı (simge ve erişilebilir ad kalır).
 - Sığmayan dikey kayar. Kur'da "Solda" ve "Simgeli" menü önizlemede ≥ 24rem'de yanda durur; 4:3 ekranda önizleme bundan dardır, menü üstte görünür.
 
 ## Navigasyon
-- Ayrı sekme çubuğu yok: ana ekran dört kart (Sunum + üç etkinlik); sıradakinin düğmesi dolu. **Etkinlikler**, **Sonuçlar**, **Projeler** üst bar düğmesi.
-  Sonuçlar'dan **Tasarımlara dön**. Görev ve Sıfırla yalnız Etkinlik 1 ekranlarında. Girişsiz açılan her sayfa (izleyici hariç) önce `#/katil`'e gider.
-- Sıra: katılım → Sunum → Etkinlik 1 Şelale / Spiral / Çevik → Etkinlik 2 Tasarım Pusulası → Etkinlik 3 Yöntemi sen uygula.
+- Ayrı sekme çubuğu yok: ana ekran üç kart (Sunum + iki etkinlik); sıradakinin düğmesi dolu. **Etkinlikler**, **Sonuçlar**, **Projeler** üst bar düğmesi.
+  Sonuçlar'dan **Tasarımlara dön**. Görev ve Sıfırla yalnız örnek site ekranlarında. Girişsiz açılan her sayfa (izleyici hariç) önce `#/katil`'e gider.
+- Sıra: katılım → Sunum → Etkinlik 1 Tasarım Pusulası → Etkinlik 2 Yöntemi sen uygula.
+- Örnek siteler (**Örnek: aynı sipariş, üç yöntem**, `ORNEK_ADI`) akışta değil: girişte kartı yok, **Projeler**'deki **Örnek siteleri aç** ile açılır;
+  ölçümleri Sonuçlar'da kalır.
 - Adresler: `#/katil` (`?oda=KOD`), `#/`, `#/sunum`, `#/tasarimlar`, `#/tasarim/<selale|spiral|cevik>`, `#/pusula`, `#/kur`, `#/sonuclar`, `#/projeler`, `#/izle` (canlı izleyici; girişte kartı yok, Bağlan penceresinden açılır). Siteler hep bağlı kalır, yarım sipariş kaybolmaz; Sunum ve Pusula da ilk açılıştan sonra öyle.
 
 ## Davranış
@@ -82,23 +84,25 @@ Kodda eski adıyla durur (`data-sunum`, `sunum:`, `ibe-sunum`); "Sunum" yalnız 
 - Aynı anda tek görevin saati işler; tasarım değiştirmek, Kavramlar, Sonuçlar ve Projeler saati durdurur.
 - Göreve götürmeyen öğe `data-yanlis`, tıklanamayan ama geçerli yer `data-gecerli` taşır; arayüz değişince ölçüm bozulmasın.
 - Silme geri alınmaz, önce onay penceresi sorar (Sıfırla, bakış kayıtları: `SilDugmesi`).
-- Üst bar: ad düğmesi (Çıkış yap) her ekranda, ad ekranda bir kez yazar. Sonuçlar'daki **Yeni katılımcı** da çıkıştır, Etkinlik 1'e döner.
-- Girişte sıradaki kart (`src/giris/sira.ts`): sunum bir kez açıldıysa Etkinlik 1; üçü ölçülmeden Pusula'dan 3'e atlanmaz.
-- Bir kez sorulur: katılımdaki oda koduyla Etkinlik 3 kendiliğinden bağlanır (Ayrıl'a basılan sekme hariç). Deneyenin adı boş gelir ve ilk alandır;
+- Üst bar: ad düğmesi (Çıkış yap) her ekranda, ad ekranda bir kez yazar. Sonuçlar'daki **Yeni katılımcı** da çıkıştır, örnek sitelere döner.
+- Girişte sıradaki kart (`src/giris/sira.ts`): sunum bir kez açıldıysa Etkinlik 1; Pusula'da kategori bitti ya da Etkinlik 2 başladıysa 2.
+- Bir kez sorulur: katılımdaki oda koduyla Etkinlik 2 kendiliğinden bağlanır (Ayrıl'a basılan sekme hariç). Deneyenin adı boş gelir ve ilk alandır;
   bu sayfa oturumunda izin vermiş ad yazılınca kutular son kararla gelir, ayar 9 + 3 yerine 3 nokta (**Kontrole başla**).
   Büyük sapma ya da değişen pencere boyutu tam ayara döner.
-- Göz takibi izinleri (Etkinlik 3): kutular yeni kişide işaretsiz gelir, reddetmek de düğmeye tek tıktır; ekran izni göz takibi seçilmeden açılmaz.
+- Göz takibi izinleri (Etkinlik 2): kutular yeni kişide işaretsiz gelir, reddetmek de düğmeye tek tıktır; ekran izni göz takibi seçilmeden açılmaz.
   Ayar tam ekran pencerededir (Esc = vazgeç), tek hareket öğretilir: bak ve tıkla.
-- Etkinlik 3 başlangıcı: konu, sitenin kendi tanıtım görseliyle seçilir (seçilinin adı lime soft zeminde; kilitliyken ötekiler soluk). Yöntem kartı = yöntem
+- Etkinlik 2 başlangıcı: konu, sitenin kendi tanıtım görseliyle seçilir (seçilinin adı lime soft zeminde; kilitliyken ötekiler soluk). Yöntem kartı = yöntem
   zemininde simge + ad + akış cümlesi, altında üç numaralı adım. Metinler `oyun.ts`'te, adım tek satıra sığacak kadar kısa. Üç düğme de doludur: eşit seçenek.
   16:9 projektör modunda kaydırmadan sığar; 4:3'te dikey kayar.
-- Etkinlik 3 seçim paneli üç gruptur (Görünüm, Sayfa, Ürünler); grupları çizgi ayırır, adları yalnız ekran okuyucuda (12 parça sığsın).
+- Etkinlik 2 seçim paneli üç gruptur (Görünüm, Sayfa, Ürünler); grupları çizgi ayırır, adları yalnız ekran okuyucuda (12 parça sığsın).
   Solda ad, sağda seçenek; Yazı boyu ve Durum gösterimi yarım genişlikte, ad üstte. Modüllerde küçük kroki (dolu = modülün kendisi).
   Yöntemin kilitlediği parça `disabled` + kilit simgesi + %45 opaklık.
 - Gizli ihtiyaç filtreleri testte yalnız test edilen sitenin kutusundadır (`data-filtre`); üst bar ve **Görevi bırak** filtresiz. Yanıp sönme, titreme, geçiş yok.
 - Karşılaştırmada **Siteleri filtreyle gör** (`FiltreSec`): dört hap, seçilisi lime soft zeminde. Geniş ekranda başlık satırının sağında (önizlemelerin boyu
   azalmaz), telefonda önizlemelerin hemen üstünde. Başka hiçbir ekranda yok: gizli ihtiyacı önceden ele verir. Filtre ekran karesine değil sitenin
   kendisine uygulanır, bu yüzden ısı haritasının yerine site gelir. Açılıştaki ilk iki öğe biri uygun biri değildir: renk körlüğü örneği önizlemede görülür.
+- Karşılaştırmanın sonunda, önizlemelerden sonra ve düğmelerden önce proje boyutu sorusu (`BoyutSorusu soru`): yalnız takım cihazında, izleyicide yok.
+  Sonuçlar'da aynı kutu yalnız gösterir (başlığı "Etkinlik 2: …"), **Yanıtı değiştir** yalnız karşılaştırmada.
 - "Telefonda tek el" testinde Solda, Izgara ve Liste masaüstü dizilişini korur (`--masaustu`, `site.css`): sıkışır ama her düğme tıklanır, site yana taşmaz (e2e).
 - Durum renkleri (`DURUM_RENGI`) beyazda ≥ 4.5, döteranopide birbirine karışır (birim testi); "Yalnız renk" bilinçli kusurdur.
   1024 × 768 ve üstünde hepsi kaydırmadan sığar; ana düğme kaydırma alanının dışındadır, daha kısa ekranda da görünür.

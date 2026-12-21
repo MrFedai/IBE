@@ -1,25 +1,27 @@
-# İBE Laboratuvarı: tasarım süreci, sunum ve üç etkinlik
+# İBE Laboratuvarı: tasarım süreci, sunum ve iki etkinlik
 
 İnsan-Bilgisayar Etkileşimi dersinin 12. haftası (Tasarım Süreci, KOST) için etkileşimli uygulama. Katılımcı bir kez ad ve soyadını
-yazar (QR ya da katılım koduyla, şifresiz); girişte sunum ve üç etkinlik sırayla durur, her birine doğrudan da girilebilir.
+yazar (QR ya da katılım koduyla, şifresiz); girişte sunum ve iki etkinlik sırayla durur, her birine doğrudan da girilebilir.
 
 0. **Sunum:** Hafta 12 sunumu, yayındaki adresinden (https://algiyi-tasarlamak-ibe-atolyesi.netlify.app/) açılır: canlı sunum
    (ekip geçince katılımcının slaytı da geçer), kamera ile bakış takibi, sunucu notları ve sınıf raporları orada çalışır.
    Rol adresle gider (`?rol=ekip` / `?rol=ogrenci`), sunumun rol penceresi atlanır. Yerel kopya `public/projeler/IBE-Hafta12-Sunum/`
    Projeler'de durur.
-1. **Şelale, Spiral, Çevik:** aynı site (Üniversite Yemekhane Sipariş Sistemi) ve aynı görev üç geliştirme yöntemiyle.
-   Yan yana görünüm genel bakış ve karşılaştırma içindir; geniş ekranda görev tek sitede, tam genişlikte yapılır
-   (**Görevi başlat** siteyi tam ekran açar, **Sıradaki** bir sonrakini yine tam ekran açar).
-   Öğrenci siparişi üçünde de verir; süre, yanlış tıklama, hata, geri bildirim ve memnuniyet ölçülüp karşılaştırılır. Sonunda
-   "Küçük, orta ve büyük projede hangi yöntem daha uygun?" sorulur.
-2. **Tasarım Pusulası:** gerçek sitelerin tasarım kararları, 16 kategoride 5'er soruyla (80 soru, her soruda ikon).
+1. **Tasarım Pusulası:** gerçek sitelerin tasarım kararları, 16 kategoride 5'er soruyla (80 soru, her soruda ikon).
    `public/projeler/tasarım-pusulası/` yalıtılmış açılır; yanıtlar iletiyle laboratuvara gelir ve katılımcının kimliğiyle saklanır
    (`ibe-pusula-v1`). Biçimi ve yazı tipi internetten gelir.
-3. **Yöntemi sen uygula:** takımlar aynı siteyi Şelale, Spiral ya da Çevik kuralıyla kurar; test eden gizli bir ihtiyacı (bulanık görme, renk
-   körlüğü, dar ekran, acele) ekran filtresiyle yaşar. Sonda takımlar karşılaştırılır. Teslim testinde izin verilirse bakış da ölçülür.
+2. **Yöntemi sen uygula:** takımlar aynı siteyi Şelale, Spiral ya da Çevik kuralıyla kurar; test eden gizli bir ihtiyacı (bulanık görme, renk
+   körlüğü, dar ekran, acele) ekran filtresiyle yaşar. Sonda takımlar karşılaştırılır ve "Küçük, orta ve büyük projede hangi yöntem daha
+   uygun?" sorulur (sunumun bölüm sonu etkinliği). Teslim testinde izin verilirse bakış da ölçülür.
    İsteğe bağlı **canlı yansıtma**: 2–3 takım kendi cihazında oynar, projektördeki izleyici ekranı (`#/izle`) hepsini yan yana gösterir.
 
-Etkinlik 1'deki arayüzlerin kusurları bilinçlidir (siparişteki ad / numara / şifre alanları da ölçülen görevin parçasıdır). Her birinin hangi kavramı anlattığı panel başlığındaki **Kavramlar** düğmesinde yazar.
+**Örnek: aynı sipariş, üç yöntem** (önceden ilk etkinlikti; artık akışta ve girişte yok): aynı site (Üniversite Yemekhane Sipariş Sistemi) ve
+aynı görev üç geliştirme yöntemiyle. **Projeler** sayfasındaki **Örnek siteleri aç** (ya da `#/tasarimlar`) açar.
+Yan yana görünüm genel bakış ve karşılaştırma içindir; geniş ekranda görev tek sitede, tam genişlikte yapılır
+(**Görevi başlat** siteyi tam ekran açar, **Sıradaki** bir sonrakini yine tam ekran açar).
+Sipariş üçünde de verilir; süre, yanlış tıklama, hata, geri bildirim ve memnuniyet ölçülüp Sonuçlar'da karşılaştırılır.
+
+Örnek sitelerin kusurları bilinçlidir (siparişteki ad / numara / şifre alanları da ölçülen görevin parçasıdır). Her birinin hangi kavramı anlattığı panel başlığındaki **Kavramlar** düğmesinde yazar.
 
 ## Çalıştırma
 
@@ -53,10 +55,10 @@ ekranda daha az şey görünür, daha çok kaydırılır. Girişe **Etkinlikler*
 1. Projektörde **`#/izle`** açılır: katılım kodu ve yanında QR büyük yazar. **Yeni oda** kodu da QR'yi de yeniler.
 2. Katılımcı QR'yi telefonla okutur (`#/katil?oda=KOD`; kod kendiliğinden dolar) ya da siteyi açıp kodu elle yazar. Ad ve soyad bir kez
    sorulur, şifre yoktur; sonra sunum açılır. Aynı QR'yi yeniden okutmak ya da sayfayı yenilemek adı yeniden sormaz;
-   girişli kişi QR'yi yeniden okutunca etkinliklere döner. Kod da bir kez verilir: Etkinlik 3 o odaya kendiliğinden bağlanır.
+   girişli kişi QR'yi yeniden okutunca etkinliklere döner. Kod da bir kez verilir: Etkinlik 2 o odaya kendiliğinden bağlanır.
 3. Her katılımcı rastgele bir kimlik alır: aynı adı yazan iki kişinin sonuçları karışmaz (listede `Ad Soyad · #ab12`). Başka oturumun
    koduyla gelen yeni kimlik alır. Üst çubuktaki ada (her ekranda durur) basınca **Çıkış yap**.
-4. Etkinlik 1 ölçümleri, Pusula yanıtları ve Etkinlik 3 bakış kayıtları bu kimlikle saklanır; **Sonuçlar**'da kişi seçilince üçü birlikte,
+4. Pusula yanıtları, Etkinlik 2'nin boyut yanıtı ve bakış kayıtları, örnek sitelerin ölçümleri bu kimlikle saklanır; **Sonuçlar**'da kişi seçilince hepsi birlikte,
    "Bütün katılımcılar" seçilince toplu görünür. **Bu kişiyi sil** kişinin adını ve bütün sonuçlarını bu cihazdan siler.
 
 Sonuçlar katılımcının kendi cihazında durur; sınıfın sonuçları tek ekranda toplanmaz (sunucuda tablo yok).
@@ -65,18 +67,18 @@ Sonuçlar katılımcının kendi cihazında durur; sınıfın sonuçları tek ek
 yalnız paroladan türetilen anahtarla şifrelenmiş sabit bir değeri tutar (PBKDF2-SHA256 310 000 tur + AES-GCM); doğru parola onu açar.
 Parola değişirse bu değer yeniden üretilir. Ekip rolü cihazda tutulur; çıkışta düşer. Testte parola `EKIP_PAROLASI` ortam değişkeniyle verilir.
 
-### Etkinlik 1: Şelale, Spiral, Çevik
+### Örnek: aynı sipariş, üç yöntem
 
-1. Girişten Etkinlik 1'i aç.
+1. **Projeler** → **Örnek siteleri aç** (ya da `#/tasarimlar`).
 2. Önerilen sıradaki tasarımda (düğmesi dolu) **Görevi başlat**.
 3. Sipariş bitince 1–5 puan verilir, akademik açıklama açılır, **Sıradaki** ile devam edilir.
-4. Üçü bitince **Sonuçları göster**; üstteki proje boyutu sorusu yanıtlanır (görüştür, puanlanmaz). Aynı cihazda başka öğrenci için sonuç ekranında **Yeni katılımcı** (giriş ekranı açılır; öncekinin ölçümleri kendi adıyla kalır).
+4. Üçü bitince **Sonuçları göster**. Aynı cihazda başka öğrenci için sonuç ekranında **Yeni katılımcı** (giriş ekranı açılır; öncekinin ölçümleri kendi adıyla kalır).
 
 - Aynı anda tek görevin saati işler. Başka tasarıma geçmek, **Duraklat**, **Kavramlar** ve **Sonuçlar** saati durdurur.
 - Görevi bırakmak için: **Duraklat** → **Görevi bırak**.
 - Önerilen sıra katılımcıya göre döner (3×3 Latin kare); öğrenme etkisi tek tasarıma yığılmaz.
 
-### Etkinlik 3: Yöntemi sen uygula
+### Etkinlik 2: Yöntemi sen uygula
 
 Aynı malzeme, farklı süreç → farklı sonuç. Tasarım: `~/fai_notes/ibe/ETKINLIK3_YONTEM.md`. Derste 10–15 dk.
 
@@ -113,6 +115,8 @@ Aynı malzeme, farklı süreç → farklı sonuç. Tasarım: `~/fai_notes/ibe/ET
    tıklama, test sayısı, değişiklik sayısı, ihtiyacın karşılandığı tur (teslim edilen site karşılamıyorsa "Karşılanmadı"), takım başına ısı haritası ya da site.
    **Siteleri filtreyle gör:** Filtresiz · Bulanık görme · Renk körlüğü · Telefonda tek el; seçilen filtre bütün sitelere birden uygulanır (takım
    cihazında ve `#/izle`'de). Yalnız bu ekrandadır, Filtresiz açılır. Filtre seçilince ısı haritasının yerinde site görünür, Filtresiz haritayı geri getirir.
+   Altında **proje boyutu sorusu** (küçük / orta / büyük proje için yöntem ve isteğe bağlı neden; görüştür, puanlanmaz): takım cihazında,
+   girişteki kişinin adıyla saklanır ve Sonuçlar'da görünür. Projektördeki karşılaştırmada sorulmaz; izleyen sözlü yanıtlar.
 
    | Modül | Seçenekler |
    |---|---|
@@ -128,25 +132,25 @@ Aynı malzeme, farklı süreç → farklı sonuç. Tasarım: `~/fai_notes/ibe/ET
 
 - Test sürerken sayfadan çıkılır ya da sayfa yenilenirse deneme sayılmaz, yeniden başlatılır.
 - Telefonda (900 pikselden dar) site denenir ama ölçülmez, izin de istenmez.
-- **Sonuçlar** sayfasının altında Etkinlik 3 bölümü: herkesin bölgeye göre ortalaması, kişi seçince o kişinin testleri (bölge dağılımı en
+- **Sonuçlar** sayfasının altında Etkinlik 2 bölümleri: proje boyutu yanıtı, sonra bakış: herkesin bölgeye göre ortalaması, kişi seçince o kişinin testleri (bölge dağılımı en
   çoktan aza, sapma, izlenen ve toplam test süresi, sayfa yenilenmediyse ısı haritası), **Sil** düğmeleri. Eski kayıtlarda süre "ölçülmedi" yazar.
 - İyi sapma için: ışık yüze gelsin, gözlük parlamasın, baş sabit kalsın, pencere boyutu ayardan sonra değişmesin.
 
 ### Canlı yansıtma (projektör)
 
 Takımlar kendi cihazında oynar; projektörde izleyici ekranı hepsini yan yana, canlı gösterir. Supabase anahtarı tanımlı değilse
-canlı düğmeleri görünmez, Etkinlik 3 tek cihazda tam çalışır (yedek: tek bilgisayar + projektör).
+canlı düğmeleri görünmez, Etkinlik 2 tek cihazda tam çalışır (yedek: tek bilgisayar + projektör).
 
-1. Projektördeki bilgisayarda **`#/izle`** açılır (ya da Etkinlik 3 → **Projektöre bağlan** → **İzleyici ekranını aç**). Ekran 10 karakterlik
+1. Projektördeki bilgisayarda **`#/izle`** açılır (ya da Etkinlik 2 → **Projektöre bağlan** → **İzleyici ekranını aç**). Ekran 10 karakterlik
    rastgele **oda kodu** üretir ve büyük yazar; konu buradan seçilir, gizli ihtiyaç burada kurayla çıkar ya da **Gizli ihtiyaç** düğmesiyle
    elle seçilir (çubukta değeri yazmaz; seçerken yansıtmayı kapat) ve bütün takımlara aynı gider.
-2. Kodla katılan cihaz bu odaya Etkinlik 3'te kendiliğinden bağlanır, kodu yeniden sormaz; ya da takım Etkinlik 3'te **Projektöre bağlan** deyip kodu bir kez yazar
+2. Kodla katılan cihaz bu odaya Etkinlik 2'de kendiliğinden bağlanır, kodu yeniden sormaz; ya da takım Etkinlik 2'de **Projektöre bağlan** deyip kodu bir kez yazar
    (sonraki sekmelerde de geçerli). Cihazda "Projektöre yansıtılıyor" ve **Ayrıl** görünür (ayrılınca gönderim hemen durur, o sekme kendiliğinden
    yeniden bağlanmaz). Başka odaya geçmek için: **Ayrıl** → **Projektöre bağlan** → yeni kod.
    Telefonda site önizlemesinin sağ üstündeki simge siteyi tam ekran açar (Esc / simge kapatır).
    Her test ekranı kaplayan görev kartıyla başlar; "Görevi anladım" işaretlenince açılan "Okudum, başla" ile süre ve bakış ölçümü işler, test sırasında görev ekranda yazmaz.
    Üst çubuktaki tam ekran simgesi tarayıcının adres çubuğunu gizler (iPhone Safari desteklemez, orada çıkmaz).
-3. İzleyicide her takımın kutusu: site seçimlerden yeniden çizilir ve kutuyu doldurur (Etkinlik 1 gibi: telefondaki ince uzun site projektörde geniş dizilir); üstünde aşama / tur; testte filtre, gezen bakış
+3. İzleyicide her takımın kutusu: site seçimlerden yeniden çizilir ve kutuyu doldurur (örnek siteler gibi: telefondaki ince uzun site projektörde geniş dizilir); üstünde aşama / tur; testte filtre, gezen bakış
    noktası (göz takibi açıksa), son tıklama ve "<yöntem> takımı test ediliyor". Kutudaki simge bir takımı büyütür.
 4. Teslimler izleyicide birikir; **Takımları karşılaştır** 3a'daki tabloyu bütün takımlarla gösterir ve gizli ihtiyacı açıklar.
    Sonuçlar yalnız izleyicinin tarayıcısında durur (`ibe-izle-v1`); **Yeni oda** siler, yeni kod ve yeni ihtiyaç verir.
@@ -177,12 +181,12 @@ gönderir; izleyiciye komut veremez, izleyici gelen her paketi şemaya göre do�
 | Ölçüt | Tanım |
 |---|---|
 | Görev süresi | Başlatmadan siparişin tamamlanmasına; duraklatmalar hariç. Bırakılan görev ortalamaya girmez |
-| Yanlış tıklama | Tıklanamayan yere ya da göreve götürmeyen öğeye (`data-yanlis`) tıklama. Etkinlik 3 dahil bütün sitelerde aynı kural |
+| Yanlış tıklama | Tıklanamayan yere ya da göreve götürmeyen öğeye (`data-yanlis`) tıklama. Etkinlik 2 dahil bütün sitelerde aynı kural |
 | Hata | Kullanıcıya gösterilen her hata iletisi, nedeniyle |
 | Görev tamamlama | Tamamlayan / deneyen |
 | Memnuniyet | Görev sonunda 1–5 |
-| Bakış payı (Etkinlik 3) | Bakışın her `data-bolge`de geçen süresi / bütün bakış süresi. Hiçbirine düşmeyen "Bölge dışı". Ortalamada her kişi eşit ağırlıkta; kapatılan modülün bölgesi o sitede yoktur, bölgenin ortalamasına yalnız onu gören kişiler girer ve sayıları yazar |
-| Sapma (Etkinlik 3) | 3 doğrulama noktasında hesaplanan bakışın noktaya ortalama uzaklığı, piksel. Pencere genişliğinin %12'sini aşarsa "büyük" |
+| Bakış payı (Etkinlik 2) | Bakışın her `data-bolge`de geçen süresi / bütün bakış süresi. Hiçbirine düşmeyen "Bölge dışı". Ortalamada her kişi eşit ağırlıkta; kapatılan modülün bölgesi o sitede yoktur, bölgenin ortalamasına yalnız onu gören kişiler girer ve sayıları yazar |
+| Sapma (Etkinlik 2) | 3 doğrulama noktasında hesaplanan bakışın noktaya ortalama uzaklığı, piksel. Pencere genişliğinin %12'sini aşarsa "büyük" |
 | Geri bildirim | Şelale'de talep ve bildirim, Spiral'de prototip görüşü, Çevik'te geri bildirim |
 
 Ölçülmeyen değer **Ölçülmedi** yazar; örnek veri üretilmez. Spiral'deki bütçe, hafta ve risk sayıları kurgudur ve
@@ -190,7 +194,7 @@ ekranda "simülasyon değeri" diye belirtilir. Ölçümler yalnız bu tarayıcı
 Şelale sitesi 20.12.2026'da yenilendi: yöntemden gelmeyen abartılar (reklam, kaçan ve çalışmayan düğme, gezen menü, çift olumsuz soru) kalktı.
 Bundan önceki Şelale ölçümleri yenileriyle karşılaştırılmaz (eski ölçümler silinmez).
 Görevler artık tam genişlikte yapılır; eski yan yana ölçümlerle karşılaştırırken bunu hesaba kat (eski ölçümler silinmez).
-Etkinlik 3'ün süresi ve yanlış tıklaması ayrı saklanır (`ibe-kur-v2`; eski `ibe-kur-v1` yok sayılır), Etkinlik 1 ortalamalarına girmez.
+Etkinlik 2'nin süresi ve yanlış tıklaması ayrı saklanır (`ibe-kur-v2`; eski `ibe-kur-v1` yok sayılır), örnek sitelerin ortalamalarına girmez.
 Göz takibi web kamerasıyla kabaca ölçer: sapmadan yakın bölgeler birbirine karışabilir; bu yüzden sapma her sonucun yanında yazar.
 
 ## Güvenlik sınırları
@@ -246,10 +250,10 @@ src/
   olcum/     durum.ts (saf indirgeyici, özet, saklama) · baglam.tsx (React bağı, useSite)
   lab/       üst çubuk, paneller, görev kartı, kavram paneli
   siteler/   selale/ · spiral/ · cevik/  (her biri kendi görünümüyle)
-  giris/     üç etkinlikli giriş, Tasarım Pusulası sayfası
-  kur/       Etkinlik 3: secenekler.ts (konu, yazı, renk, modüller, bölgeler) · oyun.ts (yöntem, gizli ihtiyaç, risk, filtre) ·
+  giris/     giriş (sunum + iki etkinlik), Tasarım Pusulası sayfası
+  kur/       Etkinlik 2: secenekler.ts (konu, yazı, renk, modüller, bölgeler) · oyun.ts (yöntem, gizli ihtiyaç, risk, filtre) ·
              durum.ts (saf indirgeyici, JSON olaylar) · Filtre.tsx · ModulerSite.tsx + site.css · Kroki.tsx (seçenek krokileri) · Kur.tsx · cizim/ (konu başına 12 öğe + 1 tanıtım çizimi)
-  goz/       Etkinlik 3 göz takibi: kaynak.ts (kütüphanenin arkasında durduğu arayüz) · webgazer.ts · izin.ts (kamera, yalnız bu sekme) ·
+  goz/       Etkinlik 2 göz takibi: kaynak.ts (kütüphanenin arkasında durduğu arayüz) · webgazer.ts · izin.ts (kamera, yalnız bu sekme) ·
              oturum.ts (akışların tek sahibi) · kisi.ts (izin ve ayar, bellekte) · hesap.ts (pay, ortalama, sapma) · kayit.ts (saklama) · onay, kalibrasyon, ısı haritası ekranları
   canli/     canlı yansıtma: paket.ts (şema, doğrulama, oda kodu) · aktarim.ts (Supabase Realtime broadcast; testte bellek içi) ·
              yayin.ts (takım cihazı: hız sınırı, bakış / tıklama çapası) · Baglan.tsx (bağlan, Ayrıl) · Izle.tsx (izleyici, #/izle)

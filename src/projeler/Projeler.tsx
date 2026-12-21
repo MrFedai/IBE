@@ -99,7 +99,7 @@ function Metin({ yol }: { yol: string }) {
   );
 }
 
-/** Hazır üç site (eski Etkinlik 1): girişte kartı yok, buradan açılır */
+/** Hazır üç site (önceden ilk etkinlik): girişte kartı yok, buradan açılır */
 const Ornek = ({ className }: { className: string }) => (
   <div className={className} data-test="ornek-siteler">
     <p className="font-semibold s18">{ORNEK_ADI}</p>
