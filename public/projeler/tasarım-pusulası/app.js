@@ -2935,12 +2935,12 @@ const CATEGORIES = [
             </div>
           </div>
 
-          <div class="space-y-6 mt-6">
+          <div class="q-list grid grid-cols-1 gap-6 mt-6">
             ${cat.questions
               .map((q, qIdx) => {
                 const selectedKey = catAnswers[qIdx];
                 return `
-                  <div class="p-4 sm:p-5 rounded-2xl bg-slate-50/70 border border-slate-200/80">
+                  <div class="q-box p-4 sm:p-5 rounded-2xl bg-slate-50/70 border border-slate-200/80">
                     <div class="flex items-center gap-3 mb-4">
                       <span class="q-icon w-11 h-11 rounded-xl bg-amber-50 text-amber-700 border border-amber-200 flex items-center justify-center shrink-0">${icon(q.icon, "w-6 h-6")}</span>
                       <div class="min-w-0">
@@ -2948,7 +2948,7 @@ const CATEGORIES = [
                         <h3 class="q-title text-base sm:text-lg font-semibold text-slate-900 leading-snug">${q.prompt}</h3>
                       </div>
                     </div>
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    <div class="q-opts-kap"><div class="q-opts grid grid-cols-1 gap-3">
                       ${q.options
                         .map((opt) => {
                           const isSelected = selectedKey === opt.key;
@@ -2963,8 +2963,8 @@ const CATEGORIES = [
                                   : 'border-slate-200 bg-white hover:border-slate-300'
                               }"
                             >
-                              <div>
-                                <div class="flex items-center justify-between gap-2 mb-1.5">
+                              <div class="opt-body">
+                                <div class="opt-head flex items-center justify-between gap-2 mb-1.5">
                                   <span class="inline-flex items-center justify-center w-6 h-6 rounded-md text-xs font-bold ${
                                     isSelected ? 'bg-amber-600 text-white' : 'bg-slate-100 text-slate-700'
                                   }">${opt.key}</span>
@@ -2977,7 +2977,7 @@ const CATEGORIES = [
                           `;
                         })
                         .join('')}
-                    </div>
+                    </div></div>
                   </div>
                 `;
               })
@@ -3428,7 +3428,7 @@ const CATEGORIES = [
             </button>
           </div>
 
-          <div class="space-y-3">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
             ${rowsHtml}
           </div>
         </div>

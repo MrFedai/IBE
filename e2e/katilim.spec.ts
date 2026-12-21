@@ -102,6 +102,7 @@ test("Pusula yanıtları kişinin kimliğiyle saklanır; Sonuçlar'da görünür
   await page.goto("/#/pusula"); // yenilemeden sonra da aynı kişinin yanıtı çerçeveye döner
   await expect(ic.getByText("Soru 1 / 5")).toHaveCount(0);
   await page.goto("/#/");
+  await expect(page.getByText("1/16 kategori tamamlandı")).toBeVisible();
   await page.locator('[data-test="katilimci"]').click();
   await page.getByRole("dialog").getByRole("button", { name: "Çıkış yap" }).click();
   await yeniKatilimciGir(page, "Can", "Er");
@@ -110,6 +111,40 @@ test("Pusula yanıtları kişinin kimliğiyle saklanır; Sonuçlar'da görünür
   await page.getByRole("combobox", { name: "Göster" }).selectOption("hepsi");
   await expect(pusula).toContainText("E-Ticaret");
 });
+
+/** [genişlik, yükseklik, projektör modu]: 1536x864 = 1920 %125, 1280x720 = 1920 %150, 960x600 = 1440 %150 */
+for (const [g, y, projektor] of [[1920, 1080], [1440, 900], [1366, 768], [1280, 800], [1536, 864], [1280, 720], [960, 600], [390, 844], [1920, 1080, 1], [1024, 768, 1]] as const)
+  test(`Pusula ${g}x${y}${projektor ? " projektör" : ""}: soru kutuları ${g < 700 ? "tek sütun" : "ikişer ikişer"}, boş şerit ve kesik yazı yok`, async ({ page }) => {
+    await page.setViewportSize({ width: g, height: y });
+    if (projektor) await page.addInitScript(() => { try { localStorage.setItem("ibe-sunum", "1"); } catch { /* yalıtık çerçeve */ } });
+    await page.addInitScript((k) => { try { localStorage.setItem("ibe-katilimci-v1", k); } catch { /* yalıtık çerçeve */ } }, JSON.stringify({ id: "e2e-pusula-0001", ad: "Ayla", soyad: "Örnek", oda: null, giris: 1 }));
+    await page.goto("/#/pusula");
+    const ic = page.frameLocator('iframe[title="index.html"]');
+    await expect(ic.getByText("Soru 1 / 5")).toBeVisible();
+    await expect(ic.locator(".q-list")).toHaveCSS("display", "grid"); // internetten gelen biçim yüklendi
+    for (const kategori of [0, 2]) {
+      await ic.locator(`[data-cat-idx="${kategori}"]`).dispatchEvent("click"); // büyütülmüş çerçevede Playwright'ın tıklama noktası kayar
+      const o = await ic.locator(".q-list").evaluate((liste) => {
+        const kok = document.documentElement;
+        const ustler = [...liste.children].map((k) => Math.round(k.getBoundingClientRect().top));
+        return {
+          satirlar: [...new Set(ustler)].map((u) => ustler.filter((x) => x === u).length),
+          boyFarki: Math.abs(liste.children[0]!.getBoundingClientRect().height - liste.children[1]!.getBoundingClientRect().height),
+          bosluk: kok.clientWidth - document.querySelector("#main-view")!.getBoundingClientRect().width,
+          tasma: kok.scrollWidth - kok.clientWidth,
+          kesik: [...document.querySelectorAll("#category-tabs .truncate, .opt-title, .opt-desc, .q-title")].filter((e) => e.scrollWidth > e.clientWidth).map((e) => e.textContent!.trim()),
+          govde: parseFloat(getComputedStyle(document.querySelector(".opt-desc")!).fontSize),
+        };
+      });
+      expect(o.tasma).toBe(0);
+      expect(o.kesik).toEqual([]);
+      expect(o.satirlar).toEqual(g < 700 ? [1, 1, 1, 1, 1] : [2, 2, 1]);
+      if (g < 700) { expect(o.govde).toBe(12); continue; }
+      expect(o.boyFarki).toBeLessThan(1);
+      expect(o.bosluk).toBeLessThan(65); // yalnız iç boşluk
+      expect(o.govde).toBeGreaterThanOrEqual(g === 1920 && !projektor ? 20 : 16);
+    }
+  });
 
 test("projektör ekranı girişsiz açılır; giriş sayfası dış adrese yönlendirmez", async ({ page }) => {
   await pusulaYerine(page);

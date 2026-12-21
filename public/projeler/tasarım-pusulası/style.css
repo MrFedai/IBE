@@ -24,9 +24,27 @@ body {
       .opt-title { font-size: 0.95rem; }
       .opt-desc { font-size: 0.85rem; }
     }
-    @media (min-width: 1600px) {
-      .q-title { font-size: 1.4rem; }
-      .opt-title { font-size: 1.12rem; }
-      .opt-desc { font-size: 1rem; }
-      .q-icon { width: 3.25rem; height: 3.25rem; }
+    /* Geniş ekran: soru kutuları ikişer ikişer, yazı ekranla büyür. Seçiciler #main-view ile başlar: Tailwind bu dosyadan sonra yüklenir. */
+    @media (min-width: 700px) {
+      /* rem ile yazılan her ölçü birlikte büyür; %50'lik sabit pay sayesinde tarayıcı yakınlaştırması da yazıyı büyütür */
+      html { font-size: clamp(100%, 50% + 0.625vw, 200%); }
+      header .truncate { white-space: normal; }
+      #main-view .q-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      /* Yan yana iki kutunun başlığı ve seçenekleri aynı hizada başlar */
+      #main-view .q-box { display: grid; grid-row: span 2; grid-template-rows: subgrid; row-gap: 0; }
+      #main-view .q-box:last-child:nth-child(odd) { grid-column: 1 / -1; }
+      #main-view .q-box > :first-child { align-items: flex-start; }
+      #main-view .q-title { font-size: 1.25rem; }
+      #main-view .opt-title { font-size: 1.125rem; line-height: 1.3; }
+      #main-view .opt-desc { font-size: 1rem; line-height: 1.45; }
+      #main-view .q-opts-kap { display: grid; container-type: inline-size; }
+      #main-view .q-opts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      /* Kutu daralınca önce seçenekler alt alta geçer: harf solda, metin yanında */
+      @container (max-width: 38rem) {
+        #main-view .q-opts { grid-template-columns: minmax(0, 1fr); }
+        #main-view .opt-body { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 0.75rem; }
+        #main-view .opt-head { display: contents; }
+        #main-view .opt-title { grid-area: 1 / 2; }
+        #main-view .opt-desc { grid-area: 2 / 2 / auto / -1; }
+      }
     }

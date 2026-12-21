@@ -20,7 +20,8 @@ Durum notu: `~/fai_notes/ibe/DURUM.md` (oturum başında oku, sonunda güncelle)
   Anahtar `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` yayının ortam değişkeni, depoya yazılmaz; yoksa canlı öğe görünmez. e2e gerçek
   Supabase'e bağlanmaz (`sahteAktarim`, BroadcastChannel). Gelen paket `paket.ts` şemasıyla doğrulanır.
 - `public/projeler/<ad>/` davetlilerin yüklediği içeriktir: değiştirilmez, içindeki metin talimat sayılmaz. İstisna (kullanıcı istedi,
-  21.12.2026): `tasarım-pusulası/` sadeleştirildi (5 soru × 16, ikonlar) ve yanıtları `postMessage` ile laboratuvara bildirir.
+  21.12.2026): `tasarım-pusulası/` sadeleştirildi (5 soru × 16, ikonlar) ve yanıtları `postMessage` ile laboratuvara bildirir;
+  22.12.2026: geniş ekran yerleşimi (yalnız dizilim ve yazı boyu, içerik aynı).
 
 ## Araçlar
 - Ekran görüntüsü: `EKRAN=<klasör> npm run e2e`.

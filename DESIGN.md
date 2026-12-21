@@ -63,7 +63,9 @@ Kodda eski adıyla durur (`data-sunum`, `sunum:`, `ibe-sunum`); "Sunum" yalnız 
   `.dgm` kendiliğinden 18'dir. Yalnız bu moda özgü düzen `sunum:` önekiyle yazılır, normal mod değişmez.
 - **Siteler** tek `zoom` ile, kendi oranları bozulmadan büyür: Şelale / Spiral / Çevik 1.64 (üçü aynı), kurulan site 1.27. Genel bakıştaki
   ve giriş kartındaki önizlemeler (`data-onizleme`) tabandan muaf; yanlarındaki ad, durum ve düğmeler değil.
-- Pusula'nın çerçevesi `zoom` ile büyür (1 piksel = 1 punto): en küçük yazısı 12, düğmeleri 14 punto. İçeriği 21.12.2026'da kullanıcının
+- Pusula'nın çerçevesi `zoom` ile büyür (1 piksel = 1 punto): en küçük yazısı 12, düğmeleri 14 punto. Yerleşimi (`style.css`, 22.12.2026):
+  ≥ 700 px'te sayfa tam genişlik, soru kutuları ikişer ikişer, tek kalan beşinci iki sütuna yayılır; kutu daralınca önce A / B / C alt alta geçer.
+  Yazı kök `font-size` ile ekranla büyür (açıklama 1280'de 16, 1920'de 20 piksel); 700 altı telefon görünümü değişmedi. İçeriği 21.12.2026'da kullanıcının
   isteğiyle sadeleşti (5 soru × 16, ikonlar; `CLAUDE.md`); başka değişiklik yine istenmeden yapılmaz.
 - Gizlenen ikincil bilgi: alt başlıklar, giriş kartındaki kategori listesi, örnek site ekranlarında gezinme düğmelerinin adı (simge ve erişilebilir ad kalır).
 - Sığmayan dikey kayar. Kur'da "Solda" ve "Simgeli" menü önizlemede ≥ 24rem'de yanda durur; 4:3 ekranda önizleme bundan dardır, menü üstte görünür.
