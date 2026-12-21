@@ -54,7 +54,7 @@ async function ayarla(p: Page) {
 async function izinVer(p: Page, ad: string) {
   await goz(p).check();
   await ekran(p).check();
-  await p.getByLabel("Takma ad").fill(ad);
+  await p.getByLabel("Deneyenin adı").fill(ad);
   await dugme(p, "Onaylıyorum, kamerayı aç").click();
   await dugme(p, "Ayara başla").click();
 }
@@ -82,7 +82,7 @@ test("onay → izin → kalibrasyon → teslim testi → ısı haritası → kar
 
   await goz(page).check();
   await ekran(page).check();
-  await page.getByLabel("Takma ad").fill("Ada");
+  await page.getByLabel("Deneyenin adı").fill("Ada");
   await cek(page, "a2-onay-isaretli");
   await dugme(page, "Onaylıyorum, kamerayı aç").click();
   await expect(pencere(page).getByText("Yüzün görünüyor")).toBeVisible();
@@ -142,7 +142,7 @@ test("onay → izin → kalibrasyon → teslim testi → ısı haritası → kar
   await dugme(page, "Şartnameyi onayla ve kilitle").click();
   await expect(goz(page)).not.toBeChecked();
   await goz(page).check();
-  await page.getByLabel("Takma ad").fill("Ada");
+  await page.getByLabel("Deneyenin adı").fill("Ada");
   await dugme(page, "Onaylıyorum, kamerayı aç").click();
   await dugme(page, "Ayara başla").click();
   await ayarla(page);

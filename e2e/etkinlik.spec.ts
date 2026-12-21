@@ -23,12 +23,20 @@ test.beforeEach(async ({ page }) => {
   await page.goto("/");
 });
 
-test("üç etkinlik girişten açılır; Projeler ve Sonuçlar yerinde", async ({ page }) => {
+test("sunum ve üç etkinlik girişten sırayla açılır; Projeler ve Sonuçlar yerinde", async ({ page }) => {
   await pusulaYerine(page);
-  await expect(page.getByRole("heading", { level: 3 })).toHaveCount(3);
+  await expect(page.getByRole("heading", { level: 3 })).toHaveCount(4);
+  await expect(page.getByRole("heading", { level: 3 })).toHaveText([/Sunum/, /1\s*Şelale, Spiral, Çevik/, /2\s*Tasarım Pusulası/, /3\s*Yöntemi sen uygula/]);
   await cek(page, "90-giris");
 
-  await page.getByRole("link", { name: /Etkinlik 1/ }).click();
+  await page.getByRole("link", { name: /^Sunum/ }).click();
+  await expect(page.getByRole("heading", { name: /Sunum: Hafta 12/ })).toBeVisible();
+  await expect(page.locator('iframe[title="site/index.html"]')).toHaveAttribute("sandbox", /^allow-scripts (?!.*allow-same-origin)/);
+  await dugme(page, "Sıradaki: Etkinlik 1").click();
+  await expect(page.locator('[data-tasarim="selale"]')).toBeVisible();
+
+  await dugme(page, "Etkinlikler").click();
+  await page.getByRole("link", { name: /Etkinlik 2/ }).click();
   const cerceve = page.locator('iframe[title="index.html"]');
   await expect(cerceve).toHaveAttribute("sandbox", /^allow-scripts (?!.*allow-same-origin)/);
   const ic = page.frameLocator('iframe[title="index.html"]');
@@ -37,8 +45,8 @@ test("üç etkinlik girişten açılır; Projeler ve Sonuçlar yerinde", async (
     await ic.getByRole("button", { name: "Pusula" }).click({ timeout: 1000 });
     await expect(ic.getByRole("button", { name: "Seçildi" })).toBeVisible({ timeout: 1000 });
   }).toPass();
-  await dugme(page, "Sıradaki: Etkinlik 2").click();
-  await expect(page.locator('[data-tasarim="selale"]')).toBeVisible();
+  await dugme(page, "Sıradaki: Etkinlik 3").click();
+  await expect(page.getByRole("heading", { name: "Aynı site, farklı süreç" })).toBeVisible();
   await page.goBack(); // Pusula'daki ilerleme korunur
   await expect(ic.getByRole("button", { name: "Seçildi" })).toBeVisible();
 

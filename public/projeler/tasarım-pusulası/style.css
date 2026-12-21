@@ -16,3 +16,17 @@ body {
     .animate-fade-slide {
       animation: fadeSlide 0.25s ease-out forwards;
     }
+    /* Okunurluk: telefonda dokunma alanı, projektörde (geniş ekran) büyük yazı */
+    .opt-btn { min-height: 3rem; }
+    .q-icon svg { display: block; }
+    @media (max-width: 640px) {
+      .q-title { font-size: 1.05rem; }
+      .opt-title { font-size: 0.95rem; }
+      .opt-desc { font-size: 0.85rem; }
+    }
+    @media (min-width: 1600px) {
+      .q-title { font-size: 1.4rem; }
+      .opt-title { font-size: 1.12rem; }
+      .opt-desc { font-size: 1rem; }
+      .q-icon { width: 3.25rem; height: 3.25rem; }
+    }

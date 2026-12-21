@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
-import { ChartColumn, Columns3, FolderOpen, House, Maximize, Minimize, Moon, Pause, Play, Projector, RotateCcw, Sun } from "lucide-react";
+import { ChartColumn, Columns3, FolderOpen, House, LogOut, Maximize, Minimize, Moon, Pause, Play, Projector, RotateCcw, Sun, UserRound } from "lucide-react";
+import { cikisYap, tamAd, useKatilimci } from "../katilim/kimlik";
 import { useLab } from "../olcum/baglam";
 import { useTelefon } from "../ortak/telefon";
 import { TASARIM_ADI, onerilenSira, sonlandi } from "../olcum/durum";
@@ -55,7 +56,7 @@ function useTamEkran() {
   return [document.fullscreenEnabled, acik, () => void tamEkran(!acik)] as const;
 }
 
-export type Sayfa = "giris" | "pusula" | "lab" | "kur" | "sonuclar" | "projeler" | "izle";
+export type Sayfa = "giris" | "sunum" | "katil" | "pusula" | "lab" | "kur" | "sonuclar" | "projeler" | "izle";
 
 export function UstBar({ sayfa }: { sayfa: Sayfa }) {
   const { d, gonder } = useLab();
@@ -65,8 +66,10 @@ export function UstBar({ sayfa }: { sayfa: Sayfa }) {
   const [sunum, sunumDegis] = useSunum();
   const [tamDestek, tamAcik, tamDegis] = useTamEkran();
   const onay = useRef<HTMLDialogElement>(null);
+  const cikis = useRef<HTMLDialogElement>(null);
+  const ben = useKatilimci();
   const siradaki = onerilenSira(d.katilimciNo).find((t) => !sonlandi(d.olcumler[t]));
-  /** Katılımcı, görev ve Sıfırla yalnız Etkinlik 2'nin ekranlarında anlamlı */
+  /** Görev ve Sıfırla yalnız Etkinlik 1'in (Şelale, Spiral, Çevik) ekranlarında anlamlı */
   const etkinlik2 = sayfa === "lab" || sayfa === "sonuclar";
   /** Telefonda ve sunum modunda (o ekranlarda) gezinme düğmelerinin yalnız simgesi görünür, adı ekran okuyucuda kalır:
    *  telefonda üst çubuk dört satırdan ikiye iner, site ekrana erken gelir */
@@ -79,7 +82,7 @@ export function UstBar({ sayfa }: { sayfa: Sayfa }) {
     <header className="flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-line bg-surface px-4 py-2">
       <div className={`shrink-0 ${etkinlik2 ? "sunum:hidden" : ""}`}>
         <h1 className="text-[1.05rem] font-bold leading-tight s18">İBE Laboratuvarı</h1>
-        <p className="text-[0.75rem] text-muted max-[899px]:hidden sunum:hidden">Tasarım süreci, üç etkinlik</p>
+        <p className="text-[0.75rem] text-muted max-[899px]:hidden sunum:hidden">Sunum ve üç etkinlik</p>
       </div>
       {etkinlik2 && (
         <p className="order-last w-full min-w-0 text-[0.9rem] min-[1200px]:order-none min-[1200px]:w-auto min-[1200px]:flex-1 sunum:order-none sunum:w-auto sunum:flex-1 sunum:basis-[20rem] sunum:leading-tight s18">
@@ -89,7 +92,7 @@ export function UstBar({ sayfa }: { sayfa: Sayfa }) {
       <div className="ml-auto flex flex-wrap items-center gap-2">
         {etkinlik2 && (
           <p className="mr-1 text-right text-[0.75rem] leading-tight text-muted s12">
-            <span className="block font-medium text-text">Katılımcı {d.katilimciNo}</span>
+            <span className="block font-medium text-text">{d.kimlik?.ad ?? `Katılımcı ${d.katilimciNo}`}</span>
             {d.aktif ? `${TASARIM_ADI[d.aktif]} ${calisiyor ? "sürüyor" : "duraklatıldı"}` : siradaki ? `Sırada ${TASARIM_ADI[siradaki]}` : "Üç görev de bitti"}
           </p>
         )}
@@ -101,7 +104,12 @@ export function UstBar({ sayfa }: { sayfa: Sayfa }) {
           </button>
         )}
         {etkinlik2 && <button type="button" className="dgm" onClick={() => onay.current?.showModal()}><RotateCcw aria-hidden /><span className={kisa}>Sıfırla</span></button>}
-        {sayfa !== "giris" && <button type="button" className="dgm" onClick={() => git("/")}><House aria-hidden /><span className={kisa}>Etkinlikler</span></button>}
+        {ben && sayfa !== "katil" && !etkinlik2 && (
+          <button type="button" className="dgm" data-test="katilimci" aria-label={`Katılımcı: ${tamAd(ben)}. Çıkış için aç`} onClick={() => cikis.current?.showModal()}>
+            <UserRound aria-hidden /><span className="max-w-[12rem] truncate max-[899px]:max-w-[7rem]">{tamAd(ben)}</span>
+          </button>
+        )}
+        {sayfa !== "giris" && sayfa !== "katil" && <button type="button" className="dgm" onClick={() => git("/")}><House aria-hidden /><span className={kisa}>Etkinlikler</span></button>}
         {sayfa !== "sonuclar" && <button type="button" className="dgm" onClick={() => git("/sonuclar")}><ChartColumn aria-hidden /><span className={kisa}>Sonuçlar</span></button>}
         {sayfa !== "projeler" && <button type="button" className="dgm" onClick={() => git("/projeler")}><FolderOpen aria-hidden /><span className={kisa}>Projeler</span></button>}
         {sayfa === "sonuclar" && <button type="button" className="dgm dgm-ana" onClick={() => git("/tasarimlar")}><Columns3 aria-hidden />Tasarımlara dön</button>}
@@ -110,9 +118,18 @@ export function UstBar({ sayfa }: { sayfa: Sayfa }) {
         <button type="button" className="dgm dgm-ikon" aria-label={tema === "dark" ? "Açık temaya geç" : "Koyu temaya geç"} onClick={temaDegis}>{tema === "dark" ? <Sun aria-hidden /> : <Moon aria-hidden />}</button>
       </div>
 
+      <dialog ref={cikis} aria-labelledby="cikis-baslik" className="kart m-auto w-[min(30rem,92vw)] rounded-[14px] p-5 text-text backdrop:bg-black/60">
+        <h2 id="cikis-baslik" className="text-[1.05rem] font-bold s18">{ben ? tamAd(ben) : "Katılımcı"}</h2>
+        <p className="mt-1 text-muted">Çıkış yaparsan bu cihaz adını unutur ve giriş ekranı açılır. Sonuçların silinmez; Sonuçlar sayfasında adınla kalır.</p>
+        <div className="mt-4 flex flex-wrap justify-end gap-2">
+          <button type="button" className="dgm" onClick={() => cikis.current?.close()}>Vazgeç</button>
+          <button type="button" className="dgm dgm-ana" onClick={() => { cikis.current?.close(); cikisYap(); git("/katil"); }}><LogOut aria-hidden />Çıkış yap</button>
+        </div>
+      </dialog>
+
       <dialog ref={onay} aria-labelledby="sifirla-baslik" className="kart m-auto w-[min(30rem,92vw)] rounded-[14px] p-5 text-text backdrop:bg-black/60">
         <h2 id="sifirla-baslik" className="text-[1.05rem] font-bold s18">Etkinlik sıfırlansın mı?</h2>
-        <p className="mt-1 text-muted">Katılımcı {d.katilimciNo} için üç tasarımın ölçümleri ve proje boyutu yanıtı silinir ve siteler baştan açılır.</p>
+        <p className="mt-1 text-muted">{d.kimlik?.ad ?? `Katılımcı ${d.katilimciNo}`} için üç tasarımın ölçümleri ve proje boyutu yanıtı silinir ve siteler baştan açılır.</p>
         <div className="mt-4 flex flex-wrap justify-end gap-2">
           <button type="button" className="dgm" onClick={() => onay.current?.close()}>Vazgeç</button>
           {d.gecmis.length > 0 && <button type="button" className="dgm !text-neg" onClick={() => bitir("hepsiniSil")}>Bütün katılımcıları sil ({d.gecmis.length + 1})</button>}

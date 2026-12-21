@@ -1,3 +1,4 @@
+import { sureYaz } from "../olcum/durum";
 import { useEffect, useRef, useState } from "react";
 import { BOLGE_ADI, TUM_BOLGELER, sapmaBuyuk, yogunluk, type Bolge, type Paylar } from "./hesap";
 import { sahneleri, type BakisKaydi, type Sahne } from "./kayit";
@@ -38,7 +39,8 @@ export function OlcumNotu({ kayit }: { kayit: BakisKaydi }) {
     <p className="text-[0.9rem]" data-test="olcum-notu">
       <span className={`font-semibold s18 ${sapmaBuyuk(kayit.sapma, innerWidth) ? "text-warn" : ""}`}>{kayit.sapma === null ? "Sapma ölçülmedi." : `Sapma ortalama ${Math.round(kayit.sapma)} piksel.`}</span>{" "}
       <span className="text-muted">
-        Bundan yakın bölgeler birbirine karışabilir. Bakış, sürenin {yuzde(kayit.yakalanan)} kadarında yakalandı.
+        Bundan yakın bölgeler birbirine karışabilir. Bakış, sürenin {yuzde(kayit.yakalanan)} kadarında yakalandı
+        {typeof kayit.bakisMs === "number" && typeof kayit.testMs === "number" ? ` (izlenen süre ${sureYaz(kayit.bakisMs)}, test ${sureYaz(kayit.testMs)}).` : "; izlenen süre bu kayıtta ölçülmedi."}
         {kayit.pencereDegisti && " Pencere boyutu ayardan sonra değişti; yerler kaymış olabilir."}
       </span>
     </p>

@@ -2,6 +2,10 @@ import { useState } from "react";
 import { useNavigate } from "react-router";
 import { UserPlus } from "lucide-react";
 import { GozSonuclari } from "../goz/GozSonuclari";
+import { kisininKayitlariniSil, useKayitlar } from "../goz/kayit";
+import { cikisYap, gorunenAd, kisiyiUnut, useKatilimci, useKatilimcilar, type Katilimci } from "../katilim/kimlik";
+import { pusulaSil, usePusulaKayitlari, type PusulaKaydi } from "../katilim/pusulaKayit";
+import { SilDugmesi } from "../ortak/SilDugmesi";
 import { useLab } from "../olcum/baglam";
 import { TASARIMLAR, TASARIM_ADI, ozetle, sonlandi, sureYaz, type Olcum, type Ozet, type TasarimId } from "../olcum/durum";
 import { Sembol, yontemRengi } from "../ortak/Sembol";
@@ -25,10 +29,18 @@ const OLCUTLER: { alan: SayiAlani; ad: string; yon: string; yaz: (n: number) => 
 export function Sonuclar() {
   const { d, gonder } = useLab();
   const git = useNavigate();
-  const kayitlar = [...d.gecmis, { no: d.katilimciNo, olcumler: d.olcumler, boyut: d.boyut }];
-  const [secim, setSecim] = useState<number | "hepsi">(d.katilimciNo);
-  const secili = kayitlar.find((k) => k.no === secim);
-  const kapsam = secili ? [secili] : kayitlar;
+  const ben = useKatilimci();
+  const dizin = useKatilimcilar();
+  const kayitlar = [...d.gecmis, { no: d.katilimciNo, kimlik: d.kimlik, olcumler: d.olcumler, boyut: d.boyut }];
+  // Seçim: "hepsi", "k:<kimlik>" (girişli katılımcı) ya da "n:<no>" (kimliksiz eski kayıt)
+  const [secim, setSecim] = useState<string>(() => (ben ? `k:${ben.id}` : `n:${d.katilimciNo}`));
+  const kisiId = secim.startsWith("k:") ? secim.slice(2) : null;
+  const kisiKayitlari = kisiId ? kayitlar.filter((k) => k.kimlik?.id === kisiId) : secim.startsWith("n:") ? kayitlar.filter((k) => `n:${k.no}` === secim) : kayitlar;
+  const secili = secim === "hepsi" ? undefined : kisiKayitlari[kisiKayitlari.length - 1];
+  const kapsam = secim === "hepsi" ? kayitlar : kisiKayitlari;
+  const kisi = kisiId ? dizin.find((k) => k.id === kisiId) ?? null : null;
+  const kimliksiz = kayitlar.filter((k) => !k.kimlik && (TASARIMLAR.some((t) => sonlandi(k.olcumler[t])) || k.boyut));
+  const kisiSil = (id: string) => { gonder({ tip: "kisiSil", id }); pusulaSil(id); kisininKayitlariniSil(id); kisiyiUnut(id); setSecim("hepsi"); };
 
   const olcumler = (t: TasarimId): Olcum[] => kapsam.map((k) => k.olcumler[t]);
   const ozet = Object.fromEntries(TASARIMLAR.map((t) => [t, ozetle(olcumler(t))])) as Record<TasarimId, Ozet>;
@@ -49,18 +61,24 @@ export function Sonuclar() {
         <div className="flex flex-wrap items-center gap-2">
           <label className="flex items-center gap-2 text-[0.85rem] s18">
             Göster
-            <select className="dgm" value={String(secim)} onChange={(e) => setSecim(e.target.value === "hepsi" ? "hepsi" : Number(e.target.value))}>
-              {kayitlar.map((k) => <option key={k.no} value={k.no}>Katılımcı {k.no}{k.no === d.katilimciNo ? " (şimdiki)" : ""}</option>)}
-              {kayitlar.length > 1 && <option value="hepsi">Bütün katılımcılar, ortalama</option>}
+            <select className="dgm" value={secim} onChange={(e) => setSecim(e.target.value)} data-test="kisi-secimi">
+              {dizin.map((k) => <option key={k.id} value={`k:${k.id}`}>{gorunenAd(k, dizin)}{k.id === ben?.id ? " (sen)" : ""}</option>)}
+              {kimliksiz.map((k) => <option key={k.no} value={`n:${k.no}`}>Katılımcı {k.no} (adsız, eski kayıt)</option>)}
+              {!dizin.length && !kimliksiz.length && <option value={`n:${d.katilimciNo}`}>Katılımcı {d.katilimciNo}</option>}
+              <option value="hepsi">Bütün katılımcılar, ortalama</option>
             </select>
           </label>
-          {simdikiOlculdu && (
-            <button type="button" className="dgm" onClick={() => { gonder({ tip: "yeniKatilimci", simdi: Date.now() }); git("/tasarimlar"); }}><UserPlus aria-hidden />Yeni katılımcı</button>
+          {kisi && <SilDugmesi key={kisi.id} ad="Bu kişiyi sil" baslik={`${gorunenAd(kisi, dizin)} silinsin mi?`} aciklama="Adı ve üç etkinlikteki bütün sonuçları bu cihazdan silinir; geri getirilemez." sil={() => kisiSil(kisi.id)} />}
+          {ben && simdikiOlculdu && (
+            <button type="button" className="dgm" onClick={() => { cikisYap(); git("/katil?geri=/tasarimlar"); }}><UserPlus aria-hidden />Yeni katılımcı</button>
           )}
         </div>
       </div>
 
-      <BoyutSorusu secili={secili ?? null} kayitlar={kayitlar} />
+      <KatilimciOzeti kisi={kisi} hepsi={secim === "hepsi"} olculen={olculen} dizin={dizin} />
+
+      <h3 className="px-1 text-[1.1rem] font-bold s18">Etkinlik 1: Şelale, Spiral, Çevik</h3>
+      <BoyutSorusu secili={secili ?? null} kayitlar={kapsam} />
 
       <div className="grid flex-1 gap-3 min-[1200px]:grid-cols-[1.5fr_1fr] sunum:grid-cols-1">
         <div className="flex min-w-0 flex-col gap-3">
@@ -114,7 +132,8 @@ export function Sonuclar() {
         </div>
       </div>
 
-      <GozSonuclari />
+      <PusulaSonuclari kisi={kisiId} hepsi={secim === "hepsi"} />
+      <GozSonuclari key={secim} katilimci={secim === "hepsi" ? undefined : kisiId} />
     </main>
   );
 }
@@ -165,6 +184,82 @@ function Takilmalar({ olcumler }: { olcumler: (t: TasarimId) => Olcum[] }) {
           );
         })}
       </div>
+    </section>
+  );
+}
+
+/** Seçili kişinin üç etkinliği tek bakışta; yalnız ölçülen yazılır. */
+function KatilimciOzeti({ kisi, hepsi, olculen, dizin }: { kisi: Katilimci | null; hepsi: boolean; olculen: number; dizin: Katilimci[] }) {
+  const pusula = usePusulaKayitlari();
+  const goz = useKayitlar();
+  if (hepsi) {
+    const pusulaKisi = Object.keys(pusula).filter((id) => pusula[id]!.sonuclar.length).length;
+    const gozKisi = new Set(goz.map((k) => k.katilimci ?? k.id)).size;
+    return (
+      <section className="kart grid gap-3 p-4 min-[700px]:grid-cols-4" data-test="katilimci-ozeti" aria-label="Bütün katılımcılar">
+        <Kutu baslik="Katılımcı" deger={String(dizin.length)} alt="bu cihazda giriş yapan" />
+        <Kutu baslik="Etkinlik 1" deger={olculen ? `${olculen}/3` : "Ölçülmedi"} alt="tasarım en az bir kez ölçüldü" />
+        <Kutu baslik="Etkinlik 2" deger={pusulaKisi ? String(pusulaKisi) : "Ölçülmedi"} alt="kişi Pusula'da kategori bitirdi" />
+        <Kutu baslik="Etkinlik 3" deger={goz.length ? String(gozKisi) : "Ölçülmedi"} alt="kişinin bakışı ölçüldü" />
+      </section>
+    );
+  }
+  if (!kisi) return null;
+  const p = pusula[kisi.id];
+  const g = goz.filter((k) => k.katilimci === kisi.id);
+  const bakis = g.reduce((t, k) => t + (k.bakisMs ?? 0), 0);
+  return (
+    <section className="kart grid gap-3 p-4 min-[700px]:grid-cols-[1.2fr_1fr_1fr_1fr]" data-test="katilimci-ozeti" aria-label={`${gorunenAd(kisi, dizin)}: özet`}>
+      <div>
+        <h3 className="text-[1.2rem] font-bold s18">{gorunenAd(kisi, dizin)}</h3>
+        <p className="text-[0.85rem] text-muted">Giriş: {new Date(kisi.giris).toLocaleString("tr-TR", { dateStyle: "short", timeStyle: "short" })}{kisi.oda ? `, oturum ${kisi.oda.slice(0, 5)}-${kisi.oda.slice(5)}` : ""}</p>
+      </div>
+      <Kutu baslik="Etkinlik 1" deger={olculen ? `${olculen}/3` : "Ölçülmedi"} alt="tasarım ölçüldü" />
+      <Kutu baslik="Etkinlik 2" deger={p?.sonuclar.length ? `${p.sonuclar.length}/16` : "Ölçülmedi"} alt="Pusula kategorisi bitti" />
+      <Kutu baslik="Etkinlik 3" deger={g.length ? `${g.length} test` : "Ölçülmedi"} alt={g.length ? (g.some((k) => typeof k.bakisMs === "number") ? `izlenen süre ${sureYaz(bakis)}` : "izlenen süre ölçülmedi") : "göz takibi kaydı"} />
+    </section>
+  );
+}
+
+function Kutu({ baslik, deger, alt }: { baslik: string; deger: string; alt: string }) {
+  return (
+    <div className="rounded-[10px] bg-surface2 p-3">
+      <p className="text-[0.8rem] font-semibold text-muted s12">{baslik}</p>
+      <p className={`text-[1.5rem] font-bold leading-tight tabular-nums s18 ${deger === "Ölçülmedi" ? "!text-[1rem] text-muted" : ""}`}>{deger}</p>
+      <p className="text-[0.8rem] text-muted s12">{alt}</p>
+    </div>
+  );
+}
+
+/** Etkinlik 2: kişinin bitirdiği kategoriler ve eşleştiği site; herkes seçiliyse kategori başına dağılım. */
+function PusulaSonuclari({ kisi, hepsi }: { kisi: string | null; hepsi: boolean }) {
+  const kayitlar = usePusulaKayitlari();
+  const liste: PusulaKaydi[] = hepsi ? Object.values(kayitlar) : kisi && kayitlar[kisi] ? [kayitlar[kisi]!] : [];
+  const sonuclar = liste.flatMap((k) => k.sonuclar);
+  const kategoriler = new Map<string, Map<string, number>>();
+  for (const s of sonuclar) {
+    const m = kategoriler.get(s.kategori) ?? new Map<string, number>();
+    m.set(s.site, (m.get(s.site) ?? 0) + 1);
+    kategoriler.set(s.kategori, m);
+  }
+  return (
+    <section aria-labelledby="pusula-baslik" className="kart shrink-0 p-4" data-test="pusula-sonuclari">
+      <h3 id="pusula-baslik" className="text-[1.1rem] font-bold s18">Etkinlik 2: Tasarım Pusulası</h3>
+      {!sonuclar.length ? (
+        <p className="text-muted">Ölçülmedi. {hepsi ? "Pusula'da kategori bitiren olmadı." : kisi ? "Bu kişi Pusula'da henüz kategori bitirmedi." : "Adsız eski kayıtlarda Pusula yanıtı yok."}</p>
+      ) : (
+        <table className="mt-2 w-full text-[0.9rem] [&_td]:py-1.5 [&_th]:py-1.5 [&_th]:text-left">
+          <thead><tr className="border-b border-line"><th className="font-medium text-muted">Kategori</th><th className="font-medium text-muted">{hepsi ? "Eşleşen siteler (kişi sayısı)" : "Eşleşen site"}</th></tr></thead>
+          <tbody className="[&_tr+tr]:border-t [&_tr+tr]:border-line">
+            {[...kategoriler].map(([kat, siteler]) => (
+              <tr key={kat}>
+                <th scope="row" className="pr-4 font-normal">{kat}</th>
+                <td className="font-semibold s18">{[...siteler].sort((a, b) => b[1] - a[1]).map(([site, n]) => (hepsi ? `${site} (${n})` : site)).join(", ")}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
     </section>
   );
 }

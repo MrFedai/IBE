@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { cek, cevikSiparis, dugme, panel, sayac, selaleSiparis, spiralKapi, spiralSiparis, yanYana } from "./yardimci";
+import { cek, cevikSiparis, dugme, panel, sayac, selaleSiparis, spiralKapi, spiralSiparis, yanYana, yeniKatilimciGir } from "./yardimci";
 
 test.beforeEach(async ({ page }) => {
   page.on("pageerror", (e) => { throw e; });
@@ -65,7 +65,8 @@ test("uçtan uca: üç sipariş, puanlar, sonuç tablosu, yeni katılımcı, sı
   await cek(page, "07-boyut-yanit");
 
   await dugme(page, "Yeni katılımcı").click();
-  await expect(page.getByText("Katılımcı 2", { exact: true })).toBeVisible();
+  await yeniKatilimciGir(page, "Ece", "Kaya"); // ad bir kez; öncekinin ölçümleri kendi adıyla ayrılır
+  await expect(page.getByText("Ece Kaya", { exact: true })).toBeVisible();
   await expect(page.getByText("Sırada Spiral")).toBeVisible();
   await dugme(page, "Sonuçlar").click();
   await expect(page.locator('[data-test="sonuc-bos"]')).toBeVisible(); // yeni katılımcının ölçümü yok: tablo yerine ölçüt tanımları
@@ -75,7 +76,7 @@ test("uçtan uca: üç sipariş, puanlar, sonuç tablosu, yeni katılımcı, sı
 
   await dugme(page, "Sıfırla").click();
   await dugme(page, /Bütün katılımcıları sil/, false).click();
-  await expect(page.getByText("Katılımcı 1", { exact: true })).toBeVisible();
+  await expect(page.getByText("Sırada Şelale")).toBeVisible(); // sıra numarası 1'e döner
 });
 
 test("Görevi başlat siteyi tam genişlikte açar; önerilen sıradakinin düğmesi dolu", async ({ page }) => {

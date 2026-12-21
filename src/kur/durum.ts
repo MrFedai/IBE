@@ -3,7 +3,7 @@ import { BASLANGIC, KONULAR, MODULLER, RENKLER, YAZILAR, farklar, kimlikler, typ
 
 /**
  * Etkinlik 3 "Yöntemi sen uygula": saf indirgeyici, olaylar düz JSON (canlı yansıtma aynı olayları yayabilsin).
- * Etkinlik 2 ölçümlerinden (olcum/durum.ts) ve saklama anahtarından ayrıdır.
+ * Etkinlik 1 ölçümlerinden (olcum/durum.ts) ve saklama anahtarından ayrıdır.
  * basla → (Spiral: risk →) kur → devret → test → ara (tur sonucu) → … → devret (teslim) → test → teslim (→ Şelale: istek) → karşılaştır
  */
 export type Asama = "basla" | "risk" | "kur" | "devret" | "test" | "ara" | "teslim" | "istek" | "karsilastir";

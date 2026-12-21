@@ -1,5 +1,5 @@
 import { expect, type BrowserContext, type Page } from "@playwright/test";
-import { dugme, gorevOku, panel, selaleSiparis, spiralKapi, yanYana } from "./yardimci";
+import { dugme, gorevOku, panel, selaleSiparis, spiralKapi, yanYana, yeniKatilimciGir } from "./yardimci";
 
 /** Bir ekran göründüğünde çağrılır; `ad` tablo ve dosya adıdır. */
 export type Bak = (ad: string) => Promise<void>;
@@ -19,9 +19,9 @@ export const pusulaYerine = (p: Page) =>
 export async function genelEkranlar(p: Page, bak: Bak) {
   await pusulaYerine(p);
   await p.goto("/");
-  await expect(p.getByRole("heading", { level: 3 })).toHaveCount(3);
+  await expect(p.getByRole("heading", { level: 3 })).toHaveCount(4);
   await bak("giriş");
-  await p.getByRole("link", { name: /Etkinlik 1/ }).click();
+  await p.getByRole("link", { name: /Etkinlik 2/ }).click();
   await expect(p.frameLocator('iframe[title="index.html"]').getByRole("button", { name: "Pusula" })).toBeVisible();
   await bak("pusula kabuğu");
   await dugme(p, "Projeler").click();
@@ -131,6 +131,7 @@ export async function etkinlikIki(p: Page, bak: Bak) {
   await dugme(soru, "Yanıtı kaydet").click();
   await bak("sonuçlar, kişi");
   await dugme(p, "Yeni katılımcı").click();
+  await yeniKatilimciGir(p, "Ece", "Kaya");
   await dugme(p, "Sonuçlar").click();
   await p.getByRole("combobox", { name: "Göster" }).selectOption("hepsi");
   await expect(soru.getByText("1 katılımcı yanıtladı.", { exact: false })).toBeVisible();
@@ -209,7 +210,7 @@ export async function etkinlikUc(p: Page, bak: Bak) {
   await bak("devret, teslim");
   await p.getByRole("checkbox", { name: /Göz takibine izin/ }).check();
   await p.getByRole("checkbox", { name: /Ekran paylaşımına izin/ }).check();
-  await p.getByLabel("Takma ad").fill("Ada");
+  await p.getByLabel("Deneyenin adı").fill("Ada");
   await bak("devret, onaylı");
   await dugme(p, "Onaylıyorum, kamerayı aç").click();
   await expect(p.getByText("Yüzün görünüyor")).toBeVisible();

@@ -11,6 +11,15 @@ export const sayac = async (p: Page, id: string) => {
 /** Geniş ekranda görev tam ekran açılır; Yan yana genel bakışa döner. */
 export const yanYana = async (p: Page) => { await p.getByRole("button", { name: "Yan yana", exact: true }).click(); await expect(p).toHaveURL(/tasarimlar/); };
 
+/** Giriş ekranı: ad ve soyad bir kez; katılınca yönlendirilen sayfa beklenir */
+export async function yeniKatilimciGir(p: Page, ad: string, soyad: string) {
+  await expect(p).toHaveURL(/#\/katil/);
+  await p.getByLabel("Ad", { exact: true }).fill(ad);
+  await p.getByLabel("Soyad", { exact: true }).fill(soyad);
+  await p.getByRole("button", { name: "Katıl ve sunumu aç" }).click();
+  await expect(p).not.toHaveURL(/#\/katil/);
+}
+
 export const cek = async (p: Page, ad: string) => {
   if (process.env.EKRAN) { await p.waitForTimeout(450); await p.screenshot({ path: `${process.env.EKRAN}/${ad}.png` }); }
 };

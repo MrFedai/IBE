@@ -112,3 +112,32 @@ describe("katılımcılar", () => {
     expect(onerilenSira(4)).toEqual(onerilenSira(1));
   });
 });
+
+describe("katılımcı kimliği", () => {
+  const ada = { id: "ada-0000-1111", ad: "Ada Yıldız" };
+  const ece = { id: "ece-0000-2222", ad: "Ece Kaya" };
+  const bitir = (simdi: number): Eylem[] => [{ tip: "gorevBaslat", id: "selale", simdi }, { tip: "birak", id: "selale", simdi: simdi + 1000 }];
+
+  it("ilk giriş ölçümsüz durumu yalnız adlandırır", () => {
+    const d = oynat([{ tip: "kimlik", kimlik: ada, simdi: 0 }]);
+    expect(d.kimlik).toEqual(ada);
+    expect(d.katilimciNo).toBe(1);
+    expect(d.gecmis).toEqual([]);
+  });
+  it("başka kişi girince öncekinin ölçümleri kendi adıyla geçmişe geçer; aynı kişi tekrar girince değişmez", () => {
+    const d = oynat([{ tip: "kimlik", kimlik: ada, simdi: 0 }, ...bitir(10), { tip: "kimlik", kimlik: ada, simdi: 5000 }]);
+    expect(d.gecmis).toEqual([]);
+    const e = oynat([{ tip: "kimlik", kimlik: null, simdi: 6000 }, { tip: "kimlik", kimlik: ece, simdi: 7000 }], d);
+    expect(e.gecmis).toHaveLength(1);
+    expect(e.gecmis[0]!.kimlik).toEqual(ada);
+    expect(e.gecmis[0]!.olcumler.selale.durum).toBe("birakildi");
+    expect(e.kimlik).toEqual(ece);
+    expect(e.olcumler.selale.durum).toBe("hazir");
+  });
+  it("kişiyi silmek yalnız onun kayıtlarını siler", () => {
+    const d = oynat([{ tip: "kimlik", kimlik: ada, simdi: 0 }, ...bitir(10), { tip: "kimlik", kimlik: ece, simdi: 5000 }, ...bitir(6000), { tip: "kisiSil", id: ada.id }]);
+    expect(d.gecmis).toEqual([]);
+    expect(d.kimlik).toEqual(ece);
+    expect(d.olcumler.selale.durum).toBe("birakildi");
+  });
+});

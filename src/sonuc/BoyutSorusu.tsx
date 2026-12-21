@@ -8,7 +8,7 @@ import { Sembol } from "../ortak/Sembol";
 type Taslak = Record<Boyut, { yontem: TasarimId | null; gerekce: string }>;
 const bosTaslak = (): Taslak => ({ kucuk: { yontem: null, gerekce: "" }, orta: { yontem: null, gerekce: "" }, buyuk: { yontem: null, gerekce: "" } });
 
-/** Etkinlik 2'nin kapanış sorusu. Üç görev bitince sorulur; görüş olduğu için doğru / yanlış gösterilmez. */
+/** Etkinlik 1'in kapanış sorusu. Üç görev bitince sorulur; görüş olduğu için doğru / yanlış gösterilmez. */
 export function BoyutSorusu({ secili, kayitlar }: { secili: Kayit | null; kayitlar: Kayit[] }) {
   const { d } = useLab();
   const git = useNavigate();
@@ -23,7 +23,7 @@ export function BoyutSorusu({ secili, kayitlar }: { secili: Kayit | null; kayitl
         {simdiki && secili.boyut && !duzenle && (
           <div className="flex flex-wrap gap-2">
             <button type="button" className="dgm" onClick={() => setDuzenle(true)}>Yanıtı değiştir</button>
-            <button type="button" className="dgm" onClick={() => git("/kur")}>Sıradaki: Etkinlik 3<ArrowRight aria-hidden /></button>
+            <button type="button" className="dgm" onClick={() => git("/pusula")}>Sıradaki: Etkinlik 2<ArrowRight aria-hidden /></button>
           </div>
         )}
       </div>

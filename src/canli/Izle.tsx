@@ -10,6 +10,8 @@ import { SilDugmesi } from "../ortak/SilDugmesi";
 import { aktarimKur, type Aktarim, type Kanal } from "./aktarim";
 import { ayrilPaketi, durumPaketi, kodCoz, kodYaz, odaKodu, teslimEkle, teslimleriOku, type Capa, type DurumPaketi, type Teslim } from "./paket";
 import { capaYeri } from "./yayin";
+import { katilBaglantisi } from "../katilim/Katil";
+import { QrKod } from "../katilim/QrKod";
 
 /** Bu kadar süredir paket gelmeyen takımın kutusu "Bağlantı koptu" yazar (takım 5 sn'de bir tam durum gönderir) */
 export const KOPMA_MS = 11_000;
@@ -39,6 +41,10 @@ export function Izle() {
         <div className="kart max-w-[40rem] p-5">
           <h2 className="text-[1.15rem] font-bold s18">Canlı izleme kapalı</h2>
           <p className="mt-1 s18">Bu yayında Supabase adresi ve anahtarı tanımlı değil. Kurulum README'de. Etkinlik 3 tek cihazda tam çalışır.</p>
+          <div className="mt-4 flex items-center gap-4 border-t border-line pt-4">
+            <QrKod metin={`${location.origin}${location.pathname}#/katil`} etiket="Katılım için QR kod (oda kodu yok)" className="size-40" />
+            <p className="s18">Katılımcılar bu QR ile giriş ekranını açar; oda kodu olmadan da ad soyadla katılır.</p>
+          </div>
         </div>
       </main>
     );
@@ -100,12 +106,15 @@ function IzleAcik({ aktarim }: { aktarim: Aktarim }) {
       <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-line px-4 py-2">
         <div className="min-w-0 flex-1 basis-72">
           <h2 className="text-[1.15rem] font-bold s18">Canlı izleme: Etkinlik 3</h2>
-          <p className="text-[0.9rem] text-muted s18">Takımlar Etkinlik 3'te "Projektöre bağlan"a basıp bu kodu yazsın.</p>
+          <p className="text-[0.9rem] text-muted s18">Katılımcılar QR'ı telefonla okutsun ya da giriş ekranında kodu yazsın; kod kendiliğinden dolar. Etkinlik 3'te "Projektöre bağlan" da bu kodu kullanır.</p>
         </div>
-        <p className="flex items-baseline gap-3">
-          <span className="text-muted s18">Oda kodu</span>
-          <span data-test="oda-kodu" className="tabular-nums text-[2.4rem] font-semibold leading-none tracking-wider text-primary-ink">{kodYaz(oda.kod)}</span>
-        </p>
+        <div className="flex items-center gap-4">
+          <p className="flex flex-col items-end gap-1">
+            <span className="text-muted s18">Katılım kodu</span>
+            <span data-test="oda-kodu" className="tabular-nums text-[2.4rem] font-semibold leading-none tracking-wider text-primary-ink">{kodYaz(oda.kod)}</span>
+          </p>
+          <QrKod metin={katilBaglantisi(oda.kod)} etiket={`Katılım için QR kod: ${kodYaz(oda.kod)}`} className="size-[clamp(7rem,16vh,13rem)]" />
+        </div>
         {!bagli && <p role="status" className="font-medium text-warn s18">Bağlanıyor…</p>}
       </div>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2">
@@ -186,7 +195,7 @@ function Kutu({ ad, p, koptu, buyuk, degis }: { ad: string; p: DurumPaketi; kopt
 type Yer = { x: number; y: number } | null;
 
 /**
- * Takımın sitesi seçimlerden yeniden çizilir ve kutuyu doldurur (Etkinlik 2'deki paneller gibi): telefondaki ince uzun görünüm
+ * Takımın sitesi seçimlerden yeniden çizilir ve kutuyu doldurur (Etkinlik 1'deki paneller gibi): telefondaki ince uzun görünüm
  * projektörde kutunun genişliğine göre dizilir. Bakış ve tıklama `data-bolge`ye çapalı olduğu için düzen farklıyken de doğru öğede;
  * kaydırma oranla. Testte filtre, bakış noktası ve son tıklama üstünde.
  */

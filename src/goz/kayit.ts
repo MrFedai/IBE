@@ -2,10 +2,16 @@ import { useSyncExternalStore } from "react";
 import { KONULAR, type KonuId } from "../kur/secenekler";
 import { TUM_BOLGELER, type Nokta, type Paylar } from "./hesap";
 
-/** Kalıcı olan yalnız budur: takma ad ve bölge payları. */
+/** Kalıcı olan yalnız budur: deneyenin adı, kimliği ve bölge payları. */
 export interface BakisKaydi {
   id: string;
   ad: string;
+  /** Katılımcı kimliği (src/katilim/kimlik.ts); eski kayıtlarda yok */
+  katilimci?: string | null;
+  /** Bakışın yakalandığı toplam süre, ms (eski kayıtlarda yok: ölçülmedi) */
+  bakisMs?: number | null;
+  /** Testin toplam süresi, ms (eski kayıtlarda yok) */
+  testMs?: number | null;
   konu: KonuId;
   zaman: number;
   paylar: Paylar;
@@ -30,7 +36,7 @@ export interface Sahne {
 const ANAHTAR = "ibe-goz-v1";
 const sayi = (n: unknown) => typeof n === "number" && Number.isFinite(n);
 /** Arama ve kampanya modüllerinden önceki kayıtta bu iki bölge yazmaz: o sitelerde yoktu. */
-const tamamla = (k: BakisKaydi | null) => k && { ...k, paylar: k.paylar && { ...k.paylar, arama: k.paylar.arama ?? null, kampanya: k.paylar.kampanya ?? null } };
+const tamamla = (k: BakisKaydi | null): BakisKaydi | null => k && { ...k, katilimci: typeof k.katilimci === "string" ? k.katilimci : null, bakisMs: sayi(k.bakisMs) ? k.bakisMs : null, testMs: sayi(k.testMs) ? k.testMs : null, paylar: k.paylar && { ...k.paylar, arama: k.paylar.arama ?? null, kampanya: k.paylar.kampanya ?? null } };
 const gecerli = (k: BakisKaydi | null): k is BakisKaydi =>
   !!k && typeof k.id === "string" && typeof k.ad === "string" && k.konu in KONULAR && sayi(k.yakalanan) && (k.sapma === null || sayi(k.sapma)) && !!k.paylar && sayi(k.paylar.dis) && TUM_BOLGELER.every((b) => k.paylar[b] === null || sayi(k.paylar[b]));
 
@@ -57,7 +63,7 @@ function yaz(yeni: BakisKaydi[]) {
 
 export const bosAd = (no: number) => `Deneyen ${no}`;
 
-/** Aynı takma adı iki kişi yazarsa ikincisi "Ada 2" olur; seçim listesinde ayırt edilsin. */
+/** Aynı adı iki kişi yazarsa ikincisi "Ada 2" olur; seçim listesinde ayırt edilsin. */
 export function tekAd(ad: string, varolan: string[]): string {
   const kok = ad.trim();
   if (!kok) { let n = varolan.length + 1; while (varolan.includes(bosAd(n))) n++; return bosAd(n); }
@@ -75,6 +81,8 @@ export function kayitEkle(k: Omit<BakisKaydi, "id" | "zaman">, s: Sahne[]): stri
 }
 export const kayitSil = (id: string) => yaz(oku().filter((k) => k.id !== id));
 export const hepsiniSil = () => yaz([]);
+/** Bir katılımcının bütün bakış kayıtları (Sonuçlar'da kişiyi silince) */
+export const kisininKayitlariniSil = (katilimci: string) => yaz(oku().filter((k) => k.katilimci !== katilimci));
 export const sahneleri = (id: string): Sahne[] => sahneler.get(id) ?? [];
 
 if (typeof window !== "undefined") {

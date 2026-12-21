@@ -40,8 +40,12 @@ export const BOYUT_ADI: Record<Boyut, string> = { kucuk: "Küçük proje", orta:
 /** "Hangi projeye hangi yöntem?" sorusunun yanıtı. Görüştür: doğrusu yok, puanlanmaz. */
 export type BoyutYaniti = Record<Boyut, { yontem: TasarimId; gerekce: string }>;
 
+/** Katılımcının kimliği (src/katilim/kimlik.ts); eski kayıtlarda yok */
+export interface Kimlik { id: string; ad: string }
+
 export interface Kayit {
   no: number;
+  kimlik?: Kimlik | null;
   olcumler: Olcumler;
   boyut: BoyutYaniti | null;
 }
@@ -50,6 +54,7 @@ export interface Durum {
   etkinlik: "hazir" | "calisiyor" | "duraklatildi";
   aktif: TasarimId | null;
   katilimciNo: number;
+  kimlik: Kimlik | null;
   olcumler: Olcumler;
   boyut: BoyutYaniti | null;
   /** Artınca ilgili site baştan kurulur. */
@@ -75,6 +80,7 @@ export const ilkDurum = (): Durum => ({
   etkinlik: "hazir",
   aktif: null,
   katilimciNo: 1,
+  kimlik: null,
   olcumler: bosOlcumler(),
   boyut: null,
   kurulum: { selale: 0, spiral: 0, cevik: 0 },
@@ -104,7 +110,9 @@ export type Eylem =
   | { tip: "boyut"; yanit: BoyutYaniti }
   | { tip: "sifirla" }
   | { tip: "hepsiniSil" }
-  | { tip: "yeniKatilimci"; simdi: number };
+  | { tip: "yeniKatilimci"; simdi: number }
+  | { tip: "kimlik"; kimlik: Kimlik | null; simdi: number }
+  | { tip: "kisiSil"; id: string };
 
 const durdur = (o: Olcum, simdi: number): Olcum => ({ ...o, birikenMs: sureMs(o, simdi), dilimBasi: null });
 
@@ -182,6 +190,17 @@ export function indirge(d: Durum, e: Eylem): Durum {
       return temizTur(d);
     case "hepsiniSil":
       return { ...temizTur(d), gecmis: [], katilimciNo: 1 };
+    case "kisiSil": {
+      const gecmis = d.gecmis.filter((g) => g.kimlik?.id !== e.id);
+      return d.kimlik?.id === e.id ? { ...temizTur(d), gecmis, kimlik: null } : { ...d, gecmis };
+    }
+    case "kimlik": {
+      // Aynı kişi: değişen yok. Başka kişi: öncekinin ölçümleri kendi adıyla geçmişe geçer, yeni kişi temiz başlar.
+      if (d.kimlik?.id === e.kimlik?.id) return d.kimlik?.ad === e.kimlik?.ad ? d : { ...d, kimlik: e.kimlik };
+      if (!e.kimlik) return d; // çıkış: ölçümler, sonraki giriş hangi kişiye aitse ona göre ayrılır
+      if (!d.kimlik && !TASARIMLAR.some((t) => d.olcumler[t].durum !== "hazir") && !d.boyut) return { ...d, kimlik: e.kimlik };
+      return { ...indirge(d, { tip: "yeniKatilimci", simdi: e.simdi }), kimlik: e.kimlik };
+    }
     case "yeniKatilimci": {
       // Yarım kalan görev bırakılmış sayılır: takılıp geçilen yöntem tamamlama oranında görünsün.
       const kapat = (o: Olcum): Olcum => (o.durum === "suruyor" || o.durum === "askida" ? { ...durdur(o, e.simdi), durum: "birakildi" } : o);
@@ -190,7 +209,7 @@ export function indirge(d: Durum, e: Eylem): Durum {
       if (!olculdu) return temizTur(d);
       return {
         ...temizTur(d),
-        gecmis: [...d.gecmis, { no: d.katilimciNo, olcumler, boyut: d.boyut }],
+        gecmis: [...d.gecmis, { no: d.katilimciNo, kimlik: d.kimlik, olcumler, boyut: d.boyut }],
         katilimciNo: d.katilimciNo + 1,
       };
     }
@@ -252,7 +271,7 @@ export function kaydet(d: Durum) {
   try {
     localStorage.setItem(
       ANAHTAR,
-      JSON.stringify({ katilimciNo: d.katilimciNo, olcumler: yalnizSonlanan(d.olcumler), boyut: d.boyut, gecmis: d.gecmis }),
+      JSON.stringify({ katilimciNo: d.katilimciNo, kimlik: d.kimlik, olcumler: yalnizSonlanan(d.olcumler), boyut: d.boyut, gecmis: d.gecmis }),
     );
   } catch {
     /* depolama kapalıysa ölçümler yalnız bu oturumda kalır */
@@ -264,11 +283,16 @@ export function yukle(): Durum {
   try {
     const ham = localStorage.getItem(ANAHTAR);
     if (!ham) return bos;
-    const k = JSON.parse(ham) as Pick<Durum, "katilimciNo" | "olcumler" | "boyut" | "gecmis">;
+    const k = JSON.parse(ham) as Pick<Durum, "katilimciNo" | "olcumler" | "boyut" | "gecmis"> & { kimlik?: unknown };
     const olcumler = yalnizSonlanan(k.olcumler);
     const suren = TASARIMLAR.some((t) => sonlandi(olcumler[t]));
-    return { ...bos, katilimciNo: k.katilimciNo, gecmis: k.gecmis.map((g) => ({ ...g, boyut: g.boyut ?? null })), boyut: k.boyut ?? null, olcumler, etkinlik: suren ? "duraklatildi" : "hazir" };
+    return { ...bos, katilimciNo: k.katilimciNo, kimlik: kimlikOku(k.kimlik), gecmis: k.gecmis.map((g) => ({ ...g, kimlik: kimlikOku(g.kimlik), boyut: g.boyut ?? null })), boyut: k.boyut ?? null, olcumler, etkinlik: suren ? "duraklatildi" : "hazir" };
   } catch {
     return bos;
   }
+}
+
+function kimlikOku(x: unknown): Kimlik | null {
+  const k = x as Kimlik | null;
+  return k && typeof k.id === "string" && typeof k.ad === "string" ? { id: k.id, ad: k.ad } : null;
 }

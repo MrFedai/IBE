@@ -5,6 +5,7 @@ import { IsiHaritasi, OlcumNotu, PayTablosu } from "../goz/BakisSonucu";
 import { Kalibrasyon } from "../goz/Kalibrasyon";
 import { kayitSil, sahneleri, useKayitlar, type BakisKaydi } from "../goz/kayit";
 import { Onay, type OnayCevabi } from "../goz/Onay";
+import { etkinKatilimci, tamAd, useKatilimci } from "../katilim/kimlik";
 import { GozOturumu } from "../goz/oturum";
 import { sureYaz } from "../olcum/durum";
 import { yanlisTik } from "../olcum/tik";
@@ -24,7 +25,7 @@ import { KONULAR, MODULLER, RENKLER, YAZILAR, bolgeleri, farklar, kimlikler, par
 
 type Ozellik = { d: KurDurum; gonder: Dispatch<KurEylem> };
 /** Süren göz takibi; akışların sahibi oturumdur */
-interface Goz { oturum: GozOturumu; acilis: Promise<void>; ad: string }
+interface Goz { oturum: GozOturumu; acilis: Promise<void>; ad: string; katilimci: string | null }
 
 /** Erken teslimde yapılmayan tur adımlardan çıkar: "tamam" görünmesin */
 const adimlar = ({ yontem: y, teslimde, turlar }: KurDurum) =>
@@ -65,16 +66,18 @@ export function Kur({ d, gonder }: Ozellik) {
   const gozBirak = (neden: string | null) => { setGoz(null); setGozNotu(neden); };
   const canli = useCanli();
   const olc = ({ ad, ekran }: OnayCevabi) => {
+    const ben = etkinKatilimci();
+    const kendisi = !!ben && ad === tamAd(ben);
     const oturum = new GozOturumu();
     oturum.bakisDinle = canli && ((n) => canli.bakis(n)); // projektöre yalnız nokta gider
     oturum.kameraKesildi = () => gozBirak("Kamera kapandı, bakış ölçümü bırakıldı.");
     setGozNotu(null);
-    setGoz({ oturum, ad, acilis: oturum.ac(ekran) });
+    setGoz({ oturum, ad, katilimci: kendisi ? ben.id : null, acilis: oturum.ac(ekran) });
   };
   const testBaslat = (olculur: boolean) => gonder({ tip: "testBaslat", simdi: Date.now(), olculur });
   const testBitir = (bitti: boolean, doldu = false) => {
     const simdi = Date.now();
-    const kisi = goz?.oturum.bitir({ ad: goz.ad, konu: d.secim.konu }, bolgeleri(d.secim)) ?? null;
+    const kisi = goz?.oturum.bitir({ ad: goz.ad, katilimci: goz.katilimci, konu: d.secim.konu }, bolgeleri(d.secim)) ?? null;
     if (goz) gozBirak(kisi ? null : "Test boyunca yüzün yeterince görünmedi.");
     gonder({ tip: "testBitir", simdi, bitti, doldu, kisi });
   };
@@ -114,7 +117,7 @@ export function Kur({ d, gonder }: Ozellik) {
       <dialog ref={onay} aria-labelledby="bastan-baslik" className="kart m-auto w-[min(28rem,92vw)] rounded-[14px] p-5 text-text backdrop:bg-black/60">
         <h2 id="bastan-baslik" className="text-[1.05rem] font-bold s18">{bastanmi ? "Yeni ders başlasın mı?" : "Bu takım baştan başlasın mı?"}</h2>
         <p className="mt-1 text-muted">
-          {bastanmi ? "Bu cihazdaki takımların sonuçları silinir; yeni gizli ihtiyaç kurayla seçilir. Etkinlik 2 ölçümleri ve bakış kayıtları kalır."
+          {bastanmi ? "Bu cihazdaki takımların sonuçları silinir; yeni gizli ihtiyaç kurayla seçilir. Etkinlik 1 ölçümleri ve bakış kayıtları kalır."
             : "Bu takımın sitesi ve testleri silinir. Teslim etmiş takımlar ve gizli ihtiyaç kalır."}
         </p>
         <div className="mt-4 flex flex-wrap justify-end gap-2">
@@ -282,7 +285,7 @@ function Masa({ d, gonder, gozNotu }: Ozellik & { gozNotu: string | null }) {
   const kilitli = (p: Parca) => acik !== "hepsi" && (acik === "konu" || !acik.includes(p));
   const sec = (s: Partial<Secim>) => gonder({ tip: "sec", secim: s });
   const modul = (m: ModulId, ust?: boolean) => <Modul key={m} modul={m} secim={secim} sec={sec} kilitli={kilitli(m)} ust={ust} />;
-  // Telefonda site önizlemesi tam ekran (Etkinlik 2'deki gibi); açıkken projektör de telefonun bütün ekranını gösterir. Esc kapatır.
+  // Telefonda site önizlemesi tam ekran (Etkinlik 1'deki gibi); açıkken projektör de telefonun bütün ekranını gösterir. Esc kapatır.
   const telefon = useTelefon();
   const [siteTam, setSiteTam] = useState(false);
   const tamAcik = telefon && siteTam;
@@ -451,6 +454,7 @@ function Modul({ modul, secim, sec, kilitli, ust }: { modul: ModulId; secim: Sec
 
 function Devret({ d, gonder, gozNotu, olc, basla }: Ozellik & { gozNotu: string | null; olc: (c: OnayCevabi) => void; basla: (olculur: boolean) => void }) {
   const telefon = useTelefon();
+  const ben = useKatilimci();
   return (
     <div className="grid min-h-0 flex-1 place-items-center overflow-y-auto p-4">
       <div className={`w-full ${telefon || !d.teslimde ? "max-w-[38rem]" : "max-w-[64rem]"}`}>
@@ -465,7 +469,7 @@ function Devret({ d, gonder, gozNotu, olc, basla }: Ozellik & { gozNotu: string 
           <p className="mt-1 text-[1.25rem] font-semibold s18">{KONULAR[d.secim.konu].gorev}</p>
           <p className="mt-1">{telefon ? "Telefonda ölçüm yapılmaz; siteyi yine de deneyebilirsin." : "Başlatınca süre işler, yanlış tıklamalar sayılır. Ölçülen sen değilsin, tasarım."} Ekran sana farklı görünebilir; bu, testin parçası. İstediğin an bırakabilirsin.</p>
           {telefon || !d.teslimde ? <button type="button" className="dgm dgm-ana mt-4 w-full" onClick={() => basla(!telefon)}><Play aria-hidden />Siteyi ben kurmadım, başlat</button>
-            : <Onay not={gozNotu} basla={() => basla(true)} olc={olc} />}
+            : <Onay ad={ben ? tamAd(ben) : ""} not={gozNotu} basla={() => basla(true)} olc={olc} />}
         </div>
         {!d.teslimde && <button type="button" className="dgm mt-3" onClick={() => gonder({ tip: "kurmayaDon" })}><Undo2 aria-hidden />Kurmaya dön</button>}
       </div>
@@ -533,7 +537,7 @@ function Sonuc({ test, bakis, gozNotu }: { test: TestSonucu; bakis: BakisKaydi |
         <div className="mt-3 space-y-2">
           <PayTablosu paylar={bakis.paylar} baslik={`${bakis.ad} nereye baktı?`} />
           {!sahneleri(bakis.id).length && <OlcumNotu kayit={bakis} />}
-          <SilDugmesi ad="Bakış verisini sil" baslik="Bakış verisi silinsin mi?" aciklama="Takma ad, bölge yüzdeleri ve ısı haritası geri getirilemez. Süre ve yanlış tıklama kalır." sil={() => kayitSil(bakis.id)} />
+          <SilDugmesi ad="Bakış verisini sil" baslik="Bakış verisi silinsin mi?" aciklama="Ad, bölge yüzdeleri ve ısı haritası geri getirilemez. Süre ve yanlış tıklama kalır." sil={() => kayitSil(bakis.id)} />
         </div>
       ) : gozNotu && <p className="mt-2 text-muted">{gozNotu}</p>}
     </div>

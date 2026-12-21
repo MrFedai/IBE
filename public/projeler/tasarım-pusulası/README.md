@@ -4,7 +4,7 @@
 
 ## İçerik
 - **16 Kategori** (E-Ticaret, Sözlük, Sağlık/Kamu, Yemek, Eğitim, Seyahat, Medya, Harita, Haber, Finans, Sosyal Ağ, Yapay Zeka, Kariyer, Oyun, Bulut, Emlak)
-- **160 Tasarım Sorusu** (kategori başına 10 soru)
+- **80 Tasarım Sorusu** (kategori başına 5 soru, her biri ikonlu)
 - **144 Gerçek Site Örneği** (48 ana yaklaşım + 96 ek site örneği)
 - **Canlı Arayüz Örnek Görseli** ve **Seçim Özeti**
 

@@ -3,8 +3,9 @@ import { Link } from "react-router";
 import { Cast, LogOut, Projector } from "lucide-react";
 import type { KurDurum, KurEylem } from "../kur/durum";
 import { aktarimKur } from "./aktarim";
-import { KOD_UZUNLUGU, kodCoz, takimKimligi, type Gorunum, type OdaPaketi } from "./paket";
+import { KOD_UZUNLUGU, kodCoz, kodYaz, takimKimligi, type Gorunum, type OdaPaketi } from "./paket";
 import { Yayinci } from "./yayin";
+import { etkinKatilimci } from "../katilim/kimlik";
 
 /** Takım cihazının yansıtması. Aktarım yoksa (anahtar tanımsız) bağlamın değeri null: hiçbir canlı öğe görünmez. */
 export interface Canli {
@@ -95,7 +96,7 @@ export function CanliDugme({ testte }: { testte: boolean }) {
   if (testte) return null;
   return (
     <>
-      <button type="button" className="dgm" onClick={() => { setHata(null); pencere.current?.showModal(); }}><Cast aria-hidden />Projektöre bağlan</button>
+      <button type="button" className="dgm" onClick={() => { setHata(null); const oda = etkinKatilimci()?.oda; if (oda && !girdi) setGirdi(kodYaz(oda)); pencere.current?.showModal(); }}><Cast aria-hidden />Projektöre bağlan</button>
       <dialog ref={pencere} aria-labelledby="baglan-baslik" className="kart m-auto w-[min(30rem,92vw)] rounded-[14px] p-5 text-text backdrop:bg-black/60">
         <form onSubmit={gonder}>
           <h2 id="baglan-baslik" className="text-[1.05rem] font-bold s18">Projektöre bağlan</h2>

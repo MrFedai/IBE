@@ -174,7 +174,7 @@ export class GozOturumu {
   }
 
   /** Testi kapatır, akışları durdurur ve payları saklar. Bakış yakalanamadıysa null: ölçülmedi. */
-  bitir(bilgi: Pick<BakisKaydi, "ad" | "konu">, sitede: readonly Bolge[]): string | null {
+  bitir(bilgi: Pick<BakisKaydi, "ad" | "konu" | "katilimci">, sitede: readonly Bolge[]): string | null {
     const o = this.olcum;
     const { sapma, pencereDegisti } = this;
     this.kapat();
@@ -182,8 +182,9 @@ export class GozOturumu {
     const paylar = payHesapla(o.ms, sitede);
     const toplam = Object.values(o.ms).reduce((a, b) => a + b, 0);
     if (!paylar || toplam < EN_AZ_BAKIS) return null;
-    const yakalanan = Math.min(1, toplam / (performance.now() - o.basi));
-    return kayitEkle({ ...bilgi, paylar, sapma, pencereDegisti, yakalanan }, o.sahneler.filter((s) => s.noktalar.length));
+    const testMs = performance.now() - o.basi;
+    const yakalanan = Math.min(1, toplam / testMs);
+    return kayitEkle({ ...bilgi, paylar, sapma, pencereDegisti, yakalanan, bakisMs: Math.round(toplam), testMs: Math.round(testMs) }, o.sahneler.filter((s) => s.noktalar.length));
   }
 
   kapat() {

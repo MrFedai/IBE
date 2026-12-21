@@ -1,0 +1,104 @@
+import { expect, test } from "@playwright/test";
+import { izleyiciAc, pusulaYerine, sahteAktarim, yansitiliyor } from "./ekranlar";
+import { dugme, yeniKatilimciGir } from "./yardimci";
+
+// Bu dosyada testler girişsiz başlar.
+test.use({ storageState: { cookies: [], origins: [] } });
+
+test("QR adresi: kod kendiliğinden dolar, ad bir kez sorulur, sunum açılır; yenileme ve sayfa geçişi kimliği korur", async ({ context, page }) => {
+  await sahteAktarim(context);
+  const kod = (await izleyiciAc(page)).replace("-", "");
+  const qr = page.locator('[data-test="qr"]');
+  await expect(qr.locator("svg")).toBeVisible();
+  const adres = (await qr.getAttribute("data-adres"))!;
+  expect(adres).toMatch(new RegExp(`#/katil\\?oda=${kod}$`));
+  // Yeni oda açılınca QR da değişir
+  await dugme(page, "Yeni oda").click();
+  await page.getByRole("dialog", { name: "Yeni oda açılsın mı?" }).getByRole("button", { name: "Sil" }).click();
+  await expect(qr).not.toHaveAttribute("data-adres", adres);
+
+  const t = await context.newPage();
+  await t.goto(adres.slice(adres.indexOf("#") - 1)); // aynı sunucu, QR'nin açtığı adres
+  await expect(t.getByLabel("Katılım kodu")).toHaveValue(`${kod.slice(0, 5)}-${kod.slice(5)}`);
+  await expect(t.getByLabel(/şifre/i)).toHaveCount(0); // katılımcı şifresi yok
+  await dugme(t, "Katıl ve sunumu aç").click();
+  await expect(t.getByRole("alert").first()).toHaveText("Ad boş kalamaz.");
+  await yeniKatilimciGir(t, "Ayşe", "Yılmaz");
+  await expect(t).toHaveURL(/#\/sunum$/);
+  await expect(t.getByRole("heading", { name: /Sunum: Hafta 12/ })).toBeVisible();
+  await expect(t.locator('[data-test="katilimci"]')).toHaveText("Ayşe Yılmaz");
+
+  await t.reload();
+  await expect(t.locator('[data-test="katilimci"]')).toHaveText("Ayşe Yılmaz");
+  await t.goto("/#/kur");
+  await expect(t.getByRole("heading", { name: "Aynı site, farklı süreç" })).toBeVisible();
+  await expect(yansitiliyor(t)).toHaveText("Projektöre yansıtılıyor"); // QR'deki kodla kendiliğinden bağlandı
+  // Aynı QR'yi yeniden okutmak adı yeniden sormaz
+  await t.goto(adres.slice(adres.indexOf("#") - 1));
+  await expect(t).toHaveURL(/#\/sunum$/);
+});
+
+test("kod elle yazılır; yanlış kod uyarır; çıkış yapınca giriş ekranı döner, sonuçlar silinmez", async ({ page }) => {
+  await page.goto("/#/sonuclar");
+  await expect(page).toHaveURL(/#\/katil\?geri=%2Fsonuclar/);
+  await page.getByLabel("Ad", { exact: true }).fill("Mehmet");
+  await page.getByLabel("Soyad", { exact: true }).fill("Demir");
+  await page.getByLabel("Katılım kodu").fill("abc");
+  await dugme(page, "Katıl ve sunumu aç").click();
+  await expect(page.getByRole("alert")).toContainText("Katılım kodu 10 harf ve rakamdır");
+  await page.getByLabel("Katılım kodu").fill("");
+  await dugme(page, "Katıl ve sunumu aç").click();
+  await expect(page).toHaveURL(/#\/sonuclar$/); // girişten önce açılmak istenen sayfaya döner
+  await expect(page.getByRole("combobox", { name: "Göster" })).toHaveValue(/^k:/);
+  await expect(page.locator('[data-test="katilimci-ozeti"]')).toContainText("Mehmet Demir");
+
+  await page.goto("/#/");
+  await page.locator('[data-test="katilimci"]').click();
+  await page.getByRole("dialog").getByRole("button", { name: "Çıkış yap" }).click();
+  await expect(page).toHaveURL(/#\/katil/);
+  await yeniKatilimciGir(page, "Mehmet", "Demir"); // aynı ad: ayrı kimlik
+  await page.goto("/#/sonuclar");
+  const secenekler = page.getByRole("combobox", { name: "Göster" }).getByRole("option");
+  await expect(secenekler.filter({ hasText: /^Mehmet Demir · #/ })).toHaveCount(2); // aynı adlı iki kişi karışmaz
+});
+
+test("Pusula yanıtları kişinin kimliğiyle saklanır; Sonuçlar'da görünür, başka kişiye geçince boş açılır", async ({ page }) => {
+  await page.goto("/");
+  await yeniKatilimciGir(page, "Zeynep", "Ak");
+  await page.goto("/#/pusula");
+  const ic = page.frameLocator('iframe[title="index.html"]');
+  await expect(ic.getByText("Soru 1 / 5")).toBeVisible();
+  await expect(ic.locator(".q-icon svg")).toHaveCount(5); // her sorunun ikonu var
+  for (let i = 0; i < 5; i++) {
+    await expect(async () => {
+      await ic.locator(`.opt-btn[data-q="${i}"][data-key="B"]`).click({ timeout: 1000 });
+      await expect(ic.locator(`.opt-btn[data-q="${i}"][data-key="B"]`)).toContainText("Seçildi", { timeout: 1000 });
+    }).toPass();
+  }
+  await ic.getByRole("button", { name: /Hangi Siteye Gidiyorum/ }).click();
+  await page.reload();
+  await page.goto("/#/sonuclar");
+  const pusula = page.locator('[data-test="pusula-sonuclari"]');
+  await expect(pusula).toContainText("E-Ticaret");
+  await expect(page.locator('[data-test="katilimci-ozeti"]')).toContainText("1/16");
+
+  await page.goto("/#/pusula"); // yenilemeden sonra da aynı kişinin yanıtı çerçeveye döner
+  await expect(ic.getByText("Soru 1 / 5")).toHaveCount(0);
+  await page.goto("/#/");
+  await page.locator('[data-test="katilimci"]').click();
+  await page.getByRole("dialog").getByRole("button", { name: "Çıkış yap" }).click();
+  await yeniKatilimciGir(page, "Can", "Er");
+  await page.goto("/#/sonuclar");
+  await expect(pusula).toContainText("Ölçülmedi");
+  await page.getByRole("combobox", { name: "Göster" }).selectOption("hepsi");
+  await expect(pusula).toContainText("E-Ticaret");
+});
+
+test("projektör ekranı girişsiz açılır; giriş sayfası dış adrese yönlendirmez", async ({ page }) => {
+  await pusulaYerine(page);
+  await page.goto("/#/izle");
+  await expect(page).toHaveURL(/#\/izle$/);
+  await page.goto("/#/katil?geri=//kotu.example");
+  await yeniKatilimciGir(page, "Ali", "Veli");
+  await expect(page).toHaveURL(/#\/sunum$/);
+});
