@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { KONULAR, type KonuId } from "../kur/secenekler";
+import { hepsiniUnut } from "./kisi";
 import { TUM_BOLGELER, type Nokta, type Paylar } from "./hesap";
 
 /** Kalıcı olan yalnız budur: deneyenin adı, kimliği ve bölge payları. */
@@ -79,10 +80,12 @@ export function kayitEkle(k: Omit<BakisKaydi, "id" | "zaman">, s: Sahne[]): stri
   yaz([...once, { ...k, ad: tekAd(k.ad, once.map((o) => o.ad)), id, zaman: Date.now() }]);
   return id;
 }
-export const kayitSil = (id: string) => yaz(oku().filter((k) => k.id !== id));
-export const hepsiniSil = () => yaz([]);
+/** Veri silen, bellekteki göz ayarının da gitmesini bekler. */
+const sil = (kalan: BakisKaydi[]) => { hepsiniUnut(); yaz(kalan); };
+export const kayitSil = (id: string) => sil(oku().filter((k) => k.id !== id));
+export const hepsiniSil = () => sil([]);
 /** Bir katılımcının bütün bakış kayıtları (Sonuçlar'da kişiyi silince) */
-export const kisininKayitlariniSil = (katilimci: string) => yaz(oku().filter((k) => k.katilimci !== katilimci));
+export const kisininKayitlariniSil = (katilimci: string) => sil(oku().filter((k) => k.katilimci !== katilimci));
 export const sahneleri = (id: string): Sahne[] => sahneler.get(id) ?? [];
 
 if (typeof window !== "undefined") {

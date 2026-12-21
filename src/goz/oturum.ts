@@ -1,6 +1,7 @@
 import { sapmaHesapla, payHesapla, type Bolge, type Nokta } from "./hesap";
 import { durdur, ekranAl, kameraAl, IzinHatasi } from "./izin";
 import { kaynakKur, type Bakis } from "./kaynak";
+import type { GozAyari } from "./kisi";
 import { kayitEkle, type BakisKaydi, type Sahne } from "./kayit";
 
 const bekle = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -31,9 +32,13 @@ export class GozOturumu {
   private kapandi = false;
   private yuz = false;
   private pencereDegisti = false;
+  private boyut = { en: 0, boy: 0 };
   private tahminler: Nokta[] | null = null;
   private dogrulamalar: { hedef: Nokta; tahminler: Nokta[] }[] = [];
   private olcum: Olcum | null = null;
+
+  /** `ayar`: kişinin bu sayfa oturumunda yaptığı önceki ayar; varsa 9 nokta yeniden öğretilmez, 3 noktayla denetlenir. */
+  constructor(private ayar: GozAyari | null = null) {}
 
   /** Tıklama işlenirken çağrılmalı: tarayıcı ekran paylaşımını yalnız yeni bir tıklamayla açar, o yüzden kameradan önce istenir. */
   async ac(ekranIste: boolean) {
@@ -41,7 +46,7 @@ export class GozOturumu {
       if (ekranIste) await this.ekraniPaylas();
       this.kamera = this.sahiplen(await kameraAl());
       this.kamera.getVideoTracks()[0]?.addEventListener("ended", () => { if (!this.kapandi) { this.kapat(); this.kameraKesildi(); } });
-      await this.kaynak.baslat(this.kamera, (b) => this.isle(b));
+      await this.kaynak.baslat(this.kamera, (b) => this.isle(b), this.ayar?.model ?? null);
     } catch (e) {
       const vazgecildi = this.kapandi;
       this.kapat();
@@ -86,8 +91,17 @@ export class GozOturumu {
   }
 
   // — kalibrasyon —
-  kalibrasyonaBasla() {
-    this.kaynak.sifirla();
+  get ayarVar() { return !!this.ayar; }
+  /** Model bakışı pencere pikseline çevirir: başka boyutta geçersizdir. */
+  get ayarGecerli() { return this.ayar?.en === innerWidth && this.ayar.boy === innerHeight; }
+
+  /** `yalnizKontrol`: önceki ayar korunur, yalnız sapma yeniden ölçülür */
+  kalibrasyonaBasla(yalnizKontrol: boolean) {
+    if (!yalnizKontrol) {
+      this.kaynak.sifirla();
+      this.ayar = null;
+    }
+    this.boyut = { en: innerWidth, boy: innerHeight };
     this.sapma = null;
     this.dogrulamalar = [];
     this.pencereDegisti = false;
@@ -115,6 +129,12 @@ export class GozOturumu {
     this.dogrulamalar.push({ hedef, tahminler });
     this.sapma = sapmaHesapla(this.dogrulamalar);
     return true;
+  }
+
+  /** Kişi sonraki testte yeniden ayarlanmasın diye saklanacak ayar */
+  get biten(): GozAyari | null {
+    const model = this.kaynak.model();
+    return model && { model, ...this.boyut };
   }
 
   // — test —

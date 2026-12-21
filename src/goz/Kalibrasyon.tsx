@@ -1,16 +1,26 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { MonitorUp, Play, RotateCcw, X } from "lucide-react";
-import { DOGRULAMA, KALIBRASYON, sapmaBuyuk } from "./hesap";
+import { DOGRULAMA, KALIBRASYON, sapmaBuyuk, type Nokta } from "./hesap";
 import { NOKTA_SURESI, type GozOturumu } from "./oturum";
 
 const NOKTALAR = [...KALIBRASYON, ...DOGRULAMA];
 
-/** Tam ekran pencere: kamera açılır → yüz denetlenir → 9 nokta öğretir, 3 nokta sapmayı ölçer → sonuç. Görev saati bundan sonra başlar. */
+/** Tam ekran pencere: kamera açılır → yüz denetlenir → 9 nokta öğretir, 3 nokta sapmayı ölçer → sonuç. Görev saati bundan sonra başlar.
+ *  Bu oturumda ayar yapmış kişide yalnız 3 nokta; sapma büyük çıkarsa ya da pencere boyutu değiştiyse baştan. */
 export function Kalibrasyon({ oturum, acilis, hazir, vazgec }: { oturum: GozOturumu; acilis: Promise<void>; hazir: () => void; vazgec: (neden: string | null) => void }) {
   const pencere = useRef<HTMLDialogElement>(null);
   const [asama, setAsama] = useState<"aciliyor" | "yuz" | "nokta" | "sonuc">("aciliyor");
   const [yuz, setYuz] = useState(oturum.yuzVar);
   const [ekranNotu, setEkranNotu] = useState<string | null>(null);
+  const [noktalar, setNoktalar] = useState(NOKTALAR);
+  // Paylaşım çubuğu pencereyi sonradan daraltabilir: ayarın geçerliliği boyut değişince yeniden okunur
+  const [kontrol, setKontrol] = useState(oturum.ayarGecerli);
+  useEffect(() => {
+    const f = () => setKontrol(oturum.ayarGecerli);
+    f();
+    addEventListener("resize", f);
+    return () => removeEventListener("resize", f);
+  }, [oturum]);
 
   useEffect(() => {
     let gecerli = true;
@@ -25,11 +35,11 @@ export function Kalibrasyon({ oturum, acilis, hazir, vazgec }: { oturum: GozOtur
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [oturum]);
 
-  const basla = () => { oturum.kalibrasyonaBasla(); setAsama("nokta"); };
+  const basla = (yalnizKontrol: boolean) => { oturum.kalibrasyonaBasla(yalnizKontrol); setNoktalar(yalnizKontrol ? DOGRULAMA : NOKTALAR); setAsama("nokta"); };
 
   return (
     <dialog ref={pencere} aria-label="Göz takibi ayarı" onCancel={(e) => { e.preventDefault(); vazgec(null); }} className="fixed inset-0 m-0 h-dvh max-h-none w-screen max-w-none overflow-hidden bg-bg text-text">
-      {asama === "nokta" ? <Noktalar oturum={oturum} bitti={() => setAsama("sonuc")} vazgec={() => vazgec(null)} /> : (
+      {asama === "nokta" ? <Noktalar oturum={oturum} noktalar={noktalar} bitti={() => setAsama("sonuc")} vazgec={() => vazgec(null)} /> : (
         <div className="grid h-full place-items-center overflow-y-auto p-4">
           {asama === "aciliyor" && (
             <Kutu baslik="Kamera ve göz takibi açılıyor">
@@ -40,6 +50,7 @@ export function Kalibrasyon({ oturum, acilis, hazir, vazgec }: { oturum: GozOtur
           {asama === "yuz" && (
             <Kutu baslik="Yüzünü ortala">
               <p>Ekranın karşısına otur, ışık yüzüne gelsin. Bundan sonra başını olabildiğince sabit tut.</p>
+              {oturum.ayarVar && <p data-test="onceki-ayar">{kontrol ? "Göz ayarın duruyor; üç noktayla kontrol edilir." : "Pencere boyutu önceki ayarından beri değişti; ayar yeniden yapılır."}</p>}
               <video autoPlay muted playsInline aria-label="Kamera önizlemesi" ref={(v) => { if (v && v.srcObject !== oturum.kamera) v.srcObject = oturum.kamera; }} className="mx-auto aspect-[4/3] w-72 max-w-full -scale-x-100 rounded-[10px] bg-surface2 object-cover" />
               <p role="status" className={`text-center font-semibold s18 ${yuz ? "text-pos" : "text-warn"}`}>{yuz ? "Yüzün görünüyor" : "Yüzün görünmüyor"}</p>
               {ekranNotu && (
@@ -50,11 +61,11 @@ export function Kalibrasyon({ oturum, acilis, hazir, vazgec }: { oturum: GozOtur
               )}
               <div className="flex flex-wrap justify-between gap-2">
                 <Vazgec tikla={() => vazgec(null)} />
-                <button type="button" className="dgm dgm-ana disabled:opacity-45" disabled={!yuz} onClick={basla}>Ayara başla</button>
+                <button type="button" className="dgm dgm-ana disabled:opacity-45" disabled={!yuz} onClick={() => basla(kontrol)}>{kontrol ? "Kontrole başla" : "Ayara başla"}</button>
               </div>
             </Kutu>
           )}
-          {asama === "sonuc" && <Sonuc sapma={oturum.sapma} hazir={hazir} yeniden={basla} vazgec={() => vazgec(null)} />}
+          {asama === "sonuc" && <Sonuc sapma={oturum.sapma} hazir={hazir} yeniden={() => basla(false)} vazgec={() => vazgec(null)} />}
         </div>
       )}
     </dialog>
@@ -84,12 +95,13 @@ const Kutu = ({ baslik, children }: { baslik: string; children: ReactNode }) => 
   </div>
 );
 
-function Noktalar({ oturum, bitti, vazgec }: { oturum: GozOturumu; bitti: () => void; vazgec: () => void }) {
+function Noktalar({ oturum, noktalar, bitti, vazgec }: { oturum: GozOturumu; noktalar: Nokta[]; bitti: () => void; vazgec: () => void }) {
   const [i, setI] = useState(0);
   const [doluyor, setDoluyor] = useState(false);
   const [uyari, setUyari] = useState(false);
-  const n = NOKTALAR[i]!;
-  const ogretir = i < KALIBRASYON.length;
+  const n = noktalar[i]!;
+  const ogretilen = noktalar.length - DOGRULAMA.length;
+  const ogretir = i < ogretilen;
 
   const tikla = async () => {
     if (doluyor) return;
@@ -99,16 +111,16 @@ function Noktalar({ oturum, bitti, vazgec }: { oturum: GozOturumu; bitti: () => 
     const tamam = await (ogretir ? oturum.ogret(hedef) : oturum.dogrula(hedef));
     setDoluyor(false);
     if (!tamam) setUyari(true);
-    else if (i + 1 < NOKTALAR.length) setI(i + 1);
+    else if (i + 1 < noktalar.length) setI(i + 1);
     else bitti();
   };
 
   return (
     <>
       <div className="absolute inset-x-0 top-[21%] mx-auto w-[min(26rem,38vw)] text-center sunum:top-[15%] sunum:w-[min(32rem,calc(50vw-4rem))]">
-        <h2 className="text-[1.25rem] font-bold s18">{ogretir ? "Noktaya bak ve tıkla" : "Son kontrol: yine bak ve tıkla"}</h2>
+        <h2 className="text-[1.25rem] font-bold s18">{ogretir ? "Noktaya bak ve tıkla" : ogretilen ? "Son kontrol: yine bak ve tıkla" : "Kontrol: noktaya bak ve tıkla"}</h2>
         <p className="mt-1">Nokta dolana dek gözünü ayırma, başını oynatma.</p>
-        <p className="mt-1 tabular-nums text-muted">{ogretir ? `${i + 1} / ${KALIBRASYON.length}` : `${i - KALIBRASYON.length + 1} / ${DOGRULAMA.length}`}</p>
+        <p className="mt-1 tabular-nums text-muted">{ogretir ? `${i + 1} / ${ogretilen}` : `${i - ogretilen + 1} / ${DOGRULAMA.length}`}</p>
         <p role="status" className="mt-1 min-h-[1.5em] font-medium text-warn">{uyari && "Yüzün görünmedi. Aynı noktaya yeniden tıkla."}</p>
         <button type="button" className="dgm" onClick={vazgec}><X aria-hidden />Ölçümden vazgeç</button>
       </div>

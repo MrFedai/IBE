@@ -59,6 +59,30 @@ it("ısı haritası en uzun bakılan yerde en koyudur, uzakta boştur", () => {
   expect(yogunluk([], 800, 400, 60).izgara.every((v) => v === 0)).toBe(true);
 });
 
+describe("kişi başına bir kez", () => {
+  const ayar = { model: {}, en: 1920, boy: 1080 };
+  it("izin ve ayar aynı adda hatırlanır, başka adda ve adsızda yok; vazgeçen ve kaydını silen unutulur", async () => {
+    vi.stubGlobal("localStorage", { getItem: () => null, setItem: () => {}, removeItem: () => {} });
+    const { ayarSakla, izinVerdi, kisiOku, kisiUnut } = await import("./kisi");
+    const { hepsiniSil } = await import("./kayit");
+    ayarSakla("Işıl Ak", ayar); // izin yoksa ayar da tutulmaz
+    expect(kisiOku("Işıl Ak")).toBeNull();
+    izinVerdi("Işıl Ak", true);
+    ayarSakla("Işıl Ak", ayar);
+    expect(kisiOku("  ışıl  AK ")).toEqual({ ekran: true, ayar });
+    izinVerdi("Işıl Ak", false); // son karar geçerli, ayar durur
+    expect(kisiOku("Işıl Ak")).toEqual({ ekran: false, ayar });
+    expect(kisiOku("Ada")).toBeNull();
+    izinVerdi("  ", true);
+    expect(kisiOku("")).toBeNull();
+    kisiUnut("Işıl Ak");
+    expect(kisiOku("Işıl Ak")).toBeNull();
+    izinVerdi("Ada", true);
+    hepsiniSil();
+    expect(kisiOku("Ada")).toBeNull();
+  });
+});
+
 describe("kayıt", () => {
   const depo = new Map<string, string>();
   beforeEach(() => {

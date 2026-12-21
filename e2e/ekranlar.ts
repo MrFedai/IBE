@@ -169,9 +169,10 @@ export const sahteBakis = (p: Page) =>
     window.__ibeBakisKaynagi = () => {
       let sayac = 0, ogrenildi = false;
       return {
-        baslat: async (_kamera, dinle) => { sayac = window.setInterval(() => dinle({ yuz: w.__yuz, nokta: w.__yuz && ogrenildi ? { x: fare.x + w.__kayma, y: fare.y } : null }), 20); },
+        baslat: async (_kamera, dinle, model) => { ogrenildi = !!model; sayac = window.setInterval(() => dinle({ yuz: w.__yuz, nokta: w.__yuz && ogrenildi ? { x: fare.x + w.__kayma, y: fare.y } : null }), 20); },
         ogret: () => (ogrenildi = w.__yuz),
         sifirla: () => { ogrenildi = false; },
+        model: () => ({}),
         kapat: () => clearInterval(sayac),
       };
     };

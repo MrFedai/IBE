@@ -4,8 +4,9 @@ import { ArrowRight, Check, EyeOff, Flag, House, Lock, Maximize2, Minimize2, Pla
 import { IsiHaritasi, OlcumNotu, PayTablosu } from "../goz/BakisSonucu";
 import { Kalibrasyon } from "../goz/Kalibrasyon";
 import { kayitSil, sahneleri, useKayitlar, type BakisKaydi } from "../goz/kayit";
+import { ayarSakla, kisiOku, kisiUnut } from "../goz/kisi";
 import { Onay, type OnayCevabi } from "../goz/Onay";
-import { etkinKatilimci, tamAd, useKatilimci } from "../katilim/kimlik";
+import { etkinKatilimci, tamAd } from "../katilim/kimlik";
 import { GozOturumu } from "../goz/oturum";
 import { sureYaz } from "../olcum/durum";
 import { yanlisTik } from "../olcum/tik";
@@ -64,11 +65,13 @@ export function Kur({ d, gonder }: Ozellik) {
   }, [d.asama]);
 
   const gozBirak = (neden: string | null) => { setGoz(null); setGozNotu(neden); };
+  /** Kişinin kendisi vazgeçti: izni ve ayarı da unutulur, sonraki testte baştan sorulur */
+  const vazgec = (neden: string | null) => { if (goz) kisiUnut(goz.ad); gozBirak(neden); };
   const canli = useCanli();
   const olc = ({ ad, ekran }: OnayCevabi) => {
     const ben = etkinKatilimci();
     const kendisi = !!ben && ad === tamAd(ben);
-    const oturum = new GozOturumu();
+    const oturum = new GozOturumu(kisiOku(ad)?.ayar);
     oturum.bakisDinle = canli && ((n) => canli.bakis(n)); // projektöre yalnız nokta gider
     oturum.kameraKesildi = () => gozBirak("Kamera kapandı, bakış ölçümü bırakıldı.");
     setGozNotu(null);
@@ -109,9 +112,9 @@ export function Kur({ d, gonder }: Ozellik) {
       {d.asama === "risk" && <RiskSec d={d} gonder={gonder} />}
       {(d.asama === "kur" || d.asama === "istek" || d.asama === "ara" || d.asama === "teslim") && <Masa d={d} gonder={gonder} gozNotu={gozNotu} />}
       {d.asama === "devret" && <Devret d={d} gonder={gonder} gozNotu={gozNotu} olc={olc} basla={(olculur) => { setGozNotu(null); setBekleyen(olculur); }} />}
-      {d.asama === "devret" && goz && bekleyen === null && <Kalibrasyon oturum={goz.oturum} acilis={goz.acilis} hazir={() => setBekleyen(true)} vazgec={gozBirak} />}
+      {d.asama === "devret" && goz && bekleyen === null && <Kalibrasyon oturum={goz.oturum} acilis={goz.acilis} hazir={() => { ayarSakla(goz.ad, goz.oturum.biten); setBekleyen(true); }} vazgec={(neden) => (neden === null ? vazgec : gozBirak)(neden)} />}
       {d.asama === "devret" && bekleyen !== null && <GorevOku gorev={KONULAR[d.secim.konu].gorev} basla={() => { setBekleyen(null); testBaslat(bekleyen); }} />}
-      {d.asama === "test" && <Test d={d} gonder={gonder} goz={goz?.oturum ?? null} bitir={testBitir} gozBirak={() => gozBirak("Deneyen ölçümden vazgeçti, bakış verisi silindi.")} />}
+      {d.asama === "test" && <Test d={d} gonder={gonder} goz={goz?.oturum ?? null} bitir={testBitir} gozBirak={() => vazgec("Deneyen ölçümden vazgeçti, bakış verisi silindi.")} />}
       {d.asama === "karsilastir" && <Karsilastir d={d} gonder={gonder} />}
 
       <dialog ref={onay} aria-labelledby="bastan-baslik" className="kart m-auto w-[min(28rem,92vw)] rounded-[14px] p-5 text-text backdrop:bg-black/60">
@@ -454,7 +457,6 @@ function Modul({ modul, secim, sec, kilitli, ust }: { modul: ModulId; secim: Sec
 
 function Devret({ d, gonder, gozNotu, olc, basla }: Ozellik & { gozNotu: string | null; olc: (c: OnayCevabi) => void; basla: (olculur: boolean) => void }) {
   const telefon = useTelefon();
-  const ben = useKatilimci();
   return (
     <div className="grid min-h-0 flex-1 place-items-center overflow-y-auto p-4">
       <div className={`w-full ${telefon || !d.teslimde ? "max-w-[38rem]" : "max-w-[64rem]"}`}>
@@ -469,7 +471,7 @@ function Devret({ d, gonder, gozNotu, olc, basla }: Ozellik & { gozNotu: string 
           <p className="mt-1 text-[1.25rem] font-semibold s18">{KONULAR[d.secim.konu].gorev}</p>
           <p className="mt-1">{telefon ? "Telefonda ölçüm yapılmaz; siteyi yine de deneyebilirsin." : "Başlatınca süre işler, yanlış tıklamalar sayılır. Ölçülen sen değilsin, tasarım."} Ekran sana farklı görünebilir; bu, testin parçası. İstediğin an bırakabilirsin.</p>
           {telefon || !d.teslimde ? <button type="button" className="dgm dgm-ana mt-4 w-full" onClick={() => basla(!telefon)}><Play aria-hidden />Siteyi ben kurmadım, başlat</button>
-            : <Onay ad={ben ? tamAd(ben) : ""} not={gozNotu} basla={() => basla(true)} olc={olc} />}
+            : <Onay not={gozNotu} basla={() => basla(true)} olc={olc} />}
         </div>
         {!d.teslimde && <button type="button" className="dgm mt-3" onClick={() => gonder({ tip: "kurmayaDon" })}><Undo2 aria-hidden />Kurmaya dön</button>}
       </div>

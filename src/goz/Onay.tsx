@@ -1,24 +1,33 @@
 import { useState } from "react";
 import { Camera, Play } from "lucide-react";
+import { izinVerdi, kisiOku, kisiUnut } from "./kisi";
 
 const METIN: [string, string][] = [
-  ["Ne toplanır", "Girişte yazdığın ad, ekranda baktığın noktalar ve izin verirsen sitenin ekran karesi."],
+  ["Ne toplanır", "Buraya yazdığın ad, ekranda baktığın noktalar ve izin verirsen sitenin ekran karesi."],
   ["Kamera", "Görüntün bu bilgisayardan çıkmaz ve kaydedilmez. Yalnız nereye baktığını hesaplamak için kullanılır."],
-  ["Nerede durur", "Yalnız bu tarayıcıda. Ekran kareleri ve bakış noktaları sayfa yenilenince silinir; adın ve bölge yüzdeleri sen silene dek kalır."],
+  ["Nerede durur", "Yalnız bu tarayıcıda. Ekran kareleri, bakış noktaları ve göz ayarın sayfa yenilenince silinir; adın ve bölge yüzdeleri sen silene dek kalır."],
   ["Ne için", "Takım, teslim testinde nereye bakıldığını görsün; derste herkesin ortalaması alınsın."],
   ["Vazgeçmek", "İstediğin an Ölçümden vazgeç'e bas. Sonra da Sonuçlar sayfasından kaydını silebilirsin."],
 ];
 
-/** `ad` girişteki addan farklıysa deneyen bu cihazın katılımcısı değildir: kayıt kimliğe bağlanmaz. */
+/** `ad` girişteki adla aynı değilse deneyen bu cihazın katılımcısı değildir: kayıt kimliğe bağlanmaz. */
 export interface OnayCevabi { ad: string; ekran: boolean }
 
-/** Deneyenin onayı. Kutular işaretsiz gelir; işaretlemeyen siteyi yine dener. */
-export function Onay({ ad: girisAdi, not, basla, olc }: { ad: string; not: string | null; basla: () => void; olc: (c: OnayCevabi) => void }) {
-  const [ad, setAd] = useState(girisAdi);
-  const [goz, setGoz] = useState(false);
-  const [ekran, setEkran] = useState(false);
+/** Deneyenin onayı. Kutular işaretsiz gelir; işaretlemeyen siteyi yine dener. Bu oturumda izin vermiş kişi adını yazınca kutular son kararıyla gelir.
+ *  Ad boş gelir: teslim testini siteyi hiç görmemiş biri yapar, girişteki kişi ise takımdandır. */
+export function Onay({ not, basla, olc }: { not: string | null; basla: () => void; olc: (c: OnayCevabi) => void }) {
+  const [ad, setAd] = useState("");
+  /** Bu ekranda elle verilen karar; yoksa adın önceki kararı geçerlidir (başka ad yazılınca o da gider) */
+  const [elle, setElle] = useState<{ goz: boolean; ekran: boolean } | null>(null);
+  const onceki = kisiOku(ad);
+  const { goz, ekran } = elle ?? { goz: !!onceki, ekran: !!onceki?.ekran };
+  const gonder = () => {
+    if (!goz) { kisiUnut(ad); return basla(); }
+    izinVerdi(ad, ekran);
+    olc({ ad: ad.trim().replace(/\s+/g, " "), ekran });
+  };
   return (
-    <form onSubmit={(e) => { e.preventDefault(); if (goz) olc({ ad: ad.trim().replace(/\s+/g, " "), ekran }); else basla(); }}>
+    <form onSubmit={(e) => { e.preventDefault(); gonder(); }}>
       <fieldset className="mt-4 border-t border-line pt-3">
         <legend className="float-left w-full text-[1.05rem] font-semibold s18">Nereye baktığını da ölçelim mi?</legend>
         <p className="clear-both text-muted">İsteğe bağlı. İşaretlemezsen siteyi yine denersin; yalnız süren ve yanlış tıklamaların ölçülür.</p>
@@ -29,14 +38,16 @@ export function Onay({ ad: girisAdi, not, basla, olc }: { ad: string; not: strin
             ))}
           </dl>
           <div className="space-y-2.5">
-            <Izin secili={goz} sec={(v) => { setGoz(v); if (!v) setEkran(false); }} ad="Göz takibine izin veriyorum" aciklama="Kamera açılır, önce kısa bir ayar yapılır." />
-            <Izin secili={ekran} sec={setEkran} kapali={!goz} ad="Ekran paylaşımına izin veriyorum" aciklama={goz ? "Yalnız bu sekme. Isı haritası bu karelerin üstüne çizilir." : "Isı haritası için gerekir; göz takibi olmadan istenmez."} />
             <label className="block">
               <span className="font-semibold s18">Deneyenin adı</span>
-              <input value={ad} onChange={(e) => setAd(e.target.value)} disabled={!goz} maxLength={60} autoComplete="off" aria-describedby="deneyen-ad-not"
-                className="mt-1 block h-9 w-full cursor-text rounded-[8px] border border-line2 bg-bg px-3 s18 placeholder:text-muted disabled:opacity-45" />
-              <span id="deneyen-ad-not" className="mt-1 block text-[0.85rem] text-muted">Girişteki adla dolu geldi. Siteyi başka biri deniyorsa kendi adını yazsın; sonuç onun adıyla ayrı tutulur.</span>
+              <input value={ad} onChange={(e) => setAd(e.target.value)} maxLength={60} autoComplete="off" aria-describedby="deneyen-ad-not"
+                className="mt-1 block h-9 w-full cursor-text rounded-[8px] border border-line2 bg-bg px-3 s18 placeholder:text-muted" />
+              <span id="deneyen-ad-not" role="status" className="mt-1 block text-[0.85rem] text-muted">
+                {onceki ? "İzinlerin önceki kararınla geldi; değiştirebilirsin." : "Siteyi deneyen kişi kendi adını yazsın. Sonuç bu adla tutulur, izin ve göz ayarı bir kez alınır."}
+              </span>
             </label>
+            <Izin secili={goz} sec={(v) => setElle({ goz: v, ekran: v && ekran })} ad="Göz takibine izin veriyorum" aciklama="Kamera açılır, önce kısa bir ayar yapılır." />
+            <Izin secili={ekran} sec={(v) => setElle({ goz, ekran: v })} kapali={!goz} ad="Ekran paylaşımına izin veriyorum" aciklama={goz ? "Yalnız bu sekme. Isı haritası bu karelerin üstüne çizilir." : "Isı haritası için gerekir; göz takibi olmadan istenmez."} />
           </div>
         </div>
       </fieldset>
