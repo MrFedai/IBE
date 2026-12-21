@@ -155,7 +155,7 @@ function GorevOku({ gorev, basla }: { gorev: string; basla: () => void }) {
 }
 
 /** Adımın başlığı; `sayfa`: panel değil, bütün ekranın başlığı */
-const Baslik = ({ children, sayfa }: { children: ReactNode; sayfa?: boolean }) => <h3 id="kur-baslik" tabIndex={-1} className={`outline-none ${sayfa ? "sayfa-baslik text-[2rem]" : "text-[1.15rem] font-bold s18"}`}>{children}</h3>;
+const Baslik = ({ children, sayfa }: { children: ReactNode; sayfa?: boolean }) => <h3 id="kur-baslik" tabIndex={-1} className={`outline-none ${sayfa ? "sayfa-baslik text-[2.2rem]" : "text-[1.15rem] font-bold s18"}`}>{children}</h3>;
 
 /** Öğretmen konuyu, takım yöntemini seçer. Gizli ihtiyaç ilk takım başlarken kurayla seçilir, ders boyunca aynı kalır. */
 function Basla({ d, gonder }: Ozellik) {
@@ -346,7 +346,7 @@ function Masa({ d, gonder, gozNotu }: Ozellik & { gozNotu: string | null }) {
         className={`kart relative min-w-0 overflow-hidden max-[899px]:sticky max-[899px]:top-0 max-[899px]:z-10 max-[899px]:order-first max-[899px]:h-[44dvh] min-[900px]:min-h-0 ${tamAcik ? "max-[899px]:!fixed max-[899px]:inset-0 max-[899px]:!z-50 max-[899px]:!h-dvh max-[899px]:rounded-none max-[899px]:border-0" : ""}`}>
         <div inert={!kuruluyor} className="h-full"><ModulerSite key={secim.konu} secim={secim} gorunumDegisti={canli?.gorunum} /></div>
         {telefon && (
-          <button type="button" className="dgm dgm-ikon absolute right-2 top-2 z-10 shadow-md" aria-label={tamAcik ? "Siteyi küçült" : "Siteyi tam ekran aç"} aria-pressed={tamAcik} onClick={() => setSiteTam(!siteTam)}>
+          <button type="button" className="dgm dgm-ikon absolute bg-surface right-2 top-2 z-10 shadow-md" aria-label={tamAcik ? "Siteyi küçült" : "Siteyi tam ekran aç"} aria-pressed={tamAcik} onClick={() => setSiteTam(!siteTam)}>
             {tamAcik ? <Minimize2 aria-hidden /> : <Maximize2 aria-hidden />}
           </button>
         )}
@@ -438,7 +438,7 @@ function Secenekler<T extends string>({ ad, kimlikler, secili, sec, ciz, sutun, 
       <span aria-hidden className="flex items-center gap-1 text-[0.85rem] leading-tight s18">{kilitli && <Lock className="size-3 shrink-0" />}{ad}</span>
       <div className={`grid gap-1 sunum:flex sunum:flex-wrap sunum:*:flex-auto ${sutun}`}>
         {kimlikler.map((k) => (
-          <label key={k} className={`dgm relative min-w-0 !gap-1 !px-0.5 leading-tight ${kimlikler.length > 4 ? "text-[0.75rem]" : "text-[0.8rem]"} [@media(min-width:900px)_and_(max-height:1049px)]:!min-h-8 has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-3 has-[:focus-visible]:outline-odak ${dikey ? "flex-col !gap-0.5 !py-1 [@media(max-height:1049px)]:!py-0.5" : ""} ${k === secili ? "!border-primary-ink !bg-primary-soft font-semibold" : ""} ${kilitli ? "!cursor-not-allowed" : ""}`}>
+          <label key={k} className={`dgm relative min-w-0 !gap-1 !rounded-[8px] !px-0.5 leading-tight ${kimlikler.length > 4 ? "text-[0.75rem]" : "text-[0.8rem]"} [@media(min-width:900px)_and_(max-height:1049px)]:!min-h-8 has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-3 has-[:focus-visible]:outline-odak ${dikey ? "flex-col !gap-0.5 !py-1 [@media(max-height:1049px)]:!py-0.5" : ""} ${k === secili ? "!border-primary-ink !bg-primary-soft font-semibold" : ""} ${kilitli ? "!cursor-not-allowed" : ""}`}>
             <input type="radio" name={ad} value={k} checked={k === secili} disabled={kilitli} onChange={() => sec(k)} className="absolute inset-0 size-full cursor-pointer opacity-0 disabled:cursor-not-allowed" />
             {ciz(k)}
           </label>

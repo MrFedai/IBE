@@ -188,6 +188,7 @@
     font-weight: 400;
     letter-spacing: -0.04em;
     line-height: 1.05;
+    padding-bottom: 0.12em;
   }
   /* Küçük etiket: marka, üst yazı, sayaç. Büyük harfi `lang="tr"` çevirir (i → İ) */
   .etiket {

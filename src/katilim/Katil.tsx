@@ -68,7 +68,7 @@ export function Katil() {
         <div role="tablist" aria-label="Giriş türü" className="mb-4 grid grid-cols-2 gap-1 rounded-[10px] bg-surface2 p-1">
           {([[false, "Katılımcı", UserRound], [true, "Sunum ekibi", KeyRound]] as const).map(([deger, ad, Simge]) => (
             <button key={ad} type="button" role="tab" aria-selected={ekip === deger} onClick={() => { setEkip(deger); setHata({}); }}
-              className={`flex min-h-11 items-center justify-center gap-2 rounded-[8px] font-semibold s18 ${ekip === deger ? "bg-surface text-primary-ink shadow-sm" : "text-muted"}`}>
+              className={`flex min-h-11 items-center justify-center gap-2 rounded-[8px] font-semibold s18 ${ekip === deger ? "bg-primary-soft text-primary-ink" : "text-muted"}`}>
               <Simge aria-hidden className="size-5" />{ad}
             </button>
           ))}
