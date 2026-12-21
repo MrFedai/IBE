@@ -5,6 +5,23 @@ tasarım kapısı). Web dosyasına dokununca kendiliğinden yüklenir. Burada ya
 Çelişirse bu belge kazanır; kod ile belge çelişirse kod geçerli, fark not edilir.
 Kit: FAI ailesi `kit/tokens/fai.tokens.json`; kodda `src/index.css`.
 
+## Ortak çizgi: sunum (hedef, 21.12.2026, kullanıcı)
+Kabuk, Hafta 12 sunumunun (`public/projeler/IBE-Hafta12-Sunum/site/index.html`) diline çekilir: temiz, düzenli, minimalist; sunum çerçevesiyle
+kabuk aynı sayfa gibi durur. Uygulama `dal/ortak-cizgi`; o birleşene dek kod eski (lacivert + mavi) görünümdedir ve kod geçerlidir.
+- **Zemin ve mürekkep:** krem kâğıt + koyu mürekkep; koyu temada gece yeşili + krem yazı. Mavi kalkar.
+- **Vurgu lime, eylem mürekkep:** dolu düğme açıkta mürekkep (yazı beyaz), koyuda lime (yazı mürekkep). Lime açık temada yalnız dolgudur
+  (seçili segment, ilerleme, kapak / kahraman alan); yazı ya da ince çizgi rengi olmaz (kâğıtta karşıtlığı yok). Odak halkası turuncu, 3 px, 3 px boşluk.
+- **Üç yazı sesi:** büyük başlık serif (sunumla aynı yığın, normal ağırlık, sıkı harf aralığı), gövde Geist, küçük etiket mono + BÜYÜK HARF + aralıklı
+  (üst bar markası, bölüm üst yazısı, sayaç `01 / 17`). Ekranda tek serif başlık; kart ve panel başlıkları Geist kalır.
+- **Düğme hap:** `.dgm` 999 köşe, 1 px çizgi, saydam zemin; dolu olan ekranda tektir. Girdi 8, modal 14.
+- **Kutu kalır (kullanıcı):** `.kart` (yüzey + 1 px çizgi + 10 köşe) ve Etkinlik 1 / 3'ün kutuları (yöntem zeminli başlık, numaralı adım, üç panel)
+  olduğu gibi durur; yalnız renkleri yeni tokenlardan gelir. Yöntem renkleri değişmez.
+- **Az öğe:** ayrım boşluk ve kıl çizgiyle; üst bar ayrı yüzey değil, zeminde + alt çizgi. Sol üstte yaprak işareti (`50% 0 50% 0`) + mono marka.
+  Aynı işi gören iki kontrol aynı ekranda durmaz (ör. sunum sayfasında kabuğun ve sunumun **Tam ekran**'ı).
+- **Bir kez sorulur:** ad soyad, oda kodu, göz takibi izni ve kalibrasyon kişi başına bir kez alınır; bilinen şey yeniden sorulmaz, yalnız
+  değiştirilebilir. Yeniden sormak ancak kişi değiştiyse (başkası deniyor) ya da ölçüm bozulduysa (pencere boyutu, kamera kesildi).
+- Siteler (Şelale, Spiral, Çevik, kurulan site) bu çizginin dışındadır; bilinçli kusurları ve kendi tokenları aynen kalır.
+
 ## Kimlik
 - İki katman: **kabuk** (üst bar, paneller, sonuçlar, projeler) TEMEL'e uyar; **üç site** ve Etkinlik 3'te kurulan site kendi görünümünü taşır, TEMEL dışıdır.
 - Şelale resmi, tutarlı ve çalışan bir kurum sitesidir. Kusurları yalnız yöntemin sonucudur ve bilinçlidir: kurum dili, onay adımları, belirsiz hata
@@ -13,11 +30,11 @@ Kit: FAI ailesi `kit/tokens/fai.tokens.json`; kodda `src/index.css`.
 - Kurulan site (`src/kur/site.css`) yalnız `--ms-*` kullanır; renkler `secenekler.ts`'te, karşıtlık ≥ 4.5 birim testinde. Her modül kendi
   `data-*` özniteliğiyle biçimlenir, ötekini bilmez; `data-bolge` adları değişmez, kapatılan modülün bölgesi işaretlemeden çıkar.
 - Öğe çizimleri (`src/kur/cizim/`): düz renk, çizgisiz, en az üç doygun renk, 120 birim kare; zemin rengi çizimin kendindedir, temadan renk
-  almaz. Yemeğin bir bölümü Etkinlik 2'nin `Tabak` çizimidir. Fotoğraf ve dış kaynak yok.
+  almaz. Yemeğin bir bölümü Etkinlik 1'in `Tabak` çizimidir. Fotoğraf ve dış kaynak yok.
 - Kampanya bandı her temada aynı sarıdır (`BANT`): dikkati görevden bilerek çeker, hareket etmez. Simgeli menü ve düğmede erişilebilir ad hep var.
-- Tema koyu + açık, varsayılan koyu, sistem temasını izlemez (seçim `localStorage` `ibe-tema`). Kabuğun teması sitelerinkini değiştirmez;
-  Çevik'in kendi tema ve palet ayarı vardır.
-- Vurgu (mavi): birincil düğme, süren panelin kenarı, seçili segment, odak.
+- Tema koyu + açık, sistem temasını izlemez (seçim `localStorage` `ibe-tema`). Kodda varsayılan koyu; ortak çizgide varsayılan açık (krem):
+  sunumun zemini odur, çerçeve içerikten ayrışmaz. Kabuğun teması sitelerinkini değiştirmez; Çevik'in kendi tema ve palet ayarı vardır.
+- Vurgu (kodda mavi, ortak çizgide mürekkep / lime): birincil düğme, süren panelin kenarı, seçili segment; odak ayrı renk (turuncu).
 - Yöntem renkleri `--selale`, `--spiral`, `--cevik`: simge, adım çubuğu, grafik serisi. Anlam ya da etkileşim rengi olarak kullanılmaz.
   `Sembol` yöntem renginde dolu kutu + beyaz simgedir; `.yontem-zemin` + `yontemRengi(id)` hafif renkli zemin verir
   (panel başlığı, giriş kartı satırı, sonuç tablosu başlığı). Yazı yöntem renginde olmaz.
@@ -29,9 +46,9 @@ Kit: FAI ailesi `kit/tokens/fai.tokens.json`; kodda `src/index.css`.
 | Geniş | ≥ 900 | Üst bar + üç panel yan yana; görev metni ≥ 1200'de üst barla aynı satırda | Sayfa kaymaz |
 | Telefon | < 900 | Üst bar + üstte yapışkan Şelale / Spiral / Çevik segmenti + tek site | Sayfa kayar |
 
-- Etkinlik 2: görev metni yalnız üst çubukta, sitenin üstündeki kartta tekrarlanmaz. Kart siteyi karartmaz (perde, gradyan yok).
+- Etkinlik 1: görev metni yalnız üst çubukta, sitenin üstündeki kartta tekrarlanmaz. Kart siteyi karartmaz (perde, gradyan yok).
   Dolu düğme ekranda tek: önerilen sitenin **Görevi başlat**'ı ya da duran görevin **Sürdür**'ü. Üst çubukta yalnız **Duraklat / Sürdür**, ilk görevden sonra.
-- Kavramlar: ölçüm şeridi (büyük sayı) + kavram kartları; "Arayüzde" satırı yöntem zemininde, Tartışma mavi kartta.
+- Kavramlar: ölçüm şeridi (büyük sayı) + kavram kartları; "Arayüzde" satırı yöntem zemininde, Tartışma vurgu (soft) kartta.
 - Siteler pencereye değil panele göre uyarlanır (`@container`). Tam ekranda ≥ 1500'de site 1.35 büyür (normal mod).
 
 ### Sunum modu
@@ -42,14 +59,16 @@ Kit: FAI ailesi `kit/tokens/fai.tokens.json`; kodda `src/index.css`.
   `.dgm` kendiliğinden 18'dir. Yalnız bu moda özgü düzen `sunum:` önekiyle yazılır, normal mod değişmez.
 - **Siteler** tek `zoom` ile, kendi oranları bozulmadan büyür: Şelale / Spiral / Çevik 1.64 (üçü aynı), kurulan site 1.27. Genel bakıştaki
   ve giriş kartındaki önizlemeler (`data-onizleme`) tabandan muaf; yanlarındaki ad, durum ve düğmeler değil.
-- Pusula'nın içeriğine dokunulmaz, çerçevesi `zoom` ile büyür (1 piksel = 1 punto): en küçük yazısı 12, düğmeleri 14 punto.
-- Gizlenen ikincil bilgi: alt başlıklar, giriş kartındaki kategori listesi, Etkinlik 2 ekranlarında gezinme düğmelerinin adı (simge ve erişilebilir ad kalır).
+- Pusula'nın çerçevesi `zoom` ile büyür (1 piksel = 1 punto): en küçük yazısı 12, düğmeleri 14 punto. İçeriği 21.12.2026'da kullanıcının
+  isteğiyle sadeleşti (5 soru × 16, ikonlar; `CLAUDE.md`); başka değişiklik yine istenmeden yapılmaz.
+- Gizlenen ikincil bilgi: alt başlıklar, giriş kartındaki kategori listesi, Etkinlik 1 ekranlarında gezinme düğmelerinin adı (simge ve erişilebilir ad kalır).
 - Sığmayan dikey kayar. Kur'da "Solda" ve "Simgeli" menü önizlemede ≥ 24rem'de yanda durur; 4:3 ekranda önizleme bundan dardır, menü üstte görünür.
 
 ## Navigasyon
-- Ayrı sekme çubuğu yok: ana ekran üç etkinlik kartı; sıradakinin düğmesi dolu. **Etkinlikler**, **Sonuçlar**, **Projeler** üst bar düğmesi.
-  Sonuçlar'dan **Tasarımlara dön**. Görev, katılımcı ve Sıfırla yalnız Etkinlik 2 ekranlarında.
-- Adresler: `#/`, `#/pusula`, `#/tasarimlar`, `#/kur`, `#/tasarim/<selale|spiral|cevik>`, `#/sonuclar`, `#/projeler`, `#/izle` (canlı izleyici; girişte kartı yok, Bağlan penceresinden açılır). Siteler hep bağlı kalır, yarım sipariş kaybolmaz; Pusula da ilk açılıştan sonra öyle.
+- Ayrı sekme çubuğu yok: ana ekran dört kart (Sunum + üç etkinlik); sıradakinin düğmesi dolu. **Etkinlikler**, **Sonuçlar**, **Projeler** üst bar düğmesi.
+  Sonuçlar'dan **Tasarımlara dön**. Görev ve Sıfırla yalnız Etkinlik 1 ekranlarında. Girişsiz açılan her sayfa (izleyici hariç) önce `#/katil`'e gider.
+- Sıra: katılım → Sunum → Etkinlik 1 Şelale / Spiral / Çevik → Etkinlik 2 Tasarım Pusulası → Etkinlik 3 Yöntemi sen uygula.
+- Adresler: `#/katil` (`?oda=KOD`), `#/`, `#/sunum`, `#/tasarimlar`, `#/tasarim/<selale|spiral|cevik>`, `#/pusula`, `#/kur`, `#/sonuclar`, `#/projeler`, `#/izle` (canlı izleyici; girişte kartı yok, Bağlan penceresinden açılır). Siteler hep bağlı kalır, yarım sipariş kaybolmaz; Sunum ve Pusula da ilk açılıştan sonra öyle.
 
 ## Davranış
 - Geniş ekranda (≥ 900) **Görevi başlat**, **Sürdür** ve **Sıradaki** siteyi tam ekranda (`#/tasarim/<id>`) açar; görev tek sitede, tam genişlikte yapılır.
@@ -61,7 +80,7 @@ Kit: FAI ailesi `kit/tokens/fai.tokens.json`; kodda `src/index.css`.
 - Silme geri alınmaz, önce onay penceresi sorar (Sıfırla, bakış kayıtları: `SilDugmesi`).
 - Göz takibi izinleri (Etkinlik 3): kutular işaretsiz gelir, reddetmek de düğmeye tek tıktır; ekran izni göz takibi seçilmeden açılmaz.
   Ayar tam ekran pencerededir (Esc = vazgeç), tek hareket öğretilir: bak ve tıkla.
-- Etkinlik 3 başlangıcı: konu, sitenin kendi tanıtım görseliyle seçilir (seçilinin adı dolu mavi; kilitliyken ötekiler soluk). Yöntem kartı = yöntem
+- Etkinlik 3 başlangıcı: konu, sitenin kendi tanıtım görseliyle seçilir (seçilinin adı dolu vurgu; kilitliyken ötekiler soluk). Yöntem kartı = yöntem
   zemininde simge + ad + akış cümlesi, altında üç numaralı adım. Metinler `oyun.ts`'te, adım tek satıra sığacak kadar kısa. Üç düğme de doludur: eşit seçenek.
   16:9 sunum modunda kaydırmadan sığar; 4:3'te dikey kayar.
 - Etkinlik 3 seçim paneli üç gruptur (Görünüm, Sayfa, Ürünler); grupları çizgi ayırır, adları yalnız ekran okuyucuda (12 parça sığsın).
@@ -80,33 +99,39 @@ Kit: FAI ailesi `kit/tokens/fai.tokens.json`; kodda `src/index.css`.
   bölge tablosunda, sapma hep görünür. Turuncu yalnız haritada, yöntem rengi sayılmaz.
 
 ## Tokenlar (`src/index.css`)
-Kabuk renkleri = kit v1.2.0 (20.12.2026); yöntem renkleri projenin kendi rengi.
-| Token | Koyu | Açık |
-|---|---|---|
-| bg | #070D1C | #F3F5F9 |
-| surface | #0C1528 | #FFFFFF |
-| surface2 | #101C33 | #F1F4F9 |
-| line | #1A2843 | #E0E5EE |
-| line2 | #273958 | #CBD3E1 |
-| text | #E7ECF6 | #0E1626 |
-| muted | #93A0B8 | #566178 |
-| primary | #2F6FE4 | #2563D6 |
-| primary-ink | #5D93FF | #1F55BE |
-| primary-soft | %16 | %12 |
-| pos | #07D693 | #027F53 |
-| neg | #F0565E | #CF3039 |
-| warn | #FFAA06 | #A25F02 |
-| selale | #E0601C | #C94F0C |
-| spiral | #8F60E6 | #7748D6 |
-| cevik | #01A584 | #028F73 |
-| yontem-oran | %16 | %12 |
+"Kodda" sütunları kit v1.2.0 (20.12.2026); "hedef" sütunları ortak çizgi (sunumun `--paper`, `--ink`, `--night`, `--lime`, `--orange`
+değerlerinden). Yöntem renkleri projenin kendi rengi, değişmez. Hedef metin renkleri üç yüzeyde de ≥ 4.5 (hesaplandı, 21.12.2026).
+| Token | Koyu (kodda) | Açık (kodda) | Koyu (hedef) | Açık (hedef) |
+|---|---|---|---|---|
+| bg | #070D1C | #F3F5F9 | #14282D | #F5F2E6 |
+| surface | #0C1528 | #FFFFFF | #1A3238 | #FCFAF3 |
+| surface2 | #101C33 | #F1F4F9 | #213C42 | #ECE8D9 |
+| line | #1A2843 | #E0E5EE | #2B4449 | #D9DACD |
+| line2 | #273958 | #CBD3E1 | #47625F | #B9C1B6 |
+| text | #E7ECF6 | #0E1626 | #F5F2E6 | #192529 |
+| muted | #93A0B8 | #566178 | #A9B8B2 | #495B5E |
+| primary (dolgu) | #2F6FE4 | #2563D6 | #D8FA61 | #192529 |
+| primary üstü yazı | beyaz | beyaz | #192529 | #FFFFFF |
+| primary-ink | #5D93FF | #1F55BE | #D8FA61 | #192529 |
+| primary-soft | %16 | %12 | lime %16 | lime %55 (≈ #E5F69D) |
+| vurgu (yeni) | yok | yok | #D8FA61 | #D8FA61 |
+| odak (yeni) | primary | primary | #FF936D | #DC5F30 |
+| pos | #07D693 | #027F53 | #07D693 | #02754D |
+| neg | #F0565E | #CF3039 | #F47C82 | #C62B34 |
+| warn | #FFAA06 | #A25F02 | #FFAA06 | #935602 |
+| selale | #E0601C | #C94F0C | aynı | aynı |
+| spiral | #8F60E6 | #7748D6 | aynı | aynı |
+| cevik | #01A584 | #028F73 | aynı | aynı |
+| yontem-oran | %16 | %12 | aynı | aynı |
 
 - Çevik'in chroma'sı TEMEL eşiğinin altında (koyu 0.125, açık 0.112): turkuazda sRGB sınırı bu, ton değişmesin diye kalır.
 - Yazı tipi: Geist (`@fontsource-variable/geist`), sayı `tabular-nums`. Spiral ve Çevik siteleri ile kurulan sitenin "Düz" / "Daktilo"
-  seçeneği IBM Plex'te kalır (`font-mono` yalnız sitelerde). Geist'te ₺ yok; kabukta geçmez.
+  seçeneği IBM Plex'te kalır. Geist'te ₺ yok; kabukta geçmez. Kodda `font-mono` yalnız sitelerde.
+  Hedef: serif başlık `Georgia, "Times New Roman", serif` (sistem yazı tipi, dosya yüklenmez; harf aralığı −0.04em, satır 1.05) ve
+  mono etiket `--font-mono` (IBM Plex Mono zaten pakette; 600, BÜYÜK HARF, aralık 0.09em, en az 12 punto). Yeni bağımlılık yok.
 - Yazı tipi dosyası ağırlık adıyla alınır (`400.css`), alt küme adıyla değil: alt küme dosyası `unicode-range` taşımaz, "a" ile "b" karışır.
 
-- Köşe: kart 10, kontrol 8, modal 14 (TEMEL ölçeği).
+- Köşe: kart 10, kontrol 8, modal 14 (TEMEL ölçeği). Hedef: düğme hap (999); kart, girdi ve modal aynı kalır.
 - Kabuk düğmesi `.dgm` (birincil `.dgm-ana`, ikon `.dgm-ikon`), kart `.kart`. En az yükseklik 2.25rem, dokunmatikte 44 px.
 
 ## Doğrulama
@@ -116,5 +141,8 @@ Kabuk renkleri = kit v1.2.0 (20.12.2026); yöntem renkleri projenin kendi rengi.
 - Çekim: `EKRAN=<klasör> npm run e2e`.
 
 ## TEMEL'den fark ve geçmiş kararlar
+- 21.12.2026 (kullanıcı): kabuk sunumun çizgisine çekilir ("Ortak çizgi"); kutu tasarımı kalır. TEMEL'den farklar: vurgu mavi değil
+  (eylem mürekkep, vurgu lime), açık temada birincil dolgu nötr (canlılık lime dolgu + yöntem renklerinden gelir, §7.9 yine geçerli),
+  kabukta serif başlık ve mono etiket var, düğme hap, varsayılan tema açık. 20.12.2026'nın kit renkleri bu dal birleşince kalkar; Geist kalır.
 - 20.12.2026 (kullanıcı): kabuk Geist + kit v1.2.0 renkleri; 16.12.2026'daki "IBM Plex kalır" kararı kalktı. Siteler etkilenmez.
 - Kodda böyle, ayrıca karara bağlanmadı: telefonda alt menü yerine üstte segment (üç tasarım arasında geçiş, ana bölüm değil).
