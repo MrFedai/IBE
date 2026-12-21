@@ -63,7 +63,7 @@ export function Giris({ kur }: { kur: KurDurum }) {
         <Etkinlik no={2} ad="Tasarım Pusulası" adres="/pusula" siradaki={siradaki} durum={pusulaBiten ? `${pusulaBiten}/16 kategori tamamlandı` : "16 kategori, 80 soru"}
           metin="Gerçek sitelerin tasarım kararlarını incele: aynı soruya farklı siteler nasıl yanıt vermiş?">
           {/* Pusula'nın ilk sayfası (alınmış kare): ikonlu sorular */}
-          <img src="./onizleme/pusula.jpg" alt="" aria-hidden className="h-full w-full object-cover object-top" data-onizleme />
+          <img src="./onizleme/pusula.jpg" alt="" aria-hidden className="h-full w-full object-cover object-left-top" data-onizleme />
         </Etkinlik>
         <Etkinlik no={3} ad="Yöntemi sen uygula" adres="/kur" siradaki={siradaki} durum={`${KONULAR[kur.secim.konu].ad}: ${KUR_DURUMU[kur.asama]}${kur.takimlar.length ? `, ${kur.takimlar.length} takım teslim etti` : ""}`}
           metin="Aynı siteyi Şelale, Spiral ya da Çevik kuralıyla kur. Siteyi deneyen gizli bir ihtiyaç yaşar; hangi süreç onu yakaladı?">
@@ -77,7 +77,10 @@ export function Giris({ kur }: { kur: KurDurum }) {
 function Etkinlik({ no, ad, metin, durum, adres, siradaki, children }: { no: number; ad: string; metin: string; durum: string; adres: string; siradaki: number; children: ReactNode }) {
   return (
     <li className={`kart flex min-w-0 flex-col overflow-hidden ${no === siradaki ? "!border-primary-ink" : ""}`}>
-      <div className="flex h-48 overflow-hidden border-b border-line bg-surface2 min-[900px]:h-auto min-[900px]:min-h-40 min-[900px]:flex-1 min-[900px]:basis-0">{children}</div>
+      {/* Paspartu: dört ayrı görünüşlü önizleme aynı çerçevede durur, kartın kenarına dayanmaz */}
+      <div className="flex h-56 border-b border-line2 bg-surface2 p-3 min-[900px]:h-auto min-[900px]:min-h-40 min-[900px]:flex-1 min-[900px]:basis-0">
+        <div className="flex min-w-0 flex-1 overflow-hidden rounded-[8px] border border-line2 bg-surface">{children}</div>
+      </div>
       <div className="flex flex-col p-4">
         <h3 className="text-[1.25rem] font-bold s18">{no > 0 && <span className="tabular-nums text-primary-ink">{no} </span>}{ad}</h3>
         <p className="mt-1 text-[0.95rem] min-[900px]:min-h-[4.2em]">{metin}</p>

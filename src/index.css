@@ -205,7 +205,7 @@
   }
   .kart {
     background: var(--surface);
-    border: 1px solid var(--line);
+    border: 1px solid var(--line2);
     border-radius: 10px;
   }
 }

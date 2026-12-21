@@ -16,7 +16,9 @@ kabuk aynı sayfa gibi durur.
 - **Düğme hap:** `.dgm` 999 köşe, 1 px çizgi, saydam zemin; dolu olan ekranda tektir. Girdi 8, modal 14. İki satırlı seçim kutusu (Etkinlik 3 parçaları,
   memnuniyet puanı) kontrol köşesi 8 alır; sitenin üstünde yüzen düğme `bg-surface` taşır.
 - **Kutu kalır (kullanıcı):** `.kart` (yüzey + 1 px çizgi + 10 köşe) ve Etkinlik 1 / 3'ün kutuları (yöntem zeminli başlık, numaralı adım, üç panel)
-  olduğu gibi durur; yalnız renkleri yeni tokenlardan gelir. Yöntem renkleri değişmez.
+  olduğu gibi durur; yalnız renkleri yeni tokenlardan gelir. Yöntem renkleri değişmez. Kart kenarı `line2`'dir: `line` krem zeminde kutuyu seçtirmiyordu.
+- **Önizleme paspartuda:** giriş kartlarının üstündeki görüntü kartın kenarına dayanmaz; `surface2` zemin + 12 iç boşluk + 8 köşeli `line2` çerçeve.
+  Dört ayrı görünüşlü önizleme (slayt, yöntem satırları, ekran görüntüsü, site) aynı çerçevede durur. Lime / mürekkep kenar yalnız sıradaki kartta.
 - **Az öğe:** ayrım boşluk ve kıl çizgiyle; üst bar ayrı yüzey değil, zeminde + alt çizgi. Sol üstte yaprak işareti (`50% 0 50% 0`) + mono marka.
   Aynı işi gören iki kontrol aynı ekranda durmaz (ör. sunum sayfasında kabuğun ve sunumun **Tam ekran**'ı).
 - **Bir kez sorulur:** ad soyad, oda kodu, göz takibi izni ve kalibrasyon kişi başına bir kez alınır; bilinen şey yeniden sorulmaz, yalnız
