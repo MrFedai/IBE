@@ -2,8 +2,8 @@ import { ACELE_MS, IHTIYACLAR, RISKLER, SPRINT_SINIRI, YONTEMLER, type Ihtiyac, 
 import { BASLANGIC, KONULAR, MODULLER, RENKLER, YAZILAR, farklar, kimlikler, type Gorev, type KonuId, type Parca, type Secim } from "./secenekler";
 
 /**
- * Etkinlik 3 "Yöntemi sen uygula": saf indirgeyici, olaylar düz JSON (canlı yansıtma aynı olayları yayabilsin).
- * Etkinlik 1 ölçümlerinden (olcum/durum.ts) ve saklama anahtarından ayrıdır.
+ * Etkinlik 2 "Yöntemi sen uygula": saf indirgeyici, olaylar düz JSON (canlı yansıtma aynı olayları yayabilsin).
+ * Örnek sitelerin ölçümlerinden (olcum/durum.ts) ve saklama anahtarından ayrıdır.
  * basla → (Spiral: risk →) kur → devret → test → ara (tur sonucu) → … → devret (teslim) → test → teslim (→ Şelale: istek) → karşılaştır
  */
 export type Asama = "basla" | "risk" | "kur" | "devret" | "test" | "ara" | "teslim" | "istek" | "karsilastir";

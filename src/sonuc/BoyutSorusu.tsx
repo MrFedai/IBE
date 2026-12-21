@@ -1,40 +1,33 @@
 import { useState, type FormEvent } from "react";
-import { useNavigate } from "react-router";
-import { ArrowRight } from "lucide-react";
 import { useLab } from "../olcum/baglam";
-import { BOYUTLAR, BOYUT_ADI, TASARIMLAR, TASARIM_ADI, sonlandi, type Boyut, type BoyutYaniti, type Kayit, type TasarimId } from "../olcum/durum";
+import { BOYUTLAR, BOYUT_ADI, TASARIMLAR, TASARIM_ADI, type Boyut, type BoyutYaniti, type Kayit, type TasarimId } from "../olcum/durum";
 import { Sembol } from "../ortak/Sembol";
 
 type Taslak = Record<Boyut, { yontem: TasarimId | null; gerekce: string }>;
 const bosTaslak = (): Taslak => ({ kucuk: { yontem: null, gerekce: "" }, orta: { yontem: null, gerekce: "" }, buyuk: { yontem: null, gerekce: "" } });
 
-/** Etkinlik 1'in kapanış sorusu. Üç görev bitince sorulur; görüş olduğu için doğru / yanlış gösterilmez. */
-export function BoyutSorusu({ secili, kayitlar }: { secili: Kayit | null; kayitlar: Kayit[] }) {
+/** Etkinlik 2'nin kapanış sorusu; görüş olduğu için doğru / yanlış gösterilmez.
+ *  `soru`: karşılaştırma ekranında girişteki kişiye sorulur. Sonuçlar'da (`secili`, `kayitlar`) yalnız gösterilir. */
+export function BoyutSorusu({ secili, kayitlar = [], soru = false }: { secili?: Kayit | null; kayitlar?: Kayit[]; soru?: boolean }) {
   const { d } = useLab();
-  const git = useNavigate();
   const [duzenle, setDuzenle] = useState(false);
-  const simdiki = secili !== null && secili.no === d.katilimciNo;
-  const bitti = TASARIMLAR.every((t) => sonlandi(d.olcumler[t]));
+  const kayit = soru ? { no: d.katilimciNo, kimlik: d.kimlik, olcumler: d.olcumler, boyut: d.boyut } : (secili ?? null);
+  const simdiki = kayit !== null && kayit.no === d.katilimciNo;
 
   return (
     <section aria-labelledby="boyut-baslik" className="kart shrink-0 p-4" data-test="boyut-sorusu">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 id="boyut-baslik" className="text-[1.05rem] font-semibold s18">Küçük, orta ve büyük projede hangi yöntem daha uygun?</h3>
-        {simdiki && secili.boyut && !duzenle && (
-          <div className="flex flex-wrap gap-2">
-            <button type="button" className="dgm" onClick={() => setDuzenle(true)}>Yanıtı değiştir</button>
-            <button type="button" className="dgm" onClick={() => git("/pusula")}>Sıradaki: Etkinlik 2<ArrowRight aria-hidden /></button>
-          </div>
-        )}
+        <h3 id="boyut-baslik" className="text-[1.05rem] font-semibold s18">{soru ? "" : "Etkinlik 2: "}Küçük, orta ve büyük projede hangi yöntem daha uygun?</h3>
+        {soru && kayit?.boyut && !duzenle && <button type="button" className="dgm" onClick={() => setDuzenle(true)}>Yanıtı değiştir</button>}
       </div>
-      {!secili ? (
+      {!kayit ? (
         <Dagilim kayitlar={kayitlar} />
-      ) : simdiki && bitti && (!secili.boyut || duzenle) ? (
-        <Form ilk={secili.boyut ?? bosTaslak()} bitti={() => setDuzenle(false)} />
-      ) : secili.boyut ? (
+      ) : soru && (!kayit.boyut || duzenle) ? (
+        <Form ilk={kayit.boyut ?? bosTaslak()} bitti={() => setDuzenle(false)} />
+      ) : kayit.boyut ? (
         <dl className="mt-2 grid gap-x-6 gap-y-3 min-[900px]:grid-cols-3">
           {BOYUTLAR.map((b) => {
-            const { yontem, gerekce } = secili.boyut![b];
+            const { yontem, gerekce } = kayit.boyut![b];
             return (
               <div key={b} className="min-w-0">
                 <dt className="text-[0.85rem] text-muted">{BOYUT_ADI[b]}</dt>
@@ -45,7 +38,7 @@ export function BoyutSorusu({ secili, kayitlar }: { secili: Kayit | null; kayitl
           })}
         </dl>
       ) : (
-        <p className="mt-1 text-muted">{simdiki ? "Üç görev de bitince burada yanıtlayabilirsin." : "Bu katılımcı yanıtlamadı."}</p>
+        <p className="mt-1 text-muted">{simdiki ? "Yanıtlanmadı. Yöntemi sen uygula'da takımlar karşılaştırılınca sorulur." : "Bu katılımcı yanıtlamadı."}</p>
       )}
     </section>
   );
@@ -67,7 +60,7 @@ function Form({ ilk, bitti }: { ilk: Taslak | BoyutYaniti; bitti: () => void }) 
 
   return (
     <form onSubmit={kaydet}>
-      <p className="text-[0.85rem] text-muted">Üçünü de kullandın; kendi görüşünü seç. Doğru ya da yanlış yanıt yok.</p>
+      <p className="text-[0.85rem] text-muted">Takımların sürecini gördün; kendi görüşünü seç. Doğru ya da yanlış yanıt yok.</p>
       <div className="mt-3 grid gap-x-6 gap-y-4 min-[900px]:grid-cols-3">
         {BOYUTLAR.map((b) => (
           <fieldset key={b} className="min-w-0">

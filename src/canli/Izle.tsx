@@ -40,7 +40,7 @@ export function Izle() {
       <main className="grid flex-1 place-items-center p-6">
         <div className="kart max-w-[40rem] p-5">
           <h2 className="text-[1.15rem] font-bold s18">Canlı izleme kapalı</h2>
-          <p className="mt-1 s18">Bu yayında Supabase adresi ve anahtarı tanımlı değil. Kurulum README'de. Etkinlik 3 tek cihazda tam çalışır.</p>
+          <p className="mt-1 s18">Bu yayında Supabase adresi ve anahtarı tanımlı değil. Kurulum README'de. Etkinlik 2 tek cihazda tam çalışır.</p>
           <div className="mt-4 flex items-center gap-4 border-t border-line pt-4">
             <QrKod metin={`${location.origin}${location.pathname}#/katil`} etiket="Katılım için QR kod (oda kodu yok)" className="size-40" />
             <p className="s18">Katılımcılar bu QR ile giriş ekranını açar; oda kodu olmadan da ad soyadla katılır.</p>
@@ -105,8 +105,8 @@ function IzleAcik({ aktarim }: { aktarim: Aktarim }) {
     <main className="flex min-h-0 flex-1 flex-col">
       <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-line px-4 py-2">
         <div className="min-w-0 flex-1 basis-72">
-          <h2 className="sayfa-baslik text-[2rem]">Canlı izleme: Etkinlik 3</h2>
-          <p className="text-[0.9rem] text-muted s18">Katılımcılar QR'ı telefonla okutsun ya da giriş ekranında kodu yazsın; kod kendiliğinden dolar. Etkinlik 3'te "Projektöre bağlan" da bu kodu kullanır.</p>
+          <h2 className="sayfa-baslik text-[2rem]">Canlı izleme: Etkinlik 2</h2>
+          <p className="text-[0.9rem] text-muted s18">Katılımcılar QR'ı telefonla okutsun ya da giriş ekranında kodu yazsın; kod kendiliğinden dolar. Etkinlik 2'de "Projektöre bağlan" da bu kodu kullanır.</p>
         </div>
         <div className="flex items-center gap-4">
           <p className="flex flex-col items-end gap-1">
@@ -195,7 +195,7 @@ function Kutu({ ad, p, koptu, buyuk, degis }: { ad: string; p: DurumPaketi; kopt
 type Yer = { x: number; y: number } | null;
 
 /**
- * Takımın sitesi seçimlerden yeniden çizilir ve kutuyu doldurur (Etkinlik 1'deki paneller gibi): telefondaki ince uzun görünüm
+ * Takımın sitesi seçimlerden yeniden çizilir ve kutuyu doldurur (örnek sitelerin panelleri gibi): telefondaki ince uzun görünüm
  * projektörde kutunun genişliğine göre dizilir. Bakış ve tıklama `data-bolge`ye çapalı olduğu için düzen farklıyken de doğru öğede;
  * kaydırma oranla. Testte filtre, bakış noktası ve son tıklama üstünde.
  */

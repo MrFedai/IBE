@@ -8,7 +8,7 @@ import { Gosterim, adres } from "../projeler/Projeler";
 
 const KLASOR = "tasarım-pusulası";
 
-/** Etkinlik 2: eklenen proje olduğu gibi, Projeler'deki yalıtılmış gösterimle açılır.
+/** Etkinlik 1: eklenen proje olduğu gibi, Projeler'deki yalıtılmış gösterimle açılır.
  *  Yalıtılmış çerçevenin kendi depolaması yok; yanıtlar iletiyle gelir ve katılımcının kimliğiyle burada saklanır. */
 export function Pusula({ gizli }: { gizli: boolean }) {
   const git = useNavigate();
@@ -38,10 +38,10 @@ export function Pusula({ gizli }: { gizli: boolean }) {
   return (
     <main className={gizli ? "hidden" : "flex min-h-0 flex-1 flex-col"}>
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-2">
-        <h2 className="text-[1.15rem] font-bold s18">Etkinlik 2: Tasarım Pusulası</h2>
+        <h2 className="text-[1.15rem] font-bold s18">Etkinlik 1: Tasarım Pusulası</h2>
         <div className="flex flex-wrap gap-2">
           <button type="button" className="dgm" onClick={() => gosterim.current?.requestFullscreen?.().catch(() => {})}><Maximize2 aria-hidden />Tam ekran</button>
-          <button type="button" className="dgm dgm-ana" onClick={() => git("/kur")}>Sıradaki: Etkinlik 3<ArrowRight aria-hidden /></button>
+          <button type="button" className="dgm dgm-ana" onClick={() => git("/kur")}>Sıradaki: Etkinlik 2<ArrowRight aria-hidden /></button>
         </div>
       </div>
       <div ref={gosterim} className="flex min-h-[75dvh] flex-1 flex-col bg-surface min-[900px]:min-h-0 sunum:[&>iframe]:[zoom:calc(var(--punto)/1px)]">

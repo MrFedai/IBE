@@ -72,7 +72,7 @@ export function UstBar({ sayfa }: { sayfa: Sayfa }) {
   const cikis = useRef<HTMLDialogElement>(null);
   const ben = useKatilimci();
   const siradaki = onerilenSira(d.katilimciNo).find((t) => !sonlandi(d.olcumler[t]));
-  /** Görev ve Sıfırla yalnız Etkinlik 1'in (Şelale, Spiral, Çevik) ekranlarında anlamlı */
+  /** Görev ve Sıfırla yalnız örnek sitelerin (Şelale, Spiral, Çevik) ekranlarında anlamlı */
   const etkinlik1 = sayfa === "lab" || sayfa === "sonuclar";
   /** Telefonda ve projektör modunda (o ekranlarda) gezinme düğmelerinin yalnız simgesi görünür, adı ekran okuyucuda kalır:
    *  telefonda üst çubuk dört satırdan ikiye iner, site ekrana erken gelir */
@@ -85,14 +85,14 @@ export function UstBar({ sayfa }: { sayfa: Sayfa }) {
     <header className={`flex flex-wrap items-center gap-x-5 gap-y-2 ${etkinlik1 ? "max-[899px]:gap-x-2" : ""} border-b border-line px-4 py-2`}>
       <div className={`shrink-0 ${etkinlik1 ? "sunum:hidden" : ""}`}>
         <h1 className="etiket flex items-center gap-2 s18"><span aria-hidden className="size-[1.25em] shrink-0 rounded-[50%_0] bg-primary" />İBE Laboratuvarı</h1>
-        <p className="text-[0.75rem] text-muted max-[899px]:hidden sunum:hidden">Sunum ve üç etkinlik</p>
+        <p className="text-[0.75rem] text-muted max-[899px]:hidden sunum:hidden">Sunum ve iki etkinlik</p>
       </div>
       {etkinlik1 && (
         <p className="order-last w-full min-w-0 text-[0.9rem] min-[1200px]:order-none min-[1200px]:w-auto min-[1200px]:flex-1 sunum:order-none sunum:w-auto sunum:flex-1 sunum:basis-[20rem] sunum:leading-tight s18">
           <span className="text-muted">Görev: </span>{GOREV}
         </p>
       )}
-      {/* Telefonda Etkinlik 1 ekranlarında ad, başlık satırına çıkar: üst çubuk uzamaz, site ekrana erken gelir */}
+      {/* Telefonda örnek site ekranlarında ad, başlık satırına çıkar: üst çubuk uzamaz, site ekrana erken gelir */}
       <div className={`ml-auto flex flex-wrap items-center gap-2 ${etkinlik1 ? "max-[899px]:contents" : ""}`}>
         {ben && sayfa !== "katil" && (
           <button type="button" className={`dgm ${etkinlik1 ? "max-[899px]:ml-auto" : ""}`} data-test="katilimci" aria-label={`Katılımcı: ${tamAd(ben)}. Çıkış için aç`} onClick={() => cikis.current?.showModal()}>
@@ -132,7 +132,7 @@ export function UstBar({ sayfa }: { sayfa: Sayfa }) {
 
       <dialog ref={onay} aria-labelledby="sifirla-baslik" className="kart m-auto w-[min(30rem,92vw)] rounded-[14px] p-5 text-text backdrop:bg-black/60">
         <h2 id="sifirla-baslik" className="text-[1.05rem] font-bold s18">Etkinlik sıfırlansın mı?</h2>
-        <p className="mt-1 text-muted">{d.kimlik?.ad ?? `Katılımcı ${d.katilimciNo}`} için üç tasarımın ölçümleri ve proje boyutu yanıtı silinir ve siteler baştan açılır.</p>
+        <p className="mt-1 text-muted">{d.kimlik?.ad ?? `Katılımcı ${d.katilimciNo}`} için üç tasarımın ölçümleri silinir ve siteler baştan açılır. Proje boyutu yanıtı kalır.</p>
         <div className="mt-4 flex flex-wrap justify-end gap-2">
           <button type="button" className="dgm" onClick={() => onay.current?.close()}>Vazgeç</button>
           {d.gecmis.length > 0 && <button type="button" className="dgm !text-neg" onClick={() => bitir("hepsiniSil")}>Bütün katılımcıları sil ({d.gecmis.length + 1})</button>}

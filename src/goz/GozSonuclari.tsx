@@ -6,7 +6,7 @@ import { sureYaz } from "../olcum/durum";
 import { payOrtala } from "./hesap";
 import { hepsiniSil, kayitSil, sahneleri, useKayitlar } from "./kayit";
 
-/** Sonuçlar sayfasının Etkinlik 3 bölümü. `katilimci` verilirse yalnız o kişinin (girişteki kimliğiyle) kayıtları. */
+/** Sonuçlar sayfasının Etkinlik 2 bölümü. `katilimci` verilirse yalnız o kişinin (girişteki kimliğiyle) kayıtları. */
 export function GozSonuclari({ katilimci }: { katilimci?: string | null }) {
   const hepsi = useKayitlar();
   const kayitlar = katilimci === undefined ? hepsi : hepsi.filter((k) => katilimci !== null && k.katilimci === katilimci);
@@ -19,7 +19,7 @@ export function GozSonuclari({ katilimci }: { katilimci?: string | null }) {
     <section aria-labelledby="goz-baslik" className="kart shrink-0 p-4" data-test="goz-sonuclari">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3 id="goz-baslik" className="text-[1.1rem] font-bold s18">Etkinlik 3: nereye bakıldı?</h3>
+          <h3 id="goz-baslik" className="text-[1.1rem] font-bold s18">Etkinlik 2: nereye bakıldı?</h3>
           {!ortalama && <p className="text-muted">Ölçülmedi. {katilimci === undefined ? "Kurulan siteyi deneyen kişi göz takibine izin verirse burada görünür." : "Bu kişinin adıyla göz takibi kaydı yok."}</p>}
           {ortalama && (
             <p className="text-[0.9rem] text-muted" data-test="goz-ozet">

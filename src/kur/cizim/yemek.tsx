@@ -8,7 +8,7 @@ const Kase = ({ ic, kenar }: { ic: string; kenar: string }) => (
   </>
 );
 
-/** Çorba, sütlaç, ayran ve limonata Etkinlik 1'in tabaklarıdır. */
+/** Çorba, sütlaç, ayran ve limonata örnek sitelerin tabaklarıdır. */
 export const YEMEK = {
   tanitim: {
     zemin: "#FFE3A8", en: 240,

@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 
-/** Etkinlik 2 (Tasarım Pusulası) yanıtları, katılımcı kimliğiyle. Yalnız bu tarayıcıda. */
+/** Etkinlik 1 (Tasarım Pusulası) yanıtları, katılımcı kimliğiyle. Yalnız bu tarayıcıda. */
 export interface PusulaSonucu { id: string; kategori: string; anahtar: "A" | "B" | "C"; site: string }
 export interface PusulaKaydi {
   yanitlar: Record<string, Record<string, "A" | "B" | "C">>;

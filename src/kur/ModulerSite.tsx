@@ -110,7 +110,7 @@ export function ModulerSite({ secim, hedef = KONULAR[secim.konu].gorevler[2].hed
                   <div className="ms-alt">
                     <p className="ms-fiyat" data-bolge="fiyat">
                       {o.fiyat}
-                      {/* "Yalnız renk": durum yalnız noktanın renginde (bilinçli kusur, Etkinlik 3'ün gizli ihtiyacı) */}
+                      {/* "Yalnız renk": durum yalnız noktanın renginde (bilinçli kusur, Etkinlik 2'nin gizli ihtiyacı) */}
                       <span className="ms-hal" data-yok={o.yok ? "" : undefined}><i aria-hidden />{secim.durum === "yazi" && konu.durumlar[o.yok ? 1 : 0]}</span>
                     </p>
                     <button type="button" className="ms-ana" data-bolge="ana-dugme" aria-label={`${konu.dugme}: ${o.ad}`} data-yanlis={o.ad === hedef ? undefined : "Görevde olmayan öğe"} onClick={() => al(o)}>

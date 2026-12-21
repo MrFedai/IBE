@@ -3,7 +3,7 @@ import { createRoot } from "react-dom/client";
 import { HashRouter } from "react-router";
 import { MotionConfig } from "framer-motion";
 import "@fontsource-variable/geist";
-// Spiral, Çevik ve Etkinlik 3'ün kurulan sitesi. Alt küme dosyaları (latin-ext-400.css) kullanılmaz: unicode-range taşımaz, "a" ile "b" öteki dosyadan gelir.
+// Spiral, Çevik ve Etkinlik 2'nin kurulan sitesi. Alt küme dosyaları (latin-ext-400.css) kullanılmaz: unicode-range taşımaz, "a" ile "b" öteki dosyadan gelir.
 import "@fontsource/ibm-plex-sans/400.css";
 import "@fontsource/ibm-plex-sans/500.css";
 import "@fontsource/ibm-plex-sans/600.css";

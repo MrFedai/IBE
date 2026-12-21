@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
-import { Download, FileText, FolderOpen, Maximize2 } from "lucide-react";
+import { Link } from "react-router";
+import { Columns3, Download, FileText, FolderOpen, Maximize2 } from "lucide-react";
+import { ORNEK_ADI } from "../olcum/durum";
 import projeler from "virtual:projeler";
 
 const YUKLE = "https://github.com/MrFedai/IBE/upload/dev/public/projeler";
@@ -22,6 +24,7 @@ export function Projeler() {
           <h2 className="sayfa-baslik mt-3 text-[2rem]">Henüz proje eklenmedi</h2>
           <p className="mt-1 text-muted">Davet edilenler kendi klasörünü GitHub'a yükler; bu bilgisayarda depo güncellenince burada görünür.</p>
           <Ekle className="mt-4 justify-center" />
+          <Ornek className="mt-6 border-t border-line pt-4" />
         </div>
       </main>
     );
@@ -45,6 +48,7 @@ export function Projeler() {
             </li>
           ))}
         </ul>
+        <Ornek className="mt-3 border-t border-line pt-3" />
         <Ekle className="mt-3 border-t border-line pt-3" />
       </nav>
       <section aria-label={`${baslik(proje.klasor)}: ${dosya}`} className="kart flex min-h-[70dvh] min-w-0 flex-col overflow-hidden min-[900px]:min-h-0">
@@ -94,6 +98,15 @@ function Metin({ yol }: { yol: string }) {
     </div>
   );
 }
+
+/** Hazır üç site (eski Etkinlik 1): girişte kartı yok, buradan açılır */
+const Ornek = ({ className }: { className: string }) => (
+  <div className={className} data-test="ornek-siteler">
+    <p className="font-semibold s18">{ORNEK_ADI}</p>
+    <p className="mt-0.5 text-[0.85rem] text-muted">Aynı yemek siparişi Şelale, Spiral ve Çevik arayüzünde; süre, hata ve memnuniyet ölçülür.</p>
+    <Link to="/tasarimlar" className="dgm mt-2"><Columns3 aria-hidden />Örnek siteleri aç</Link>
+  </div>
+);
 
 const Ekle = ({ className }: { className: string }) => (
   <p className={`flex flex-wrap gap-2 ${className}`}>

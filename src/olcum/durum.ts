@@ -3,6 +3,8 @@ export const TASARIMLAR = ["selale", "spiral", "cevik"] as const;
 export type TasarimId = (typeof TASARIMLAR)[number];
 
 export const TASARIM_ADI: Record<TasarimId, string> = { selale: "Şelale", spiral: "Spiral", cevik: "Çevik" };
+/** Hazır üç site artık etkinlik değil, örnek: Projeler'den açılır, ölçümü Sonuçlar'da */
+export const ORNEK_ADI = "Örnek: aynı sipariş, üç yöntem";
 export const TASARIM_ALT: Record<TasarimId, string> = { selale: "Waterfall", spiral: "Spiral Model", cevik: "Agile" };
 
 export const ADIMLAR = [
@@ -186,8 +188,8 @@ export function indirge(d: Durum, e: Eylem): Durum {
       };
     case "boyut":
       return { ...d, boyut: e.yanit };
-    case "sifirla":
-      return temizTur(d);
+    case "sifirla": // örnek siteler baştan; proje boyutu yanıtı Yöntemi sen uygula'nındır, kalır
+      return { ...temizTur(d), boyut: d.boyut };
     case "hepsiniSil":
       return { ...temizTur(d), gecmis: [], katilimciNo: 1 };
     case "kisiSil": {
@@ -206,7 +208,7 @@ export function indirge(d: Durum, e: Eylem): Durum {
       const kapat = (o: Olcum): Olcum => (o.durum === "suruyor" || o.durum === "askida" ? { ...durdur(o, e.simdi), durum: "birakildi" } : o);
       const olcumler: Olcumler = { selale: kapat(d.olcumler.selale), spiral: kapat(d.olcumler.spiral), cevik: kapat(d.olcumler.cevik) };
       const olculdu = TASARIMLAR.some((t) => sonlandi(olcumler[t]));
-      if (!olculdu) return temizTur(d);
+      if (!olculdu && !d.boyut) return temizTur(d); // yalnız boyut sorusunu yanıtlayan da geçmişe geçer
       return {
         ...temizTur(d),
         gecmis: [...d.gecmis, { no: d.katilimciNo, kimlik: d.kimlik, olcumler, boyut: d.boyut }],

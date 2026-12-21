@@ -78,7 +78,7 @@ export function useYansit(kur: KurDurum, kurGonder: Dispatch<KurEylem>): Canli |
 }
 
 /** Kur ekranının üst satırı: bağlan / yansıtılıyor + Ayrıl. Test sürerken yalnız durum yazısı.
- *  Katılımdaki kodla buradan bağlanılır (uygulama düzeyinde değil): yalnız Etkinlik 3'ü açan sekme takım sayılır. */
+ *  Katılımdaki kodla buradan bağlanılır (uygulama düzeyinde değil): yalnız Etkinlik 2'yi açan sekme takım sayılır. */
 export function CanliDugme({ testte }: { testte: boolean }) {
   const canli = useCanli();
   const pencere = useRef<HTMLDialogElement>(null);

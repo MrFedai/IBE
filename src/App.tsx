@@ -37,7 +37,7 @@ export function App() {
 
   useEffect(() => kaydetKur(kur), [kur]);
   useEffect(() => {
-    // Başka sayfadayken görev saati işlemesin; Etkinlik 3'te yarıda bırakılan test sayılmaz.
+    // Başka sayfadayken görev saati işlemesin; Etkinlik 2'de yarıda bırakılan test sayılmaz.
     if (sayfa !== "lab") gonder({ tip: "duraklat", simdi: Date.now() });
     if (sayfa !== "kur") kurGonder({ tip: "testIptal" });
     if (sayfa === "pusula") setPusulaAcildi(true);

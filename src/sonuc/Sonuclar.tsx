@@ -6,7 +6,7 @@ import { cikisYap, gorunenAd, kisiyiUnut, useKatilimci, useKatilimcilar, type Ka
 import { pusulaSil, usePusulaKayitlari, type PusulaKaydi } from "../katilim/pusulaKayit";
 import { SilDugmesi } from "../ortak/SilDugmesi";
 import { useLab } from "../olcum/baglam";
-import { TASARIMLAR, TASARIM_ADI, ozetle, sonlandi, sureYaz, type Olcum, type Ozet, type TasarimId } from "../olcum/durum";
+import { ORNEK_ADI, TASARIMLAR, TASARIM_ADI, ozetle, sonlandi, sureYaz, type Olcum, type Ozet, type TasarimId } from "../olcum/durum";
 import { Sembol, yontemRengi } from "../ortak/Sembol";
 import { BoyutSorusu } from "./BoyutSorusu";
 import { AdimGrafigi, CubukGrafik } from "./Grafikler";
@@ -66,7 +66,7 @@ export function Sonuclar() {
               <option value="hepsi">Bütün katılımcılar, ortalama</option>
             </select>
           </label>
-          {kisi && <SilDugmesi key={kisi.id} ad="Bu kişiyi sil" baslik={`${gorunenAd(kisi, dizin)} silinsin mi?`} aciklama="Adı ve üç etkinlikteki bütün sonuçları bu cihazdan silinir; geri getirilemez." sil={() => kisiSil(kisi.id)} />}
+          {kisi && <SilDugmesi key={kisi.id} ad="Bu kişiyi sil" baslik={`${gorunenAd(kisi, dizin)} silinsin mi?`} aciklama="Adı ve bütün sonuçları (etkinlikler, örnek siteler) bu cihazdan silinir; geri getirilemez." sil={() => kisiSil(kisi.id)} />}
           {ben && simdikiOlculdu && (
             <button type="button" className="dgm" onClick={() => cikisYap("/tasarimlar")}><UserPlus aria-hidden />Yeni katılımcı</button>
           )}
@@ -75,8 +75,7 @@ export function Sonuclar() {
 
       <KatilimciOzeti kisi={kisi} hepsi={secim === "hepsi"} olculen={olculen} dizin={dizin} />
 
-      <h3 className="px-1 text-[1.1rem] font-bold s18">Etkinlik 1: Şelale, Spiral, Çevik</h3>
-      <BoyutSorusu secili={secili ?? null} kayitlar={kapsam} />
+      <h3 className="px-1 text-[1.1rem] font-bold s18">{ORNEK_ADI}</h3>
 
       <div className="grid flex-1 gap-3 min-[1200px]:grid-cols-[1.5fr_1fr] sunum:grid-cols-1">
         <div className="flex min-w-0 flex-col gap-3">
@@ -131,6 +130,7 @@ export function Sonuclar() {
       </div>
 
       <PusulaSonuclari kisi={kisiId} hepsi={secim === "hepsi"} />
+      <BoyutSorusu secili={secili ?? null} kayitlar={kapsam} />
       <GozSonuclari key={secim} katilimci={secim === "hepsi" ? undefined : kisiId} />
     </main>
   );
@@ -186,7 +186,7 @@ function Takilmalar({ olcumler }: { olcumler: (t: TasarimId) => Olcum[] }) {
   );
 }
 
-/** Seçili kişinin üç etkinliği tek bakışta; yalnız ölçülen yazılır. */
+/** Seçili kişinin iki etkinliği ve örnek siteleri tek bakışta; yalnız ölçülen yazılır. */
 function KatilimciOzeti({ kisi, hepsi, olculen, dizin }: { kisi: Katilimci | null; hepsi: boolean; olculen: number; dizin: Katilimci[] }) {
   const pusula = usePusulaKayitlari();
   const goz = useKayitlar();
@@ -196,9 +196,9 @@ function KatilimciOzeti({ kisi, hepsi, olculen, dizin }: { kisi: Katilimci | nul
     return (
       <section className="kart grid gap-3 p-4 min-[700px]:grid-cols-4" data-test="katilimci-ozeti" aria-label="Bütün katılımcılar">
         <Kutu baslik="Katılımcı" deger={String(dizin.length)} alt="bu cihazda giriş yapan" />
-        <Kutu baslik="Etkinlik 1" deger={olculen ? `${olculen}/3` : "Ölçülmedi"} alt="tasarım en az bir kez ölçüldü" />
-        <Kutu baslik="Etkinlik 2" deger={pusulaKisi ? String(pusulaKisi) : "Ölçülmedi"} alt="kişi Pusula'da kategori bitirdi" />
-        <Kutu baslik="Etkinlik 3" deger={goz.length ? String(gozKisi) : "Ölçülmedi"} alt="kişinin bakışı ölçüldü" />
+        <Kutu baslik="Etkinlik 1" deger={pusulaKisi ? String(pusulaKisi) : "Ölçülmedi"} alt="kişi Pusula'da kategori bitirdi" />
+        <Kutu baslik="Etkinlik 2" deger={goz.length ? String(gozKisi) : "Ölçülmedi"} alt="kişinin bakışı ölçüldü" />
+        <Kutu baslik="Örnek siteler" deger={olculen ? `${olculen}/3` : "Ölçülmedi"} alt="tasarım en az bir kez ölçüldü" />
       </section>
     );
   }
@@ -212,9 +212,9 @@ function KatilimciOzeti({ kisi, hepsi, olculen, dizin }: { kisi: Katilimci | nul
         <h3 className="text-[1.2rem] font-bold s18">{gorunenAd(kisi, dizin)}</h3>
         <p className="text-[0.85rem] text-muted">Giriş: {new Date(kisi.giris).toLocaleString("tr-TR", { dateStyle: "short", timeStyle: "short" })}{kisi.oda ? `, oturum ${kisi.oda.slice(0, 5)}-${kisi.oda.slice(5)}` : ""}</p>
       </div>
-      <Kutu baslik="Etkinlik 1" deger={olculen ? `${olculen}/3` : "Ölçülmedi"} alt="tasarım ölçüldü" />
-      <Kutu baslik="Etkinlik 2" deger={p?.sonuclar.length ? `${p.sonuclar.length}/16` : "Ölçülmedi"} alt="Pusula kategorisi bitti" />
-      <Kutu baslik="Etkinlik 3" deger={g.length ? `${g.length} test` : "Ölçülmedi"} alt={g.length ? (g.some((k) => typeof k.bakisMs === "number") ? `izlenen süre ${sureYaz(bakis)}` : "izlenen süre ölçülmedi") : "göz takibi kaydı"} />
+      <Kutu baslik="Etkinlik 1" deger={p?.sonuclar.length ? `${p.sonuclar.length}/16` : "Ölçülmedi"} alt="Pusula kategorisi bitti" />
+      <Kutu baslik="Etkinlik 2" deger={g.length ? `${g.length} test` : "Ölçülmedi"} alt={g.length ? (g.some((k) => typeof k.bakisMs === "number") ? `izlenen süre ${sureYaz(bakis)}` : "izlenen süre ölçülmedi") : "göz takibi kaydı"} />
+      <Kutu baslik="Örnek siteler" deger={olculen ? `${olculen}/3` : "Ölçülmedi"} alt="tasarım ölçüldü" />
     </section>
   );
 }
@@ -229,7 +229,7 @@ function Kutu({ baslik, deger, alt }: { baslik: string; deger: string; alt: stri
   );
 }
 
-/** Etkinlik 2: kişinin bitirdiği kategoriler ve eşleştiği site; herkes seçiliyse kategori başına dağılım. */
+/** Etkinlik 1: kişinin bitirdiği kategoriler ve eşleştiği site; herkes seçiliyse kategori başına dağılım. */
 function PusulaSonuclari({ kisi, hepsi }: { kisi: string | null; hepsi: boolean }) {
   const kayitlar = usePusulaKayitlari();
   const liste: PusulaKaydi[] = hepsi ? Object.values(kayitlar) : kisi && kayitlar[kisi] ? [kayitlar[kisi]!] : [];
@@ -242,7 +242,7 @@ function PusulaSonuclari({ kisi, hepsi }: { kisi: string | null; hepsi: boolean 
   }
   return (
     <section aria-labelledby="pusula-baslik" className="kart shrink-0 p-4" data-test="pusula-sonuclari">
-      <h3 id="pusula-baslik" className="text-[1.1rem] font-bold s18">Etkinlik 2: Tasarım Pusulası</h3>
+      <h3 id="pusula-baslik" className="text-[1.1rem] font-bold s18">Etkinlik 1: Tasarım Pusulası</h3>
       {!sonuclar.length ? (
         <p className="text-muted">Ölçülmedi. {hepsi ? "Pusula'da kategori bitiren olmadı." : kisi ? "Bu kişi Pusula'da henüz kategori bitirmedi." : "Adsız eski kayıtlarda Pusula yanıtı yok."}</p>
       ) : (

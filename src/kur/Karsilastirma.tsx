@@ -11,7 +11,7 @@ export const takimAdlari = (takimlar: { yontem: Takim["yontem"] }[]) =>
   takimlar.map((t, i) => YONTEMLER[t.yontem].ad + (takimlar.filter((u) => u.yontem === t.yontem).length > 1 ? ` ${takimlar.slice(0, i + 1).filter((u) => u.yontem === t.yontem).length}` : ""));
 
 /**
- * Teslim eden takımlar yan yana (Etkinlik 3 karşılaştırması; izleyici ekranında da aynısı).
+ * Teslim eden takımlar yan yana (Etkinlik 2 karşılaştırması; izleyici ekranında da aynısı).
  * `ihtiyaclar`: takım başına gizli ihtiyaç; biri farklıysa ayrı satırda yazar.
  */
 export function KarsilastirmaTablosu({ takimlar, ihtiyac, ihtiyaclar }: { takimlar: Takim[]; ihtiyac: Ihtiyac; ihtiyaclar?: (Ihtiyac | null)[] }) {

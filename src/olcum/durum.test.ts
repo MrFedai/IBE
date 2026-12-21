@@ -91,6 +91,14 @@ describe("katılımcılar", () => {
     expect(d.boyut).toBeNull();
   });
 
+  it("örnek siteleri ölçmeden yanıtlanan boyut sorusu da geçmişe geçer; Sıfırla yanıtı silmez", () => {
+    const yanit = { kucuk: { yontem: "cevik", gerekce: "" }, orta: { yontem: "spiral", gerekce: "" }, buyuk: { yontem: "selale", gerekce: "" } } as const;
+    expect(oynat([{ tip: "boyut", yanit }, { tip: "sifirla" }]).boyut).toEqual(yanit);
+    const d = oynat([{ tip: "boyut", yanit }, { tip: "yeniKatilimci", simdi: 0 }]);
+    expect(d.gecmis[0]!.boyut).toEqual(yanit);
+    expect(d.boyut).toBeNull();
+  });
+
   it("yeni katılımcıda yarım kalan görev bırakılmış sayılır, kaybolmaz", () => {
     const d = oynat([
       { tip: "gorevBaslat", id: "selale", simdi: 0 },

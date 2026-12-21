@@ -1,6 +1,6 @@
 import type { Parca, Secim } from "./secenekler";
 
-/** Etkinlik 3 oyununun sabitleri: yöntem, gizli ihtiyaç, risk (~/fai_notes/ibe/ETKINLIK3_YONTEM.md). */
+/** Etkinlik 2 oyununun sabitleri: yöntem, gizli ihtiyaç, risk (~/fai_notes/ibe/ETKINLIK3_YONTEM.md). */
 export const YONTEMLER = {
   selale: { ad: "Şelale", akis: "Tek geçiş, geri dönüş yok", adimlar: ["Bütün seçimleri baştan yap", "Onayla: sonra değişmez, ara test yok", "Teslim testi"], tur: 0 },
   spiral: { ad: "Spiral", akis: "2 tur: ilk iki adım tekrarlanır", adimlar: ["Bir risk seç, yalnız onu değiştir", "Test et: devam et ya da teslim et", "Teslim testi"], tur: 2 },

@@ -77,7 +77,7 @@ export function Katil() {
         <p className="mt-1 text-muted">
           {ben ? <>Bu cihazda <b className="text-text">{tamAd(ben)}</b> girişli; bu yeni bir oturumun kodu. Adını onayla, sonuçların bu oturumda ayrı tutulsun.</>
             : ekip ? <>Ekip parolasıyla girersen sunumu sen yönetirsin: slaytları geçtiğinde katılımcıların ekranı da geçer; sunucu notları, kamera ve sınıf raporları açılır.</>
-            : <>Adını ve soyadını bir kez yaz. Sunum ve üç etkinlik bu adla açılır; tekrar sorulmaz. Şifre yok.</>}
+            : <>Adını ve soyadını bir kez yaz. Sunum ve iki etkinlik bu adla açılır; tekrar sorulmaz. Şifre yok.</>}
         </p>
         <div className="mt-4 grid gap-3 min-[600px]:grid-cols-2">
           <Alan id="katil-ad" etiket="Ad" deger={ad} degis={setAd} hata={hata.ad} otomatik="given-name" />

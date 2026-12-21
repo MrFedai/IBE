@@ -1,4 +1,4 @@
-/* Etkinlik 3'te kurulan site. Kabuk tokenları buraya girmez; renk ve yazı tipi seçimden `--ms-*` ile gelir.
+/* Etkinlik 2'de kurulan site. Kabuk tokenları buraya girmez; renk ve yazı tipi seçimden `--ms-*` ile gelir.
    Her modül kendi `data-*` özniteliğiyle biçimlenir, ötekini bilmez. Panele göre uyarlanır (@container). */
 .ms {
   --kenar: clamp(1rem, 3.5cqi, 2.5rem);

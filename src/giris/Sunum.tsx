@@ -37,7 +37,7 @@ export function Sunum({ gizli }: { gizli: boolean }) {
         <h2 className="text-[1.15rem] font-bold s18">Sunum: Hafta 12, Tasarım Süreci ve Tasarımcılar{ekip && <span className="ml-2 etiket rounded-full bg-primary-soft px-2.5 py-0.5 align-middle text-primary-ink">Sunum ekibi</span>}</h2>
         <div className="flex flex-wrap gap-2">
           <a className="dgm" href={adres} target="_blank" rel="noopener"><ExternalLink aria-hidden />Yeni sekmede aç</a>
-          <button type="button" className="dgm dgm-ana" onClick={() => git("/tasarimlar")}>Sıradaki: Etkinlik 1<ArrowRight aria-hidden /></button>
+          <button type="button" className="dgm dgm-ana" onClick={() => git("/pusula")}>Sıradaki: Etkinlik 1<ArrowRight aria-hidden /></button>
         </div>
       </div>
       <div ref={gosterim} className="flex min-h-[75dvh] flex-1 flex-col min-[900px]:min-h-0">

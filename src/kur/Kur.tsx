@@ -12,6 +12,7 @@ import { sureYaz } from "../olcum/durum";
 import { yanlisTik } from "../olcum/tik";
 import { Sembol, yontemRengi } from "../ortak/Sembol";
 import { SilDugmesi } from "../ortak/SilDugmesi";
+import { BoyutSorusu } from "../sonuc/BoyutSorusu";
 import { useTelefon } from "../ortak/telefon";
 import { CanliDugme, useCanli } from "../canli/Baglan";
 import { acikParcalar, gorevi, turAdi, type KurDurum, type KurEylem, type TestSonucu } from "./durum";
@@ -39,7 +40,7 @@ function simdikiAdim(d: KurDurum, uzunluk: number) {
   return 1 + Math.min(1, d.turlar.length - (d.asama === "ara" ? 1 : 0));
 }
 
-/** Etkinlik 3: aynı malzeme, farklı süreç. Test eden gizli bir ihtiyacı ekran filtresiyle yaşar; takım sonda öğrenir. */
+/** Etkinlik 2: aynı malzeme, farklı süreç. Test eden gizli bir ihtiyacı ekran filtresiyle yaşar; takım sonda öğrenir. */
 export function Kur({ d, gonder }: Ozellik) {
   const onay = useRef<HTMLDialogElement>(null);
   const [goz, setGoz] = useState<Goz | null>(null);
@@ -89,7 +90,7 @@ export function Kur({ d, gonder }: Ozellik) {
   return (
     <main className="flex min-h-0 flex-1 flex-col">
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b border-line px-4 py-2">
-        <h2 className="text-[1.15rem] font-bold s18">Etkinlik 3: Yöntemi sen uygula{d.yontem && <span className="font-normal text-muted"> · {YONTEMLER[d.yontem].ad}</span>}</h2>
+        <h2 className="text-[1.15rem] font-bold s18">Etkinlik 2: Yöntemi sen uygula{d.yontem && <span className="font-normal text-muted"> · {YONTEMLER[d.yontem].ad}</span>}</h2>
         <ol aria-label="Adımlar" className="flex flex-wrap gap-x-5 gap-y-1 text-[0.9rem] s18">
           {liste.map((a, i) => (
             <li key={a} aria-current={i === simdiki ? "step" : undefined} className={`flex items-center gap-1.5 ${i === simdiki ? "font-semibold" : "text-muted"}`}>
@@ -120,7 +121,7 @@ export function Kur({ d, gonder }: Ozellik) {
       <dialog ref={onay} aria-labelledby="bastan-baslik" className="kart m-auto w-[min(28rem,92vw)] rounded-[14px] p-5 text-text backdrop:bg-black/60">
         <h2 id="bastan-baslik" className="text-[1.05rem] font-bold s18">{bastanmi ? "Yeni ders başlasın mı?" : "Bu takım baştan başlasın mı?"}</h2>
         <p className="mt-1 text-muted">
-          {bastanmi ? "Bu cihazdaki takımların sonuçları silinir; yeni gizli ihtiyaç kurayla seçilir. Etkinlik 1 ölçümleri ve bakış kayıtları kalır."
+          {bastanmi ? "Bu cihazdaki takımların sonuçları silinir; yeni gizli ihtiyaç kurayla seçilir. Örnek sitelerin ölçümleri, proje boyutu yanıtları ve bakış kayıtları kalır."
             : "Bu takımın sitesi ve testleri silinir. Teslim etmiş takımlar ve gizli ihtiyaç kalır."}
         </p>
         <div className="mt-4 flex flex-wrap justify-end gap-2">
@@ -289,7 +290,7 @@ function Masa({ d, gonder, gozNotu }: Ozellik & { gozNotu: string | null }) {
   const kilitli = (p: Parca) => acik !== "hepsi" && (acik === "konu" || !acik.includes(p));
   const sec = (s: Partial<Secim>) => gonder({ tip: "sec", secim: s });
   const modul = (m: ModulId, ust?: boolean) => <Modul key={m} modul={m} secim={secim} sec={sec} kilitli={kilitli(m)} ust={ust} />;
-  // Telefonda site önizlemesi tam ekran (Etkinlik 1'deki gibi); açıkken projektör de telefonun bütün ekranını gösterir. Esc kapatır.
+  // Telefonda site önizlemesi tam ekran (örnek sitelerdeki gibi); açıkken projektör de telefonun bütün ekranını gösterir. Esc kapatır.
   const telefon = useTelefon();
   const [siteTam, setSiteTam] = useState(false);
   const tamAcik = telefon && siteTam;
@@ -556,7 +557,7 @@ function Karsilastir({ d, gonder }: Ozellik) {
   const [filtre, setFiltre] = useState<Gosterim | null>(null);
   const haritali = d.takimlar.some((t) => t.teslim.kisi && sahneleri(t.teslim.kisi).length > 0);
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-3 min-[900px]:grid min-[900px]:grid-cols-[minmax(20rem,1fr)_auto] min-[900px]:grid-rows-[auto_max-content_minmax(18rem,1fr)_auto] min-[900px]:*:col-span-full">
+    <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-3 min-[900px]:grid min-[900px]:grid-cols-[minmax(20rem,1fr)_auto] min-[900px]:grid-rows-[auto_max-content_minmax(18rem,1fr)_auto_auto] min-[900px]:*:col-span-full">
       <div className="px-1 min-[900px]:!col-[1]">
         <Baslik sayfa>Gizli ihtiyaç: {ihtiyac.ad}</Baslik>
         <p className="s18"><span className="text-muted">Çözen seçim: </span>{ihtiyac.cozum}.</p>
@@ -579,6 +580,8 @@ function Karsilastir({ d, gonder }: Ozellik) {
           );
         })}
       </div>
+      {/* Sunumun bölüm sonu sorusu: tablo ve önizlemelerden sonra, yalnız takım cihazında (projektöre eklenmez) */}
+      <BoyutSorusu soru />
       <div className="flex flex-wrap items-center justify-end gap-2">
         <button type="button" className="dgm" onClick={() => gonder({ tip: "takimBastan" })}><Users aria-hidden />Başka takım da denesin</button>
         <button type="button" className="dgm dgm-ana" onClick={() => git("/")}><House aria-hidden />Etkinliklere dön</button>
