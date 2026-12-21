@@ -12,7 +12,7 @@ const SUNUM_ANAHTARI = "ibe-sunum";
 
 function useTema() {
   const [tema, setTema] = useState<"dark" | "light">(() => {
-    try { return localStorage.getItem(TEMA_ANAHTARI) === "light" ? "light" : "dark"; } catch { return "dark"; }
+    try { return localStorage.getItem(TEMA_ANAHTARI) === "dark" ? "dark" : "light"; } catch { return "light"; }
   });
   useEffect(() => {
     document.documentElement.dataset.theme = tema;
@@ -79,9 +79,9 @@ export function UstBar({ sayfa }: { sayfa: Sayfa }) {
   const bitir = (tip: "sifirla" | "hepsiniSil") => { gonder({ tip }); onay.current?.close(); git("/tasarimlar"); };
 
   return (
-    <header className={`flex flex-wrap items-center gap-x-5 gap-y-2 ${etkinlik1 ? "max-[899px]:gap-x-2" : ""} border-b border-line bg-surface px-4 py-2`}>
+    <header className={`flex flex-wrap items-center gap-x-5 gap-y-2 ${etkinlik1 ? "max-[899px]:gap-x-2" : ""} border-b border-line px-4 py-2`}>
       <div className={`shrink-0 ${etkinlik1 ? "sunum:hidden" : ""}`}>
-        <h1 className="text-[1.05rem] font-bold leading-tight s18">İBE Laboratuvarı</h1>
+        <h1 className="etiket flex items-center gap-2.5 s18"><span aria-hidden className="size-[1.25em] shrink-0 rounded-[50%_0] bg-primary" />İBE Laboratuvarı</h1>
         <p className="text-[0.75rem] text-muted max-[899px]:hidden sunum:hidden">Sunum ve üç etkinlik</p>
       </div>
       {etkinlik1 && (

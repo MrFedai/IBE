@@ -65,7 +65,7 @@ function Izin({ secili, sec, kapali, ad, aciklama }: { secili: boolean; sec: (v:
       <input type="checkbox" checked={secili} disabled={kapali} onChange={(e) => sec(e.target.checked)} className="mt-0.5 size-5 shrink-0 accent-[var(--primary)]" />
       <span>
         <span className={`block font-semibold s18 ${kapali ? "text-muted" : ""}`}>{ad}</span>
-        <span className="block text-[0.85rem] text-muted">{aciklama}</span>
+        <span className={`block text-[0.85rem] ${secili ? "" : "text-muted"}`}>{aciklama}</span>
       </span>
     </label>
   );

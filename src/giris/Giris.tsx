@@ -34,7 +34,7 @@ export function Giris({ kur }: { kur: KurDurum }) {
   return (
     <main className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4 min-[900px]:p-6">
       <div>
-        <h2 className="text-[1.6rem] font-bold leading-tight">Tasarım süreci: önce dinle, sonra kullan, incele ve kur</h2>
+        <h2 className="sayfa-baslik text-[clamp(1.9rem,2.6vw,2.6rem)]">Tasarım süreci: önce dinle, sonra kullan, incele ve kur</h2>
         <p className="mt-1 text-[1rem] text-muted">Etkinlikler birbirini izler; istediğinden de başlayabilirsin.</p>
       </div>
       <ol className="grid flex-1 gap-4 min-[900px]:grid-cols-2 min-[1400px]:grid-cols-4">

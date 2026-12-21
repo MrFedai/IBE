@@ -39,7 +39,7 @@ test("uçtan uca: üç sipariş, puanlar, sonuç tablosu, yeni katılımcı, sı
   await expect(tablo.getByRole("row", { name: /Geri bildirim/ })).toContainText("020"); // Spiral'de iki prototip görüşü
   await expect(tablo.getByText("Ölçülmedi")).toHaveCount(0);
   await cek(page, "04-sonuc");
-  await dugme(page, "Açık temaya geç").click();
+  await dugme(page, "Koyu temaya geç").click();
   await cek(page, "05-sonuc-acik");
 
   await page.reload(); // ölçümler kalıcı

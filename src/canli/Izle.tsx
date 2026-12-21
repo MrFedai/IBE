@@ -105,12 +105,12 @@ function IzleAcik({ aktarim }: { aktarim: Aktarim }) {
     <main className="flex min-h-0 flex-1 flex-col">
       <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-line px-4 py-2">
         <div className="min-w-0 flex-1 basis-72">
-          <h2 className="text-[1.15rem] font-bold s18">Canlı izleme: Etkinlik 3</h2>
+          <h2 className="sayfa-baslik text-[2rem]">Canlı izleme: Etkinlik 3</h2>
           <p className="text-[0.9rem] text-muted s18">Katılımcılar QR'ı telefonla okutsun ya da giriş ekranında kodu yazsın; kod kendiliğinden dolar. Etkinlik 3'te "Projektöre bağlan" da bu kodu kullanır.</p>
         </div>
         <div className="flex items-center gap-4">
           <p className="flex flex-col items-end gap-1">
-            <span className="text-muted s18">Katılım kodu</span>
+            <span className="etiket text-muted">Katılım kodu</span>
             <span data-test="oda-kodu" className="tabular-nums text-[2.4rem] font-semibold leading-none tracking-wider text-primary-ink">{kodYaz(oda.kod)}</span>
           </p>
           <QrKod metin={katilBaglantisi(oda.kod)} etiket={`Katılım için QR kod: ${kodYaz(oda.kod)}`} className="size-[clamp(7rem,16vh,13rem)]" />
@@ -239,7 +239,7 @@ function Sahne({ p }: { p: DurumPaketi }) {
       <div ref={site} inert data-onizleme data-test="izle-site" className="absolute inset-0 overflow-hidden">
         {p.asama === "test" && p.ihtiyac ? <Filtre ihtiyac={p.ihtiyac}>{govde}</Filtre> : govde}
       </div>
-      {yer.bakis && <span aria-hidden data-test="izle-bakis" className="pointer-events-none absolute size-8 -translate-x-1/2 -translate-y-1/2 rounded-full border-4 border-primary bg-primary-soft" style={{ left: yer.bakis.x, top: yer.bakis.y }} />}
+      {yer.bakis && <span aria-hidden data-test="izle-bakis" className="pointer-events-none absolute size-8 -translate-x-1/2 -translate-y-1/2 rounded-full border-4 border-primary bg-primary-soft ring-2 ring-bg" style={{ left: yer.bakis.x, top: yer.bakis.y }} />}
       {tikGorunur && yer.tik && <span aria-hidden data-test="izle-tik" className="pointer-events-none absolute size-6 -translate-x-1/2 -translate-y-1/2 rounded-full border-4 border-warn" style={{ left: yer.tik.x, top: yer.tik.y }} />}
     </div>
   );

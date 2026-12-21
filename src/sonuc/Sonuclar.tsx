@@ -51,7 +51,7 @@ export function Sonuclar() {
     <main className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-3">
       <div className="flex flex-wrap items-end justify-between gap-3 px-1">
         <div>
-          <h2 className="text-[1.25rem] font-bold s18">Kullanılabilirlik sonuçları</h2>
+          <h2 className="sayfa-baslik text-[2rem]">Kullanılabilirlik sonuçları</h2>
           <p className="text-[0.85rem] text-muted">
             {olculen === 0 ? "Henüz ölçüm yok. Bir görevi bitirince değerler burada görünür." : olculen < 3 ? `${olculen}/3 tasarım ölçüldü. Yalnız gerçek ölçümler gösterilir, boşluklar doldurulmaz.` : "Bütün değerler bu cihazda yapılan gerçek ölçümlerdir."}
           </p>
@@ -222,7 +222,7 @@ function KatilimciOzeti({ kisi, hepsi, olculen, dizin }: { kisi: Katilimci | nul
 function Kutu({ baslik, deger, alt }: { baslik: string; deger: string; alt: string }) {
   return (
     <div className="rounded-[10px] bg-surface2 p-3">
-      <p className="text-[0.8rem] font-semibold text-muted s12">{baslik}</p>
+      <p className="etiket text-muted">{baslik}</p>
       <p className={`text-[1.5rem] font-bold leading-tight tabular-nums s18 ${deger === "Ölçülmedi" ? "text-muted" : ""}`}>{deger}</p>
       <p className="text-[0.8rem] text-muted s12">{alt}</p>
     </div>

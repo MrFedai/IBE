@@ -93,7 +93,7 @@ export function Kur({ d, gonder }: Ozellik) {
         <ol aria-label="Adımlar" className="flex flex-wrap gap-x-5 gap-y-1 text-[0.9rem] s18">
           {liste.map((a, i) => (
             <li key={a} aria-current={i === simdiki ? "step" : undefined} className={`flex items-center gap-1.5 ${i === simdiki ? "font-semibold" : "text-muted"}`}>
-              <span className={`grid size-6 place-items-center rounded-full tabular-nums text-[0.8rem] s12 ${i === simdiki ? "bg-primary text-white" : i < simdiki ? "bg-primary-soft text-primary-ink" : "border border-line2"}`}>
+              <span className={`grid size-6 place-items-center rounded-full tabular-nums text-[0.8rem] s12 ${i === simdiki ? "bg-primary text-primary-ust" : i < simdiki ? "bg-primary-soft text-primary-ink" : "border border-line2"}`}>
                 {i < simdiki ? <Check role="img" aria-label="Tamam" className="size-3.5" /> : i + 1}
               </span>
               {a}
@@ -142,8 +142,8 @@ function GorevOku({ gorev, basla }: { gorev: string; basla: () => void }) {
     <dialog ref={pencere} aria-labelledby="gorev-oku" onCancel={(e) => e.preventDefault()} onKeyDown={(e) => e.key === "Escape" && e.preventDefault()}
       className="fixed inset-0 m-0 h-dvh max-h-none w-screen max-w-none place-items-center overflow-y-auto bg-bg p-4 text-text open:grid">
       <div className="kart w-full max-w-[46rem] space-y-5 p-6">
-        <p className="font-semibold text-primary-ink s18">Görevin</p>
-        <h2 id="gorev-oku" className="text-[clamp(1.6rem,3vw,2.2rem)] font-bold leading-tight" data-test="gorev-karti">{gorev}</h2>
+        <p className="etiket text-muted">Görevin</p>
+        <h2 id="gorev-oku" className="sayfa-baslik text-[clamp(1.8rem,3vw,2.4rem)]" data-test="gorev-karti">{gorev}</h2>
         <label className={`flex cursor-pointer items-center gap-3 rounded-[8px] border p-3 text-[1.05rem] font-semibold s18 ${anladim ? "border-primary-ink bg-primary-soft" : "border-line2"}`}>
           <input type="checkbox" autoFocus checked={anladim} onChange={(e) => setAnladim(e.target.checked)} className="size-6 shrink-0 accent-[var(--primary)]" />
           Görevi anladım
@@ -154,7 +154,8 @@ function GorevOku({ gorev, basla }: { gorev: string; basla: () => void }) {
   );
 }
 
-const Baslik = ({ children }: { children: ReactNode }) => <h3 id="kur-baslik" tabIndex={-1} className="text-[1.15rem] font-bold outline-none s18">{children}</h3>;
+/** Adımın başlığı; `sayfa`: panel değil, bütün ekranın başlığı */
+const Baslik = ({ children, sayfa }: { children: ReactNode; sayfa?: boolean }) => <h3 id="kur-baslik" tabIndex={-1} className={`outline-none ${sayfa ? "sayfa-baslik text-[2rem]" : "text-[1.15rem] font-bold s18"}`}>{children}</h3>;
 
 /** Öğretmen konuyu, takım yöntemini seçer. Gizli ihtiyaç ilk takım başlarken kurayla seçilir, ders boyunca aynı kalır. */
 function Basla({ d, gonder }: Ozellik) {
@@ -164,7 +165,7 @@ function Basla({ d, gonder }: Ozellik) {
     <div className="grid min-h-0 flex-1 place-items-center overflow-y-auto p-4">
       <div className="w-full max-w-[84rem] space-y-4 sunum:space-y-2">
         <div>
-          <Baslik>Aynı site, farklı süreç</Baslik>
+          <Baslik sayfa>Aynı site, farklı süreç</Baslik>
           <p className="mt-1 text-[1.05rem] s18">Siteyi seçtiğiniz yöntemin kuralıyla kurun ve test edin. Siteyi deneyen kişi gizli bir ihtiyaç yaşayacak; ne olduğunu sonda öğreneceksiniz.</p>
         </div>
         <div className="kart space-y-3 p-4 sunum:space-y-1 sunum:p-2">
@@ -215,10 +216,10 @@ function KonuSec({ secili, kilitli, sec }: { secili: KonuId; kilitli: boolean; s
         const { Simge, ad, resim } = KONULAR[k];
         const bu = k === secili;
         return (
-          <label key={k} className={`relative flex min-w-0 flex-col overflow-hidden rounded-[8px] border-2 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primary-ink ${bu ? "border-primary" : "border-line2"} ${kilitli ? `!cursor-not-allowed ${bu ? "" : "opacity-45"}` : bu ? "" : "hover:border-muted"}`}>
+          <label key={k} className={`relative flex min-w-0 flex-col overflow-hidden rounded-[8px] border-2 has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-3 has-[:focus-visible]:outline-odak ${bu ? "border-primary" : "border-line2"} ${kilitli ? `!cursor-not-allowed ${bu ? "" : "opacity-45"}` : bu ? "" : "hover:border-muted"}`}>
             <input type="radio" name="Konu" value={k} checked={bu} disabled={kilitli} onChange={() => sec(k)} className="absolute inset-0 z-10 size-full cursor-pointer opacity-0 disabled:cursor-not-allowed" />
             <span className="flex h-11 justify-center overflow-hidden *:h-full *:shrink-0 min-[900px]:h-[clamp(3rem,13vh,8.5rem)] sunum:h-[6vh]" style={{ background: resim.zemin }}><Resim cizim={resim} /></span>
-            <span className={`flex min-h-9 flex-1 items-center justify-center gap-1.5 text-[0.75rem] font-semibold min-[900px]:text-[1rem] s18 ${bu ? "bg-primary text-white" : "bg-surface2"}`}>
+            <span className={`flex min-h-9 flex-1 items-center justify-center gap-1.5 text-[0.75rem] font-semibold min-[900px]:text-[1rem] s18 ${bu ? "bg-primary-soft text-primary-ink" : "bg-surface2"}`}>
               {kilitli && bu ? <Lock aria-hidden className="size-4 shrink-0 max-[899px]:hidden" /> : <Simge aria-hidden className="size-4 shrink-0 max-[899px]:hidden" />}{ad}
             </span>
           </label>
@@ -235,14 +236,14 @@ function RiskSec({ d, gonder }: Ozellik) {
     <div className="grid min-h-0 flex-1 place-items-center overflow-y-auto p-4">
       <form className="w-full max-w-[56rem] space-y-4" onSubmit={(e) => { e.preventDefault(); if (risk) gonder({ tip: "riskSec", risk }); }}>
         <div>
-          <Baslik>{turAdi("spiral", d.turlar.length)}: önce en büyük riski seç</Baslik>
+          <Baslik sayfa>{turAdi("spiral", d.turlar.length)}: önce en büyük riski seç</Baslik>
           <p className="mt-1 text-[1.05rem] s18">Bu turda yalnız seçtiğin riskin parçaları değişir. Sonra prototip test edilir.</p>
           {son && <p className="mt-1 text-muted">Önceki tur ({RISKLER[son.risk!].ad}): {kisaSonuc(son.test)}.</p>}
         </div>
         <fieldset className="grid gap-3 min-[900px]:grid-cols-2">
           <legend className="sr-only">Risk</legend>
           {kimlikler(RISKLER).map((r) => (
-            <label key={r} className={`kart flex cursor-pointer gap-3 p-4 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-primary-ink ${risk === r ? "!border-primary-ink bg-primary-soft" : ""}`}>
+            <label key={r} className={`kart flex cursor-pointer gap-3 p-4 has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-odak ${risk === r ? "!border-primary-ink bg-primary-soft" : ""}`}>
               <input type="radio" name="risk" value={r} checked={risk === r} onChange={() => setRisk(r)} className="mt-1 size-5 shrink-0 accent-[var(--primary)]" />
               <span>
                 <span className="block text-[1.15rem] font-semibold s18">{RISKLER[r].ad}</span>
@@ -372,7 +373,7 @@ function AraSonuc({ d, gonder }: Ozellik) {
           <legend className="font-semibold s18">Test eden: en çok ne zorladı?</legend>
           <div className="mt-2 grid gap-1.5">
             {GERI_BILDIRIMLER.map((g) => (
-              <label key={g} className={`flex cursor-pointer items-center gap-2.5 rounded-[8px] border px-3 py-2 s18 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-primary-ink ${tur.geri === g ? "border-primary-ink bg-primary-soft font-semibold" : "border-line2"}`}>
+              <label key={g} className={`flex cursor-pointer items-center gap-2.5 rounded-[8px] border px-3 py-2 s18 has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-odak ${tur.geri === g ? "border-primary-ink bg-primary-soft font-semibold" : "border-line2"}`}>
                 <input type="radio" name="geri" checked={tur.geri === g} onChange={() => gonder({ tip: "geriBildirim", metin: g })} className="size-4 shrink-0 accent-[var(--primary)]" />{g}
               </label>
             ))}
@@ -437,7 +438,7 @@ function Secenekler<T extends string>({ ad, kimlikler, secili, sec, ciz, sutun, 
       <span aria-hidden className="flex items-center gap-1 text-[0.85rem] leading-tight s18">{kilitli && <Lock className="size-3 shrink-0" />}{ad}</span>
       <div className={`grid gap-1 sunum:flex sunum:flex-wrap sunum:*:flex-auto ${sutun}`}>
         {kimlikler.map((k) => (
-          <label key={k} className={`dgm relative min-w-0 !gap-1 !px-0.5 leading-tight ${kimlikler.length > 4 ? "text-[0.75rem]" : "text-[0.8rem]"} [@media(min-width:900px)_and_(max-height:1049px)]:!min-h-8 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primary-ink ${dikey ? "flex-col !gap-0.5 !py-1 [@media(max-height:1049px)]:!py-0.5" : ""} ${k === secili ? "!border-primary-ink !bg-primary-soft font-semibold" : ""} ${kilitli ? "!cursor-not-allowed" : ""}`}>
+          <label key={k} className={`dgm relative min-w-0 !gap-1 !px-0.5 leading-tight ${kimlikler.length > 4 ? "text-[0.75rem]" : "text-[0.8rem]"} [@media(min-width:900px)_and_(max-height:1049px)]:!min-h-8 has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-3 has-[:focus-visible]:outline-odak ${dikey ? "flex-col !gap-0.5 !py-1 [@media(max-height:1049px)]:!py-0.5" : ""} ${k === secili ? "!border-primary-ink !bg-primary-soft font-semibold" : ""} ${kilitli ? "!cursor-not-allowed" : ""}`}>
             <input type="radio" name={ad} value={k} checked={k === secili} disabled={kilitli} onChange={() => sec(k)} className="absolute inset-0 size-full cursor-pointer opacity-0 disabled:cursor-not-allowed" />
             {ciz(k)}
           </label>
@@ -461,7 +462,7 @@ function Devret({ d, gonder, gozNotu, olc, basla }: Ozellik & { gozNotu: string 
     <div className="grid min-h-0 flex-1 place-items-center overflow-y-auto p-4">
       <div className={`w-full ${telefon || !d.teslimde ? "max-w-[38rem]" : "max-w-[64rem]"}`}>
         {d.yarim && <p role="status" className="mb-4 font-medium text-warn">Önceki deneme yarıda kaldı ve sayılmadı. Yeniden başlat.</p>}
-        <h3 id="kur-baslik" tabIndex={-1} className="text-[1.8rem] font-bold leading-tight outline-none">{d.teslimde ? "Teslim testi: siteyi hiç görmemiş biri denesin" : "Yerini başka birine bırak"}</h3>
+        <Baslik sayfa>{d.teslimde ? "Teslim testi: siteyi hiç görmemiş biri denesin" : "Yerini başka birine bırak"}</Baslik>
         <p className="mt-2 text-[1.05rem] s18">
           {d.teslimde ? "Kurulum bitti. Takımdan olmayan, bu siteyi hiç görmemiş biri görevi yapsın." : "Siteyi kuran, her şeyin yerini zaten biliyor. Kendi denerse sorunları göremez."}
           {" "}Her testi bir öncekinden başka biri yapsın.
@@ -497,7 +498,7 @@ function Test({ d, gonder, goz, bitir, gozBirak }: Ozellik & { goz: GozOturumu |
   useEffect(() => goz?.testBasla(site.current!, ACILIS), [goz]);
   return (
     <>
-      <div className="sticky top-0 z-10 flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-line bg-surface px-4 py-2">
+      <div className="sticky top-0 z-10 flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-line bg-bg px-4 py-2">
         {/* Görev testten önce okunur; test sırasında yazı ekranda durmaz (göz onu okur, ısı haritası bozulur). Unutulursa düğme bir an gösterir. */}
         <div className="flex min-w-0 flex-1 basis-60 flex-wrap items-center gap-x-3 gap-y-1">
           <h3 id="kur-baslik" tabIndex={-1} className="text-[1.05rem] font-semibold s18 outline-none">
@@ -555,7 +556,7 @@ function Karsilastir({ d, gonder }: Ozellik) {
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-3">
       <div className="px-1">
-        <Baslik>Gizli ihtiyaç: {ihtiyac.ad}</Baslik>
+        <Baslik sayfa>Gizli ihtiyaç: {ihtiyac.ad}</Baslik>
         <p className="s18"><span className="text-muted">Çözen seçim: </span>{ihtiyac.cozum}.</p>
       </div>
       <div className="kart shrink-0 overflow-x-auto">

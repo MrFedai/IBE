@@ -34,15 +34,15 @@ export function Sunum({ gizli }: { gizli: boolean }) {
   return (
     <main className={gizli ? "hidden" : "flex min-h-0 flex-1 flex-col"}>
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-2">
-        <h2 className="text-[1.15rem] font-bold s18">Sunum: Hafta 12, Tasarım Süreci ve Tasarımcılar{ekip && <span className="ml-2 rounded-full bg-primary-soft px-2 py-0.5 align-middle text-[0.8rem] text-primary-ink">Sunum ekibi</span>}</h2>
+        <h2 className="text-[1.15rem] font-bold s18">Sunum: Hafta 12, Tasarım Süreci ve Tasarımcılar{ekip && <span className="ml-2 etiket rounded-full bg-primary-soft px-2.5 py-0.5 align-middle text-primary-ink">Sunum ekibi</span>}</h2>
         <div className="flex flex-wrap gap-2">
           <a className="dgm" href={adres} target="_blank" rel="noopener"><ExternalLink aria-hidden />Yeni sekmede aç</a>
           <button type="button" className="dgm dgm-ana" onClick={() => git("/tasarimlar")}>Sıradaki: Etkinlik 1<ArrowRight aria-hidden /></button>
         </div>
       </div>
-      <div ref={gosterim} className="flex min-h-[75dvh] flex-1 flex-col bg-surface min-[900px]:min-h-0">
+      <div ref={gosterim} className="flex min-h-[75dvh] flex-1 flex-col min-[900px]:min-h-0">
         {/* Ayrı kaynakta (Netlify) çalışır: laboratuvarın kayıtlarına erişemez. Kamera ve tam ekran izni yalnız bu çerçeveye. */}
-        <iframe key={adres} src={adres} title="Hafta 12 sunumu" allow="camera; fullscreen; display-capture; clipboard-write" className="h-full min-h-[75dvh] w-full flex-1 bg-white min-[900px]:min-h-0" />
+        <iframe key={adres} src={adres} title="Hafta 12 sunumu" allow="camera; fullscreen; display-capture; clipboard-write" className="h-full min-h-[75dvh] w-full flex-1 bg-bg min-[900px]:min-h-0" />
       </div>
     </main>
   );

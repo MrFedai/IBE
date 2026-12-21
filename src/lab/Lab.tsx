@@ -30,7 +30,7 @@ export function Lab({ gizli, tamEkran }: { gizli: boolean; tamEkran: TasarimId |
   return (
     <main className={gizli ? "hidden" : "flex min-h-0 flex-1 flex-col"}>
       {telefon && !tamEkran && (
-        <div role="group" aria-label="Tasarım seç" className="sticky top-0 z-30 grid grid-cols-3 gap-1 border-b border-line bg-surface p-2">
+        <div role="group" aria-label="Tasarım seç" className="sticky top-0 z-30 grid grid-cols-3 gap-1 border-b border-line bg-bg p-2">
           {TASARIMLAR.map((t) => (
             <button key={t} type="button" aria-pressed={sekme === t} onClick={() => setSekme(t)} className={`dgm !px-1 ${sekme === t ? "!border-primary-ink !bg-primary-soft" : ""}`}>
               <Sembol id={t} className="!size-5" />{TASARIM_ADI[t]}

@@ -19,7 +19,7 @@ export function Projeler() {
       <main className="grid flex-1 place-items-center p-6">
         <div className="max-w-lg text-center">
           <FolderOpen aria-hidden className="mx-auto size-10 text-muted" />
-          <h2 className="mt-3 text-[1.25rem] font-bold s18">Henüz proje eklenmedi</h2>
+          <h2 className="sayfa-baslik mt-3 text-[2rem]">Henüz proje eklenmedi</h2>
           <p className="mt-1 text-muted">Davet edilenler kendi klasörünü GitHub'a yükler; bu bilgisayarda depo güncellenince burada görünür.</p>
           <Ekle className="mt-4 justify-center" />
         </div>

@@ -73,7 +73,7 @@ export function Katil() {
             </button>
           ))}
         </div>
-        <h2 id="katil-baslik" className="text-[1.5rem] font-bold leading-tight">{ekip ? "Sunum ekibi girişi" : "Derse katıl"}</h2>
+        <h2 id="katil-baslik" className="sayfa-baslik text-[2.2rem]">{ekip ? "Sunum ekibi girişi" : "Derse katıl"}</h2>
         <p className="mt-1 text-muted">
           {ben ? <>Bu cihazda <b className="text-text">{tamAd(ben)}</b> girişli; bu yeni bir oturumun kodu. Adını onayla, sonuçların bu oturumda ayrı tutulsun.</>
             : ekip ? <>Ekip parolasıyla girersen sunumu sen yönetirsin: slaytları geçtiğinde katılımcıların ekranı da geçer; sunucu notları, kamera ve sınıf raporları açılır.</>

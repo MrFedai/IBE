@@ -74,7 +74,7 @@ function Form({ ilk, bitti }: { ilk: Taslak | BoyutYaniti; bitti: () => void }) 
             <legend className="mb-1.5 font-medium s18">{BOYUT_ADI[b]}</legend>
             <div className="grid grid-cols-3 gap-1.5 sunum:grid-cols-[repeat(auto-fit,minmax(6rem,1fr))]">
               {TASARIMLAR.map((y) => (
-                <label key={y} className={`dgm relative min-w-0 !px-1 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primary-ink ${t[b].yontem === y ? "!border-primary-ink !bg-primary-soft font-semibold" : ""}`}>
+                <label key={y} className={`dgm relative min-w-0 !px-1 has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-3 has-[:focus-visible]:outline-odak ${t[b].yontem === y ? "!border-primary-ink !bg-primary-soft font-semibold" : ""}`}>
                   <input type="radio" name={`boyut-${b}`} checked={t[b].yontem === y} onChange={() => { yaz(b, { yontem: y }); setEksik(false); }} className="absolute inset-0 size-full cursor-pointer opacity-0" />
                   <Sembol id={y} className="!size-5" />{TASARIM_ADI[y]}
                 </label>

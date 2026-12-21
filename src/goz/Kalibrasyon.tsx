@@ -90,7 +90,7 @@ const Vazgec = ({ tikla }: { tikla: () => void }) => <button type="button" class
 
 const Kutu = ({ baslik, children }: { baslik: string; children: ReactNode }) => (
   <div className="kart w-full max-w-[38rem] space-y-4 p-5">
-    <h2 tabIndex={-1} ref={(h) => h?.focus()} className="text-[1.5rem] font-bold leading-tight outline-none">{baslik}</h2>
+    <h2 tabIndex={-1} ref={(h) => h?.focus()} className="sayfa-baslik text-[2rem] outline-none">{baslik}</h2>
     {children}
   </div>
 );
@@ -120,7 +120,7 @@ function Noktalar({ oturum, noktalar, bitti, vazgec }: { oturum: GozOturumu; nok
       <div className="absolute inset-x-0 top-[21%] mx-auto w-[min(26rem,38vw)] text-center sunum:top-[15%] sunum:w-[min(32rem,calc(50vw-4rem))]">
         <h2 className="text-[1.25rem] font-bold s18">{ogretir ? "Noktaya bak ve tıkla" : ogretilen ? "Son kontrol: yine bak ve tıkla" : "Kontrol: noktaya bak ve tıkla"}</h2>
         <p className="mt-1">Nokta dolana dek gözünü ayırma, başını oynatma.</p>
-        <p className="mt-1 tabular-nums text-muted">{ogretir ? `${i + 1} / ${ogretilen}` : `${i - ogretilen + 1} / ${DOGRULAMA.length}`}</p>
+        <p className="etiket mt-2 text-muted">{ogretir ? `${i + 1} / ${ogretilen}` : `${i - ogretilen + 1} / ${DOGRULAMA.length}`}</p>
         <p role="status" className="mt-1 min-h-[1.5em] font-medium text-warn">{uyari && "Yüzün görünmedi. Aynı noktaya yeniden tıkla."}</p>
         <button type="button" className="dgm" onClick={vazgec}><X aria-hidden />Ölçümden vazgeç</button>
       </div>
