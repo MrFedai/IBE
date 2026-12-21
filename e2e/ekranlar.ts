@@ -204,8 +204,8 @@ export async function etkinlikUc(p: Page, bak: Bak) {
   await dugme(p, "Siteyi ben kurmadım, başlat").click();
   await gorevOku(p);
   await bak("test, gözlük filtresi");
-  await dugme(site(p), "Tatlılar").click();
-  await dugme(site(p), "Sipariş ver: Fırın sütlaç").click();
+  await dugme(site(p), "Çorbalar").click(); // 1. ara testin görevi
+  await dugme(site(p), "Sipariş ver: Yayla çorbası").click();
   await bak("spiral tur sonucu");
   await dugme(p, "Gitme: şimdi teslim et").click();
   await bak("devret, teslim");

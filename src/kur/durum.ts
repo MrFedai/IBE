@@ -1,5 +1,5 @@
 import { ACELE_MS, IHTIYACLAR, RISKLER, SPRINT_SINIRI, YONTEMLER, type Ihtiyac, type Risk, type Yontem } from "./oyun";
-import { BASLANGIC, KONULAR, MODULLER, RENKLER, YAZILAR, farklar, kimlikler, type KonuId, type Parca, type Secim } from "./secenekler";
+import { BASLANGIC, KONULAR, MODULLER, RENKLER, YAZILAR, farklar, kimlikler, type Gorev, type KonuId, type Parca, type Secim } from "./secenekler";
 
 /**
  * Etkinlik 3 "Yöntemi sen uygula": saf indirgeyici, olaylar düz JSON (canlı yansıtma aynı olayları yayabilsin).
@@ -165,6 +165,12 @@ export function indirgeKur(d: KurDurum, e: KurEylem): KurDurum {
     case "bastan":
       return ilkKur();
   }
+}
+
+/** Süren ya da sıradaki testin görevi: 1. ve 2. ara test kendi görevini, teslim testi (Şelale'de tek test) bütün takımlarda aynı görevi sorar */
+export function gorevi(d: KurDurum): Gorev {
+  const { gorevler } = KONULAR[d.secim.konu];
+  return (d.teslimde || d.yontem === null || d.yontem === "selale" ? undefined : gorevler[d.turlar.length]) ?? gorevler[2];
 }
 
 /** Çevikte sprint, test edenin geri bildirimiyle kapanır */

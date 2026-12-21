@@ -1,7 +1,7 @@
 import { Fragment, createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { ilkKur, indirgeKur, karsilananTur, kaydetKur, yukleKur, type KurDurum, type KurEylem } from "./durum";
+import { gorevi, ilkKur, indirgeKur, karsilananTur, kaydetKur, yukleKur, type KurDurum, type KurEylem } from "./durum";
 import { Filtre } from "./Filtre";
 import { FILTRE, IHTIYACLAR, IHTIYAC_LISTESI, kura, type Ihtiyac } from "./oyun";
 import { ModulerSite, ara, oneCikanlar } from "./ModulerSite";
@@ -48,33 +48,45 @@ describe("modüler site", () => {
     expect(adlar("AYAKKABI")).toEqual(["Koşu ayakkabısı", "Bez ayakkabı", "Yürüyüş botu"]);
     expect(adlar(" ayakkabi ")).toEqual(adlar("AYAKKABI"));
     expect(adlar("İ")).toContain("Pamuklu tişört");
-    // Görevdeki bölüm sözcüğü hedefi bulur ("Acelesi var"ın çözümü aramadır)
-    const sozcuk = { eticaret: "ayakkabı", yemek: "tatlı", haber: "spor", egitim: "yazılım", saglik: "göz" };
-    for (const [k, s] of Object.entries(sozcuk)) expect(ara(KONULAR[k as keyof typeof sozcuk], s).map((o) => o.ad), k).toContain(KONULAR[k as keyof typeof sozcuk].hedef);
     expect(adlar("file yüzey")).toEqual([]); // açıklamada geçer, adda geçmez
   });
 
-  it("her konuda görevin hedefi tektir, açılışta görünmez; ancak durumuna bakan bulur", () => {
+  it("her konunun üç görevinde hedef tektir, açılışta görünmez; ancak durumuna bakan bulur", () => {
     const tutar = (f: string) => (f === "Ücretsiz" ? 0 : Number(f.replace(/\D/g, "")) || Infinity);
     for (const k of Object.values(KONULAR) as Konu[]) {
       const adlar = k.bolumler.flatMap((b) => b.ogeler.map((o) => o.ad));
       expect(new Set(adlar).size).toBe(adlar.length);
-      expect(oneCikanlar(k).map((o) => o.ad)).not.toContain(k.hedef);
       expect(oneCikanlar(k)).toHaveLength(3);
-      const bolum = k.bolumler.find((b) => b.ogeler.some((o) => o.ad === k.hedef))!;
-      const hedef = bolum.ogeler.find((o) => o.ad === k.hedef)!;
-      expect(hedef.yok, k.ad).toBeUndefined();
-      const ucuz = bolum.ogeler.filter((o) => tutar(o.fiyat) <= tutar(hedef.fiyat));
-      expect(ucuz.filter((o) => !o.yok), k.ad).toEqual([hedef]); // durumu uygun olanların en ucuzu
-      expect(ucuz.length, k.ad).toBeGreaterThanOrEqual(2); // durumu görmeyen yanlış öğeyi de seçebilir
+      expect(new Set(oneCikanlar(k).slice(0, 2).map((o) => !!o.yok)).size, k.ad).toBe(2); // önizlemede iki durum rengi yan yana: renk körlüğü filtresi görülsün
+      const bolumler = k.gorevler.map((g) => k.bolumler.find((b) => b.ogeler.some((o) => o.ad === g.hedef))!);
+      expect(new Set(bolumler).size, k.ad).toBe(3);
+      k.gorevler.forEach((g, i) => {
+        const bolum = bolumler[i]!, hedef = bolum.ogeler.find((o) => o.ad === g.hedef)!;
+        expect(oneCikanlar(k).map((o) => o.ad)).not.toContain(g.hedef);
+        expect(hedef.yok, g.metin).toBeUndefined();
+        const ucuz = bolum.ogeler.filter((o) => tutar(o.fiyat) <= tutar(hedef.fiyat));
+        expect(ucuz.filter((o) => !o.yok), g.metin).toEqual([hedef]); // durumu uygun olanların en ucuzu
+        expect(ucuz.length, g.metin).toBeGreaterThanOrEqual(2); // durumu görmeyen yanlış öğeyi de seçebilir
+        expect(ucuz.length, g.metin).toBeLessThan(bolum.ogeler.length); // pahalı / ücretli olan da var: fiyat da okunur
+        // Görevdeki bölüm sözcüğü hedefi bulur ("Acelesi var"ın çözümü aramadır)
+        expect(g.metin).toContain(bolum.ad);
+        expect(ara(k, bolum.ad)).toContain(hedef);
+      });
     }
+    expect((Object.values(KONULAR) as Konu[]).map((k) => k.gorevler[2].hedef)).toEqual(["Bez ayakkabı", "Fırın sütlaç", "Voleybolda final heyecanı", "Web'e giriş", "Göz tansiyonu ölçümü"]);
+  });
+
+  it("geçerli görevin hedefi yanlış tıklama sayılmaz, ötekiler sayılır; görev verilmezse teslim görevidir", () => {
+    const dogruBolum = (hedef?: string) => [...renderToStaticMarkup(createElement(ModulerSite, { secim: ilk, hedef })).matchAll(/<button type="button" aria-label="([^"]+)" aria-pressed="false">/g)].map((e) => e[1]);
+    expect(dogruBolum("Klavye")).toEqual(["Elektronik"]);
+    expect(dogruBolum()).toEqual(["Ayakkabı"]);
   });
 
   it("durum yalnız renkte ya da renk + yazıda; uygun olmayan öğe görevi bitirmez", () => {
     const yazili = ciz({ ...ilk, konu: "eticaret", durum: "yazi" }), renkli = ciz({ ...ilk, konu: "eticaret", durum: "renk" });
     const haller = (h: string) => [...h.matchAll(/<span class="ms-hal"( data-yok="")?><i aria-hidden="true"><\/i>([^<]*)<\/span>/g)].map((e) => [!!e[1], e[2]]);
-    expect(haller(yazili)).toEqual([[false, "Stokta"], [true, "Tükendi"], [false, "Stokta"]]); // tişört, kulaklık, lamba
-    expect(haller(renkli)).toEqual([[false, ""], [true, ""], [false, ""]]);
+    expect(haller(yazili)).toEqual([[false, "Stokta"], [true, "Tükendi"], [true, "Tükendi"]]); // tişört, kulaklık, lamba
+    expect(haller(renkli)).toEqual([[false, ""], [true, ""], [true, ""]]);
     expect(renkli).not.toMatch(/Stokta|Tükendi/);
   });
 
@@ -124,7 +136,7 @@ describe("gizli ihtiyaç", () => {
     const matris = filtre("renkkoru").match(/<feColorMatrix type="matrix" values="([^"]+)"/)![1]!.split(" ").map(Number);
     expect(matris).toHaveLength(20);
     expect(matris.slice(15)).toEqual([0, 0, 0, 1, 0]);
-    expect(filtre("renkkoru")).toContain("filter:url(#ibe-doteranopi)");
+    expect(filtre("renkkoru").match(/filter:url\(#([^)]+)\)/)![1]).toBe(filtre("renkkoru").match(/<filter id="([^"]+)"/)![1]);
     expect(filtre("telefon")).toContain("max-width:390px");
     expect(filtre("acele")).not.toMatch(/filter:|max-width/);
     for (const i of IHTIYAC_LISTESI) {
@@ -155,6 +167,19 @@ const test = (simdi: number, bitti = true, doldu = false): KurEylem[] => [{ tip:
 const basla = (yontem: "selale" | "spiral" | "cevik", ihtiyac: Ihtiyac = "telefon"): KurEylem[] => [{ tip: "sec", secim: { konu: "yemek" } }, { tip: "basla", yontem, ihtiyac }];
 
 describe("yöntem kuralları", () => {
+  it("her testin görevi ayrıdır, sırası bütün takımlarda aynı; teslim testi hep üçüncü görevi sorar", () => {
+    const g = KONULAR.yemek.gorevler;
+    const selale = oynat(basla("selale"));
+    expect([ilkKur(), selale, oynat([{ tip: "devret" }], selale)].map((d) => gorevi(d).hedef)).toEqual(["Bez ayakkabı", g[2].hedef, g[2].hedef]);
+    for (const y of ["spiral", "cevik"] as const) {
+      const kur: KurEylem[] = y === "spiral" ? [{ tip: "riskSec", risk: "renk" }] : [];
+      const ara: KurEylem[] = [{ tip: "devret" }, ...test(1), { tip: "geriBildirim", metin: "Bir sorun yaşamadım." }];
+      const bir = oynat([...basla(y), ...kur]), iki = oynat([...ara, { tip: "sonrakiTur" }, ...kur], bir), teslim = oynat([...ara, { tip: "teslimeGec" }], iki);
+      expect([bir, oynat([{ tip: "devret" }], bir), iki, teslim, oynat(test(1), teslim)].map(gorevi), y).toEqual([g[0], g[0], g[1], g[2], g[2]]);
+      expect(gorevi(oynat([...ara, { tip: "teslimeGec" }], bir)), y).toEqual(g[2]); // erken teslim
+    }
+  });
+
   it("Şelale: şartname onaylanınca kilitlenir, ara test yok; teslimden sonraki istek kaydedilir, test edilmez", () => {
     let d = oynat([...basla("selale"), { tip: "sec", secim: { duzen: "tek", renk: "mor", konu: "haber" } }, { tip: "devret" }]);
     expect(d).toMatchObject({ asama: "devret", teslimde: true, secim: { konu: "yemek", duzen: "tek", renk: "mor" } });

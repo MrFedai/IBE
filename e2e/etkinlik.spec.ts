@@ -12,6 +12,10 @@ const UCLAR = {
   "hepsi simgeli": { secim: { Konu: "Haber", Menü: "Simgeli", "Tanıtım alanı": "İnce", "Arama kutusu": "Yok", "Kampanya bandı": "Yok", Düzen: "Tek sütun", "Ürün kartı": "Küçük görsel", Düğme: "Yalnız simge" }, bolum: "Spor", hedef: "Haberi kaydet: Voleybolda final heyecanı", bolge: 8 },
 };
 const GOREV = "Tatlılar arasından hazır olan en ucuzunu bul ve sipariş ver.";
+const CARSI_GOREVLERI = ["Elektronik ürünler", "Ev ürünleri", "Ayakkabılar"].map((b) => `${b} arasından stokta olan en ucuz ürünü bul ve sepete ekle.`) as [string, string, string];
+const DOTERANOPI = /^url\("#ibe-doteranopi-[^"]+"\)$/;
+const gorevKarti = (p: Page) => p.locator('[data-test="gorev-karti"]');
+const filtreSec = (p: Page) => p.getByRole("group", { name: "Siteleri filtreyle gör" });
 const SELALE_YANITI = "Bu tasarım başlangıçta onaylanmıştır. Değişiklik talebi yeni bir geliştirme süreci gerektirir.";
 const sonuc = (p: Page) => p.locator('[data-test="kur-sonuc"]');
 const tablo = (p: Page) => p.locator('[data-test="karsilastirma"]');
@@ -96,7 +100,7 @@ test("Şelale: şartname kilitlenir, ara test yok; teslimden sonra istek sabit y
   await expect(page.locator('[data-test="kur-gorev"]')).toHaveText(GOREV);
   await dugme(page, "Görevi gizle").click();
   await expect(page.locator('[data-test="kur-gorev"]')).toHaveCount(0);
-  await expect(site(page).locator('[data-filtre="renkkoru"]')).toHaveCSS("filter", 'url("#ibe-doteranopi")');
+  await expect(site(page).locator('[data-filtre="renkkoru"]')).toHaveCSS("filter", DOTERANOPI);
 
   // Sayfadan çıkılan test sayılmaz
   await dugme(page, "Sonuçlar").click();
@@ -119,6 +123,7 @@ test("Şelale: şartname kilitlenir, ara test yok; teslimden sonra istek sabit y
   await expect(sonuc(page).getByRole("definition").nth(1)).toHaveText("3");
   await expect(sonuc(page).getByRole("definition").first()).toHaveText(/^0:0[1-9]$/);
   await expect(page.getByText("Renk körü")).toHaveCount(0); // gizli ihtiyaç sonda açıklanır
+  await expect(filtreSec(page)).toHaveCount(0);
   await cek(page, "94-sonuc");
   await page.reload(); // kalıcı
   await expect(sonuc(page)).toContainText("Görev tamamlandı");
@@ -158,10 +163,16 @@ test("Spiral: 2 tur; turda yalnız seçilen riskin parçaları değişir; Git, s
   await expect(secenek(page, "Menü", "Solda")).toBeDisabled();
   await expect(secenek(page, "Düzen", "Tek sütun")).toBeDisabled();
   await sec(page, "Durum gösterimi", "Renk + yazı");
+  await expect(page.getByText(CARSI_GOREVLERI[0])).toBeVisible(); // kurarken sıradaki testin görevi
+  await expect(filtreSec(page)).toHaveCount(0);
   await dugme(page, "Prototipi test ettir").click();
   await expect(page.getByText("Her testi bir öncekinden başka biri yapsın.", { exact: false })).toBeVisible();
   await dugme(page, "Siteyi ben kurmadım, başlat").click();
+  await expect(gorevKarti(page)).toHaveText(CARSI_GOREVLERI[0]);
   await gorevOku(page);
+  await dugme(site(page), "Ayakkabı").click(); // teslim görevinin hedefi ara testi bitirmez
+  await dugme(site(page), "Sepete ekle: Bez ayakkabı").click();
+  await expect(site(page).getByRole("status")).toContainText("Görevde istenen bu değil");
   expect(await site(page).locator('[data-filtre="telefon"] > div').evaluate((e) => e.clientWidth)).toBeLessThanOrEqual(390);
   await dugme(page, "Görevi bırak").click();
   await expect(page.getByRole("heading", { name: "1. tur test edildi" })).toBeVisible();
@@ -171,15 +182,20 @@ test("Spiral: 2 tur; turda yalnız seçilen riskin parçaları değişir; Git, s
   await dugme(page, "Bu riskle turu başlat").click();
   await expect(secenek(page, "Durum gösterimi", "Yalnız renk")).toBeDisabled();
   await sec(page, "Düzen", "Tek sütun");
+  await expect(page.getByText(CARSI_GOREVLERI[1])).toBeVisible();
   await dugme(page, "Prototipi test ettir").click();
   await dugme(page, "Siteyi ben kurmadım, başlat").click();
+  await expect(gorevKarti(page)).toHaveText(CARSI_GOREVLERI[1]);
   await gorevOku(page);
-  await dugme(site(page), "Ayakkabı").click();
-  await dugme(site(page), "Sepete ekle: Bez ayakkabı").click();
+  await dugme(site(page), "Ev").click();
+  await dugme(site(page), "Sepete ekle: Termos bardak").click();
+  await expect(sonuc(page)).toContainText("Görev tamamlandı");
+  await expect(sonuc(page).getByRole("definition").nth(1)).toHaveText("0"); // o testin bölümü ve öğesi yanlış sayılmaz
   await expect(dugme(page, /^Git:/)).toHaveCount(0); // üçüncü tur yok
   await dugme(page, "Teslim testine geç").click();
   await expect(dugme(page, "Kurmaya dön")).toHaveCount(0);
   await dugme(page, "Siteyi ben kurmadım, başlat").click();
+  await expect(gorevKarti(page)).toHaveText(CARSI_GOREVLERI[2]);
   await gorevOku(page);
   await dugme(site(page), "Ayakkabı").click();
   await dugme(site(page), "Sepete ekle: Bez ayakkabı").click();
@@ -189,6 +205,22 @@ test("Spiral: 2 tur; turda yalnız seçilen riskin parçaları değişir; Git, s
   await expect(page.getByRole("heading", { name: "Gizli ihtiyaç: Telefonda tek el" })).toBeVisible();
   await expect(satir(page, "Test sayısı")).toHaveText("Test sayısı3");
   await expect(satir(page, "İhtiyaç karşılandı")).toHaveText("İhtiyaç karşılandı2. tur");
+
+  // Karşılaştırmada filtre seçici: açılışta filtresiz, üç filtre önizlemelere uygulanır, geri alınır
+  const secici = filtreSec(page);
+  await expect(secici.getByRole("button")).toHaveText(["Filtresiz", "Bulanık görme", "Renk körlüğü", "Telefonda tek el"]);
+  await expect(dugme(secici, "Filtresiz")).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("[data-filtre]")).toHaveCount(0);
+  for (const [ad, ihtiyac, filtre] of [["Bulanık görme", "gozluk", "blur(1.6px)"], ["Renk körlüğü", "renkkoru", DOTERANOPI], ["Telefonda tek el", "telefon", "none"]] as const) {
+    await dugme(secici, ad).click();
+    await expect(dugme(secici, ad)).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator("[data-filtre]")).toHaveCount(1);
+    await expect(page.locator(`figure [data-filtre="${ihtiyac}"]`)).toHaveCSS("filter", filtre);
+    await expect(page.locator(`figure [data-filtre="${ihtiyac}"] .ms`)).toBeVisible();
+  }
+  await dugme(secici, "Filtresiz").click();
+  await expect(page.locator("[data-filtre]")).toHaveCount(0);
+  await expect(page.locator("figure .ms")).toBeVisible();
 });
 
 test("Çevik: 2 sprint; sprintte üçüncü parça değişmez; test edenin geri bildirimi takıma görünür", async ({ page }) => {
@@ -201,6 +233,7 @@ test("Çevik: 2 sprint; sprintte üçüncü parça değişmez; test edenin geri 
   await expect(secenek(page, "Tanıtım alanı", "Yok")).toBeEnabled(); // değişen parça yeniden seçilebilir
   await dugme(page, "Sprinti test ettir").click();
   await dugme(page, "Siteyi ben kurmadım, başlat").click();
+  await expect(gorevKarti(page)).toHaveText(CARSI_GOREVLERI[0]); // sıra her takımda aynı
   await gorevOku(page);
   await expect(page.locator('[data-test="kur-kalan"]')).toHaveText("Kalan 0:30");
   await dugme(page, "Görevi bırak").click();
@@ -212,6 +245,7 @@ test("Çevik: 2 sprint; sprintte üçüncü parça değişmez; test edenin geri 
   await sec(page, "Yazı boyu", "Büyük");
   await dugme(page, "Sprinti test ettir").click();
   await dugme(page, "Siteyi ben kurmadım, başlat").click();
+  await expect(gorevKarti(page)).toHaveText(CARSI_GOREVLERI[1]);
   await gorevOku(page);
   await dugme(page, "Görevi bırak").click();
   await expect(dugme(page, "Teslim testine geç")).toBeDisabled();
@@ -219,6 +253,7 @@ test("Çevik: 2 sprint; sprintte üçüncü parça değişmez; test edenin geri 
   await expect(dugme(page, /sprinte geç/)).toHaveCount(0);
   await dugme(page, "Teslim testine geç").click();
   await dugme(page, "Siteyi ben kurmadım, başlat").click();
+  await expect(gorevKarti(page)).toHaveText(CARSI_GOREVLERI[2]);
   await gorevOku(page);
   await site(page).getByRole("searchbox").fill("ayakkabi");
   await dugme(site(page), "Sepete ekle: Bez ayakkabı").click();
@@ -227,7 +262,7 @@ test("Çevik: 2 sprint; sprintte üçüncü parça değişmez; test edenin geri 
   await expect(satir(page, "İhtiyaç karşılandı")).toHaveText("İhtiyaç karşılandı1. sprint");
 });
 
-const FILTRELER: [Ihtiyac, string][] = [["gozluk", "blur(1.6px)"], ["renkkoru", 'url("#ibe-doteranopi")'], ["telefon", "none"], ["acele", "none"]];
+const FILTRELER: [Ihtiyac, string | RegExp][] = [["gozluk", "blur(1.6px)"], ["renkkoru", DOTERANOPI], ["telefon", "none"], ["acele", "none"]];
 for (const [ihtiyac, filtre] of FILTRELER)
   test(`gizli ihtiyaç ${ihtiyac}: yalnız testte görünür; Bırak her an çalışır`, async ({ page }) => {
     await page.clock.install();
@@ -324,7 +359,7 @@ test("arama çalışır ve yanlış tıklama sayılmaz; kampanya bandı sayılı
   await selaleTeslim(page, "renkkoru", [["Arama kutusu", "Var"], ["Kampanya bandı", "Var"]]);
   await dugme(page, "Siteyi ben kurmadım, başlat").click();
   await gorevOku(page);
-  await dugme(site(page), "Ev ürünlerinde üç al, iki öde").click(); // tek yanlış
+  await dugme(site(page), "Giyimde üç al, iki öde").click(); // tek yanlış
   await expect(site(page).getByRole("status")).toHaveText("Koşul: yalnız hafta sonu geçerli. Görevde istenen bu değil, aramayı sürdür.");
   const kutu = site(page).getByRole("searchbox", { name: "Çarşı içinde ara" });
   await kutu.click();

@@ -163,6 +163,13 @@ test("onay → izin → kalibrasyon → teslim testi → ısı haritası → kar
   await dugme(page, "Takımları karşılaştır").click();
   await expect(page.locator('[data-test="karsilastirma"]')).toBeVisible();
   await expect(page.getByRole("figure", { name: "Şelale 1" }).locator('[data-test="isi-haritasi"]')).toBeVisible(); // ilk takımın kareleri bellekte
+  await cek(page, "a10-karsilastirma-harita");
+  // Filtre seçilince ısı haritasının yerine filtreli site gelir; Filtresiz haritayı geri getirir
+  await dugme(page, "Renk körlüğü").click();
+  await expect(page.locator('[data-test="isi-haritasi"]')).toHaveCount(0);
+  await expect(page.locator('figure [data-filtre="renkkoru"] .ms')).toHaveCount(2);
+  await dugme(page, "Filtresiz").click();
+  await expect(page.getByRole("figure", { name: "Şelale 1" }).locator('[data-test="isi-haritasi"]')).toBeVisible();
   await expect(page.getByRole("figure", { name: "Şelale 2" })).toBeVisible();
 
   await dugme(page, "Sonuçlar").click();

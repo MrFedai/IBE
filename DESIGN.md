@@ -95,7 +95,10 @@ Kodda eski adıyla durur (`data-sunum`, `sunum:`, `ibe-sunum`); "Sunum" yalnız 
 - Etkinlik 3 seçim paneli üç gruptur (Görünüm, Sayfa, Ürünler); grupları çizgi ayırır, adları yalnız ekran okuyucuda (12 parça sığsın).
   Solda ad, sağda seçenek; Yazı boyu ve Durum gösterimi yarım genişlikte, ad üstte. Modüllerde küçük kroki (dolu = modülün kendisi).
   Yöntemin kilitlediği parça `disabled` + kilit simgesi + %45 opaklık.
-- Gizli ihtiyaç filtreleri yalnız test edilen sitenin kutusundadır (`data-filtre`); üst bar ve **Görevi bırak** filtresiz. Yanıp sönme, titreme, geçiş yok.
+- Gizli ihtiyaç filtreleri testte yalnız test edilen sitenin kutusundadır (`data-filtre`); üst bar ve **Görevi bırak** filtresiz. Yanıp sönme, titreme, geçiş yok.
+- Karşılaştırmada **Siteleri filtreyle gör** (`FiltreSec`): dört hap, seçilisi lime soft zeminde. Geniş ekranda başlık satırının sağında (önizlemelerin boyu
+  azalmaz), telefonda önizlemelerin hemen üstünde. Başka hiçbir ekranda yok: gizli ihtiyacı önceden ele verir. Filtre ekran karesine değil sitenin
+  kendisine uygulanır, bu yüzden ısı haritasının yerine site gelir. Açılıştaki ilk iki öğe biri uygun biri değildir: renk körlüğü örneği önizlemede görülür.
 - "Telefonda tek el" testinde Solda, Izgara ve Liste masaüstü dizilişini korur (`--masaustu`, `site.css`): sıkışır ama her düğme tıklanır, site yana taşmaz (e2e).
 - Durum renkleri (`DURUM_RENGI`) beyazda ≥ 4.5, döteranopide birbirine karışır (birim testi); "Yalnız renk" bilinçli kusurdur.
   1024 × 768 ve üstünde hepsi kaydırmadan sığar; ana düğme kaydırma alanının dışındadır, daha kısa ekranda da görünür.

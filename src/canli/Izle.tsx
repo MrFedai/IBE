@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, Dices, EyeOff, Maximize2, Minimize2, Unplug, Users, X } from "lucide-react";
 import { turAdi, type Asama } from "../kur/durum";
-import { Filtre } from "../kur/Filtre";
+import { Filtre, FiltreSec, type Gosterim } from "../kur/Filtre";
 import { KarsilastirmaTablosu, takimAdlari } from "../kur/Karsilastirma";
 import { ModulerSite } from "../kur/ModulerSite";
 import { IHTIYACLAR, kura, type Ihtiyac } from "../kur/oyun";
@@ -281,20 +281,22 @@ function Karsilastir({ oda }: { oda: Oda }) {
   const ihtiyac = IHTIYACLAR[oda.ihtiyac];
   const takimlar = oda.teslimler.map((t) => t.takim);
   const adlar = takimAdlari(takimlar);
+  const [filtre, setFiltre] = useState<Gosterim | null>(null);
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-3 pb-3">
-      <div className="px-1">
+    <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-3 pb-3 min-[900px]:grid min-[900px]:grid-cols-[minmax(20rem,1fr)_auto] min-[900px]:grid-rows-[auto_max-content_minmax(18rem,1fr)] min-[900px]:*:col-span-full">
+      <div className="px-1 min-[900px]:!col-[1]">
         <h3 className="text-[1.15rem] font-bold s18">Gizli ihtiyaç: {ihtiyac.ad}</h3>
         <p className="s18"><span className="text-muted">Çözen seçim: </span>{ihtiyac.cozum}.</p>
       </div>
       <div className="kart shrink-0 overflow-x-auto">
         <KarsilastirmaTablosu takimlar={takimlar} ihtiyac={oda.ihtiyac} ihtiyaclar={oda.teslimler.map((t) => t.ihtiyac)} />
       </div>
-      <div className="grid flex-1 gap-3 min-[900px]:min-h-72" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 18rem), 1fr))" }}>
+      <FiltreSec secili={filtre} sec={setFiltre} />
+      <div className="grid flex-1 gap-3" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 18rem), 1fr))" }}>
         {takimlar.map((t, i) => (
           <figure key={oda.teslimler[i]!.anahtar} className="kart flex min-h-0 min-w-0 flex-col overflow-hidden">
             <figcaption className="border-b border-line px-3 py-1.5 font-semibold s18">{adlar[i]}: teslim edilen site</figcaption>
-            <div inert data-onizleme className="h-80 [zoom:.6] max-[899px]:h-[32rem] min-[900px]:h-auto min-[900px]:min-h-0 min-[900px]:flex-1"><ModulerSite secim={t.secim} /></div>
+            <div inert data-onizleme className="h-80 [zoom:.6] max-[899px]:h-[32rem] min-[900px]:h-auto min-[900px]:min-h-0 min-[900px]:flex-1"><Filtre ihtiyac={filtre}><ModulerSite secim={t.secim} /></Filtre></div>
           </figure>
         ))}
       </div>

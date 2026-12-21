@@ -15,6 +15,8 @@ export const BOLGELER = ["logo", "menu", "arama", "kampanya", "tanitim", "gorsel
 
 /** `yok`: tükendi, dolu, eski; görev ancak durumu görerek biter. */
 export interface Oge { ad: string; aciklama: string; fiyat: string; cizim: Cizim; yok?: true }
+/** Üç görev eş kalıptadır: bölüm + durum + fiyat. Bölümün en ucuzu (ya da ücretsizlerden biri) `yok`tur, durumu görmeyen yanılır (kur.test.ts). */
+export interface Gorev { metin: string; /** Görevi bitiren öğenin adı */ hedef: string }
 export interface Konu {
   ad: string;
   Simge: LucideIcon;
@@ -27,9 +29,8 @@ export interface Konu {
   DugmeSimge: LucideIcon;
   /** "<öğe> …" biçiminde geri bildirim */
   oldu: string;
-  gorev: string;
-  /** Görevi bitiren öğenin adı */
-  hedef: string;
+  /** Sırasıyla 1. ara test, 2. ara test, teslim testi; teslim görevi bütün takımlarda aynıdır */
+  gorevler: [Gorev, Gorev, Gorev];
   /** Öğenin durumu: [uygun, uygun değil] (ör. Stokta / Tükendi) */
   durumlar: [string, string];
   /** Görevle ilgisiz bant; tıklanınca koşul yazar */
@@ -45,62 +46,87 @@ const Y = true;
 export const KONULAR = {
   eticaret: {
     ad: "E-Ticaret", Simge: ShoppingBag, site: "Çarşı", slogan: "Kış indirimi başladı", tanitim: "Ayakkabıdan kulaklığa, kampüs için ne lazımsa.",
-    dugme: "Sepete ekle", DugmeSimge: ShoppingCart, oldu: "sepete eklendi.", gorev: "Ayakkabılar arasından stokta olan en ucuz ürünü bul ve sepete ekle.", hedef: "Bez ayakkabı", durumlar: ["Stokta", "Tükendi"],
+    dugme: "Sepete ekle", DugmeSimge: ShoppingCart, oldu: "sepete eklendi.", durumlar: ["Stokta", "Tükendi"],
+    gorevler: [
+      { metin: "Elektronik ürünler arasından stokta olan en ucuz ürünü bul ve sepete ekle.", hedef: "Klavye" },
+      { metin: "Ev ürünleri arasından stokta olan en ucuz ürünü bul ve sepete ekle.", hedef: "Termos bardak" },
+      { metin: "Ayakkabılar arasından stokta olan en ucuz ürünü bul ve sepete ekle.", hedef: "Bez ayakkabı" },
+    ],
     resim: ETICARET.tanitim,
-    kampanya: { ad: "Ev ürünlerinde üç al, iki öde", kosul: "Koşul: yalnız hafta sonu geçerli." },
+    kampanya: { ad: "Giyimde üç al, iki öde", kosul: "Koşul: yalnız hafta sonu geçerli." },
     bolumler: [
       { ad: "Giyim", Simge: Shirt, ogeler: [o("Pamuklu tişört", "Düz renk, bol kesim", "349 ₺", ETICARET.tisort), o("Yağmurluk", "Su geçirmez, kapüşonlu", "1.190 ₺", ETICARET.yagmurluk), o("Kar beresi", "Yün karışımı", "229 ₺", ETICARET.bere)] },
       { ad: "Ayakkabı", Simge: Footprints, ogeler: [o("Koşu ayakkabısı", "Hafif taban, file yüzey", "590 ₺", ETICARET.kosu, Y), o("Bez ayakkabı", "Günlük, yıkanabilir", "690 ₺", ETICARET.bez), o("Yürüyüş botu", "Kaymaz taban, bilek destekli", "2.450 ₺", ETICARET.bot)] },
-      { ad: "Elektronik", Simge: Headphones, ogeler: [o("Kulaklık", "Kablosuz, 30 saat pil", "1.290 ₺", ETICARET.kulaklik, Y), o("Klavye", "Türkçe Q, sessiz tuş", "840 ₺", ETICARET.klavye), o("Hoparlör", "Cep boyu, suya dayanıklı", "990 ₺", ETICARET.hoparlor)] },
-      { ad: "Ev", Simge: Armchair, ogeler: [o("Masa lambası", "Üç parlaklık ayarı", "460 ₺", ETICARET.lamba), o("Okuma koltuğu", "Keten kumaş", "5.200 ₺", ETICARET.koltuk, Y), o("Termos bardak", "Altı saat sıcak tutar", "310 ₺", ETICARET.termos)] },
+      { ad: "Elektronik", Simge: Headphones, ogeler: [o("Kulaklık", "Kablosuz, 30 saat pil", "790 ₺", ETICARET.kulaklik, Y), o("Klavye", "Türkçe Q, sessiz tuş", "840 ₺", ETICARET.klavye), o("Hoparlör", "Cep boyu, suya dayanıklı", "990 ₺", ETICARET.hoparlor)] },
+      { ad: "Ev", Simge: Armchair, ogeler: [o("Masa lambası", "Üç parlaklık ayarı", "290 ₺", ETICARET.lamba, Y), o("Okuma koltuğu", "Keten kumaş", "5.200 ₺", ETICARET.koltuk), o("Termos bardak", "Altı saat sıcak tutar", "310 ₺", ETICARET.termos)] },
     ],
   },
   yemek: {
     ad: "Yemek", Simge: UtensilsCrossed, site: "Sofra", slogan: "Yarım saatte kapında", tanitim: "Mahallenin mutfakları tek listede.",
-    dugme: "Sipariş ver", DugmeSimge: ShoppingBasket, oldu: "siparişi alındı.", gorev: "Tatlılar arasından hazır olan en ucuzunu bul ve sipariş ver.", hedef: "Fırın sütlaç", durumlar: ["Hazır", "Tükendi"],
+    dugme: "Sipariş ver", DugmeSimge: ShoppingBasket, oldu: "siparişi alındı.", durumlar: ["Hazır", "Tükendi"],
+    gorevler: [
+      { metin: "Çorbalar arasından hazır olan en ucuzunu bul ve sipariş ver.", hedef: "Yayla çorbası" },
+      { metin: "Ana yemekler arasından hazır olan en ucuzunu bul ve sipariş ver.", hedef: "Tavuklu sandviç" },
+      { metin: "Tatlılar arasından hazır olan en ucuzunu bul ve sipariş ver.", hedef: "Fırın sütlaç" },
+    ],
     resim: YEMEK.tanitim,
     kampanya: { ad: "İlk siparişe içecek bizden", kosul: "Koşul: 200 ₺ üstü siparişte geçerli." },
     bolumler: [
-      { ad: "Çorbalar", Simge: Soup, ogeler: [o("Mercimek çorbası", "Limon ve pul biberle", "70 ₺", YEMEK.mercimek), o("Yayla çorbası", "Yoğurtlu, naneli", "75 ₺", YEMEK.yayla), o("Balık çorbası", "Levrekli, sebzeli", "130 ₺", YEMEK.balikcorba, Y)] },
-      { ad: "Ana yemek", Simge: Pizza, ogeler: [o("Karışık pizza", "Orta boy, ince hamur", "260 ₺", YEMEK.pizza, Y), o("Tavuklu sandviç", "Ekşi maya ekmekte", "170 ₺", YEMEK.sandvic), o("Mevsim salata", "Nar ekşili", "140 ₺", YEMEK.salata)] },
+      { ad: "Çorbalar", Simge: Soup, ogeler: [o("Mercimek çorbası", "Limon ve pul biberle", "70 ₺", YEMEK.mercimek, Y), o("Yayla çorbası", "Yoğurtlu, naneli", "75 ₺", YEMEK.yayla), o("Balık çorbası", "Levrekli, sebzeli", "130 ₺", YEMEK.balikcorba)] },
+      { ad: "Ana yemek", Simge: Pizza, ogeler: [o("Karışık pizza", "Orta boy, ince hamur", "260 ₺", YEMEK.pizza), o("Tavuklu sandviç", "Ekşi maya ekmekte", "170 ₺", YEMEK.sandvic), o("Mevsim salata", "Nar ekşili", "140 ₺", YEMEK.salata, Y)] },
       { ad: "Tatlılar", Simge: CakeSlice, ogeler: [o("Çikolatalı pasta", "Bir dilim", "145 ₺", YEMEK.pasta), o("Maraş dondurması", "İki top", "75 ₺", YEMEK.dondurma, Y), o("Fırın sütlaç", "Üstü kızarmış", "85 ₺", YEMEK.sutlac)] },
       { ad: "İçecekler", Simge: CupSoda, ogeler: [o("Ayran", "300 ml", "30 ₺", YEMEK.ayran), o("Limonata", "Taze sıkılmış", "60 ₺", YEMEK.limonata), o("Şalgam", "Acılı ya da acısız", "40 ₺", YEMEK.salgam)] },
     ],
   },
   haber: {
     ad: "Haber", Simge: Newspaper, site: "Günlük", slogan: "Kampüste bugün", tanitim: "Üniversiteden ve şehirden kısa haberler.",
-    dugme: "Haberi kaydet", DugmeSimge: BookmarkPlus, oldu: "kaydedildi.", gorev: "Spor haberleri arasından güncel ve ücretsiz olanı bul ve kaydet.", hedef: "Voleybolda final heyecanı", durumlar: ["Güncel", "Eski"],
+    dugme: "Haberi kaydet", DugmeSimge: BookmarkPlus, oldu: "kaydedildi.", durumlar: ["Güncel", "Eski"],
+    gorevler: [
+      { metin: "Kültür haberleri arasından güncel ve ücretsiz olanı bul ve kaydet.", hedef: "Kısa film gecesi" },
+      { metin: "Bilim haberleri arasından güncel ve ücretsiz olanı bul ve kaydet.", hedef: "Robot takımı yarışıyor" },
+      { metin: "Spor haberleri arasından güncel ve ücretsiz olanı bul ve kaydet.", hedef: "Voleybolda final heyecanı" },
+    ],
     resim: HABER.tanitim,
     kampanya: { ad: "İlk ay abonelik yarı fiyatına", kosul: "Koşul: yalnız yeni aboneler için." },
     bolumler: [
       { ad: "Gündem", Simge: Landmark, ogeler: [o("Kütüphane gece de açık", "Sınav haftasında 24 saat", "Ücretsiz", HABER.kutuphane), o("Kampüse yeni otobüs hattı", "İlk sefer sabah yedide", "Ücretsiz", HABER.otobus), o("Yurt binası yenilendi", "Üç katta yeni çalışma odası", "Abonelere özel", HABER.yurt, Y)] },
       { ad: "Spor", Simge: Volleyball, ogeler: [o("Basketbolda yeni sezon", "Takımın kadrosu belli oldu", "Abonelere özel", HABER.basketbol), o("Salon saatleri değişti", "Akşam seansı eklendi", "Ücretsiz", HABER.salon, Y), o("Voleybolda final heyecanı", "Maç cuma akşamı oynanacak", "Ücretsiz", HABER.voleybol)] },
       { ad: "Kültür", Simge: Music, ogeler: [o("Bahar konseri programı", "Dört grup sahne alacak", "Ücretsiz", HABER.konser, Y), o("Öğrenci sergisi açıldı", "Kırk resim, iki salon", "Abonelere özel", HABER.sergi), o("Kısa film gecesi", "Gösterim açık havada", "Ücretsiz", HABER.film)] },
-      { ad: "Bilim", Simge: FlaskConical, ogeler: [o("Laboratuvarda açık gün", "Deneyler ziyaretçiye açık", "Ücretsiz", HABER.lab), o("Gökyüzü gözlem gecesi", "Teleskoplar çatıda", "Abonelere özel", HABER.gozlem), o("Robot takımı yarışıyor", "On iki üniversite katılıyor", "Ücretsiz", HABER.robot)] },
+      { ad: "Bilim", Simge: FlaskConical, ogeler: [o("Laboratuvarda açık gün", "Deneyler ziyaretçiye açık", "Ücretsiz", HABER.lab, Y), o("Gökyüzü gözlem gecesi", "Teleskoplar çatıda", "Abonelere özel", HABER.gozlem), o("Robot takımı yarışıyor", "On iki üniversite katılıyor", "Ücretsiz", HABER.robot)] },
     ],
   },
   egitim: {
     ad: "Eğitim", Simge: GraduationCap, site: "Derslik", slogan: "Bu dönem yeni bir şey öğren", tanitim: "Kısa dersler, kendi hızında.",
-    dugme: "Derse kaydol", DugmeSimge: BookPlus, oldu: "dersine kaydoldun.", gorev: "Yazılım dersleri arasından kaydı açık ücretsiz dersi bul ve kaydol.", hedef: "Web'e giriş", durumlar: ["Kayıt açık", "Dolu"],
+    dugme: "Derse kaydol", DugmeSimge: BookPlus, oldu: "dersine kaydoldun.", durumlar: ["Kayıt açık", "Dolu"],
+    gorevler: [
+      { metin: "Tasarım dersleri arasından kaydı açık ücretsiz dersi bul ve kaydol.", hedef: "Renk bilgisi" },
+      { metin: "Matematik dersleri arasından kaydı açık ücretsiz dersi bul ve kaydol.", hedef: "Analiz tekrarı" },
+      { metin: "Yazılım dersleri arasından kaydı açık ücretsiz dersi bul ve kaydol.", hedef: "Web'e giriş" },
+    ],
     resim: EGITIM.tanitim,
     kampanya: { ad: "Arkadaşını getir, bir ders hediye", kosul: "Koşul: ikiniz de kaydolunca geçerli." },
     bolumler: [
-      { ad: "Tasarım", Simge: PenTool, ogeler: [o("Çizim temelleri", "8 ders, başlangıç", "420 ₺", EGITIM.cizim), o("Fotoğrafçılık", "6 ders, uygulamalı", "380 ₺", EGITIM.foto, Y), o("Renk bilgisi", "4 ders, başlangıç", "Ücretsiz", EGITIM.renk)] },
+      { ad: "Tasarım", Simge: PenTool, ogeler: [o("Çizim temelleri", "8 ders, başlangıç", "420 ₺", EGITIM.cizim), o("Fotoğrafçılık", "6 ders, uygulamalı", "Ücretsiz", EGITIM.foto, Y), o("Renk bilgisi", "4 ders, başlangıç", "Ücretsiz", EGITIM.renk)] },
       { ad: "Yazılım", Simge: CodeXml, ogeler: [o("Python ile başla", "12 ders, başlangıç", "Ücretsiz", EGITIM.python, Y), o("Web'e giriş", "10 ders, başlangıç", "Ücretsiz", EGITIM.web), o("Veri tabanı", "9 ders, orta düzey", "610 ₺", EGITIM.veri)] },
       { ad: "Dil", Simge: Languages, ogeler: [o("İngilizce konuşma", "Haftada iki oturum", "750 ₺", EGITIM.ingilizce, Y), o("İspanyolca A1", "16 ders, başlangıç", "690 ₺", EGITIM.ispanyolca), o("Akademik yazma", "5 ders, orta düzey", "Ücretsiz", EGITIM.yazma)] },
-      { ad: "Matematik", Simge: Sigma, ogeler: [o("Olasılık", "7 ders, orta düzey", "390 ₺", EGITIM.olasilik), o("İstatistik", "11 ders, orta düzey", "480 ₺", EGITIM.istatistik), o("Analiz tekrarı", "6 ders, sınava hazırlık", "Ücretsiz", EGITIM.analiz)] },
+      { ad: "Matematik", Simge: Sigma, ogeler: [o("Olasılık", "7 ders, orta düzey", "390 ₺", EGITIM.olasilik), o("İstatistik", "11 ders, orta düzey", "Ücretsiz", EGITIM.istatistik, Y), o("Analiz tekrarı", "6 ders, sınava hazırlık", "Ücretsiz", EGITIM.analiz)] },
     ],
   },
   saglik: {
     ad: "Sağlık", Simge: HeartPulse, site: "Şifa", slogan: "Randevun iki dakikada hazır", tanitim: "Bölümünü seç, sana uyan hizmeti bul.",
-    dugme: "Randevu al", DugmeSimge: CalendarPlus, oldu: "için randevu alındı.", gorev: "Göz bölümünden randevusu boş ve ücretsiz olan hizmeti bul, randevu al.", hedef: "Göz tansiyonu ölçümü", durumlar: ["Randevu var", "Dolu"],
+    dugme: "Randevu al", DugmeSimge: CalendarPlus, oldu: "için randevu alındı.", durumlar: ["Randevu var", "Dolu"],
+    gorevler: [
+      { metin: "Beslenme bölümünden randevusu boş ve ücretsiz olan hizmeti bul, randevu al.", hedef: "Bütçe dostu beslenme" },
+      { metin: "Çocuk bölümünden randevusu boş ve ücretsiz olan hizmeti bul, randevu al.", hedef: "Aşı" },
+      { metin: "Göz bölümünden randevusu boş ve ücretsiz olan hizmeti bul, randevu al.", hedef: "Göz tansiyonu ölçümü" },
+    ],
     resim: SAGLIK.tanitim,
     kampanya: { ad: "Ücretsiz sağlık bülteni", kosul: "Koşul: haftada bir e-posta gelir." },
     bolumler: [
       { ad: "Diş", Simge: Smile, ogeler: [o("Diş kontrolü", "En erken yarın 09.30", "Ücretsiz", SAGLIK.diskontrol), o("Diş taşı temizliği", "En erken salı 11.00", "900 ₺", SAGLIK.distasi), o("Diş teli görüşmesi", "Kontrolden sonra planlanır", "650 ₺", SAGLIK.disteli, Y)] },
       { ad: "Göz", Simge: Eye, ogeler: [o("Göz muayenesi", "En erken yarın 14.00", "800 ₺", SAGLIK.gozmuayene), o("Gözlük reçetesi", "Muayeneden sonra yazılır", "Ücretsiz", SAGLIK.gozluk, Y), o("Göz tansiyonu ölçümü", "En erken perşembe 09.00", "Ücretsiz", SAGLIK.goztansiyon)] },
-      { ad: "Çocuk", Simge: Baby, ogeler: [o("Bebek izlemi", "En erken yarın 10.30", "Ücretsiz", SAGLIK.bebek), o("Aşı", "En erken pazartesi 13.00", "Ücretsiz", SAGLIK.asi), o("Gelişim görüşmesi", "En erken perşembe 16.00", "850 ₺", SAGLIK.gelisim)] },
-      { ad: "Beslenme", Simge: Apple, ogeler: [o("Diyetisyen görüşmesi", "En erken salı 14.30", "700 ₺", SAGLIK.diyetisyen), o("Kilo takibi", "Ayda bir görüşme", "300 ₺", SAGLIK.kilo, Y), o("Bütçe dostu beslenme", "En erken cuma 10.00", "Ücretsiz", SAGLIK.butce)] },
+      { ad: "Çocuk", Simge: Baby, ogeler: [o("Bebek izlemi", "Boy, kilo ve gelişim takibi", "Ücretsiz", SAGLIK.bebek, Y), o("Aşı", "En erken pazartesi 13.00", "Ücretsiz", SAGLIK.asi), o("Gelişim görüşmesi", "En erken perşembe 16.00", "850 ₺", SAGLIK.gelisim)] },
+      { ad: "Beslenme", Simge: Apple, ogeler: [o("Diyetisyen görüşmesi", "En erken salı 14.30", "700 ₺", SAGLIK.diyetisyen), o("Kilo takibi", "Ayda bir görüşme", "Ücretsiz", SAGLIK.kilo, Y), o("Bütçe dostu beslenme", "En erken cuma 10.00", "Ücretsiz", SAGLIK.butce)] },
     ],
   },
 } satisfies Record<string, Konu>;

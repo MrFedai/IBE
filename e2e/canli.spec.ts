@@ -79,12 +79,24 @@ test("üç takım yan yana yansır: seçim ≤ 1 sn'de, testte filtre, bakış v
   await spiralTeslim(b);
   await cevikTeslim(c);
   await expect(v.locator('[data-test="teslim-edenler"]')).toHaveText("Teslim eden: Şelale, Spiral, Çevik");
+  const secici = v.getByRole("group", { name: "Siteleri filtreyle gör" });
+  await expect(secici).toHaveCount(0); // gizli ihtiyaç açıklanmadan önce yok
   await dugme(v, "Takımları karşılaştır").click();
   await expect(v.getByRole("heading", { name: "Gizli ihtiyaç: Gözlüğünü unutmuş" })).toBeVisible();
   const tablo = v.locator('[data-test="karsilastirma"]');
   await expect(tablo.locator("thead th")).toHaveText([/Konu: E-Ticaret/, "Şelale", "Spiral", "Çevik"]);
   await expect(tablo.getByRole("row", { name: /İhtiyaç karşılandı/ })).toHaveText("İhtiyaç karşılandıŞartnamedeKarşılanmadıKarşılanmadı");
   await expect(tablo.getByRole("row", { name: /Gizli ihtiyaç/ })).toHaveCount(0); // hepsine aynı ihtiyaç
+  // Filtre seçici üç önizlemeye birden uygulanır; renk körlüğü filtresinin kimliği yinelenmez
+  await expect(dugme(secici, "Filtresiz")).toHaveAttribute("aria-pressed", "true");
+  await expect(v.locator("[data-filtre]")).toHaveCount(0);
+  for (const [ad, ihtiyac] of [["Bulanık görme", "gozluk"], ["Telefonda tek el", "telefon"], ["Renk körlüğü", "renkkoru"]] as const) {
+    await dugme(secici, ad).click();
+    await expect(v.locator(`figure [data-filtre="${ihtiyac}"] .ms`)).toHaveCount(3);
+  }
+  expect(new Set(await v.locator("figure filter").evaluateAll((f) => f.map((e) => e.id))).size).toBe(3);
+  await dugme(secici, "Filtresiz").click();
+  await expect(v.locator("[data-filtre]")).toHaveCount(0);
 
   // Sonuçlar izleyicinin tarayıcısında kalır
   await v.reload();

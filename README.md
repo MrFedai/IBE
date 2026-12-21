@@ -90,7 +90,11 @@ Aynı malzeme, farklı süreç → farklı sonuç. Tasarım: `~/fai_notes/ibe/ET
    | Telefonda tek el | site 390 piksel çerçevede; Solda, Izgara ve Liste masaüstü dizilişini korur, sıkışır | Menü Üstte / Simgeli ve Düzen Tek sütun |
    | Acelesi var | 30 sn sınır, kalan süre görünür; dolunca "Süre doldu" | Arama Var, Kampanya Yok, Tanıtım İnce / Yok |
 
-   Her konunun öğelerinin durumu vardır (Stokta / Tükendi, Randevu var / Dolu …); görev durumu da ister. En ucuz görünen öğe uygun değildir.
+   Her konunun öğelerinin durumu vardır (Stokta / Tükendi, Randevu var / Dolu …); görev durumu da ister.
+   **Her testin görevi ayrıdır** (ikinci testte ezberlenmesin): konu başına eş kalıplı üç görev, her biri başka bölümde. 1. ara test → 1. görev,
+   2. ara test → 2. görev, teslim testi → 3. görev. Sıra her takımda aynıdır; teslim süresi ve yanlış tıklama bütün takımlarda aynı görevle
+   ölçülür (Şelale yalnız 3. görevi yapar). Görevdeki bölümün en ucuzu (haber, eğitim ve sağlıkta ücretsizlerden biri) uygun değildir;
+   hiçbir hedef açılışta görünmez (`src/kur/secenekler.ts` `gorevler`, `kur.test.ts`).
 2. **Kur ve test et** (yöntemin kuralı; başlangıç sitesi dört ihtiyacın hiçbirini karşılamaz):
    - **Şelale:** bütün seçimler baştan, "Onayla" ile kilit; ara test yok, doğrudan teslim testi. Teslimden sonra **Değişiklik iste** →
      "Bu tasarım başlangıçta onaylanmıştır…" yanıtı; istek kaydedilir, test edilmez.
@@ -107,6 +111,8 @@ Aynı malzeme, farklı süreç → farklı sonuç. Tasarım: `~/fai_notes/ibe/ET
    - İzin vermezse siteyi yine dener; bakış "Ölçülmedi" yazar. Test sürerken **Ölçümden vazgeç** kamerayı ve paylaşımı kapatır, veriyi atar.
 4. **Karşılaştır:** bu cihazda teslim eden takımlar (takımın adı yöntemidir). Gizli ihtiyaç ve çözümü açıklanır; teslim testi, süre, yanlış
    tıklama, test sayısı, değişiklik sayısı, ihtiyacın karşılandığı tur (teslim edilen site karşılamıyorsa "Karşılanmadı"), takım başına ısı haritası ya da site.
+   **Siteleri filtreyle gör:** Filtresiz · Bulanık görme · Renk körlüğü · Telefonda tek el; seçilen filtre bütün sitelere birden uygulanır (takım
+   cihazında ve `#/izle`'de). Yalnız bu ekrandadır, Filtresiz açılır. Filtre seçilince ısı haritasının yerinde site görünür, Filtresiz haritayı geri getirir.
 
    | Modül | Seçenekler |
    |---|---|

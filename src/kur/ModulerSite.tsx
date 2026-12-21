@@ -5,9 +5,12 @@ import { BANT, DURUM_RENGI, KONULAR, METIN, RENKLER, YAZILAR, type Konu, type Og
 import { Resim } from "./cizim/Resim";
 import "./site.css";
 
-/** Açılışta görevdeki bölümden ürün gösterilmez: kullanıcı menüden ya da aramadan geçmek zorunda kalır. */
+/**
+ * Açılışta hiçbir görevin hedefi görünmez: kullanıcı menüden ya da aramadan geçmek zorunda kalır. Teslim görevine bağlıdır, ara testte
+ * değişmez (site testten teste aynı); öteki hedefler bölümünün ilk öğesi değildir (kur.test.ts).
+ */
 export const oneCikanlar = (k: Konu): Oge[] =>
-  k.bolumler.filter((b) => !b.ogeler.some((o) => o.ad === k.hedef)).map((b) => b.ogeler[0]!);
+  k.bolumler.filter((b) => !b.ogeler.some((o) => o.ad === k.gorevler[2].hedef)).map((b) => b.ogeler[0]!);
 
 export const ACILIS = "Öne çıkanlar";
 
@@ -18,6 +21,8 @@ export const ara = (k: Konu, aranan: string): Oge[] => k.bolumler.flatMap((b) =>
 
 interface Ozellik {
   secim: Secim;
+  /** Geçerli görevi bitiren öğe; verilmezse teslim görevininki */
+  hedef?: string;
   gorevde?: boolean;
   tamam?: () => void;
   /** Listede görünen değişti: bölüm adı ya da arama */
@@ -28,7 +33,7 @@ interface Ozellik {
 }
 
 /** Kurulan site. Açılıp kapanan modül (tanıtım, arama, bant, görsel) işaretlemeden çıkar; ötekiler yalnız CSS ile ayrılır (site.css). */
-export function ModulerSite({ secim, gorevde = false, tamam, bolumAcildi, gorunum, gorunumDegisti }: Ozellik) {
+export function ModulerSite({ secim, hedef = KONULAR[secim.konu].gorevler[2].hedef, gorevde = false, tamam, bolumAcildi, gorunum, gorunumDegisti }: Ozellik) {
   const konu: Konu = KONULAR[secim.konu];
   const renk = RENKLER[secim.renk];
   const [bolumIc, setBolum] = useState<string | null>(null);
@@ -46,8 +51,8 @@ export function ModulerSite({ secim, gorevde = false, tamam, bolumAcildi, gorunu
   const arat = (yeni: string) => { setAranan(yeni); setDurum(null); bolumAcildi?.(sade(yeni) ? `Arama: ${yeni.trim()}` : bolum ?? ACILIS); };
   const al = (o: Oge) => {
     if (o.yok) return bildir(`${o.ad}: ${konu.durumlar[1].toLocaleLowerCase("tr")}.`, false);
-    bildir(`${o.ad} ${konu.oldu}`, o.ad === konu.hedef);
-    if (o.ad === konu.hedef) tamam?.();
+    bildir(`${o.ad} ${konu.oldu}`, o.ad === hedef);
+    if (o.ad === hedef) tamam?.();
   };
   const bildir = (ileti: string, istenen: boolean) => setDurum(gorevde && !istenen ? `${ileti} Görevde istenen bu değil, aramayı sürdür.` : ileti);
 
@@ -71,7 +76,7 @@ export function ModulerSite({ secim, gorevde = false, tamam, bolumAcildi, gorunu
           <p className="ms-logo" data-bolge="logo"><konu.Simge aria-hidden />{konu.site}</p>
           <nav className="ms-menu" data-bolge="menu" aria-label={`${konu.site} menüsü`}>
             {konu.bolumler.map((b) => (
-              <button key={b.ad} type="button" aria-label={b.ad} aria-pressed={b === acik} data-yanlis={b.ogeler.some((o) => o.ad === konu.hedef) ? undefined : "Görevde olmayan bölüm"} onClick={() => bolumAc(b.ad)}>
+              <button key={b.ad} type="button" aria-label={b.ad} aria-pressed={b === acik} data-yanlis={b.ogeler.some((o) => o.ad === hedef) ? undefined : "Görevde olmayan bölüm"} onClick={() => bolumAc(b.ad)}>
                 {secim.menu === "simge" ? <b.Simge aria-hidden /> : b.ad}
               </button>
             ))}
@@ -108,7 +113,7 @@ export function ModulerSite({ secim, gorevde = false, tamam, bolumAcildi, gorunu
                       {/* "Yalnız renk": durum yalnız noktanın renginde (bilinçli kusur, Etkinlik 3'ün gizli ihtiyacı) */}
                       <span className="ms-hal" data-yok={o.yok ? "" : undefined}><i aria-hidden />{secim.durum === "yazi" && konu.durumlar[o.yok ? 1 : 0]}</span>
                     </p>
-                    <button type="button" className="ms-ana" data-bolge="ana-dugme" aria-label={`${konu.dugme}: ${o.ad}`} data-yanlis={o.ad === konu.hedef ? undefined : "Görevde olmayan öğe"} onClick={() => al(o)}>
+                    <button type="button" className="ms-ana" data-bolge="ana-dugme" aria-label={`${konu.dugme}: ${o.ad}`} data-yanlis={o.ad === hedef ? undefined : "Görevde olmayan öğe"} onClick={() => al(o)}>
                       {secim.dugme === "simge" ? <konu.DugmeSimge aria-hidden /> : konu.dugme}
                     </button>
                   </div>
