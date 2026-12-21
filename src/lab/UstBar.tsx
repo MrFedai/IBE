@@ -7,18 +7,21 @@ import { useTelefon } from "../ortak/telefon";
 import { TASARIM_ADI, onerilenSira, sonlandi } from "../olcum/durum";
 import { GOREV } from "../veri/menu";
 
-const TEMA_ANAHTARI = "ibe-tema";
+const TEMA_ANAHTARI = "ibe-tema-v2";
 const SUNUM_ANAHTARI = "ibe-sunum";
 
 function useTema() {
   const [tema, setTema] = useState<"dark" | "light">(() => {
-    try { return localStorage.getItem(TEMA_ANAHTARI) === "dark" ? "dark" : "light"; } catch { return "light"; }
+    try { return localStorage.getItem(TEMA_ANAHTARI) === "light" ? "light" : "dark"; } catch { return "dark"; }
   });
-  useEffect(() => {
-    document.documentElement.dataset.theme = tema;
-    try { localStorage.setItem(TEMA_ANAHTARI, tema); } catch { /* depolama kapalı */ }
-  }, [tema]);
-  return [tema, () => setTema((t) => (t === "dark" ? "light" : "dark"))] as const;
+  useEffect(() => { document.documentElement.dataset.theme = tema; }, [tema]);
+  /** Depoya yalnız kullanıcı düğmeye basınca yazılır: varsayılan değişirse açılışta yazılmış eski kayıt kalmaz. */
+  const degis = () => {
+    const yeni = tema === "dark" ? "light" : "dark";
+    setTema(yeni);
+    try { localStorage.setItem(TEMA_ANAHTARI, yeni); } catch { /* depolama kapalı */ }
+  };
+  return [tema, degis] as const;
 }
 
 /** Projektör modu: büyük yazı (index.css, `data-sunum`) + tam ekran. Saklanan tercih açılışta yalnız yazıyı büyütür: tam ekran tıklama ister. */

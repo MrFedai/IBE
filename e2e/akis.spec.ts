@@ -39,7 +39,7 @@ test("uçtan uca: üç sipariş, puanlar, sonuç tablosu, yeni katılımcı, sı
   await expect(tablo.getByRole("row", { name: /Geri bildirim/ })).toContainText("020"); // Spiral'de iki prototip görüşü
   await expect(tablo.getByText("Ölçülmedi")).toHaveCount(0);
   await cek(page, "04-sonuc");
-  await dugme(page, "Koyu temaya geç").click();
+  await dugme(page, "Açık temaya geç").click();
   await cek(page, "05-sonuc-acik");
 
   await page.reload(); // ölçümler kalıcı
@@ -108,6 +108,29 @@ test("telefonda Tam ekran yana taşmaz, sayaçlar görünür", async ({ page }) 
     await expect(page.locator(`[data-test="sayac-${t}"]`)).toBeInViewport({ ratio: 1 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), t).toBeLessThanOrEqual(0);
   }
+});
+
+test.describe("tema varsayılanı", () => {
+  test.describe("taze tarayıcı", () => {
+    test.use({ storageState: { cookies: [], origins: [] } });
+    test("giriş ekranları koyu açılır, depoda tema kaydı yoktur", async ({ page }) => {
+      for (const yol of ["/#/", "/#/katil"]) {
+        await page.goto(yol);
+        await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+      }
+      expect(await page.evaluate(() => localStorage.getItem("ibe-tema-v2"))).toBeNull();
+    });
+  });
+
+  test("düğme açığa çevirir, kayıt yenilemede kalır", async ({ page }) => {
+    await page.goto("/#/");
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+    expect(await page.evaluate(() => localStorage.getItem("ibe-tema-v2"))).toBeNull();
+    await dugme(page, "Açık temaya geç").click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+    await page.reload();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  });
 });
 
 test("ölçüm yokken sonuç uydurulmaz", async ({ page }) => {

@@ -35,8 +35,8 @@ kabuk aynı sayfa gibi durur.
 - Öğe çizimleri (`src/kur/cizim/`): düz renk, çizgisiz, en az üç doygun renk, 120 birim kare; zemin rengi çizimin kendindedir, temadan renk
   almaz. Yemeğin bir bölümü Etkinlik 1'in `Tabak` çizimidir. Fotoğraf ve dış kaynak yok.
 - Kampanya bandı her temada aynı sarıdır (`BANT`): dikkati görevden bilerek çeker, hareket etmez. Simgeli menü ve düğmede erişilebilir ad hep var.
-- Tema koyu + açık, sistem temasını izlemez (seçim `localStorage` `ibe-tema`). Varsayılan açık (krem):
-  sunumun zemini odur, çerçeve içerikten ayrışmaz. Kabuğun teması sitelerinkini değiştirmez; Çevik'in kendi tema ve palet ayarı vardır.
+- Tema koyu + açık, sistem temasını izlemez (seçim `localStorage` `ibe-tema-v2`, yalnız düğmeyle yazılır). Varsayılan koyu (gece yeşili;
+  kullanıcı, 22.12.2026), açık tema durur. Kabuğun teması sitelerinkini değiştirmez; Çevik'in kendi tema ve palet ayarı vardır.
 - Birincil (mürekkep / lime): birincil düğme, süren panelin kenarı. Seçili segment ve kutu lime soft (`primary-soft`); odak ayrı renk (turuncu).
 - Yöntem renkleri `--selale`, `--spiral`, `--cevik`: simge, adım çubuğu, grafik serisi. Anlam ya da etkileşim rengi olarak kullanılmaz.
   `Sembol` yöntem renginde dolu kutu + beyaz simgedir; `.yontem-zemin` + `yontemRengi(id)` hafif renkli zemin verir
@@ -151,7 +151,7 @@ Metin renkleri üç yüzeyde de ≥ 4.5 (`src/karsitlik.test.ts`). Seçili (lime
 ## TEMEL'den fark ve geçmiş kararlar
 - 21.12.2026 (kullanıcı): kabuk sunumun çizgisine çekildi ("Ortak çizgi"); kutu tasarımı kalır. TEMEL'den farklar: vurgu mavi değil
   (eylem mürekkep, vurgu lime), açık temada birincil dolgu nötr (canlılık lime dolgu + yöntem renklerinden gelir, §7.9 yine geçerli),
-  kabukta serif başlık ve mono etiket var, düğme hap, varsayılan tema açık. 20.12.2026'nın kit renkleri kalktı; Geist kaldı.
+  kabukta serif başlık ve mono etiket var, düğme hap. Varsayılan tema 22.12.2026'dan beri koyu (gece yeşili). 20.12.2026'nın kit renkleri kalktı; Geist kaldı.
   Koyu `neg` ilk hesapta #F47C82 idi; `surface2`'de 4.499 kaldığı için #F47D83 oldu.
 - 20.12.2026 (kullanıcı): kabuk Geist + kit v1.2.0 renkleri (renkler 21.12.2026'da değişti); 16.12.2026'daki "IBM Plex kalır" kararı kalktı. Siteler etkilenmez.
 - Kodda böyle, ayrıca karara bağlanmadı: telefonda alt menü yerine üstte segment (üç tasarım arasında geçiş, ana bölüm değil).
