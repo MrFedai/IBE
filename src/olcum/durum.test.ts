@@ -142,6 +142,15 @@ describe("katılımcı kimliği", () => {
     expect(e.kimlik).toEqual(ece);
     expect(e.olcumler.selale.durum).toBe("hazir");
   });
+  it("geri dönen kişi kaldığı yerden sürer: kaydı bir kez sayılır, numaralar çakışmaz", () => {
+    const boyut = { kucuk: { yontem: "selale", gerekce: "" }, orta: { yontem: "spiral", gerekce: "" }, buyuk: { yontem: "cevik", gerekce: "" } } as const;
+    const d = oynat([{ tip: "kimlik", kimlik: ada, simdi: 0 }, ...bitir(10), { tip: "boyut", yanit: boyut }, { tip: "kimlik", kimlik: ece, simdi: 5000 }, ...bitir(6000), { tip: "kimlik", kimlik: ada, simdi: 9000 }]);
+    expect(d).toMatchObject({ kimlik: ada, katilimciNo: 1, boyut, olcumler: { selale: { durum: "birakildi" } } });
+    expect(d.gecmis.map((g) => [g.no, g.kimlik?.id])).toEqual([[2, ece.id]]);
+    const e = oynat([{ tip: "kimlik", kimlik: { id: "can-0000-3333", ad: "Can Er" }, simdi: 9500 }], d);
+    expect(e.katilimciNo).toBe(3);
+    expect(e.gecmis.map((g) => g.no)).toEqual([2, 1]);
+  });
   it("kişiyi silmek yalnız onun kayıtlarını siler", () => {
     const d = oynat([{ tip: "kimlik", kimlik: ada, simdi: 0 }, ...bitir(10), { tip: "kimlik", kimlik: ece, simdi: 5000 }, ...bitir(6000), { tip: "kisiSil", id: ada.id }]);
     expect(d.gecmis).toEqual([]);

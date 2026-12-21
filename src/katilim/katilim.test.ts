@@ -15,18 +15,26 @@ describe("kimlik", () => {
     expect(adHatasi("Ayşe Nur", "Ad")).toBeNull();
     expect(adHatasi("<script>", "Soyad")).toMatch(/yalnız harf/);
   });
-  it("aynı adlı iki giriş ayrı kimlik alır, listede ayırt edilir; çıkış dizini silmez", async () => {
-    const { girisYap, cikisYap, gorunenAd, etkinKatilimci } = await import("./kimlik");
-    const a = girisYap(" Ali ", "Veli", null);
+  it("aynı adla giren aynı kimliğe döner (boşluk ve büyük / küçük harf fark etmez), farklı ad yeni kimliktir; çıkış dizini silmez", async () => {
+    const { girisYap, cikisYap, etkinKatilimci } = await import("./kimlik");
+    const a = girisYap(" Işıl  Su ", "İnci", null);
+    expect(a.ad).toBe("Işıl Su");
     cikisYap();
     expect(etkinKatilimci()).toBeNull();
-    const b = girisYap("Ali", "Veli", "ABCDEFGHJK");
-    expect(a.id).not.toBe(b.id);
-    expect(a.ad).toBe("Ali");
-    const dizin = JSON.parse(depo.get("ibe-katilimcilar-v1")!);
-    expect(dizin).toHaveLength(2);
-    expect(gorunenAd(b, dizin)).toBe(`Ali Veli · #${b.id.slice(0, 4)}`);
-    expect(JSON.parse(depo.get("ibe-katilimci-v1")!).id).toBe(b.id);
+    const b = girisYap("ışıl su", " İNCİ", "ABCDEFGHJK");
+    expect(b).toEqual({ ...a, oda: "ABCDEFGHJK", giris: expect.any(Number) });
+    expect(b.giris).toBeGreaterThanOrEqual(a.giris);
+    expect(JSON.parse(depo.get("ibe-katilimcilar-v1")!)).toEqual([b]);
+    expect(JSON.parse(depo.get("ibe-katilimci-v1")!)).toEqual(b);
+    expect(girisYap("Isıl Su", "İnci", null).id).not.toBe(a.id);
+    expect(JSON.parse(depo.get("ibe-katilimcilar-v1")!)).toHaveLength(2);
+  });
+  it("eski sürümden kalan aynı adlı iki kimlik listede ayırt edilir; giriş en sonuncusuna döner", async () => {
+    const eski = ["aaaa-0001", "bbbb-0002"].map((id, giris) => ({ id, ad: "Ali", soyad: "Veli", oda: null, giris }));
+    depo.set("ibe-katilimcilar-v1", JSON.stringify(eski));
+    const { girisYap, gorunenAd } = await import("./kimlik");
+    expect(gorunenAd(eski[0]!, eski)).toBe("Ali Veli · #aaaa");
+    expect(girisYap("Ali", "Veli", null).id).toBe("bbbb-0002");
   });
   it("sunumu açmak kişiye yazılır; başka kişi girince baştan", async () => {
     const { girisYap, sunumAcildi, etkinKatilimci } = await import("./kimlik");

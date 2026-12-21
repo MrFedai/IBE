@@ -3,7 +3,7 @@ import { ekipYap } from "./ekip";
 
 /**
  * Katılımcının tek seferlik girişi. Ad ve soyad yalnız bu tarayıcıda (localStorage) durur; canlı yansıtmaya,
- * sunucuya ya da başka cihaza gitmez. Bütün etkinlik sonuçları `id` ile bağlanır: aynı adı yazan iki kişi karışmaz.
+ * sunucuya ya da başka cihaza gitmez. Bütün etkinlik sonuçları `id` ile bağlanır; bu cihazda aynı ad ve soyad aynı kişidir.
  */
 export interface Katilimci {
   id: string;
@@ -57,9 +57,12 @@ export function adHatasi(ad: string, alan: "Ad" | "Soyad"): string | null {
 
 const temiz = (s: string) => s.trim().replace(/\s+/g, " ");
 
-/** Yeni kimlikle giriş. Eski kimlik dizinde kalır (sonuçları onunla görünür). */
+/** Giriş: dizinde aynı ad ve soyad varsa o kimliğe döner (sonuçları yerinde durur), yoksa yeni kimlik açar.
+ *  Eski sürümden aynı adla birkaç kimlik kaldıysa en son girilen seçilir. */
 export function girisYap(ad: string, soyad: string, oda: string | null): Katilimci {
-  const k: Katilimci = { id: crypto.randomUUID(), ad: temiz(ad), soyad: temiz(soyad), oda, giris: Date.now() };
+  const yeni = { ad: temiz(ad), soyad: temiz(soyad) };
+  const eski = okuDizin().filter((d) => ayniAd(d, yeni)).at(-1);
+  const k: Katilimci = { ...(eski ?? { id: crypto.randomUUID(), ...yeni }), oda, giris: Date.now() };
   bellek = k;
   dizinBellek = [...okuDizin().filter((d) => d.id !== k.id), k];
   try {
@@ -118,9 +121,10 @@ export const etkinKatilimci = () => bellek;
 
 export const tamAd = (k: Pick<Katilimci, "ad" | "soyad">) => `${k.ad} ${k.soyad}`;
 
-/** Aynı adı taşıyan iki kişi listede ayırt edilsin: kimliğin ilk dört harfi eklenir. */
+const ayniAd = (a: Pick<Katilimci, "ad" | "soyad">, b: Pick<Katilimci, "ad" | "soyad">) => tamAd(a).toLocaleLowerCase("tr") === tamAd(b).toLocaleLowerCase("tr");
+
+/** Eski sürümde aynı adla açılmış ayrı kimlikler listede ayırt edilsin: kimliğin ilk dört harfi eklenir. */
 export function gorunenAd(k: Katilimci, hepsi: Katilimci[]): string {
   const ad = tamAd(k);
-  const ayni = hepsi.filter((d) => tamAd(d).toLocaleLowerCase("tr") === ad.toLocaleLowerCase("tr"));
-  return ayni.length > 1 ? `${ad} · #${k.id.slice(0, 4)}` : ad;
+  return hepsi.filter((d) => ayniAd(d, k)).length > 1 ? `${ad} · #${k.id.slice(0, 4)}` : ad;
 }

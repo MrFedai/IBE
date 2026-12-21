@@ -27,7 +27,7 @@ export function Katil() {
   /** İlk giriş sunuma gider; zaten girişli kişi (QR'yi yeniden okutan) etkinliklere döner */
   const hedef = useRef("/");
 
-  // Zaten girişli: aynı oturuma dönen (QR'yi yeniden okutan) ad sorulmadan geçer. Başka oturumun kodu yeni kimlik ister.
+  // Zaten girişli: aynı oturuma dönen (QR'yi yeniden okutan) ad sorulmadan geçer. Başka oturumun kodunda ad yeniden onaylanır.
   const gecer = !!ben && (!gelenKod || ben.oda === gelenKod || ben.oda === null);
   useEffect(() => {
     if (!gecer || !gelenKod) return;
@@ -75,9 +75,9 @@ export function Katil() {
         </div>
         <h2 id="katil-baslik" className="sayfa-baslik text-[2.2rem]">{ekip ? "Sunum ekibi girişi" : "Derse katıl"}</h2>
         <p className="mt-1 text-muted">
-          {ben ? <>Bu cihazda <b className="text-text">{tamAd(ben)}</b> girişli; bu yeni bir oturumun kodu. Adını onayla, sonuçların bu oturumda ayrı tutulsun.</>
+          {ben ? <>Bu cihazda <b className="text-text">{tamAd(ben)}</b> girişli; bu yeni bir oturumun kodu. Adını onayla: aynı adla sonuçların sürer, başka ad yeni kişidir.</>
             : ekip ? <>Ekip parolasıyla girersen sunumu sen yönetirsin: slaytları geçtiğinde katılımcıların ekranı da geçer; sunucu notları, kamera ve sınıf raporları açılır.</>
-            : <>Adını ve soyadını bir kez yaz. Sunum ve iki etkinlik bu adla açılır; tekrar sorulmaz. Şifre yok.</>}
+            : <>Adını ve soyadını bir kez yaz, şifre yok. Bu cihazda daha önce aynı adla girdiysen sonuçların kaldığı yerden sürer.</>}
         </p>
         <div className="mt-4 grid gap-3 min-[600px]:grid-cols-2">
           <Alan id="katil-ad" etiket="Ad" deger={ad} degis={setAd} hata={hata.ad} otomatik="given-name" />

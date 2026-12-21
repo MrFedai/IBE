@@ -200,8 +200,12 @@ export function indirge(d: Durum, e: Eylem): Durum {
       // Aynı kişi: değişen yok. Başka kişi: öncekinin ölçümleri kendi adıyla geçmişe geçer, yeni kişi temiz başlar.
       if (d.kimlik?.id === e.kimlik?.id) return d.kimlik?.ad === e.kimlik?.ad ? d : { ...d, kimlik: e.kimlik };
       if (!e.kimlik) return d; // çıkış: ölçümler, sonraki giriş hangi kişiye aitse ona göre ayrılır
-      if (!d.kimlik && !TASARIMLAR.some((t) => d.olcumler[t].durum !== "hazir") && !d.boyut) return { ...d, kimlik: e.kimlik };
-      return { ...indirge(d, { tip: "yeniKatilimci", simdi: e.simdi }), kimlik: e.kimlik };
+      const eski = d.gecmis.filter((g) => g.kimlik?.id === e.kimlik!.id).at(-1);
+      if (!eski && !d.kimlik && !TASARIMLAR.some((t) => d.olcumler[t].durum !== "hazir") && !d.boyut) return { ...d, kimlik: e.kimlik };
+      const y: Durum = { ...indirge(d, { tip: "yeniKatilimci", simdi: e.simdi }), kimlik: e.kimlik };
+      if (!eski) return y;
+      // Geri dönen kişi: kaydı geçmişten çıkar, kaldığı yerden sürer (iki kez sayılmaz)
+      return { ...y, katilimciNo: eski.no, olcumler: eski.olcumler, boyut: eski.boyut, gecmis: y.gecmis.filter((g) => g !== eski), etkinlik: TASARIMLAR.some((t) => sonlandi(eski.olcumler[t])) ? "duraklatildi" : "hazir" };
     }
     case "yeniKatilimci": {
       // Yarım kalan görev bırakılmış sayılır: takılıp geçilen yöntem tamamlama oranında görünsün.
@@ -212,7 +216,7 @@ export function indirge(d: Durum, e: Eylem): Durum {
       return {
         ...temizTur(d),
         gecmis: [...d.gecmis, { no: d.katilimciNo, kimlik: d.kimlik, olcumler, boyut: d.boyut }],
-        katilimciNo: d.katilimciNo + 1,
+        katilimciNo: Math.max(d.katilimciNo, ...d.gecmis.map((g) => g.no)) + 1, // geri dönen kişi eski numarasını taşır
       };
     }
   }
