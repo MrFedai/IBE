@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Navigate, useNavigate, useSearchParams } from "react-router";
 import { KeyRound, LogIn, UserRound } from "lucide-react";
 import { useCanli } from "../canli/Baglan";
@@ -24,6 +24,8 @@ export function Katil() {
   const [ekip, setEkip] = useState(sorgu.get("rol") === "ekip");
   const [parola, setParola] = useState("");
   const [denetleniyor, setDenetleniyor] = useState(false);
+  /** İlk giriş sunuma gider; zaten girişli kişi (QR'yi yeniden okutan) etkinliklere döner */
+  const hedef = useRef("/");
 
   // Zaten girişli: aynı oturuma dönen (QR'yi yeniden okutan) ad sorulmadan geçer. Başka oturumun kodu yeni kimlik ister.
   const gecer = !!ben && (!gelenKod || ben.oda === gelenKod || ben.oda === null);
@@ -32,7 +34,7 @@ export function Katil() {
     odaDegistir(gelenKod);
     if (canli && canli.kod !== gelenKod) canli.baglan(gelenKod);
   }, [gecer, gelenKod, canli]);
-  if (gecer) return <Navigate to={geri ?? "/sunum"} replace />;
+  if (gecer) return <Navigate to={geri ?? hedef.current} replace />;
 
   const gonder = async (e: FormEvent) => {
     e.preventDefault();
@@ -53,10 +55,11 @@ export function Katil() {
     setHata(h);
     if (Object.keys(h).length) { document.getElementById(`katil-${Object.keys(h)[0]}`)?.focus(); return; }
     setParola("");
+    hedef.current = "/sunum"; // girişle birlikte yukarıdaki yönlendirme de çalışabilir: ikisi aynı yere gitsin
     girisYap(ad, soyad, oda);
     ekipYap(ekip);
     if (oda && canli) canli.baglan(oda);
-    git(geri ?? "/sunum", { replace: true });
+    git(geri ?? hedef.current, { replace: true });
   };
 
   return (

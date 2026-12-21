@@ -33,9 +33,21 @@ test("QR adresi: kod kendiliğinden dolar, ad bir kez sorulur, sunum açılır; 
   await t.goto("/#/kur");
   await expect(t.getByRole("heading", { name: "Aynı site, farklı süreç" })).toBeVisible();
   await expect(yansitiliyor(t)).toHaveText("Projektöre yansıtılıyor"); // QR'deki kodla kendiliğinden bağlandı
-  // Aynı QR'yi yeniden okutmak adı yeniden sormaz
+  // Aynı QR'yi yeniden okutmak adı yeniden sormaz; sunum açıldığı için sıradaki Etkinlik 1
   await t.goto(adres.slice(adres.indexOf("#") - 1));
-  await expect(t).toHaveURL(/#\/sunum$/);
+  await expect(t).toHaveURL(/#\/$/);
+  await expect(t.getByRole("link", { name: /Etkinlik 1/ })).toHaveText("Başla");
+  await t.close();
+
+  // Yeni sekme (oturum deposu boş): kod yeniden sorulmaz. Ayrılan, sayfayı yenilese de kendiliğinden bağlanmaz.
+  const y = await context.newPage();
+  await y.goto("/#/kur");
+  await expect(yansitiliyor(y)).toHaveText("Projektöre yansıtılıyor");
+  await expect(y.getByRole("dialog")).toHaveCount(0);
+  await dugme(y, "Ayrıl").click();
+  await y.reload();
+  await dugme(y, "Projektöre bağlan").click();
+  await expect(y.getByLabel("Oda kodu")).toHaveValue(`${kod.slice(0, 5)}-${kod.slice(5)}`);
 });
 
 test("kod elle yazılır; yanlış kod uyarır; çıkış yapınca giriş ekranı döner, sonuçlar silinmez", async ({ page }) => {

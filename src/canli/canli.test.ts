@@ -30,6 +30,16 @@ describe("oda kodu", () => {
   });
 });
 
+it("katılımdaki kod yeniden sorulmaz; Ayrıl'dan sonra ve bağlıyken kendiliğinden bağlanılmaz", async () => {
+  const { bilinenKod } = await import("./Baglan");
+  const kapali = { durum: "kapali", ayrildi: false } as const;
+  expect(bilinenKod(kapali, "ABCDEFGHJK")).toBe("ABCDEFGHJK");
+  expect(bilinenKod(kapali, null)).toBeNull();
+  expect(bilinenKod(kapali, "bozuk")).toBeNull();
+  expect(bilinenKod({ ...kapali, ayrildi: true }, "ABCDEFGHJK")).toBeNull();
+  expect(bilinenKod({ ...kapali, durum: "kopuk" }, "ABCDEFGHJK")).toBeNull();
+});
+
 describe("paket", () => {
   it("bakış kaydı kimliği ve bilinmeyen alan gitmez; teslim eden takım gider", () => {
     const p = paket(oynanmis());

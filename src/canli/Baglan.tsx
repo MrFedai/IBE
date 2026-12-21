@@ -5,7 +5,7 @@ import type { KurDurum, KurEylem } from "../kur/durum";
 import { aktarimKur } from "./aktarim";
 import { KOD_UZUNLUGU, kodCoz, kodYaz, takimKimligi, type Gorunum, type OdaPaketi } from "./paket";
 import { Yayinci } from "./yayin";
-import { etkinKatilimci } from "../katilim/kimlik";
+import { etkinKatilimci, odaDegistir, useKatilimci } from "../katilim/kimlik";
 
 /** Takım cihazının yansıtması. Aktarım yoksa (anahtar tanımsız) bağlamın değeri null: hiçbir canlı öğe görünmez. */
 export interface Canli {
@@ -13,6 +13,8 @@ export interface Canli {
   kod: string | null;
   /** İzleyicinin duyurduğu konu ve gizli ihtiyaç */
   oda: OdaPaketi | null;
+  /** Bu sekmede Ayrıl'a basıldı: katılımdaki kodla kendiliğinden bağlanılmaz */
+  ayrildi: boolean;
   baglan(kod: string): void;
   ayril(): void;
   gorunum(g: Gorunum): void;
@@ -25,17 +27,22 @@ export const useCanli = () => useContext(CanliBaglam);
 
 // Yenilenen sayfa aynı odaya, aynı kutuya döner; sekme kapanınca unutulur. Ad değil, rastgele kimlik.
 const OTURUM = "ibe-canli";
-const oku = (): { kod: string; id: string } | null => {
-  try { const o = JSON.parse(sessionStorage.getItem(OTURUM) ?? "null"); return o && kodCoz(o.kod) && /^[a-z2-7]{12}$/.test(o.id) ? o : null; } catch { return null; }
+const AYRILDI = "ayrildi";
+type Oturum = { kod: string; id: string } | typeof AYRILDI | null;
+const oku = (): Oturum => {
+  try { const o = JSON.parse(sessionStorage.getItem(OTURUM) ?? "null"); if (o === AYRILDI) return o; return o && kodCoz(o.kod) && /^[a-z2-7]{12}$/.test(o.id) ? o : null; } catch { return null; }
 };
-const yaz = (o: { kod: string; id: string } | null) => {
-  try { if (o) sessionStorage.setItem(OTURUM, JSON.stringify(o)); else sessionStorage.removeItem(OTURUM); } catch { /* depolama kapalı */ }
-};
+const yaz = (o: Oturum) => { try { sessionStorage.setItem(OTURUM, JSON.stringify(o)); } catch { /* depolama kapalı */ } };
+
+/** Katılımda verilen kod yeniden sorulmaz: bağlı değilken onunla bağlanılır, meğer ki bu sekmede ayrılınmış olsun. */
+export const bilinenKod = (canli: Pick<Canli, "durum" | "ayrildi">, oda: string | null | undefined) =>
+  canli.durum === "kapali" && !canli.ayrildi && oda ? kodCoz(oda) : null;
 
 /** App düzeyinde: sayfa değişince bağlantı sürer. Oyun durumunu yalnız okur; izleyicinin konu ve ihtiyacı yalnız yeni derste uygulanır. */
 export function useYansit(kur: KurDurum, kurGonder: Dispatch<KurEylem>): Canli | null {
   const aktarim = useMemo(aktarimKur, []);
-  const [oturum, setOturum] = useState(oku);
+  const [kayit, setKayit] = useState(oku);
+  const oturum = kayit === AYRILDI ? null : kayit;
   const [bagli, setBagli] = useState(false);
   const [oda, setOda] = useState<OdaPaketi | null>(null);
   const yayinci = useRef<Yayinci | null>(null);
@@ -60,21 +67,28 @@ export function useYansit(kur: KurDurum, kurGonder: Dispatch<KurEylem>): Canli |
   return useMemo(() => aktarim && {
     durum: !oturum ? "kapali" : bagli ? "bagli" : "kopuk",
     kod: oturum?.kod ?? null,
+    ayrildi: kayit === AYRILDI,
     oda,
-    baglan: (kod) => { const o = { kod, id: oku()?.id ?? takimKimligi() }; yaz(o); setOturum(o); },
-    ayril: () => { yayinci.current?.ayril(); yayinci.current = null; yaz(null); setOturum(null); },
+    baglan: (kod) => { const o = { kod, id: oturum?.id ?? takimKimligi() }; yaz(o); setKayit(o); },
+    ayril: () => { yayinci.current?.ayril(); yayinci.current = null; yaz(AYRILDI); setKayit(AYRILDI); },
     gorunum: (g) => yayinci.current?.gorunumDegisti(g),
     bakis: (n) => yayinci.current?.bakis(n),
     yenile: () => yayinci.current?.planla(),
-  }, [aktarim, oturum, bagli, oda]);
+  }, [aktarim, kayit, oturum, bagli, oda]);
 }
 
-/** Kur ekranının üst satırı: bağlan / yansıtılıyor + Ayrıl. Test sürerken yalnız durum yazısı. */
+/** Kur ekranının üst satırı: bağlan / yansıtılıyor + Ayrıl. Test sürerken yalnız durum yazısı.
+ *  Katılımdaki kodla buradan bağlanılır (uygulama düzeyinde değil): yalnız Etkinlik 3'ü açan sekme takım sayılır. */
 export function CanliDugme({ testte }: { testte: boolean }) {
   const canli = useCanli();
   const pencere = useRef<HTMLDialogElement>(null);
   const [girdi, setGirdi] = useState("");
   const [hata, setHata] = useState<string | null>(null);
+  const oda = useKatilimci()?.oda;
+  useEffect(() => {
+    const kod = canli && bilinenKod(canli, oda);
+    if (kod) canli.baglan(kod);
+  }, [canli, oda]);
   if (!canli) return null;
   const gonder = (e: FormEvent) => {
     e.preventDefault();
@@ -82,6 +96,7 @@ export function CanliDugme({ testte }: { testte: boolean }) {
     if (!kod) return setHata(`Kod ${KOD_UZUNLUGU} harf ve rakamdır; projektör ekranında yazar.`);
     setHata(null);
     pencere.current?.close();
+    odaDegistir(kod); // sonraki sekmede de bu kod geçerli
     canli.baglan(kod);
   };
   if (canli.durum !== "kapali")

@@ -28,6 +28,16 @@ describe("kimlik", () => {
     expect(gorunenAd(b, dizin)).toBe(`Ali Veli · #${b.id.slice(0, 4)}`);
     expect(JSON.parse(depo.get("ibe-katilimci-v1")!).id).toBe(b.id);
   });
+  it("sunumu açmak kişiye yazılır; başka kişi girince baştan", async () => {
+    const { girisYap, sunumAcildi, etkinKatilimci } = await import("./kimlik");
+    sunumAcildi(); // girişsiz: iz bırakmaz
+    expect(depo.size).toBe(0);
+    const a = girisYap("Ali", "Veli", null);
+    sunumAcildi();
+    expect(etkinKatilimci()).toEqual({ ...a, sunum: true });
+    expect(JSON.parse(depo.get("ibe-katilimci-v1")!).sunum).toBe(true);
+    expect(girisYap("Can", "Er", null).sunum).toBeUndefined();
+  });
   it("giriş sonrası dönüş yalnız uygulama içine", async () => {
     const { guvenliGeri } = await import("./Katil");
     expect(guvenliGeri("/sonuclar")).toBe("/sonuclar");

@@ -337,9 +337,12 @@ export async function izleyiciAc(p: Page, ihtiyac?: Ihtiyac) {
 export const yansitiliyor = (t: Page) => t.locator('[data-test="yansitiliyor"]');
 export async function takimBagla(t: Page, kod: string) {
   if (!t.url().includes("#/kur")) await t.goto("/#/kur");
-  await dugme(t, "Projektöre bağlan").click();
-  await t.getByLabel("Oda kodu").fill(kod);
-  await dugme(t, "Bağlan").click();
+  // Aynı tarayıcıda kod bir kez yazılır: sonraki sekmeler kendiliğinden bağlanır
+  if ((await t.evaluate(() => JSON.parse(localStorage.getItem("ibe-katilimci-v1")!).oda)) !== kod.replace("-", "")) {
+    await dugme(t, "Projektöre bağlan").click();
+    await t.getByLabel("Oda kodu").fill(kod);
+    await dugme(t, "Bağlan").click();
+  }
   await expect(yansitiliyor(t)).toHaveText("Projektöre yansıtılıyor");
   await expect(t.getByText("Konu projektör ekranından gelir", { exact: false })).toBeVisible(); // odanın ihtiyacı geldi
 }

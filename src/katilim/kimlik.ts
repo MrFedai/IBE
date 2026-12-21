@@ -12,6 +12,8 @@ export interface Katilimci {
   /** Katıldığı oturumun kodu (QR ya da elle); yoksa null */
   oda: string | null;
   giris: number;
+  /** Sunumu en az bir kez açtı: girişte sıradaki artık Etkinlik 1 */
+  sunum?: boolean;
 }
 
 const ETKIN = "ibe-katilimci-v1";
@@ -73,6 +75,12 @@ export function odaDegistir(oda: string | null) {
   const k = okuEtkin() ?? bellek;
   if (!k || k.oda === oda) return;
   girisGuncelle({ ...k, oda });
+}
+
+/** Etkin kişi sunumu açtı */
+export function sunumAcildi() {
+  const k = okuEtkin() ?? bellek;
+  if (k && !k.sunum) girisGuncelle({ ...k, sunum: true });
 }
 
 function girisGuncelle(k: Katilimci) {

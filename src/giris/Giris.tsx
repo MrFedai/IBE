@@ -9,7 +9,7 @@ import { KONULAR } from "../kur/secenekler";
 import { useLab } from "../olcum/baglam";
 import { TASARIMLAR, TASARIM_ADI, sonlandi, sureYaz } from "../olcum/durum";
 import { Sembol, yontemRengi } from "../ortak/Sembol";
-
+import { siradakiEtkinlik } from "./sira";
 
 const KUR_DURUMU: Record<KurDurum["asama"], string> = {
   basla: "Yöntem seçilmeyi bekliyor",
@@ -29,8 +29,7 @@ export function Giris({ kur }: { kur: KurDurum }) {
   const ben = useKatilimci();
   const pusula = usePusulaKayitlari();
   const pusulaBiten = ben ? (pusula[ben.id]?.sonuclar.length ?? 0) : 0;
-  // Akış: Sunum (0) → Şelale, Spiral, Çevik (1) → Tasarım Pusulası (2) → Yöntemi sen uygula (3)
-  const siradaki = kur.asama !== "basla" || kur.takimlar.length || pusulaBiten > 0 ? 3 : olculen === 3 ? 2 : olculen > 0 ? 1 : 0;
+  const siradaki = siradakiEtkinlik({ sunum: !!ben?.sunum, olculen, pusulaBiten, kurBasladi: kur.asama !== "basla" || kur.takimlar.length > 0 });
 
   return (
     <main className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4 min-[900px]:p-6">

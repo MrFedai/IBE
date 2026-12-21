@@ -1,8 +1,8 @@
 import { useEffect, useRef } from "react";
 import { useNavigate } from "react-router";
-import { ArrowRight, ExternalLink, Maximize2 } from "lucide-react";
+import { ArrowRight, ExternalLink } from "lucide-react";
 import { useEkip } from "../katilim/ekip";
-import { tamAd, useKatilimci } from "../katilim/kimlik";
+import { sunumAcildi, tamAd, useKatilimci } from "../katilim/kimlik";
 
 /**
  * Akışın ilk adımı: Hafta 12 sunumu, yayındaki haliyle (Netlify). Canlı sunum (ekip geçince katılımcının slaytı da geçer),
@@ -17,6 +17,8 @@ export function Sunum({ gizli }: { gizli: boolean }) {
   const gosterim = useRef<HTMLDivElement>(null);
   const ben = useKatilimci();
   const ad = ben ? tamAd(ben) : "";
+  const benId = ben?.id;
+  useEffect(() => { if (!gizli && benId) sunumAcildi(); }, [gizli, benId]);
   // Bakış raporundaki ad sunumda yeniden sorulmaz: sunum isteyince girişteki ad yalnız o adrese (Netlify) iletilir.
   // Sunum onu yalnız kamerayla bakış takibine katılınca, şifreli rapora koyar.
   useEffect(() => {
@@ -35,7 +37,6 @@ export function Sunum({ gizli }: { gizli: boolean }) {
         <h2 className="text-[1.15rem] font-bold s18">Sunum: Hafta 12, Tasarım Süreci ve Tasarımcılar{ekip && <span className="ml-2 rounded-full bg-primary-soft px-2 py-0.5 align-middle text-[0.8rem] text-primary-ink">Sunum ekibi</span>}</h2>
         <div className="flex flex-wrap gap-2">
           <a className="dgm" href={adres} target="_blank" rel="noopener"><ExternalLink aria-hidden />Yeni sekmede aç</a>
-          <button type="button" className="dgm" onClick={() => gosterim.current?.requestFullscreen?.().catch(() => {})}><Maximize2 aria-hidden />Tam ekran</button>
           <button type="button" className="dgm dgm-ana" onClick={() => git("/tasarimlar")}>Sıradaki: Etkinlik 1<ArrowRight aria-hidden /></button>
         </div>
       </div>
