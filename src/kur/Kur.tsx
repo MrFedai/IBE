@@ -8,6 +8,7 @@ import { ayarSakla, kisiOku, kisiUnut } from "../goz/kisi";
 import { Onay, type OnayCevabi } from "../goz/Onay";
 import { etkinKatilimci, tamAd } from "../katilim/kimlik";
 import { GozOturumu } from "../goz/oturum";
+import { useLab } from "../olcum/baglam";
 import { sureYaz } from "../olcum/durum";
 import { yanlisTik } from "../olcum/tik";
 import { Sembol, yontemRengi } from "../ortak/Sembol";
@@ -556,6 +557,7 @@ function Karsilastir({ d, gonder }: Ozellik) {
   const adlar = takimAdlari(d.takimlar);
   const [filtre, setFiltre] = useState<Gosterim | null>(null);
   const haritali = d.takimlar.some((t) => t.teslim.kisi && sahneleri(t.teslim.kisi).length > 0);
+  const yanitli = !!useLab().d.boyut; // dolu düğme tek: yanıtlanana dek "Yanıtı kaydet"
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-3 min-[900px]:grid min-[900px]:grid-cols-[minmax(20rem,1fr)_auto] min-[900px]:grid-rows-[auto_max-content_minmax(18rem,1fr)_auto_auto] min-[900px]:*:col-span-full">
       <div className="px-1 min-[900px]:!col-[1]">
@@ -584,7 +586,7 @@ function Karsilastir({ d, gonder }: Ozellik) {
       <BoyutSorusu soru />
       <div className="flex flex-wrap items-center justify-end gap-2">
         <button type="button" className="dgm" onClick={() => gonder({ tip: "takimBastan" })}><Users aria-hidden />Başka takım da denesin</button>
-        <button type="button" className="dgm dgm-ana" onClick={() => git("/")}><House aria-hidden />Etkinliklere dön</button>
+        <button type="button" className={`dgm ${yanitli ? "dgm-ana" : ""}`} onClick={() => git("/")}><House aria-hidden />Etkinliklere dön</button>
       </div>
     </div>
   );
