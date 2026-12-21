@@ -44,17 +44,18 @@ Sunucu ve hesap gerekmez; internet yalnız paket kurulumunda ve Tasarım Pusulas
 
 ## Derste kullanım
 
-Projektörde aç; üst çubuktaki projektör simgesi **sunum modunu** açar ve kapatır: yazılar arka sıradan okunacak kadar büyür, tarayıcı tam
-ekran olur (sayfa yenilenince yazı büyük kalır, tam ekran için F11). Sunum modunda ve normal modda yapılan ölçümler birbiriyle karşılaştırılmaz:
+Projektörde aç; üst çubuktaki projektör simgesi **projektör modunu** açar ve kapatır: yazılar arka sıradan okunacak kadar büyür, tarayıcı tam
+ekran olur (sayfa yenilenince yazı büyük kalır, tam ekran için F11). Projektör modunda ve normal modda yapılan ölçümler birbiriyle karşılaştırılmaz:
 ekranda daha az şey görünür, daha çok kaydırılır. Girişe **Etkinlikler** ile dönülür.
 
 ### Katılım (bir kez)
 
 1. Projektörde **`#/izle`** açılır: katılım kodu ve yanında QR büyük yazar. **Yeni oda** kodu da QR'yi de yeniler.
 2. Katılımcı QR'yi telefonla okutur (`#/katil?oda=KOD`; kod kendiliğinden dolar) ya da siteyi açıp kodu elle yazar. Ad ve soyad bir kez
-   sorulur, şifre yoktur; sonra sunum açılır. Aynı QR'yi yeniden okutmak ya da sayfayı yenilemek adı yeniden sormaz.
+   sorulur, şifre yoktur; sonra sunum açılır. Aynı QR'yi yeniden okutmak ya da sayfayı yenilemek adı yeniden sormaz;
+   girişli kişi QR'yi yeniden okutunca etkinliklere döner. Kod da bir kez verilir: Etkinlik 3 o odaya kendiliğinden bağlanır.
 3. Her katılımcı rastgele bir kimlik alır: aynı adı yazan iki kişinin sonuçları karışmaz (listede `Ad Soyad · #ab12`). Başka oturumun
-   koduyla gelen yeni kimlik alır. Üst çubuktaki ada basınca **Çıkış yap**.
+   koduyla gelen yeni kimlik alır. Üst çubuktaki ada (her ekranda durur) basınca **Çıkış yap**.
 4. Etkinlik 1 ölçümleri, Pusula yanıtları ve Etkinlik 3 bakış kayıtları bu kimlikle saklanır; **Sonuçlar**'da kişi seçilince üçü birlikte,
    "Bütün katılımcılar" seçilince toplu görünür. **Bu kişiyi sil** kişinin adını ve bütün sonuçlarını bu cihazdan siler.
 
@@ -98,9 +99,11 @@ Aynı malzeme, farklı süreç → farklı sonuç. Tasarım: `~/fai_notes/ibe/ET
    - **Çevik:** 2 sprint, sprintte en çok 2 parça değişir. Sprint sonu test, test eden 5 geri bildirimden birini seçer; takım sonraki sprintte görür.
    - Her test ekranı "bir öncekinden başka biri yapsın" diye hatırlatır, zorlamaz.
 3. **Teslim testi:** siteyi hiç görmemiş biri, aynı gizli ihtiyaçla görevi yapar. Yalnız burada isteğe bağlı göz takibi:
-   - **İsterse** göz takibine ve ekran paylaşımına ayrı ayrı izin verir (kutular işaretsiz gelir). Deneyenin adı girişteki adla dolu gelir;
-     siteyi başka biri deniyorsa kendi adını yazar (o zaman kayıt bu cihazın katılımcısına bağlanmaz). Yüzünü ortalar,
-     9 noktaya bakıp tıklar, 3 noktayla sapma ölçülür. Sapma büyükse yeniden ayar önerilir. Görev saati bundan sonra işler.
+   - **İsterse** göz takibine ve ekran paylaşımına ayrı ayrı izin verir (kutular işaretsiz gelir). Deneyenin adı boş gelir: deneyen, cihazda girişli
+     takım üyesi değildir, kendi adını yazar (girişteki adla aynı yazılırsa kayıt o kimliğe bağlanır). Yüzünü ortalar, 9 noktaya bakıp tıklar, 3 noktayla sapma ölçülür. Sapma büyükse yeniden ayar önerilir. Görev saati bundan sonra işler.
+   - **İzin ve ayar kişi başına bir kez:** aynı adı yazan kişide kutular son kararıyla gelir, 9 nokta yerine yalnız 3 noktalı kontrol
+     yapılır. Sapma büyükse ya da pencere boyutu değiştiyse tam ayar yapılır. Başka ad yeni kişidir. Sayfa yenilenince, kişi **Ölçümden
+     vazgeç** deyince ya da bakış kaydı silinince baştan sorulur.
    - İzin vermezse siteyi yine dener; bakış "Ölçülmedi" yazar. Test sürerken **Ölçümden vazgeç** kamerayı ve paylaşımı kapatır, veriyi atar.
 4. **Karşılaştır:** bu cihazda teslim eden takımlar (takımın adı yöntemidir). Gizli ihtiyaç ve çözümü açıklanır; teslim testi, süre, yanlış
    tıklama, test sayısı, değişiklik sayısı, ihtiyacın karşılandığı tur (teslim edilen site karşılamıyorsa "Karşılanmadı"), takım başına ısı haritası ya da site.
@@ -131,7 +134,9 @@ canlı düğmeleri görünmez, Etkinlik 3 tek cihazda tam çalışır (yedek: te
 1. Projektördeki bilgisayarda **`#/izle`** açılır (ya da Etkinlik 3 → **Projektöre bağlan** → **İzleyici ekranını aç**). Ekran 10 karakterlik
    rastgele **oda kodu** üretir ve büyük yazar; konu buradan seçilir, gizli ihtiyaç burada kurayla çıkar ya da **Gizli ihtiyaç** düğmesiyle
    elle seçilir (çubukta değeri yazmaz; seçerken yansıtmayı kapat) ve bütün takımlara aynı gider.
-2. QR ile katılan cihaz bu odaya kendiliğinden bağlanır; ya da takım Etkinlik 3'te **Projektöre bağlan** der (kod katılımdaki koddan dolu gelir). Cihazda "Projektöre yansıtılıyor" ve **Ayrıl** görünür (ayrılınca gönderim hemen durur).
+2. Kodla katılan cihaz bu odaya Etkinlik 3'te kendiliğinden bağlanır, kodu yeniden sormaz; ya da takım Etkinlik 3'te **Projektöre bağlan** deyip kodu bir kez yazar
+   (sonraki sekmelerde de geçerli). Cihazda "Projektöre yansıtılıyor" ve **Ayrıl** görünür (ayrılınca gönderim hemen durur, o sekme kendiliğinden
+   yeniden bağlanmaz). Başka odaya geçmek için: **Ayrıl** → **Projektöre bağlan** → yeni kod.
    Telefonda site önizlemesinin sağ üstündeki simge siteyi tam ekran açar (Esc / simge kapatır).
    Her test ekranı kaplayan görev kartıyla başlar; "Görevi anladım" işaretlenince açılan "Okudum, başla" ile süre ve bakış ölçümü işler, test sırasında görev ekranda yazmaz.
    Üst çubuktaki tam ekran simgesi tarayıcının adres çubuğunu gizler (iPhone Safari desteklemez, orada çıkmaz).
@@ -195,6 +200,8 @@ Göz takibi web kamerasıyla kabaca ölçer: sapmadan yakın bölgeler birbirine
   yalnız bakış noktası (bölgeye göre yeri) gider; Supabase'e başka veri gitmez, orada saklanmaz.
 - Ekran paylaşımında yalnız bu sekme kabul edilir. Video kaydı yok: bölüm değişince ya da kaydırınca tek kare alınır. Kareler ve bakış
   noktaları bellekte durur, sayfa yenilenince silinir. `localStorage`'da (`ibe-goz-v1`) yalnız deneyenin adı ve kimliği, konu, tarih, bölge payları, sapma ve süreler kalır.
+- Göz takibi kararı ve göz ayarı, aynı kişiden yeniden istenmesin diye bellekte adıyla tutulur; depoya yazılmaz, sayfa yenilenince silinir.
+  Ayarda kamera karesi yoktur: öğretilen noktalar ve her birinin 10 × 6'ya küçültülmüş gri göz örneği durur. Kamera yine her testte açılıp kapanır.
 - Test bitince, vazgeçilince ya da sayfadan çıkılınca kamera ve ekran akışı kapanır.
 
 ## Üçüncü taraf lisansı
@@ -237,7 +244,7 @@ src/
   kur/       Etkinlik 3: secenekler.ts (konu, yazı, renk, modüller, bölgeler) · oyun.ts (yöntem, gizli ihtiyaç, risk, filtre) ·
              durum.ts (saf indirgeyici, JSON olaylar) · Filtre.tsx · ModulerSite.tsx + site.css · Kroki.tsx (seçenek krokileri) · Kur.tsx · cizim/ (konu başına 12 öğe + 1 tanıtım çizimi)
   goz/       Etkinlik 3 göz takibi: kaynak.ts (kütüphanenin arkasında durduğu arayüz) · webgazer.ts · izin.ts (kamera, yalnız bu sekme) ·
-             oturum.ts (akışların tek sahibi) · hesap.ts (pay, ortalama, sapma) · kayit.ts (saklama) · onay, kalibrasyon, ısı haritası ekranları
+             oturum.ts (akışların tek sahibi) · kisi.ts (izin ve ayar, bellekte) · hesap.ts (pay, ortalama, sapma) · kayit.ts (saklama) · onay, kalibrasyon, ısı haritası ekranları
   canli/     canlı yansıtma: paket.ts (şema, doğrulama, oda kodu) · aktarim.ts (Supabase Realtime broadcast; testte bellek içi) ·
              yayin.ts (takım cihazı: hız sınırı, bakış / tıklama çapası) · Baglan.tsx (bağlan, Ayrıl) · Izle.tsx (izleyici, #/izle)
   projeler/  davetlilerin projelerini gösteren sayfa

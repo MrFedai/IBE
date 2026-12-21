@@ -68,7 +68,7 @@ test("kod elle yazılır; yanlış kod uyarır; çıkış yapınca giriş ekran�
   for (const adres of ["/#/", "/#/tasarimlar", "/#/sonuclar"]) {
     await page.goto(adres);
     await expect(page.locator('[data-test="katilimci"]')).toHaveText("Mehmet Demir");
-    await expect(page.getByRole("banner").getByText("Mehmet Demir")).toHaveCount(2); // düğme + kapalı çıkış penceresi
+    await expect(page.getByRole("banner").getByText("Mehmet Demir", { exact: true })).toHaveCount(2); // düğme + kapalı çıkış penceresi
   }
   await page.locator('[data-test="katilimci"]').click();
   await page.getByRole("dialog").getByRole("button", { name: "Çıkış yap" }).click();

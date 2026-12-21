@@ -79,7 +79,7 @@ export function UstBar({ sayfa }: { sayfa: Sayfa }) {
   const bitir = (tip: "sifirla" | "hepsiniSil") => { gonder({ tip }); onay.current?.close(); git("/tasarimlar"); };
 
   return (
-    <header className="flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-line bg-surface px-4 py-2">
+    <header className={`flex flex-wrap items-center gap-x-5 gap-y-2 ${etkinlik1 ? "max-[899px]:gap-x-2" : ""} border-b border-line bg-surface px-4 py-2`}>
       <div className={`shrink-0 ${etkinlik1 ? "sunum:hidden" : ""}`}>
         <h1 className="text-[1.05rem] font-bold leading-tight s18">İBE Laboratuvarı</h1>
         <p className="text-[0.75rem] text-muted max-[899px]:hidden sunum:hidden">Sunum ve üç etkinlik</p>
@@ -89,9 +89,15 @@ export function UstBar({ sayfa }: { sayfa: Sayfa }) {
           <span className="text-muted">Görev: </span>{GOREV}
         </p>
       )}
-      <div className="ml-auto flex flex-wrap items-center gap-2">
+      {/* Telefonda Etkinlik 1 ekranlarında ad, başlık satırına çıkar: üst çubuk uzamaz, site ekrana erken gelir */}
+      <div className={`ml-auto flex flex-wrap items-center gap-2 ${etkinlik1 ? "max-[899px]:contents" : ""}`}>
+        {ben && sayfa !== "katil" && (
+          <button type="button" className={`dgm ${etkinlik1 ? "max-[899px]:ml-auto" : ""}`} data-test="katilimci" aria-label={`Katılımcı: ${tamAd(ben)}. Çıkış için aç`} onClick={() => cikis.current?.showModal()}>
+            <UserRound aria-hidden /><span className="max-w-[12rem] truncate max-[899px]:max-w-[7rem]">{tamAd(ben)}</span>
+          </button>
+        )}
         {etkinlik1 && (
-          <p className="mr-1 text-right text-[0.75rem] leading-tight text-muted s12">
+          <p className="mr-1 text-right text-[0.75rem] leading-tight text-muted max-[899px]:grow s12">
             {d.aktif ? `${TASARIM_ADI[d.aktif]} ${calisiyor ? "sürüyor" : "duraklatıldı"}` : siradaki ? `Sırada ${TASARIM_ADI[siradaki]}` : "Üç görev de bitti"}
           </p>
         )}
@@ -103,11 +109,6 @@ export function UstBar({ sayfa }: { sayfa: Sayfa }) {
           </button>
         )}
         {etkinlik1 && <button type="button" className="dgm" onClick={() => onay.current?.showModal()}><RotateCcw aria-hidden /><span className={kisa}>Sıfırla</span></button>}
-        {ben && sayfa !== "katil" && (
-          <button type="button" className="dgm" data-test="katilimci" aria-label={`Katılımcı: ${tamAd(ben)}. Çıkış için aç`} onClick={() => cikis.current?.showModal()}>
-            <UserRound aria-hidden /><span className="max-w-[12rem] truncate max-[899px]:max-w-[7rem]">{tamAd(ben)}</span>
-          </button>
-        )}
         {sayfa !== "giris" && sayfa !== "katil" && <button type="button" className="dgm" onClick={() => git("/")}><House aria-hidden /><span className={kisa}>Etkinlikler</span></button>}
         {sayfa !== "sonuclar" && <button type="button" className="dgm" onClick={() => git("/sonuclar")}><ChartColumn aria-hidden /><span className={kisa}>Sonuçlar</span></button>}
         {sayfa !== "projeler" && <button type="button" className="dgm" onClick={() => git("/projeler")}><FolderOpen aria-hidden /><span className={kisa}>Projeler</span></button>}

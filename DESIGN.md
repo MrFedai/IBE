@@ -38,7 +38,7 @@ kabuk aynı sayfa gibi durur. Uygulama `dal/ortak-cizgi`; o birleşene dek kod e
 - Yöntem renkleri `--selale`, `--spiral`, `--cevik`: simge, adım çubuğu, grafik serisi. Anlam ya da etkileşim rengi olarak kullanılmaz.
   `Sembol` yöntem renginde dolu kutu + beyaz simgedir; `.yontem-zemin` + `yontemRengi(id)` hafif renkli zemin verir
   (panel başlığı, giriş kartı satırı, sonuç tablosu başlığı). Yazı yöntem renginde olmaz.
-- Yazı boyu `rem`; kök `clamp(15px, 0.42vw + 10px, 21px)`: masaüstünde. Projektör için sunum modu (aşağıda).
+- Yazı boyu `rem`; kök `clamp(15px, 0.42vw + 10px, 21px)`: masaüstünde. Uzaktan okunsun diye projektör modu (aşağıda).
 
 ## Yerleşim
 | Kırılım | Genişlik | Düzen | Kaydırma |
@@ -51,7 +51,8 @@ kabuk aynı sayfa gibi durur. Uygulama `dal/ortak-cizgi`; o birleşene dek kod e
 - Kavramlar: ölçüm şeridi (büyük sayı) + kavram kartları; "Arayüzde" satırı yöntem zemininde, Tartışma vurgu (soft) kartta.
 - Siteler pencereye değil panele göre uyarlanır (`@container`). Tam ekranda ≥ 1500'de site 1.35 büyür (normal mod).
 
-### Sunum modu
+### Projektör modu
+Kodda eski adıyla durur (`data-sunum`, `sunum:`, `ibe-sunum`); "Sunum" yalnız Hafta 12 slaytlarıdır.
 Üst bardaki projektör simgesi (`aria-pressed`, `localStorage` `ibe-sunum`) `<html data-sunum>` yazar; yalnız ≥ 900'de etkilidir.
 - **Ölçü:** slayt puntosu = yazı boyu px × üst öğelerin `zoom`'u / pencere yüksekliği × 540. Ana yazı (başlık, görev metni, düğme, seçenek,
   sonuç değeri) ≥ 18, öteki ≥ 12. `--punto` bir puntonun pikselidir; 4:3'ten dar pencerede genişliğe bağlanır.
@@ -78,11 +79,16 @@ kabuk aynı sayfa gibi durur. Uygulama `dal/ortak-cizgi`; o birleşene dek kod e
 - Aynı anda tek görevin saati işler; tasarım değiştirmek, Kavramlar, Sonuçlar ve Projeler saati durdurur.
 - Göreve götürmeyen öğe `data-yanlis`, tıklanamayan ama geçerli yer `data-gecerli` taşır; arayüz değişince ölçüm bozulmasın.
 - Silme geri alınmaz, önce onay penceresi sorar (Sıfırla, bakış kayıtları: `SilDugmesi`).
-- Göz takibi izinleri (Etkinlik 3): kutular işaretsiz gelir, reddetmek de düğmeye tek tıktır; ekran izni göz takibi seçilmeden açılmaz.
+- Üst bar: ad düğmesi (Çıkış yap) her ekranda, ad ekranda bir kez yazar. Sonuçlar'daki **Yeni katılımcı** da çıkıştır, Etkinlik 1'e döner.
+- Girişte sıradaki kart (`src/giris/sira.ts`): sunum bir kez açıldıysa Etkinlik 1; üçü ölçülmeden Pusula'dan 3'e atlanmaz.
+- Bir kez sorulur: katılımdaki oda koduyla Etkinlik 3 kendiliğinden bağlanır (Ayrıl'a basılan sekme hariç). Deneyenin adı boş gelir ve ilk alandır;
+  bu sayfa oturumunda izin vermiş ad yazılınca kutular son kararla gelir, ayar 9 + 3 yerine 3 nokta (**Kontrole başla**).
+  Büyük sapma ya da değişen pencere boyutu tam ayara döner.
+- Göz takibi izinleri (Etkinlik 3): kutular yeni kişide işaretsiz gelir, reddetmek de düğmeye tek tıktır; ekran izni göz takibi seçilmeden açılmaz.
   Ayar tam ekran pencerededir (Esc = vazgeç), tek hareket öğretilir: bak ve tıkla.
 - Etkinlik 3 başlangıcı: konu, sitenin kendi tanıtım görseliyle seçilir (seçilinin adı dolu vurgu; kilitliyken ötekiler soluk). Yöntem kartı = yöntem
   zemininde simge + ad + akış cümlesi, altında üç numaralı adım. Metinler `oyun.ts`'te, adım tek satıra sığacak kadar kısa. Üç düğme de doludur: eşit seçenek.
-  16:9 sunum modunda kaydırmadan sığar; 4:3'te dikey kayar.
+  16:9 projektör modunda kaydırmadan sığar; 4:3'te dikey kayar.
 - Etkinlik 3 seçim paneli üç gruptur (Görünüm, Sayfa, Ürünler); grupları çizgi ayırır, adları yalnız ekran okuyucuda (12 parça sığsın).
   Solda ad, sağda seçenek; Yazı boyu ve Durum gösterimi yarım genişlikte, ad üstte. Modüllerde küçük kroki (dolu = modülün kendisi).
   Yöntemin kilitlediği parça `disabled` + kilit simgesi + %45 opaklık.
@@ -91,7 +97,7 @@ kabuk aynı sayfa gibi durur. Uygulama `dal/ortak-cizgi`; o birleşene dek kod e
 - Durum renkleri (`DURUM_RENGI`) beyazda ≥ 4.5, döteranopide birbirine karışır (birim testi); "Yalnız renk" bilinçli kusurdur.
   1024 × 768 ve üstünde hepsi kaydırmadan sığar; ana düğme kaydırma alanının dışındadır, daha kısa ekranda da görünür.
 - Bölge tablosunda sitede olmayan bölge "Bu sitede yok", ortalamada kimsenin görmediği "Ölçülmedi" yazar; %0 yalnız vardı ama bakılmadı demektir.
-- Canlı yansıtma: Kur üst satırında **Projektöre bağlan** (anahtar varsa); bağlıyken yeşil "Projektöre yansıtılıyor" (kopuksa turuncu
+- Canlı yansıtma: Kur üst satırında **Projektöre bağlan** (anahtar var, kod yok ya da ayrılmışsa); bağlıyken yeşil "Projektöre yansıtılıyor" (kopuksa turuncu
   "bağlantı bekleniyor") + **Ayrıl**, testte yalnız yazı. İzleyici: oda kodu kahraman (birincil renk); takımlar en çok 3 sütun yan yana,
   test edilen kutunun kenarı birincil; site kutuyu doldurur, kutu genişliğine göre dizilir (telefon görünümü büyütülmez; `data-onizleme`: punto testinden muaf). Bakış noktası
   birincil halka, son tıklama turuncu halka (1,5 sn, bir kez; yanıp sönmez). "Bağlantı koptu" kutunun altında turuncu şerit, son durum görünür kalır.
@@ -136,7 +142,7 @@ değerlerinden). Yöntem renkleri projenin kendi rengi, değişmez. Hedef metin 
 
 ## Doğrulama
 - E2e'nin baktığı boyutlar: 1920×1080, 1366×768, 1280×720, 390×844 (yatay taşma + sipariş verilebilirliği).
-- Sunum modu (`e2e/sunum.spec.ts`): 1920×1080, 1366×768, 1280×800, 1024×768'de her ekranın puntosu, yatay taşması, ana düğmelerine ulaşılması.
+- Projektör modu (`e2e/sunum.spec.ts`): 1920×1080, 1366×768, 1280×800, 1024×768'de her ekranın puntosu, yatay taşması, ana düğmelerine ulaşılması.
   Ekran başına en küçük punto: `PUNTO=1 npm run e2e -- sunum`.
 - Çekim: `EKRAN=<klasör> npm run e2e`.
 
