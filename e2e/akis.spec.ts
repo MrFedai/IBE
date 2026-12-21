@@ -66,7 +66,7 @@ test("uçtan uca: üç sipariş, puanlar, sonuç tablosu, yeni katılımcı, sı
 
   await dugme(page, "Yeni katılımcı").click();
   await yeniKatilimciGir(page, "Ece", "Kaya"); // ad bir kez; öncekinin ölçümleri kendi adıyla ayrılır
-  await expect(page.getByText("Ece Kaya", { exact: true })).toBeVisible();
+  await expect(page.getByRole("banner").getByText("Ece Kaya", { exact: true }).first()).toBeVisible();
   await expect(page.getByText("Sırada Spiral")).toBeVisible();
   await dugme(page, "Sonuçlar").click();
   await expect(page.locator('[data-test="sonuc-bos"]')).toBeVisible(); // yeni katılımcının ölçümü yok: tablo yerine ölçüt tanımları

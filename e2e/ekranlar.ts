@@ -133,7 +133,7 @@ export async function etkinlikIki(p: Page, bak: Bak) {
   await dugme(p, "Yeni katılımcı").click();
   await yeniKatilimciGir(p, "Ece", "Kaya");
   await dugme(p, "Sonuçlar").click();
-  await p.getByRole("combobox", { name: "Göster" }).selectOption("hepsi");
+  await p.locator('[data-test="kisi-secimi"]').selectOption("hepsi");
   await expect(soru.getByText("1 katılımcı yanıtladı.", { exact: false })).toBeVisible();
   await bak("sonuçlar, herkes");
 }
@@ -284,6 +284,7 @@ export async function etkinlikUc(p: Page, bak: Bak) {
   await bak("yeni ders penceresi");
   await dugme(p, "Vazgeç").click();
   await dugme(p, "Sonuçlar").click();
+  await p.locator('[data-test="kisi-secimi"]').selectOption("hepsi"); // deneyen "Ada", girişteki kişi değil
   const bolum = p.locator('[data-test="goz-sonuclari"]');
   await bolum.scrollIntoViewIfNeeded();
   await bak("sonuçlar, bakış ortalaması");

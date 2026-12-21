@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { useNavigate } from "react-router";
 import { UserPlus } from "lucide-react";
 import { GozSonuclari } from "../goz/GozSonuclari";
 import { kisininKayitlariniSil, useKayitlar } from "../goz/kayit";
@@ -28,7 +27,6 @@ const OLCUTLER: { alan: SayiAlani; ad: string; yon: string; yaz: (n: number) => 
 
 export function Sonuclar() {
   const { d, gonder } = useLab();
-  const git = useNavigate();
   const ben = useKatilimci();
   const dizin = useKatilimcilar();
   const kayitlar = [...d.gecmis, { no: d.katilimciNo, kimlik: d.kimlik, olcumler: d.olcumler, boyut: d.boyut }];
@@ -70,7 +68,7 @@ export function Sonuclar() {
           </label>
           {kisi && <SilDugmesi key={kisi.id} ad="Bu kişiyi sil" baslik={`${gorunenAd(kisi, dizin)} silinsin mi?`} aciklama="Adı ve üç etkinlikteki bütün sonuçları bu cihazdan silinir; geri getirilemez." sil={() => kisiSil(kisi.id)} />}
           {ben && simdikiOlculdu && (
-            <button type="button" className="dgm" onClick={() => { cikisYap(); git("/katil?geri=/tasarimlar"); }}><UserPlus aria-hidden />Yeni katılımcı</button>
+            <button type="button" className="dgm" onClick={() => cikisYap("/tasarimlar")}><UserPlus aria-hidden />Yeni katılımcı</button>
           )}
         </div>
       </div>
@@ -225,7 +223,7 @@ function Kutu({ baslik, deger, alt }: { baslik: string; deger: string; alt: stri
   return (
     <div className="rounded-[10px] bg-surface2 p-3">
       <p className="text-[0.8rem] font-semibold text-muted s12">{baslik}</p>
-      <p className={`text-[1.5rem] font-bold leading-tight tabular-nums s18 ${deger === "Ölçülmedi" ? "!text-[1rem] text-muted" : ""}`}>{deger}</p>
+      <p className={`text-[1.5rem] font-bold leading-tight tabular-nums s18 ${deger === "Ölçülmedi" ? "text-muted" : ""}`}>{deger}</p>
       <p className="text-[0.8rem] text-muted s12">{alt}</p>
     </div>
   );

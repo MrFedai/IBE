@@ -81,8 +81,14 @@ function girisGuncelle(k: Katilimci) {
   duyur();
 }
 
-/** Çıkış: bu cihaz kimliği unutur; sonuçlar ve dizindeki ad silinmez (Sonuçlar'dan silinir). */
-export function cikisYap() {
+let cikisSonrasi: string | null = null;
+/** Çıkıştan sonra giriş ekranının döneceği sayfa (verilmediyse o an açık olan sayfa) */
+export const cikistanSonra = () => cikisSonrasi;
+
+/** Çıkış: bu cihaz kimliği unutur; sonuçlar ve dizindeki ad silinmez (Sonuçlar'dan silinir).
+ *  Giriş ekranına uygulamanın kapısı (App) götürür; `sonra` girişten sonra açılacak sayfadır. */
+export function cikisYap(sonra: string | null = null) {
+  cikisSonrasi = sonra;
   bellek = null;
   try { localStorage.removeItem(ETKIN); } catch { /* yukarıdaki gibi */ }
   duyur();

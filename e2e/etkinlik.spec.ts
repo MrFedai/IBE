@@ -259,7 +259,7 @@ test("telefon ihtiyacı: Izgara ve Solda dar çerçevede sıkışır, Tek sütun
   for (const menu of ["Üstte", "Solda", "Simgeli"])
     for (const duzen of ["Izgara", "Liste", "Tek sütun"]) {
       const ad = `${menu} + ${duzen}`;
-      await page.evaluate(() => localStorage.clear());
+      await page.evaluate(() => Object.keys(localStorage).filter((k) => !k.startsWith("ibe-katilimci")).forEach((k) => localStorage.removeItem(k))); // giriş kalır
       await page.goto("/#/kur");
       await page.reload();
       await selaleTeslim(page, "telefon", [["Menü", menu], ["Düzen", duzen]]);

@@ -6,7 +6,7 @@ import { Giris } from "./giris/Giris";
 import { Pusula } from "./giris/Pusula";
 import { Sunum } from "./giris/Sunum";
 import { Katil } from "./katilim/Katil";
-import { tamAd, useKatilimci } from "./katilim/kimlik";
+import { cikistanSonra, tamAd, useKatilimci } from "./katilim/kimlik";
 import { Kur } from "./kur/Kur";
 import { indirgeKur, kaydetKur, yukleKur } from "./kur/durum";
 import { Lab } from "./lab/Lab";
@@ -49,7 +49,7 @@ export function App() {
       <div className="flex min-h-dvh flex-col min-[900px]:h-dvh">
         <UstBar sayfa={sayfa} />
         {/* Katılım bir kez: girişsiz açılan her sayfa (projektör ekranı hariç) önce ad soyad ister, sonra oraya döner. */}
-        {!ben && sayfa !== "katil" && sayfa !== "izle" && <Navigate to={`/katil?geri=${encodeURIComponent(pathname)}`} replace />}
+        {!ben && sayfa !== "katil" && sayfa !== "izle" && <Navigate to={`/katil?geri=${encodeURIComponent(cikistanSonra() ?? pathname)}`} replace />}
         {/* Siteler hep bağlı kalır: tam ekrana ya da sonuçlara geçince yarım sipariş kaybolmaz. Pusula da ilk açılıştan sonra öyle. */}
         <Lab gizli={sayfa !== "lab"} tamEkran={tamEkran ?? null} />
         {sunumAcildi && <Sunum gizli={sayfa !== "sunum"} />}

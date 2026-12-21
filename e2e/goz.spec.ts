@@ -159,6 +159,8 @@ test("onay → izin → kalibrasyon → teslim testi → ısı haritası → kar
   await expect(page.getByRole("figure", { name: "Şelale 2" })).toBeVisible();
 
   await dugme(page, "Sonuçlar").click();
+  // Deneyenler girişteki kişi değil (adlarını yazdılar): kayıtları "Bütün katılımcılar"da görünür
+  await page.locator('[data-test="kisi-secimi"]').selectOption("hepsi");
   const bolum = page.locator('[data-test="goz-sonuclari"]');
   await bolum.scrollIntoViewIfNeeded();
   await expect(bolum.getByRole("option")).toHaveText(["Herkes, ortalama (2 kişi)", "Ada", "Ada 2"]);
@@ -171,6 +173,7 @@ test("onay → izin → kalibrasyon → teslim testi → ısı haritası → kar
   await expect(bolum.locator('[data-test="isi-haritasi"]')).toBeVisible();
   await cek(page, "b2-sonuclar-kisi");
   await page.reload(); // kareler gider, paylar kalır
+  await page.locator('[data-test="kisi-secimi"]').selectOption("hepsi");
   await bolum.getByLabel("Göster").selectOption({ label: "Ada" });
   await expect(bolum).toContainText("Isı haritası yok");
   await expect(bolum.getByRole("row").nth(1)).toContainText("Fiyatlar");

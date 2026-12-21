@@ -1,7 +1,7 @@
 import { defineConfig } from "@playwright/test";
 
 /** Katılım bir kez: testler girişli başlar (giriş ekranının kendi testi bunu boşaltır, e2e/katilim.spec.ts). */
-const KATILIMCI = { id: "e2e-katilimci-0001", ad: "Deniz", soyad: "Test", oda: null, giris: 1 };
+const KATILIMCI = { id: "e2e-katilimci-0001", ad: "Ayla", soyad: "Örnek", oda: null, giris: 1 };
 export const GIRISLI = {
   cookies: [],
   origins: [{ origin: "http://localhost:5180", localStorage: [

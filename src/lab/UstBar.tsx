@@ -123,7 +123,7 @@ export function UstBar({ sayfa }: { sayfa: Sayfa }) {
         <p className="mt-1 text-muted">Çıkış yaparsan bu cihaz adını unutur ve giriş ekranı açılır. Sonuçların silinmez; Sonuçlar sayfasında adınla kalır.</p>
         <div className="mt-4 flex flex-wrap justify-end gap-2">
           <button type="button" className="dgm" onClick={() => cikis.current?.close()}>Vazgeç</button>
-          <button type="button" className="dgm dgm-ana" onClick={() => { cikis.current?.close(); cikisYap(); git("/katil"); }}><LogOut aria-hidden />Çıkış yap</button>
+          <button type="button" className="dgm dgm-ana" onClick={() => { cikis.current?.close(); cikisYap(); }}><LogOut aria-hidden />Çıkış yap</button>
         </div>
       </dialog>
 
