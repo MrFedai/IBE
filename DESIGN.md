@@ -117,7 +117,7 @@ Kodda eski adıyla durur (`data-sunum`, `sunum:`, `ibe-sunum`); "Sunum" yalnız 
 - Bölge tablosunda sitede olmayan bölge "Bu sitede yok", ortalamada kimsenin görmediği "Ölçülmedi" yazar; %0 yalnız vardı ama bakılmadı demektir.
 - Canlı yansıtma: Kur üst satırında **Projektöre bağlan** (anahtar var, kod yok ya da ayrılmışsa); bağlıyken yeşil "Projektöre yansıtılıyor" (kopuksa turuncu
   "bağlantı bekleniyor") + **Ayrıl**, testte yalnız yazı. İzleyici: oda kodu kahraman (birincil renk); takımlar en çok 3 sütun yan yana,
-  her kutunun başlığında konusu (`surface2` hap: konu simgesi + ad; takımlar ayrı konu kurabilir), karşılaştırmada konular farklıysa tabloda **Konu** satırı,
+  her kutunun aşama satırının başında konusu (simge + ad, `text` renginde; ayrı sütun değil, dar kutuda başlığı sıkıştırır; takımlar ayrı konu kurabilir), karşılaştırmada konular farklıysa tabloda **Konu** satırı,
   test edilen kutunun kenarı birincil; site kutuyu doldurur, kutu genişliğine göre dizilir (telefon görünümü büyütülmez; `data-onizleme`: punto testinden muaf). Bakış noktası
   birincil halka (dışında zemin renginde ince ikinci halka: beyaz sitede iki temada da seçilir), son tıklama turuncu halka (1,5 sn, bir kez; yanıp sönmez). "Bağlantı koptu" kutunun altında turuncu şerit, son durum görünür kalır.
 - Tıklama haritası (**Nereye tıkladı?**): doğru mavi, yanlış kırmızı + beyaz çarpı; beyaz halka ve koyu dış çizgi her tema renginin üstünde seçtirir.

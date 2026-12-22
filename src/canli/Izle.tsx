@@ -119,12 +119,12 @@ function IzleAcik({ aktarim }: { aktarim: Aktarim }) {
       </div>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2">
         <label className="flex items-center gap-2 s18">
-          <span className="text-muted">Önerilen konu</span>
-          <select className="dgm" value={oda.konu} disabled={kilitli} onChange={(e) => setOda((o) => ({ ...o, konu: e.target.value as KonuId }))}>
+          <span className="text-muted">Öneri</span>
+          <select className="dgm" aria-label="Önerilen konu" value={oda.konu} disabled={kilitli} onChange={(e) => setOda((o) => ({ ...o, konu: e.target.value as KonuId }))}>
             {kimlikler(KONULAR).map((k) => <option key={k} value={k}>{KONULAR[k].ad}</option>)}
           </select>
         </label>
-        <p className="min-w-0 flex-1 s18" data-test="teslim-edenler">
+        <p className="min-w-0 flex-1 basis-40 s18" data-test="teslim-edenler">
           <span className="text-muted">Teslim eden: </span>{teslimEdenler.length ? teslimEdenler.join(", ") : "henüz yok"}
         </p>
         {karsilastir ? <button type="button" className="dgm" onClick={() => setKarsilastir(false)}><ArrowLeft aria-hidden />Canlı görünüme dön</button>
@@ -179,12 +179,12 @@ function Kutu({ ad, p, koptu, buyuk, degis }: { ad: string; p: DurumPaketi; kopt
       <figcaption className="flex items-center gap-3 border-b border-line px-3 py-1.5">
         <div className="min-w-0 flex-1">
           <p className="font-semibold s18" data-test="izle-baslik">{!p.yontem ? ad : testte ? `${ad} takımı test ediliyor` : `${ad} takımı`}</p>
-          <p className="text-[0.9rem] text-muted s18" data-test="izle-asama">{asamaYazisi(p)}</p>
+          {/* Takımlar ayrı konu kurabilir: her kutu kendi konusunu yazar (ayrı sütun değil: dar kutuda başlığı sıkıştırır) */}
+          <p className="text-[0.9rem] text-muted s18">
+            <span className="font-medium text-text" data-test="izle-konu"><konu.Simge aria-hidden className="mr-1 inline size-[1em] align-[-0.12em]" /><span className="sr-only">Konu: </span>{konu.ad}</span>
+            {" · "}<span data-test="izle-asama">{asamaYazisi(p)}</span>
+          </p>
         </div>
-        {/* Takımlar ayrı konu kurabilir: her kutu kendi konusunu yazar */}
-        <p className="flex shrink-0 items-center gap-1.5 rounded-full bg-surface2 px-2.5 py-1 text-[0.9rem] font-medium s18" data-test="izle-konu">
-          <konu.Simge aria-hidden className="size-4 shrink-0" /><span className="sr-only">Konu: </span>{konu.ad}
-        </p>
         <button type="button" className="dgm dgm-ikon" aria-label={`${ad}: ${buyuk ? "küçült" : "büyüt"}`} aria-pressed={buyuk} onClick={degis}>{buyuk ? <Minimize2 aria-hidden /> : <Maximize2 aria-hidden />}</button>
       </figcaption>
       {site ? <Sahne p={p} /> : <p className="grid flex-1 place-items-center p-4 text-center text-[1.1rem] s18">{asamaYazisi(p)}</p>}
