@@ -345,7 +345,7 @@ export async function takimBagla(t: Page, kod: string) {
     await dugme(t, "Bağlan").click();
   }
   await expect(yansitiliyor(t)).toHaveText("Projektöre yansıtılıyor");
-  await expect(t.getByText("Konu projektör ekranından gelir", { exact: false })).toBeVisible(); // odanın ihtiyacı geldi
+  await expect(t.getByText("Öğretmenin önerdiği konu", { exact: false })).toBeVisible(); // odanın paketi geldi
 }
 /** İzleyicide adı `ad` ile başlayan takımın kutusu */
 export const kutu = (v: Page, ad: string) => v.locator('[data-test="izle-kutu"]').filter({ has: v.locator('[data-test="izle-baslik"]', { hasText: new RegExp(`^${ad} takımı`) }) });
@@ -396,7 +396,7 @@ export async function canliEkranlar(p: Page, bak: Bak) {
   await bak("projektöre bağlan, hatalı kod");
   await p.getByLabel("Oda kodu").fill(kod);
   await dugme(p, "Bağlan").click();
-  await expect(p.getByText("Konu projektör ekranından gelir", { exact: false })).toBeVisible();
+  await expect(p.getByText("Öğretmenin önerdiği konu", { exact: false })).toBeVisible();
   await bak("yöntem seç, yansıtılıyor");
   await oyunBasla(p, "Çevik");
   await bak("çevik sprint, yansıtılıyor");
@@ -417,6 +417,7 @@ export async function canliEkranlar(p: Page, bak: Bak) {
   await dugme(a, "Siteyi ben kurmadım, başlat").click();
   await gorevOku(a);
   await dugme(site(a), "Ayakkabı").click();
+  await sec(b, "Konu", "Yemek"); // bağlı takım önerilen konuyu değiştirebilir: izleyicide kutusunda yazar
   await oyunBasla(b, "Spiral");
   await b.getByRole("radio", { name: /^Okunabilirlik/ }).check();
   await dugme(b, "Bu riskle turu başlat").click();

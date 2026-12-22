@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { ayarla, cevikTeslim, enCokPaket, izleyiciAc, kopar, kutu, oyunBasla, sahteAktarim, sahteBakis, sec, site, spiralTeslim, takimBagla, yansitiliyor } from "./ekranlar";
+import { ayarla, cevikTeslim, enCokPaket, izleyiciAc, kopar, kutu, oyunBasla, sahteAktarim, sahteBakis, sec, secenek, site, spiralTeslim, takimBagla, yansitiliyor } from "./ekranlar";
 import { dugme, gorevOku } from "./yardimci";
 
 test.use({ launchOptions: { args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream", "--auto-accept-this-tab-capture"] } });
@@ -31,6 +31,7 @@ test("üç takım yan yana yansır: seçim ≤ 1 sn'de, testte filtre, bakış v
   await oyunBasla(c, "Çevik");
   await expect(kutular(v).locator('[data-test="izle-baslik"]')).toHaveText(["Şelale takımı", "Spiral takımı", "Çevik takımı"]);
   await expect(kutu(v, "Spiral").locator('[data-test="izle-asama"]')).toHaveText("1. tur: risk seçiyor");
+  await expect(v.locator('[data-test="izle-konu"]')).toHaveText(["Konu: E-Ticaret", "Konu: E-Ticaret", "Konu: E-Ticaret"]);
 
   // Yan yana: aynı satırda, soldan sağa, üst üste binmeden
   const k = await Promise.all([0, 1, 2].map((i) => kutular(v).nth(i).boundingBox()));
@@ -250,7 +251,52 @@ test("gizli ihtiyacı öğretmen seçer: çubukta değer yazmaz, bağlı takıma
   await oyunBasla(t, "Şelale");
   const takimdaki = () => t.evaluate(() => JSON.parse(localStorage.getItem("ibe-kur-v2") ?? "{}").ihtiyac);
   await expect.poll(takimdaki, { timeout: 7000 }).toBe("telefon");
-  // Yöntem seçen takım varken ihtiyaç ve konu değişmez (süren takımlar eskisiyle teslim ederdi)
+  // Yöntem seçen takım varken ihtiyaç ve önerilen konu değişmez (süren takımlar eskisiyle teslim ederdi)
   await expect(ac).toBeDisabled();
-  await expect(v.getByLabel("Konu")).toBeDisabled();
+  await expect(v.getByLabel("Önerilen konu")).toBeDisabled();
+});
+
+test("konu öneridir: bağlı takım başka konu seçer, oda paketi yeniden gelince geri dönmez; izleyicide her takımın konusu yazar, teslimden sonra cihazda sabit", async ({ page: v, context }) => {
+  test.setTimeout(90_000);
+  await sahteAktarim(context);
+  const kod = await izleyiciAc(v);
+  const oneri = v.getByLabel("Önerilen konu");
+  await oneri.selectOption({ label: "Haber" });
+  const [a, b] = [await context.newPage(), await context.newPage()];
+  for (const t of [a, b]) await takimBagla(t, kod);
+  // Konu seçmemiş takımda öğretmenin önerisi seçili gelir, kilitli değildir; öneri değişince onu izler
+  for (const t of [a, b]) {
+    await expect(secenek(t, "Konu", "Haber")).toBeChecked();
+    for (const r of await t.getByRole("radiogroup", { name: "Konu" }).getByRole("radio").all()) await expect(r).toBeEnabled();
+  }
+  await oneri.selectOption({ label: "Sağlık" });
+  for (const t of [a, b]) await expect(secenek(t, "Konu", "Sağlık")).toBeChecked();
+
+  // Takım kendi konusunu seçer: görev de o konunun olur, izleyicide kutusunda yazar
+  await sec(a, "Konu", "Yemek");
+  await expect(a.getByText("Teslim testinin görevi: Tatlılar", { exact: false })).toBeVisible();
+  await expect(v.locator('[data-test="izle-konu"]')).toHaveText(["Konu: Yemek", "Konu: Sağlık"]);
+  // Sayfa yenilenir, oda paketi yeniden gelir (5 sn'de bir duyurulur): seçim durur.
+  // Aynı tarayıcıda Etkinlik 2 kaydı ortak: yenileme, son yazan a iken yapılır.
+  await a.reload();
+  await expect(a.getByText("Öğretmenin önerdiği konu: Sağlık", { exact: false })).toBeVisible({ timeout: 10_000 });
+  await expect(secenek(a, "Konu", "Yemek")).toBeChecked();
+  // Öğretmen öneriyi yeniden değiştirir: seçmemiş takım alır, kendi seçenin konusu ezilmez
+  await oneri.selectOption({ label: "Eğitim" });
+  await expect(secenek(b, "Konu", "Eğitim")).toBeChecked();
+  await expect(a.getByText("Öğretmenin önerdiği konu: Eğitim", { exact: false })).toBeVisible(); // paket a'ya da geldi
+  await expect(secenek(a, "Konu", "Yemek")).toBeChecked();
+  await expect(v.locator('[data-test="izle-konu"]')).toHaveText(["Konu: Yemek", "Konu: Eğitim"]);
+
+  // Farklı konulu iki takım teslim eder: tabloda tek konu başlığı yok, her takımın konusu satırda
+  await spiralTeslim(a);
+  await cevikTeslim(b);
+  await expect(v.locator('[data-test="izle-konu"]')).toHaveText(["Konu: Yemek", "Konu: Eğitim"]);
+  await expect(secenek(a, "Konu", "Sağlık")).toBeDisabled(); // cihaz içi kilit: teslimden sonra "Yeni ders"e dek sabit
+  await expect(secenek(a, "Konu", "Yemek")).toBeChecked();
+  await expect(a.getByText("Konu bu ders için sabit", { exact: false })).toBeVisible();
+  await dugme(v, "Takımları karşılaştır").click();
+  const tablo = v.locator('[data-test="karsilastirma"]');
+  await expect(tablo.locator("thead th")).toHaveText(["", "Spiral", "Çevik"]);
+  await expect(tablo.getByRole("row", { name: /^Konu/ })).toHaveText("KonuYemekEğitim");
 });
