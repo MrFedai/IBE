@@ -83,7 +83,8 @@ Parola değişirse bu değer yeniden üretilir. Ekip rolü cihazda tutulur; çı
 
 Aynı malzeme, farklı süreç → farklı sonuç. Tasarım: `~/fai_notes/ibe/ETKINLIK3_YONTEM.md`. Derste 10–15 dk.
 
-1. **Başla:** öğretmen konuyu seçer (bütün takımlarda aynı), takım yöntemini seçer. İlk takım başlarken kurayla bir **gizli ihtiyaç**
+1. **Başla:** konu ve yöntem seçilir. Tek cihazda konuyu öğretmen seçer (ilk teslimden sonra "Yeni ders"e dek sabit); projektöre bağlı takımda
+   öğretmenin önerdiği konu seçili gelir, takım başka konu seçebilir. İlk takım başlarken kurayla bir **gizli ihtiyaç**
    seçilir; "Yeni ders"e dek bütün takımlarda aynıdır. Takım görmez, yalnız test eden ekran filtresiyle yaşar:
 
    | Gizli ihtiyaç | Test edende | Karşılayan seçim |
@@ -147,8 +148,8 @@ Takımlar kendi cihazında oynar; projektörde izleyici ekranı hepsini yan yana
 canlı düğmeleri görünmez, Etkinlik 2 tek cihazda tam çalışır (yedek: tek bilgisayar + projektör).
 
 1. Projektördeki bilgisayarda **`#/izle`** açılır (ya da Etkinlik 2 → **Projektöre bağlan** → **İzleyici ekranını aç**). Ekran 10 karakterlik
-   rastgele **oda kodu** üretir ve büyük yazar; konu buradan seçilir, gizli ihtiyaç burada kurayla çıkar ya da **Gizli ihtiyaç** düğmesiyle
-   elle seçilir (çubukta değeri yazmaz; seçerken yansıtmayı kapat) ve bütün takımlara aynı gider.
+   rastgele **oda kodu** üretir ve büyük yazar; önerilen konu buradan seçilir (**Öneri**; takımda seçili gelir, takım değiştirebilir), gizli ihtiyaç burada
+   kurayla çıkar ya da **Gizli ihtiyaç** düğmesiyle elle seçilir (çubukta değeri yazmaz; seçerken yansıtmayı kapat) ve bütün takımlara aynı gider.
 2. Kodla katılan cihaz bu odaya Etkinlik 2'de kendiliğinden bağlanır, kodu yeniden sormaz; ya da takım Etkinlik 2'de **Projektöre bağlan** deyip kodu bir kez yazar
    (sonraki sekmelerde de geçerli). Cihazda "Projektöre yansıtılıyor" ve **Ayrıl** görünür (ayrılınca gönderim hemen durur, o sekme kendiliğinden
    yeniden bağlanmaz). Başka odaya geçmek için: **Ayrıl** → **Projektöre bağlan** → yeni kod.
@@ -156,14 +157,18 @@ canlı düğmeleri görünmez, Etkinlik 2 tek cihazda tam çalışır (yedek: te
    Her test ekranı kaplayan görev kartıyla başlar; "Görevi anladım" işaretlenince açılan "Okudum, başla" ile süre ve bakış ölçümü işler, test sırasında görev ekranda yazmaz.
    Üst çubuktaki tam ekran simgesi tarayıcının adres çubuğunu gizler (iPhone Safari desteklemez, orada çıkmaz).
 3. İzleyicide her takımın kutusu: site seçimlerden yeniden çizilir ve kutuyu doldurur (örnek siteler gibi: telefondaki ince uzun site projektörde geniş dizilir); üstünde aşama / tur; testte filtre, gezen bakış
-   noktası (göz takibi açıksa), son tıklama ve "<yöntem> takımı test ediliyor". Kutudaki simge bir takımı büyütür.
+   noktası (göz takibi açıksa), son tıklama ve "<yöntem> takımı test ediliyor". Başlıkta takımın konusu yazar. Kutudaki simge bir takımı büyütür.
 4. Teslimler izleyicide birikir; **Takımları karşılaştır** 3a'daki tabloyu bütün takımlarla gösterir ve gizli ihtiyacı açıklar.
+   Takımlar ayrı konu kurduysa tablo "Konu: …" başlığı yerine takım başına **Konu** satırı gösterir. Konu farklıysa görev de farklıdır:
+   teslim süresi ve yanlış tıklama birebir karşılaştırılamaz (yöntemin etkisi konunun etkisinden ayrılamaz); ihtiyacın karşılandığı tur karşılaştırılır.
    Sonuçlar yalnız izleyicinin tarayıcısında durur (`ibe-izle-v1`); **Yeni oda** siler, yeni kod ve yeni ihtiyaç verir.
 
 - Bağlantı koparsa takım tek başına oynamayı sürdürür; izleyici o kutuda "Bağlantı koptu" yazar, dönünce son durumdan sürer
   (takım 5 sn'de bir tam durumu yeniden gönderir; ~11 sn ses gelmezse kopuk sayılır).
-- Konu ve ihtiyaç yalnız o cihazda teslim eden yokken, yöntem seçilmeden uygulanır; cihazda önceki dersin sonucu varsa ihtiyaç farklı
+- İhtiyaç ve önerilen konu yalnız o cihazda teslim eden yokken, yöntem seçilmeden uygulanır; cihazda önceki dersin sonucu varsa ihtiyaç farklı
   kalabilir, tablo o zaman "Gizli ihtiyaç" satırını da gösterir.
+- Önerilen konu, takım konuyu kendisi seçene dek uygulanır: seçtikten sonra oda duyurusu (5 sn'de bir, öneri değişse de) onu ezmez; işaret cihazda
+  "Yeni ders"e dek durur. Teslimden sonra konu o cihazda sabittir. Öneri, bir takım yöntem seçince izleyicide kilitlenir.
 
 **Supabase kurulumu (bir kez):**
 1. https://supabase.com → yeni proje (ücretsiz plan yeter: 3 takım + 1 izleyici sınırların çok altında). Tablo açılmaz.

@@ -11,7 +11,7 @@ import { etkinKatilimci, odaDegistir, useKatilimci } from "../katilim/kimlik";
 export interface Canli {
   durum: "kapali" | "bagli" | "kopuk";
   kod: string | null;
-  /** İzleyicinin duyurduğu konu ve gizli ihtiyaç */
+  /** İzleyicinin önerdiği konu ve duyurduğu gizli ihtiyaç */
   oda: OdaPaketi | null;
   /** Bu sekmede Ayrıl'a basıldı: katılımdaki kodla kendiliğinden bağlanılmaz */
   ayrildi: boolean;
@@ -38,7 +38,7 @@ const yaz = (o: Oturum) => { try { sessionStorage.setItem(OTURUM, JSON.stringify
 export const bilinenKod = (canli: Pick<Canli, "durum" | "ayrildi">, oda: string | null | undefined) =>
   canli.durum === "kapali" && !canli.ayrildi && oda ? kodCoz(oda) : null;
 
-/** App düzeyinde: sayfa değişince bağlantı sürer. Oyun durumunu yalnız okur; izleyicinin konu ve ihtiyacı yalnız yeni derste uygulanır. */
+/** App düzeyinde: sayfa değişince bağlantı sürer. Oyun durumunu yalnız okur; izleyicinin ihtiyacı ve önerdiği konu yalnız yeni derste uygulanır. */
 export function useYansit(kur: KurDurum, kurGonder: Dispatch<KurEylem>): Canli | null {
   const aktarim = useMemo(aktarimKur, []);
   const [kayit, setKayit] = useState(oku);
@@ -57,12 +57,15 @@ export function useYansit(kur: KurDurum, kurGonder: Dispatch<KurEylem>): Canli |
   }, [aktarim, oturum]);
   useEffect(() => yayinci.current?.durum(kur), [kur]);
 
-  // Odanın konusu ve ihtiyacı yalnız bu cihazda teslim eden yokken ve yöntem seçilmeden uygulanır: hiçbir sonuç silinmez.
+  // Odanın ihtiyacı ve önerdiği konu yalnız bu cihazda teslim eden yokken ve yöntem seçilmeden uygulanır: hiçbir sonuç silinmez.
+  // Konu öneridir: takım kendi seçtiyse (konuElle) oda paketi onu ezmez.
   useEffect(() => {
     if (!oda || kur.asama !== "basla" || kur.takimlar.length) return;
-    if (kur.ihtiyac && kur.ihtiyac !== oda.ihtiyac) kurGonder({ tip: "bastan" });
-    else if (kur.secim.konu !== oda.konu) kurGonder({ tip: "sec", secim: { konu: oda.konu } });
-  }, [oda, kur.asama, kur.takimlar.length, kur.ihtiyac, kur.secim.konu, kurGonder]);
+    if (kur.ihtiyac && kur.ihtiyac !== oda.ihtiyac) {
+      kurGonder({ tip: "bastan" });
+      if (kur.konuElle) kurGonder({ tip: "sec", secim: { konu: kur.secim.konu } }); // baştan, takımın konusunu silmesin
+    } else if (!kur.konuElle && kur.secim.konu !== oda.konu) kurGonder({ tip: "sec", secim: { konu: oda.konu }, oneri: true });
+  }, [oda, kur.asama, kur.takimlar.length, kur.ihtiyac, kur.secim.konu, kur.konuElle, kurGonder]);
 
   return useMemo(() => aktarim && {
     durum: !oturum ? "kapali" : bagli ? "bagli" : "kopuk",

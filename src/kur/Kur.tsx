@@ -168,10 +168,10 @@ function GorevOku({ gorev, basla }: { gorev: string; basla: () => void }) {
 /** Adımın başlığı; `sayfa`: panel değil, bütün ekranın başlığı */
 const Baslik = ({ children, sayfa }: { children: ReactNode; sayfa?: boolean }) => <h3 id="kur-baslik" tabIndex={-1} className={`outline-none ${sayfa ? "sayfa-baslik text-[2.2rem]" : "text-[1.15rem] font-bold s18"}`}>{children}</h3>;
 
-/** Öğretmen konuyu, takım yöntemini seçer. Gizli ihtiyaç ilk takım başlarken kurayla seçilir, ders boyunca aynı kalır. */
+/** Konu ve yöntem seçilir; projektöre bağlıyken öğretmenin önerdiği konu seçili gelir, takım değiştirebilir. Gizli ihtiyaç ilk takım başlarken kurayla seçilir (bağlıyken odadan gelir), ders boyunca aynı kalır. */
 function Basla({ d, gonder }: Ozellik) {
   const oda = useCanli()?.oda;
-  const konuKilitli = d.takimlar.length > 0 || !!oda;
+  const konuKilitli = d.takimlar.length > 0;
   return (
     <div className="grid min-h-0 flex-1 place-items-center overflow-y-auto p-4">
       <div className="w-full max-w-[84rem] space-y-4 sunum:space-y-2">
@@ -183,7 +183,7 @@ function Basla({ d, gonder }: Ozellik) {
           <KonuSec secili={d.secim.konu} kilitli={konuKilitli} sec={(konu) => gonder({ tip: "sec", secim: { konu } })} />
           <div className="flex flex-wrap items-baseline justify-between gap-x-6">
             <p className="text-[1.05rem] font-semibold s18"><span className="font-normal text-muted">Teslim testinin görevi: </span>{gorevi(d).metin}</p>
-            <p className="text-[0.9rem] text-muted s12">{oda && !d.takimlar.length ? "Konu projektör ekranından gelir: bütün takımlar aynı konuyu kurar." : konuKilitli ? "Konu bu ders için sabit: takımlar karşılaştırılabilsin." : "Konuyu öğretmen seçer; bütün takımlar aynı konuyu kurar."}</p>
+            <p className="text-[0.9rem] text-muted s12">{konuKilitli ? "Konu bu ders için sabit: takımlar karşılaştırılabilsin." : oda ? `Öğretmenin önerdiği konu: ${KONULAR[oda.konu].ad}. Başka konu da seçebilirsiniz.` : "Konuyu öğretmen seçer; bütün takımlar aynı konuyu kurar."}</p>
           </div>
         </div>
         <ul aria-label="Yöntemler" className="grid gap-4 min-[900px]:grid-cols-3">
