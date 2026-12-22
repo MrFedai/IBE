@@ -332,7 +332,7 @@ function Masa({ d, gonder, gozNotu }: Ozellik & { gozNotu: string | null }) {
         {d.asama === "teslim" && <TeslimSonuc d={d} gonder={gonder} bakis={bakis} tiklama={tiklama} gozNotu={gozNotu} />}
         {kuruluyor && (
           <>
-            <div className="flex min-h-0 flex-1 flex-col justify-between gap-2.5 overflow-y-auto p-4 [@media(max-height:1049px)]:gap-[0.3rem] [@media(max-height:1049px)]:px-3 [@media(max-height:1049px)]:py-2">
+            <div className="flex min-h-0 flex-1 flex-col justify-between gap-2.5 overflow-y-auto p-4 [@media(max-height:1049px)]:gap-[0.3rem] max-[899px]:!gap-4 [@media(max-height:1049px)]:px-3 [@media(max-height:1049px)]:py-2">
               <div className="flex flex-wrap items-baseline gap-x-2.5"><Kural d={d} /></div>
               {kimlikler(RISKLER).map((r) => <Grup key={r} ad={RISKLER[r].ad}>{RISKLER[r].parcalar.map((p) => <div key={p} className={`col-span-full ${YARIM[p] ?? ""}`}>{parca(p)}</div>)}</Grup>)}
             </div>
@@ -444,7 +444,7 @@ function TeslimSonuc({ d, gonder, bakis, tiklama, gozNotu }: Ozellik & { bakis: 
 /** Risk başlığı ayırıcı çizginin üstünde durur, satır yemez */
 function Grup({ ad, children }: { ad: string; children: ReactNode }) {
   return (
-    <section aria-label={ad} className="grid grid-cols-10 gap-x-2 gap-y-1.5 [@media(max-height:1049px)]:gap-y-[0.2rem]">
+    <section aria-label={ad} className="grid grid-cols-10 gap-x-2 gap-y-1.5 [@media(max-height:1049px)]:gap-y-[0.2rem] max-[899px]:!gap-y-2">
       <h4 className="col-span-full flex items-center gap-2 text-[0.8rem] font-semibold leading-none text-primary-ink s18 after:h-px after:flex-1 after:bg-line">{ad}</h4>
       {children}
     </section>
