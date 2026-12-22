@@ -18,7 +18,7 @@ export const ACELE_MS = 30_000;
 export const IHTIYACLAR = {
   gozluk: { ad: "Gözlüğünü unutmuş", cozum: "Yazı boyu Büyük ve yazılı düğme (Yalnız simge değil)", karsilar: (s: Secim) => s.boyut === "buyuk" && s.dugme !== "simge" },
   renkkoru: { ad: "Renk körü (kırmızı-yeşil)", cozum: "Durum gösterimi: Renk + yazı", karsilar: (s: Secim) => s.durum === "yazi" },
-  telefon: { ad: "Telefonda tek el", cozum: "Menü Üstte ya da Simgeli (Solda değil) ve Düzen: Tek sütun", karsilar: (s: Secim) => s.menu !== "yan" && s.duzen === "tek" },
+  telefon: { ad: "Telefonda tek el", cozum: "Menü Solda değil, Düzen: Tek sütun ve Dokunma alanı: Geniş", karsilar: (s: Secim) => s.menu !== "yan" && s.duzen === "tek" && s.dokunma === "genis" },
   acele: { ad: "Acelesi var (30 saniye)", cozum: "Arama kutusu Var, Kampanya bandı Yok, Tanıtım İnce ya da Yok", karsilar: (s: Secim) => s.arama === "var" && s.kampanya === "yok" && s.tanitim !== "buyuk" },
 } as const;
 export type Ihtiyac = keyof typeof IHTIYACLAR;
@@ -40,11 +40,11 @@ export const FILTRE = {
   ],
 } as const;
 
-/** Spiral riskleri: ihtiyaçların genel adı; turda yalnız seçilen riskin parçaları değişir. */
+/** Riskler: ihtiyaçların genel adı. Şartname paneli bütün yöntemlerde bu başlıklarla ve sırayla dizilir; Spiral turunda yalnız seçilen riskin parçaları değişir. */
 export const RISKLER: Record<"okunabilirlik" | "renk" | "ekran" | "dikkat", { ad: string; parcalar: Parca[] }> = {
   okunabilirlik: { ad: "Okunabilirlik", parcalar: ["yazi", "boyut", "dugme"] },
   renk: { ad: "Renk", parcalar: ["renk", "durum"] },
-  ekran: { ad: "Ekran boyu", parcalar: ["menu", "duzen", "kart"] },
+  ekran: { ad: "Ekran boyu", parcalar: ["menu", "duzen", "dokunma", "kart"] },
   dikkat: { ad: "Dikkat", parcalar: ["arama", "kampanya", "tanitim"] },
 };
 export type Risk = keyof typeof RISKLER;

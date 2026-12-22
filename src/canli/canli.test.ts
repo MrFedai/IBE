@@ -69,6 +69,21 @@ describe("paket", () => {
     ];
     for (const b of bozuk) expect(durumPaketi(b), JSON.stringify(b)?.slice(0, 80)).toBeNull();
   });
+  it("Dokunma alanı olmayan eski paket ve saklı teslim Sıkı sayılır; yeniden gelen aynı teslim çiftlenmez; açık menü geçer", () => {
+    const p = paket(oynanmis());
+    const eski = JSON.parse(JSON.stringify(p, (ad, x) => (ad === "dokunma" ? undefined : x)));
+    const gelen = durumPaketi(eski)!;
+    expect(gelen.secim).toEqual(p.secim);
+    expect(gelen.takimlar).toEqual(p.takimlar);
+    expect(durumPaketi({ ...eski, secim: { ...eski.secim, dokunma: "dev" } })).toBeNull();
+    const sakli = teslimleriOku([{ anahtar: `${p.id}:${JSON.stringify(eski.takimlar[0])}`, ihtiyac: p.ihtiyac, takim: eski.takimlar[0] }]);
+    expect(sakli).toHaveLength(1);
+    expect(teslimEkle(sakli, gelen)).toBe(sakli);
+    expect(teslimEkle(sakli, durumPaketi(JSON.parse(JSON.stringify(p)))!)).toBe(sakli);
+    expect(gelen.gorunum).toEqual({ bolum: null, aranan: "" });
+    expect(durumPaketi({ ...p, gorunum: { ...p.gorunum, menuAcik: true } })!.gorunum.menuAcik).toBe(true);
+    expect(durumPaketi({ ...p, gorunum: { ...p.gorunum, menuAcik: "evet" } })).toBeNull();
+  });
   it("oda paketi yalnız bilinen konu ve ihtiyaç", () => {
     expect(odaPaketi({ v: 1, konu: "yemek", ihtiyac: "acele" })).toEqual({ v: 1, konu: "yemek", ihtiyac: "acele" });
     expect(odaPaketi({ v: 1, konu: "hasOwnProperty", ihtiyac: "acele" })).toBeNull();

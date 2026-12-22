@@ -202,6 +202,31 @@ test("telefonda site tam ekran: telefonu kaplar, izleyici kutuyu doldurmaya deva
   await expect(t.getByRole("button", { name: "Siteyi tam ekran aç" })).toBeVisible();
 });
 
+test("Altta, Hamburger ve Geniş izleyiciye yansır; açık bölüm listesi de, içindeki tıklama da menüde görünür", async ({ page: v, context }) => {
+  await sahteAktarim(context);
+  const kod = await izleyiciAc(v);
+  const t = await context.newPage();
+  await takimBagla(t, kod);
+  await oyunBasla(t, "Şelale");
+  const ms = kutu(v, "Şelale").locator(".ms");
+  await sec(t, "Menü", "Altta");
+  await sec(t, "Dokunma alanı", "Geniş");
+  await expect(ms).toHaveAttribute("data-menu", "alt");
+  await expect(ms).toHaveAttribute("data-dokunma", "genis");
+  await sec(t, "Menü", "Hamburger");
+  await expect(ms).toHaveAttribute("data-menu", "hamburger");
+  const liste = ms.locator(".ms-menu button:not(.ms-ac)");
+  await expect(liste).toHaveCount(0);
+  await dugme(t.locator("[data-yansit]"), "Menü").click();
+  await expect(liste).toHaveCount(4);
+  await dugme(t.locator("[data-yansit]"), "Giyim").click();
+  await expect(liste).toHaveCount(0);
+  await expect(ms.locator(".ms-bolum")).toHaveText("Giyim");
+  const [n, m] = [(await kutu(v, "Şelale").locator('[data-test="izle-tik"]').boundingBox())!, (await ms.locator(".ms-menu").boundingBox())!];
+  expect(n.x + n.width / 2).toBeLessThanOrEqual(m.x + m.width + 1);
+  expect(n.y + n.height / 2).toBeLessThanOrEqual(m.y + m.height + 1);
+});
+
 test("masaüstünde site tam ekran düğmesi yok", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/#/kur");

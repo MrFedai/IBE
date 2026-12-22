@@ -275,18 +275,24 @@ function Kural({ d }: { d: KurDurum }) {
   if (d.asama === "istek") return <><Baslik>Değişiklik isteği</Baslik><Not>İstenen değişiklik kaydedilir, test edilmez.</Not></>;
   if (d.yontem === "selale") return <><Baslik>Şartname</Baslik><Not>Hepsini şimdi seç; onaydan sonra değişmez.</Not></>;
   if (d.yontem === "spiral") {
-    const r = RISKLER[d.risk!];
-    return <><Baslik>{turAdi("spiral", d.turlar.length)}: {r.ad} riski</Baslik><Not>Yalnız {r.parcalar.map((p) => parcaAdi(p).toLocaleLowerCase("tr")).join(", ")} değişir.</Not></>;
+    return <><Baslik>{turAdi("spiral", d.turlar.length)}: {RISKLER[d.risk!].ad} riski</Baslik><Not>Yalnız bu başlık değişir.</Not></>;
   }
   const n = farklar(d.baz, d.secim).length;
   return (
     <>
       <Baslik>{turAdi("cevik", d.turlar.length)}</Baslik>
-      <Not><span data-test="sprint-sayac">Bu sprintte değişen: {n} / {SPRINT_SINIRI}</span>{n >= SPRINT_SINIRI && ". Sınır doldu; değişeni geri alabilirsin"}.{son?.geri && <> Test eden: "{son.geri}"</>}</Not>
+      <Not><span data-test="sprint-sayac">Bu sprintte değişen: {n} / {SPRINT_SINIRI}</span>{n >= SPRINT_SINIRI && ". Dolu; geri alabilirsin"}.</Not>
+      {son?.geri && <Not>Test eden: "{son.geri}"</Not>}
     </>
   );
 }
 const Not = ({ children }: { children: ReactNode }) => <p className="mt-0.5 text-[0.85rem] text-muted s12">{children}</p>;
+
+/** Bir satırı paylaşan parçalar (`RISKLER` sırasıyla art arda gelirler); yer, seçenek sayısıyla orantılı */
+const YARIM: Partial<Record<Parca, string>> = {
+  boyut: "min-[900px]:col-span-4", dugme: "min-[900px]:col-span-6", duzen: "min-[900px]:col-span-6", dokunma: "min-[900px]:col-span-4",
+  arama: "min-[900px]:col-span-5", kampanya: "min-[900px]:col-span-5",
+};
 
 /** Solda seçimler ya da test sonucu, sağda canlı önizleme */
 function Masa({ d, gonder, gozNotu }: Ozellik & { gozNotu: string | null }) {
@@ -300,7 +306,14 @@ function Masa({ d, gonder, gozNotu }: Ozellik & { gozNotu: string | null }) {
   const acik = acikParcalar(d);
   const kilitli = (p: Parca) => acik !== "hepsi" && (acik === "konu" || !acik.includes(p));
   const sec = (s: Partial<Secim>) => gonder({ tip: "sec", secim: s });
-  const modul = (m: ModulId, ust?: boolean) => <Modul key={m} modul={m} secim={secim} sec={sec} kilitli={kilitli(m)} ust={ust} />;
+  const parca = (p: Parca) =>
+    p === "yazi" ? (
+      <Secenekler ad="Yazı tipi" sutun="grid-cols-4" secili={secim.yazi} kilitli={kilitli("yazi")} sec={(yazi) => sec({ yazi })} kimlikler={kimlikler(YAZILAR)}
+        ciz={(k) => <span style={{ fontFamily: YAZILAR[k].aile }}>{YAZILAR[k].ad}</span>} />
+    ) : p === "renk" ? (
+      <Secenekler ad="Tema rengi" sutun="grid-cols-5" dikey secili={secim.renk} kilitli={kilitli("renk")} sec={(renk) => sec({ renk })} kimlikler={kimlikler(RENKLER)}
+        ciz={(k) => <><span className="h-3.5 w-full rounded-[4px] [@media(max-height:1049px)]:h-2.5" style={{ background: RENKLER[k].ana }} />{RENKLER[k].ad}</>} />
+    ) : <Modul modul={p} secim={secim} sec={sec} kilitli={kilitli(p)} ust={p in YARIM && p !== "arama" && p !== "kampanya"} />;
   // Telefonda site önizlemesi tam ekran (örnek sitelerdeki gibi); açıkken projektör de telefonun bütün ekranını gösterir. Esc kapatır.
   const telefon = useTelefon();
   const [siteTam, setSiteTam] = useState(false);
@@ -319,20 +332,9 @@ function Masa({ d, gonder, gozNotu }: Ozellik & { gozNotu: string | null }) {
         {d.asama === "teslim" && <TeslimSonuc d={d} gonder={gonder} bakis={bakis} tiklama={tiklama} gozNotu={gozNotu} />}
         {kuruluyor && (
           <>
-            <div className="flex min-h-0 flex-1 flex-col justify-between gap-3 overflow-y-auto p-4 [@media(max-height:1049px)]:gap-1.5 [@media(max-height:1049px)]:px-3 [@media(max-height:1049px)]:py-2">
-              <div><Kural d={d} /></div>
-              <Grup ad="Görünüm">
-                <Secenekler ad="Yazı tipi" sutun="grid-cols-4" secili={secim.yazi} kilitli={kilitli("yazi")} sec={(yazi) => sec({ yazi })} kimlikler={kimlikler(YAZILAR)}
-                  ciz={(k) => <span style={{ fontFamily: YAZILAR[k].aile }}>{YAZILAR[k].ad}</span>} />
-                <Secenekler ad="Tema rengi" sutun="grid-cols-5" dikey secili={secim.renk} kilitli={kilitli("renk")} sec={(renk) => sec({ renk })} kimlikler={kimlikler(RENKLER)}
-                  ciz={(k) => <><span className="h-3.5 w-full rounded-[4px]" style={{ background: RENKLER[k].ana }} />{RENKLER[k].ad}</>} />
-                <div className="grid gap-2 min-[900px]:grid-cols-2">{(["boyut", "durum"] as const).map((m) => modul(m, true))}</div>
-              </Grup>
-              <Grup ad="Sayfa">
-                {(["menu", "tanitim"] as const).map((m) => modul(m))}
-                <div className="grid gap-2 min-[900px]:grid-cols-2">{(["arama", "kampanya"] as const).map((m) => modul(m))}</div>
-              </Grup>
-              <Grup ad="Ürünler">{(["duzen", "kart", "dugme"] as const).map((m) => modul(m))}</Grup>
+            <div className="flex min-h-0 flex-1 flex-col justify-between gap-2.5 overflow-y-auto p-4 [@media(max-height:1049px)]:gap-[0.3rem] [@media(max-height:1049px)]:px-3 [@media(max-height:1049px)]:py-2">
+              <div className="flex flex-wrap items-baseline gap-x-2.5"><Kural d={d} /></div>
+              {kimlikler(RISKLER).map((r) => <Grup key={r} ad={RISKLER[r].ad}>{RISKLER[r].parcalar.map((p) => <div key={p} className={`col-span-full ${YARIM[p] ?? ""}`}>{parca(p)}</div>)}</Grup>)}
             </div>
             <div className="flex flex-col gap-2 border-t border-line p-4 sunum:gap-1.5 sunum:px-4 sunum:py-2 [@media(max-height:1049px)]:px-3 [@media(max-height:1049px)]:py-2">
               {d.asama === "istek" ? (
@@ -439,22 +441,22 @@ function TeslimSonuc({ d, gonder, bakis, tiklama, gozNotu }: Ozellik & { bakis: 
   );
 }
 
-/** Grupları çizgi ayırır; ad yalnız ekran okuyucuda (on iki seçim tek ekrana sığsın) */
+/** Risk başlığı ayırıcı çizginin üstünde durur, satır yemez */
 function Grup({ ad, children }: { ad: string; children: ReactNode }) {
   return (
-    <section aria-label={ad} className="flex flex-col gap-1.5 border-t border-line pt-1.5 [@media(max-height:1049px)]:gap-1">
-      <h4 className="sr-only">{ad}</h4>
+    <section aria-label={ad} className="grid grid-cols-10 gap-x-2 gap-y-1.5 [@media(max-height:1049px)]:gap-y-[0.2rem]">
+      <h4 className="col-span-full flex items-center gap-2 text-[0.8rem] font-semibold leading-none text-primary-ink s18 after:h-px after:flex-1 after:bg-line">{ad}</h4>
       {children}
     </section>
   );
 }
 
-/** Solda adı, sağda seçenekleri: on iki seçim tek ekrana sığsın. Kilitli parça yöntemin kuralıdır. */
+/** Solda adı, sağda seçenekleri: on üç seçim tek ekrana sığsın. Kilitli parça yöntemin kuralıdır. */
 /** `ust`: ad seçeneklerin üstünde (yarım genişlikte uzun seçenek adı sığsın) */
 function Secenekler<T extends string>({ ad, kimlikler, secili, sec, ciz, sutun, dikey, kilitli, ust }: { ad: string; kimlikler: T[]; secili: T; sec: (k: T) => void; ciz: (k: T) => ReactNode; sutun: string; dikey?: boolean; kilitli?: boolean; ust?: boolean }) {
   return (
     <div role="radiogroup" aria-label={ad} aria-disabled={kilitli || undefined} className={`grid items-center sunum:grid-cols-1 sunum:gap-0.5 ${ust ? "grid-cols-1 gap-0.5" : `grid-cols-[4.75rem_minmax(0,1fr)] gap-2 ${kimlikler.length > 4 ? "max-[899px]:grid-cols-1" : ""}`} ${kilitli ? "opacity-45" : ""}`}>
-      <span aria-hidden className="flex items-center gap-1 text-[0.85rem] leading-tight s18">{kilitli && <Lock className="size-3 shrink-0" />}{ad}</span>
+      <span aria-hidden className={`flex items-center gap-1 text-[0.85rem] s18 ${ust ? "leading-none" : "leading-tight"}`}>{kilitli && <Lock className="size-3 shrink-0" />}{ad}</span>
       <div className={`grid gap-1 sunum:flex sunum:flex-wrap sunum:*:flex-auto ${sutun}`}>
         {kimlikler.map((k) => (
           <label key={k} className={`dgm relative min-w-0 !gap-1 !rounded-[8px] !px-0.5 leading-tight ${kimlikler.length > 4 ? "text-[0.75rem]" : "text-[0.8rem]"} [@media(min-width:900px)_and_(max-height:1049px)]:!min-h-8 has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-3 has-[:focus-visible]:outline-odak ${dikey ? "flex-col !gap-0.5 !py-1 [@media(max-height:1049px)]:!py-0.5" : ""} ${k === secili ? "!border-primary-ink !bg-primary-soft font-semibold" : ""} ${kilitli ? "!cursor-not-allowed" : ""}`}>
@@ -469,9 +471,11 @@ function Secenekler<T extends string>({ ad, kimlikler, secili, sec, ciz, sutun, 
 
 function Modul({ modul, secim, sec, kilitli, ust }: { modul: ModulId; secim: Secim; sec: (s: Partial<Secim>) => void; kilitli: boolean; ust?: boolean }) {
   const { ad, secenekler } = MODULLER[modul];
+  // Geniş hücre + kısa ad: kroki adın solunda, satır alçalır (dokuz satır 768 yüksekliğe sığsın)
+  const yanda = modul === "durum" || modul === "tanitim";
   return (
-    <Secenekler ad={ad} sutun={kimlikler(secenekler).length === 2 ? "grid-cols-2" : "grid-cols-3"} dikey kilitli={kilitli} ust={ust} secili={secim[modul]} sec={(k) => sec({ [modul]: k })} kimlikler={kimlikler(secenekler) as Secim[ModulId][]}
-      ciz={(k) => <><Kroki modul={modul} deger={k} className="!h-7 !w-auto max-w-[85%] sunum:!h-[1.15rem] [@media(max-height:1049px)]:!h-[1.15rem]" />{(secenekler as Record<string, string>)[k]}</>} />
+    <Secenekler ad={ad} sutun={modul === "menu" ? "grid-cols-[repeat(5,auto)]" : modul === "dugme" ? "grid-cols-[repeat(3,auto)]" : kimlikler(secenekler).length === 2 ? "grid-cols-2" : "grid-cols-3"} dikey={!yanda} kilitli={kilitli} ust={ust} secili={secim[modul]} sec={(k) => sec({ [modul]: k })} kimlikler={kimlikler(secenekler) as Secim[ModulId][]}
+      ciz={(k) => <><Kroki modul={modul} deger={k} className={`!w-auto max-w-[85%] sunum:!h-[1.15rem] [@media(max-height:1049px)]:!h-4 ${yanda ? "mr-1 !h-5" : "!h-6"}`} />{(secenekler as Record<string, string>)[k]}</>} />
   );
 }
 

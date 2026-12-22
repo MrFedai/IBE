@@ -4,21 +4,22 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { gorevi, ilkKur, indirgeKur, karsilananTur, kaydetKur, yukleKur, type KurDurum, type KurEylem } from "./durum";
 import { Filtre } from "./Filtre";
 import { gecmisiAc, kisininTeslimleriniSil, teslimiKaydet, teslimleriSil } from "./gecmis";
-import { FILTRE, IHTIYACLAR, IHTIYAC_LISTESI, kura, type Ihtiyac } from "./oyun";
+import type { Gorunum } from "../canli/paket";
+import { FILTRE, IHTIYACLAR, IHTIYAC_LISTESI, RISKLER, kura, type Ihtiyac } from "./oyun";
 import { ModulerSite, ara, oneCikanlar } from "./ModulerSite";
-import { BANT, BASLANGIC, BOLGELER, DURUM_RENGI, KONULAR, METIN, MODULLER, RENKLER, YAZILAR, bolgeleri, kimlikler, type Konu, type Moduller, type Secim } from "./secenekler";
+import { BANT, BASLANGIC, BOLGELER, DURUM_RENGI, KONULAR, METIN, MODULLER, PARCALAR, RENKLER, YAZILAR, bolgeleri, kimlikler, type Konu, type Moduller, type Secim } from "./secenekler";
 
 const oynat = (eylemler: KurEylem[], d: KurDurum = ilkKur()) => eylemler.reduce(indirgeKur, d);
 
-/** Dokuz modülün bütün birleşimleri (3888) */
-const birlesimler = kimlikler(MODULLER).reduce<Partial<Moduller>[]>(
-  (liste, m) => liste.flatMap((s) => kimlikler(MODULLER[m].secenekler).map((k) => ({ ...s, [m]: k }))), [{}]) as Moduller[];
+/** Dokunma alanı dışındaki dokuz modülün bütün birleşimleri (6480); dokunma işaretlemeyi değiştirmez, birleşimlere sırayla dağıtılır */
+const birlesimler = kimlikler(MODULLER).filter((m) => m !== "dokunma").reduce<Partial<Moduller>[]>(
+  (liste, m) => liste.flatMap((s) => kimlikler(MODULLER[m].secenekler).map((k) => ({ ...s, [m]: k }))), [{}]).map((s, i) => ({ ...s, dokunma: i % 2 ? "genis" : "siki" })) as Moduller[];
 const ilk = ilkKur().secim;
 const ciz = (secim: Secim) => renderToStaticMarkup(createElement(ModulerSite, { secim }));
 
 describe("modüler site", () => {
   it.each(kimlikler(KONULAR))("%s: her modül birleşimi çizilir ve yalnız kendi bölgelerini taşır", (konu) => {
-    expect(birlesimler).toHaveLength(3888);
+    expect(birlesimler).toHaveLength(6480);
     for (const m of birlesimler) {
       const secim: Secim = { konu, yazi: "duz", renk: "mavi", ...m };
       const html = ciz(secim);
@@ -30,9 +31,9 @@ describe("modüler site", () => {
       const ad = JSON.stringify(m);
       expect(new Set([...html.matchAll(/data-bolge="([^"]+)"/g)].map((e) => e[1])), ad).toEqual(beklenen);
       expect(new Set<string>(bolgeleri(secim)), ad).toEqual(beklenen);
-      for (const d of ["boyut", "durum", "menu", "tanitim", "duzen", "kart", "dugme"] as const) expect(html).toContain(`data-${d}="${m[d]}"`);
+      for (const d of ["boyut", "durum", "menu", "tanitim", "duzen", "dokunma", "kart", "dugme"] as const) expect(html).toContain(`data-${d}="${m[d]}"`);
     }
-  });
+  }, 20_000); // ~3 sn; makine yüklüyken 5 sn sınırını aşmasın
 
   it("simgeli menüde ve düğmede yazı yoktur, erişilebilir ad vardır", () => {
     const html = ciz({ ...ilk, menu: "simge", dugme: "simge" });
@@ -42,6 +43,18 @@ describe("modüler site", () => {
       expect(oz).toMatch(/aria-label="[^"]+"/);
       expect(ic!.replace(/<[^>]+>/g, "")).toBe("");
     }
+  });
+
+  it("Altta her bölümü adıyla gösterir; Hamburger'de bölümler ancak liste açıkken vardır, menü bölgesi hep durur", () => {
+    const bolumler = (gorunum: Gorunum, menu: "alt" | "hamburger") => {
+      const nav = renderToStaticMarkup(createElement(ModulerSite, { secim: { ...ilk, menu }, gorunum })).match(/<nav[^>]*data-bolge="menu".*?<\/nav>/)![0];
+      return [...nav.matchAll(/<button[^>]*aria-label="([^"]+)"[^>]*>(.*?)<\/button>/g)].map(([, ad, ic]) => [ad, ic!.replace(/<[^>]+>/g, "")]);
+    };
+    const adlar = KONULAR.eticaret.bolumler.map((b) => [b.ad, b.ad]);
+    const kapali: Gorunum = { bolum: null, aranan: "" };
+    expect(bolumler(kapali, "alt")).toEqual(adlar);
+    expect(bolumler(kapali, "hamburger")).toEqual([["Menü", ""]]);
+    expect(bolumler({ ...kapali, menuAcik: true }, "hamburger")).toEqual([["Menü", ""], ...adlar]);
   });
 
   it("arama öğe ve bölüm adına göre süzer; büyük harf ve Türkçe harf fark etmez", () => {
@@ -151,13 +164,18 @@ describe("gizli ihtiyaç", () => {
     expect(kura(0.999999)).toBe("acele");
   });
 
+  it("her parça tek bir riskin başlığı altındadır (şartname paneli bu listeden dizilir)", () => {
+    expect(Object.values(RISKLER).flatMap((r) => r.parcalar).sort()).toEqual([...PARCALAR].sort());
+  });
+
   it("başlangıç sitesi hiçbirini karşılamaz; tablodaki çözüm karşılar, yarım çözüm karşılamaz", () => {
     const s = (p: Partial<Secim>): Secim => ({ ...ilk, ...p });
     for (const i of IHTIYAC_LISTESI) expect(IHTIYACLAR[i].karsilar(s({})), i).toBe(false);
     const tablo: [Ihtiyac, Partial<Secim>, boolean][] = [
       ["gozluk", { boyut: "buyuk" }, true], ["gozluk", { boyut: "buyuk", dugme: "cerceve" }, true], ["gozluk", { boyut: "buyuk", dugme: "simge" }, false], ["gozluk", { dugme: "cerceve" }, false],
       ["renkkoru", { durum: "yazi" }, true], ["renkkoru", { renk: "yesil" }, false],
-      ["telefon", { duzen: "tek" }, true], ["telefon", { duzen: "tek", menu: "simge" }, true], ["telefon", { duzen: "tek", menu: "yan" }, false], ["telefon", { duzen: "liste" }, false],
+      ["telefon", { duzen: "tek", dokunma: "genis" }, true], ...(["simge", "alt", "hamburger"] as const).map((menu): [Ihtiyac, Partial<Secim>, boolean] => ["telefon", { duzen: "tek", dokunma: "genis", menu }, true]),
+      ["telefon", { duzen: "tek", dokunma: "genis", menu: "yan" }, false], ["telefon", { duzen: "tek", menu: "alt" }, false], ["telefon", { duzen: "liste", dokunma: "genis" }, false],
       ["acele", { arama: "var", tanitim: "ince" }, true], ["acele", { arama: "var", tanitim: "yok" }, true], ["acele", { arama: "var", tanitim: "ince", kampanya: "var" }, false], ["acele", { tanitim: "yok" }, false],
     ];
     for (const [i, p, beklenen] of tablo) expect(IHTIYACLAR[i].karsilar(s(p)), `${i} ${JSON.stringify(p)}`).toBe(beklenen);
@@ -182,8 +200,8 @@ describe("yöntem kuralları", () => {
   });
 
   it("Şelale: şartname onaylanınca kilitlenir, ara test yok; teslimden sonraki istek kaydedilir, test edilmez", () => {
-    let d = oynat([...basla("selale"), { tip: "sec", secim: { duzen: "tek", renk: "mor", konu: "haber" } }, { tip: "devret" }]);
-    expect(d).toMatchObject({ asama: "devret", teslimde: true, secim: { konu: "yemek", duzen: "tek", renk: "mor" } });
+    let d = oynat([...basla("selale"), { tip: "sec", secim: { duzen: "tek", dokunma: "genis", konu: "haber" } }, { tip: "devret" }]);
+    expect(d).toMatchObject({ asama: "devret", teslimde: true, secim: { konu: "yemek", duzen: "tek", dokunma: "genis" } });
     expect(oynat([{ tip: "kurmayaDon" }, { tip: "sec", secim: { renk: "yesil" } }], d)).toEqual(d);
     d = oynat([...test(9000), { tip: "istekAc" }, { tip: "sec", secim: { durum: "yazi", menu: "yan" } }, { tip: "istekGonder" }], d);
     expect(d).toMatchObject({ asama: "teslim", turlar: [], teslim: { bitti: true, sureMs: 9000, yanlis: 1 }, secim: { durum: "renk", menu: "ust" }, istek: { durum: "yazi", menu: "yan" } });
@@ -199,12 +217,12 @@ describe("yöntem kuralları", () => {
     expect(d).toMatchObject({ asama: "risk", secim: { durum: "renk" } });
     d = oynat([{ tip: "riskSec", risk: "renk" }, { tip: "sec", secim: { durum: "yazi", menu: "simge", duzen: "tek" } }, { tip: "devret" }, ...test(5000)], d);
     expect(d).toMatchObject({ asama: "ara", secim: { durum: "yazi", menu: "ust", duzen: "izgara" }, turlar: [{ risk: "renk", test: { sureMs: 5000 } }] });
-    d = oynat([{ tip: "sonrakiTur" }, { tip: "riskSec", risk: "ekran" }, { tip: "sec", secim: { duzen: "tek", durum: "renk" } }, { tip: "devret" }, ...test(4000)], d);
+    d = oynat([{ tip: "sonrakiTur" }, { tip: "riskSec", risk: "ekran" }, { tip: "sec", secim: { duzen: "tek", dokunma: "genis", durum: "renk" } }, { tip: "devret" }, ...test(4000)], d);
     expect(d).toMatchObject({ asama: "ara", secim: { duzen: "tek", durum: "yazi" } });
     expect(oynat([{ tip: "sonrakiTur" }], d)).toEqual(d); // üçüncü tur yok
     d = oynat([{ tip: "teslimeGec" }, { tip: "kurmayaDon" }, ...test(3000), { tip: "takimBitir", karsilastir: false }], d);
     expect(d).toMatchObject({ asama: "basla", ihtiyac: "telefon", yontem: null, turlar: [] });
-    expect(d.takimlar[0]).toMatchObject({ yontem: "spiral", degisiklik: 2, istek: null, teslim: { sureMs: 3000 } });
+    expect(d.takimlar[0]).toMatchObject({ yontem: "spiral", degisiklik: 3, istek: null, teslim: { sureMs: 3000 } });
     expect(karsilananTur(d.takimlar[0]!, "telefon")).toBe("2. tur");
     expect(karsilananTur(d.takimlar[0]!, "renkkoru")).toBe("1. tur");
     expect(karsilananTur(d.takimlar[0]!, "acele")).toBeNull();
@@ -283,6 +301,14 @@ describe("saklama", () => {
     depo.set("ibe-kur-v1", JSON.stringify({ asama: "kur", secim: { konu: "haber", yazi: "duz", renk: "mor", yerlesim: "yan" } }));
     expect(yukleKur()).toEqual(ilkKur());
     expect(ilkKur().secim).toEqual({ konu: "eticaret", ...BASLANGIC });
+  });
+
+  it("Dokunma alanından önceki kayıt bozulmaz: eksik alan her yerde Sıkı sayılır", () => {
+    let d = oynat([...basla("spiral"), { tip: "riskSec", risk: "renk" }, { tip: "sec", secim: { durum: "yazi" } }, { tip: "devret" }, ...test(5), { tip: "teslimeGec" }, ...test(5), { tip: "takimBitir", karsilastir: false }]);
+    d = oynat([{ tip: "basla", yontem: "selale", ihtiyac: "telefon" }, { tip: "devret" }, ...test(5), { tip: "istekAc" }, { tip: "sec", secim: { renk: "mor" } }], d);
+    depo.set("ibe-kur-v2", JSON.stringify(d, (ad, x) => (ad === "dokunma" ? undefined : x)));
+    expect(depo.get("ibe-kur-v2")).not.toContain("dokunma");
+    expect(yukleKur()).toEqual(d);
   });
 
   const gecmis = () => JSON.parse(depo.get("ibe-kur-gecmis-v1") ?? "null");

@@ -21,6 +21,8 @@ const KROKI: { [M in ModulId]: Record<Moduller[M], ReactNode> } = {
     ust: <><D x={1} y={1} w={46} h={5} /><A x={1} y={8} w={46} h={18} /></>,
     yan: <><D x={1} y={1} w={13} h={25} /><A x={16} y={1} w={31} h={25} /></>,
     simge: <>{[4, 10, 16, 22].map((y) => <Nokta key={y} x={4} y={y} />)}<A x={10} y={1} w={37} h={25} /></>,
+    alt: <><A x={1} y={1} w={46} h={17} /><D x={1} y={20} w={46} h={6} /></>,
+    hamburger: <>{[2, 6, 10].map((y) => <D key={y} x={2} y={y} w={12} h={2.4} />)}<A x={18} y={1} w={29} h={12} /><A x={1} y={15} w={46} h={11} /></>,
   },
   tanitim: {
     buyuk: <><D x={1} y={1} w={46} h={14} /><Uclu y={17} h={9} /></>,
@@ -39,6 +41,10 @@ const KROKI: { [M in ModulId]: Record<Moduller[M], ReactNode> } = {
     izgara: <>{[1, 17, 33].map((x) => <D key={x} x={x} y={4} w={14} h={19} />)}</>,
     liste: <>{[1, 10, 19].map((y) => <D key={y} x={1} y={y} w={46} h={7} />)}</>,
     tek: <><D x={14} y={1} w={20} h={12} /><D x={14} y={15} w={20} h={11} /></>,
+  },
+  dokunma: {
+    siki: <>{[5, 11, 17].map((y) => [11, 20, 29].map((x) => <D key={`${x} ${y}`} x={x} y={y} w={8} h={5} />))}</>,
+    genis: <>{[3, 26].map((x) => <D key={x} x={x} y={6} w={19} h={15} r={3} />)}</>,
   },
   kart: {
     buyuk: <><D x={13} y={1} w={22} h={16} /><A x={13} y={19} w={22} h={3} /><A x={13} y={24} w={14} h={2} /></>,

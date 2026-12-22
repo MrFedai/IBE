@@ -1,5 +1,5 @@
 import { ACELE_MS, IHTIYACLAR, RISKLER, SPRINT_SINIRI, YONTEMLER, type Ihtiyac, type Risk, type Yontem } from "./oyun";
-import { BASLANGIC, KONULAR, MODULLER, RENKLER, YAZILAR, farklar, kimlikler, type Gorev, type KonuId, type Parca, type Secim } from "./secenekler";
+import { BASLANGIC, KONULAR, MODULLER, RENKLER, YAZILAR, eskiSecim, farklar, kimlikler, type Gorev, type KonuId, type Parca, type Secim } from "./secenekler";
 
 /**
  * Etkinlik 2 "Yöntemi sen uygula": saf indirgeyici, olaylar düz JSON (canlı yansıtma aynı olayları yayabilsin).
@@ -199,7 +199,7 @@ const gecerli = (s: Secim | null | undefined) =>
 /** Eski `ibe-kur-v1` kaydı yok sayılır. */
 export function yukleKur(): KurDurum {
   try {
-    const k = JSON.parse(localStorage.getItem(ANAHTAR) ?? "null") as KurDurum | null;
+    const k = JSON.parse(localStorage.getItem(ANAHTAR) ?? "null", (ad, x) => (ad === "secim" || ad === "baz" || ad === "istek" ? eskiSecim(x) : x)) as KurDurum | null;
     const tamam = k && gecerli(k.secim) && gecerli(k.baz) && (k.istek === null || gecerli(k.istek)) && (k.yontem === null || k.yontem in YONTEMLER)
       && (k.ihtiyac === null || k.ihtiyac in IHTIYACLAR) && k.turlar.every((t) => gecerli(t.secim)) && k.takimlar.every((t) => gecerli(t.secim) && t.yontem in YONTEMLER);
     return tamam ? indirgeKur(k, { tip: "testIptal" }) : ilkKur(); // yenilenen sayfada süren test sayılmaz

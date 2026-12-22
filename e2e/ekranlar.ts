@@ -261,6 +261,12 @@ export async function yontemiUygula(p: Page, bak: Bak) {
   await bak("yöntem seç, teslim edenler");
   await oyunBasla(p, "Şelale");
   await bak("şelale şartname");
+  await sec(p, "Menü", "Altta");
+  await sec(p, "Dokunma alanı", "Geniş");
+  await bak("şelale şartname, menü altta, geniş");
+  await sec(p, "Menü", "Hamburger");
+  await dugme(p.locator(".ms"), "Menü").click();
+  await bak("şelale şartname, hamburger açık");
   await dugme(p, "Şartnameyi onayla ve kilitle").click();
   await dugme(p, "Siteyi ben kurmadım, başlat").click();
   await gorevOku(p);

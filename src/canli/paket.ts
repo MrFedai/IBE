@@ -1,6 +1,6 @@
 import type { Asama, KurDurum, Takim, TestSonucu } from "../kur/durum";
 import { GERI_BILDIRIMLER, IHTIYACLAR, RISKLER, YONTEMLER, type Ihtiyac, type Yontem } from "../kur/oyun";
-import { KONULAR, MODULLER, RENKLER, YAZILAR, kimlikler, type KonuId, type Secim } from "../kur/secenekler";
+import { KONULAR, MODULLER, RENKLER, YAZILAR, eskiSecim, kimlikler, type KonuId, type Secim } from "../kur/secenekler";
 
 /**
  * Canlı yansıtmanın paketleri (Supabase Realtime broadcast). Görüntü, ad, bakış kaydı gitmez; ekran veriden yeniden çizilir.
@@ -9,8 +9,8 @@ import { KONULAR, MODULLER, RENKLER, YAZILAR, kimlikler, type KonuId, type Secim
 
 /** Bir noktanın yeri: `i`. `[data-bolge]` öğesinin içinde (sırası aynı seçimde iki ekranda da aynıdır), -1 ise bütün sitenin içinde; x, y ∈ [0, 1] */
 export interface Capa { i: number; x: number; y: number }
-/** Sitede açık bölüm ve arama */
-export interface Gorunum { bolum: string | null; aranan: string }
+/** Sitede açık bölüm, arama ve (Hamburger) açık bölüm listesi */
+export interface Gorunum { bolum: string | null; aranan: string; menuAcik?: boolean }
 
 export interface DurumPaketi {
   v: 1;
@@ -67,8 +67,8 @@ const EN_UZUN_MS = 36e5;
 const testKopya = (t: TestSonucu): TestSonucu => ({ bitti: t.bitti, ...(t.doldu && { doldu: true }), sureMs: t.sureMs === null ? null : Math.min(t.sureMs, EN_UZUN_MS), yanlis: t.yanlis, kisi: null });
 const takimKopya = (t: Takim): Takim => ({
   yontem: t.yontem,
-  secim: { ...t.secim },
-  turlar: t.turlar.map((u) => ({ secim: { ...u.secim }, test: testKopya(u.test), ...(u.risk && { risk: u.risk }), ...(u.geri && { geri: u.geri }) })),
+  secim: eskiSecim(t.secim),
+  turlar: t.turlar.map((u) => ({ secim: eskiSecim(u.secim), test: testKopya(u.test), ...(u.risk && { risk: u.risk }), ...(u.geri && { geri: u.geri }) })),
   teslim: testKopya(t.teslim),
   degisiklik: t.degisiklik,
   istek: t.istek,
@@ -98,9 +98,11 @@ const metin = (x: unknown, en: number): x is string => typeof x === "string" && 
 const kimlik = (x: unknown): x is string => typeof x === "string" && /^[a-z2-7]{12}$/.test(x);
 
 /** Yalnız kendi anahtarlar ("constructor" gibi miras adlar geçmez); alan sayısı da tutmalı */
-const secimGecerli = (x: unknown): x is Secim =>
-  nesne(x) && Object.keys(x).length === 3 + kimlikler(MODULLER).length && anahtar(KONULAR, x.konu) && anahtar(YAZILAR, x.yazi) && anahtar(RENKLER, x.renk)
+const secimGecerli = (gelen: unknown): gelen is Secim => {
+  const x = eskiSecim(gelen);
+  return nesne(x) && Object.keys(x).length === 3 + kimlikler(MODULLER).length && anahtar(KONULAR, x.konu) && anahtar(YAZILAR, x.yazi) && anahtar(RENKLER, x.renk)
   && kimlikler(MODULLER).every((m) => anahtar(MODULLER[m].secenekler, x[m]));
+};
 const capa = (x: unknown): x is Capa => nesne(x) && tam(x.i, -1, 500) && sayi(x.x, 0, 1) && sayi(x.y, 0, 1);
 const test = (x: unknown): x is TestSonucu =>
   nesne(x) && typeof x.bitti === "boolean" && (x.doldu === undefined || typeof x.doldu === "boolean")
@@ -119,7 +121,7 @@ export function durumPaketi(x: unknown): DurumPaketi | null {
   if (!(x.yontem === null || anahtar(YONTEMLER, x.yontem)) || !anahtar(ASAMALAR, x.asama) || !tam(x.tur, 0, 5) || typeof x.teslimde !== "boolean") return null;
   if (!secimGecerli(x.secim) || !(x.ihtiyac === null || anahtar(IHTIYACLAR, x.ihtiyac))) return null;
   const s = x.secim as Secim, g = x.gorunum;
-  if (!nesne(g) || !(g.bolum === null || KONULAR[s.konu].bolumler.some((b) => b.ad === g.bolum)) || !metin(g.aranan, 40)) return null;
+  if (!nesne(g) || !(g.bolum === null || KONULAR[s.konu].bolumler.some((b) => b.ad === g.bolum)) || !metin(g.aranan, 40) || !(g.menuAcik === undefined || typeof g.menuAcik === "boolean")) return null;
   const p = x.pencere;
   if (!(p === null || (nesne(p) && tam(p.en, 100, 8000) && tam(p.boy, 100, 8000)))) return null;
   if (!sayi(x.kaydirma, 0, 1) || !(x.bakis === null || capa(x.bakis)) || !(x.tik === null || (capa(x.tik) && tam((x.tik as Capa & { n: unknown }).n, 0, 1e9)))) return null;
@@ -128,8 +130,8 @@ export function durumPaketi(x: unknown): DurumPaketi | null {
   if (!Array.isArray(x.takimlar) || x.takimlar.length > 10 || !x.takimlar.every(takim)) return null;
   // Yalnız bilinen alanlar kopyalanır: fazlası çizime ulaşmaz.
   return {
-    v: 1, id: x.id, sira: x.sira, yontem: x.yontem, asama: x.asama, tur: x.tur, teslimde: x.teslimde, secim: { ...s }, ihtiyac: x.ihtiyac,
-    gorunum: { bolum: g.bolum as string | null, aranan: g.aranan }, pencere: p === null ? null : { en: p.en as number, boy: p.boy as number },
+    v: 1, id: x.id, sira: x.sira, yontem: x.yontem, asama: x.asama, tur: x.tur, teslimde: x.teslimde, secim: eskiSecim(s), ihtiyac: x.ihtiyac,
+    gorunum: { bolum: g.bolum as string | null, aranan: g.aranan, ...(g.menuAcik && { menuAcik: true }) }, pencere: p === null ? null : { en: p.en as number, boy: p.boy as number },
     kaydirma: x.kaydirma, bakis: x.bakis as Capa | null, tik: x.tik as DurumPaketi["tik"], sonuc: so === null ? null : { bitti: so.bitti as boolean, doldu: so.doldu as boolean },
     takimlar: (x.takimlar as Takim[]).map(takimKopya),
   };
@@ -152,5 +154,6 @@ export function teslimEkle(liste: Teslim[], p: Pick<DurumPaketi, "id" | "ihtiyac
 export const teslimleriOku = (x: unknown): Teslim[] =>
   Array.isArray(x)
     ? x.filter((t) => nesne(t) && typeof t.anahtar === "string" && t.anahtar.length < 4000 && (t.ihtiyac === null || anahtar(IHTIYACLAR, t.ihtiyac)) && takim(t.takim))
-      .map((t) => ({ anahtar: t.anahtar, ihtiyac: t.ihtiyac, takim: takimKopya(t.takim) }))
+      // Anahtar yeniden kurulur: eksik alanı tamamlanan eski teslim, cihazından yeniden gelince çiftlenmesin
+      .map((t) => { const takim = takimKopya(t.takim); return { anahtar: `${t.anahtar.split(":")[0]}:${JSON.stringify(takim)}`, ihtiyac: t.ihtiyac, takim }; })
     : [];

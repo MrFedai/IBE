@@ -17,15 +17,31 @@
   :root[data-sunum] .ms {
     zoom: 1.27;
   }
+  :root[data-sunum] .ms[data-menu="alt"] .ms-menu button {
+    font-size: 1em;
+  }
 }
 .ms-ic {
   display: grid;
   grid-template: "bant" "bas" "govde" 1fr / minmax(0, 1fr);
   min-height: 100%;
 }
+/* ---------- Dokunma alanı: siki (~28 px) · genis (≥ 44 px, aralık da geniş: ekrana daha az öğe sığar) ---------- */
+.ms[data-dokunma="siki"] {
+  --dokun: max(28px, 1.75em);
+  --aralik: 0.75em;
+  --yan: 0.7em;
+  --simge: 1em;
+}
+.ms[data-dokunma="genis"] {
+  --dokun: max(44px, 2.75em);
+  --aralik: 1.6em;
+  --yan: 1.1em;
+  --simge: 1.5em;
+}
 .ms button {
-  min-height: 2.75em;
-  padding: 0 1em;
+  min-height: var(--dokun);
+  padding: 0 var(--yan);
   font: inherit;
   font-weight: 700;
 }
@@ -79,10 +95,10 @@
   font-weight: 700;
 }
 
-/* ---------- Menü: ust · yan · simge ----------
+/* ---------- Menü: ust · yan · simge · alt · hamburger ----------
    Sunum modunda önizleme dar kalır; "Solda" seçilince menü yine solda görünsün diye eşik orada düşer. */
 .ms[data-menu="ust"] .ms-menu {
-  padding: 0.2em calc(var(--kenar) - 1em);
+  padding: 0.2em calc(var(--kenar) - var(--yan));
 }
 .ms[data-menu="ust"] .ms-menu button:hover {
   color: var(--ms-ana);
@@ -141,7 +157,6 @@
     padding: 0;
   }
   .ms[data-menu="yan"] .ms-menu button {
-    min-height: 3em;
     padding: 0 1.05em;
   }
 }
@@ -155,14 +170,14 @@
 .ms[data-menu="simge"] .ms-menu button {
   display: grid;
   place-items: center;
-  width: 3.1em;
-  height: 3.1em;
+  width: var(--dokun);
+  height: var(--dokun);
   padding: 0;
   border-radius: 8px;
 }
 .ms[data-menu="simge"] .ms-menu svg {
-  width: 1.6em;
-  height: 1.6em;
+  width: 60%;
+  height: 60%;
 }
 .ms[data-menu="simge"] .ms-menu button:hover {
   background: #fff;
@@ -182,6 +197,112 @@
     flex-flow: column nowrap;
     padding: 0.6em;
     border-right: 1px solid color-mix(in srgb, var(--ms-ana) 25%, #fff);
+  }
+}
+
+/* Altta: çubuk sitenin altında sabit durur, liste arkasından kayar */
+.ms[data-menu="alt"] {
+  scroll-padding-bottom: 5em;
+}
+.ms[data-menu="alt"] .ms-ic {
+  grid-template: "bant" "logo" "govde" 1fr "menu" / minmax(0, 1fr);
+}
+.ms[data-menu="alt"] .ms-bas {
+  display: contents;
+}
+.ms[data-menu="alt"] .ms-menu {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  justify-content: center;
+  padding: 0.25em 0.4em;
+  border-top: 1px solid color-mix(in srgb, var(--ms-ana) 25%, #fff);
+  background: var(--ms-acik);
+  color: var(--ms-ana);
+}
+.ms[data-menu="alt"] .ms-menu button {
+  display: grid;
+  flex: 1 1 auto;
+  place-items: center;
+  align-content: center;
+  max-width: 14em;
+  padding: 0.1em 0.3em;
+  border-radius: 8px;
+  font-size: 0.85em;
+  line-height: 1.15;
+}
+.ms[data-menu="alt"] .ms-menu svg {
+  width: var(--simge);
+  height: var(--simge);
+}
+.ms[data-menu="alt"] .ms-menu button:hover {
+  background: #fff;
+}
+.ms[data-menu="alt"] .ms-menu button[aria-pressed="true"] {
+  background: var(--ms-ana);
+  color: #fff;
+}
+
+/* Hamburger: ☰ logonun solunda; açılınca aynı kutu aşağı uzar, sitenin üstüne gelir (altındakiler yerinden oynamaz) */
+.ms[data-menu="hamburger"] {
+  --bas: max(3.2em, var(--dokun) + 0.6em);
+}
+.ms[data-menu="hamburger"] .ms-bas {
+  position: relative;
+  display: flex;
+  align-items: center;
+  align-self: center;
+  min-height: var(--bas);
+  padding-left: calc(var(--kenar) + var(--dokun));
+}
+.ms[data-menu="hamburger"] .ms-logo {
+  padding-left: 0.4em;
+}
+.ms[data-menu="hamburger"] .ms-menu {
+  position: absolute;
+  top: calc((var(--bas) - var(--dokun)) / 2);
+  left: var(--kenar);
+  z-index: 1;
+  flex-flow: column nowrap;
+  border-radius: 8px;
+}
+.ms[data-menu="hamburger"] .ms-menu[data-acik] {
+  min-width: 13em;
+  background: #fff;
+  box-shadow: 0 0 0 1px var(--cizgi), 0 8px 24px rgb(0 0 0 / 0.22);
+}
+.ms[data-menu="hamburger"] .ms-menu button {
+  border-radius: 8px;
+  text-align: left;
+}
+.ms[data-menu="hamburger"] .ms-menu .ms-ac {
+  display: grid;
+  place-items: center;
+  width: var(--dokun);
+  padding: 0;
+  background: var(--ms-ana);
+  color: #fff;
+}
+.ms-ac svg {
+  width: 65%;
+  height: 65%;
+}
+.ms[data-menu="hamburger"] .ms-menu button:not(.ms-ac):hover {
+  background: var(--ms-acik);
+}
+.ms[data-menu="hamburger"] .ms-menu button[aria-pressed="true"] {
+  background: var(--ms-acik);
+  color: var(--ms-ana);
+}
+@container (min-width: 44rem) {
+  .ms:is([data-menu="alt"], [data-menu="hamburger"]) .ms-govde {
+    display: contents;
+  }
+  .ms[data-menu="alt"] .ms-ic {
+    grid-template: "bant bant" "logo arama" "tanitim tanitim" "liste liste" 1fr "menu menu" / minmax(0, 1fr) auto;
+  }
+  .ms[data-menu="hamburger"] .ms-ic {
+    grid-template: "bant bant" "bas arama" "tanitim tanitim" "liste liste" 1fr / minmax(0, 1fr) auto;
   }
 }
 
@@ -210,7 +331,7 @@
   align-self: center;
   gap: 0.5em;
   min-width: 0;
-  min-height: 2.75em;
+  min-height: var(--dokun);
   margin: 0.5em var(--kenar);
   padding: 0 0.75em;
   border: 1.5px solid var(--ms-soluk);
@@ -231,7 +352,7 @@
   flex: 1;
   width: 13em;
   min-width: 0;
-  min-height: 2.5em;
+  min-height: calc(var(--dokun) - 4px);
   font: inherit;
   color: inherit;
   outline: none;
@@ -355,7 +476,7 @@
 .ms[data-duzen="izgara"] ul {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, max(13rem, 30%)), 1fr));
-  gap: 1.25em;
+  gap: var(--aralik);
 }
 .ms[data-duzen="tek"] {
   --kose: 10px;
@@ -368,7 +489,7 @@
   margin-inline: auto;
 }
 .ms[data-duzen="tek"] li {
-  margin-bottom: 0.9em;
+  margin-bottom: var(--aralik);
   padding: 0.9em;
   border-radius: 14px;
   background: #fff;
@@ -408,7 +529,7 @@
   --kose: 4px;
 }
 .ms[data-duzen="liste"] li {
-  padding: 0.9em 0;
+  padding: var(--aralik) 0;
   border-top: 1px solid var(--cizgi);
 }
 .ms[data-duzen="liste"]:not([data-kart="yazi"]) li {
@@ -449,7 +570,7 @@
   }
 }
 
-/* "Telefonda tek el" (Filtre.tsx): Solda, Izgara ve Liste masaüstü dizilişini dar çerçevede de korur, sıkışır; Üstte / Simgeli ve Tek sütun
+/* "Telefonda tek el" (Filtre.tsx): Solda, Izgara ve Liste masaüstü dizilişini dar çerçevede de korur, sıkışır; öteki menüler ve Tek sütun
    rahat sığar. Kendiliğinden tek sütuna inselerdi ihtiyacın çözümü ile öteki seçimler arasında fark kalmazdı. */
 [data-filtre="telefon"] {
   --masaustu: 1;
@@ -505,12 +626,12 @@
 .ms[data-dugme="simge"] .ms-ana {
   display: grid;
   place-items: center;
-  width: 2.75em;
+  width: var(--dokun);
   padding: 0;
 }
 .ms[data-dugme="simge"] .ms-ana svg {
-  width: 1.35em;
-  height: 1.35em;
+  width: 55%;
+  height: 55%;
 }
 
 /* ---------- Yazı boyu: normal · buyuk (sitenin bütün yazıları em ile büyür) ---------- */

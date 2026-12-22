@@ -157,11 +157,12 @@ export const DURUM_RENGI = { var: "#2f7d1f", yok: "#c0392b" };
 export const MODULLER = {
   boyut: { ad: "Yazı boyu", secenekler: { normal: "Normal", buyuk: "Büyük" } },
   durum: { ad: "Durum gösterimi", secenekler: { renk: "Yalnız renk", yazi: "Renk + yazı" } },
-  menu: { ad: "Menü", secenekler: { ust: "Üstte", yan: "Solda", simge: "Simgeli" } },
+  menu: { ad: "Menü", secenekler: { ust: "Üstte", yan: "Solda", simge: "Simgeli", alt: "Altta", hamburger: "Hamburger" } },
   tanitim: { ad: "Tanıtım alanı", secenekler: { buyuk: "Büyük", ince: "İnce", yok: "Yok" } },
   arama: { ad: "Arama kutusu", secenekler: { var: "Var", yok: "Yok" } },
   kampanya: { ad: "Kampanya bandı", secenekler: { var: "Var", yok: "Yok" } },
   duzen: { ad: "Düzen", secenekler: { izgara: "Izgara", liste: "Liste", tek: "Tek sütun" } },
+  dokunma: { ad: "Dokunma alanı", secenekler: { siki: "Sıkı", genis: "Geniş" } },
   kart: { ad: "Ürün kartı", secenekler: { buyuk: "Büyük görsel", kucuk: "Küçük görsel", yazi: "Yalnız yazı" } },
   dugme: { ad: "Düğme", secenekler: { dolu: "Dolu", cerceve: "Çerçeveli", simge: "Yalnız simge" } },
 } as const;
@@ -186,8 +187,10 @@ export const farklar = (a: Secim, b: Secim) => PARCALAR.filter((p) => a[p] !== b
 /** Her takımın başladığı site: dört gizli ihtiyacın hiçbirini karşılamaz (kur.test.ts). */
 export const BASLANGIC: Omit<Secim, "konu"> = {
   yazi: "duz", renk: "mavi", boyut: "normal", durum: "renk",
-  menu: "ust", tanitim: "buyuk", arama: "yok", kampanya: "yok", duzen: "izgara", kart: "buyuk", dugme: "dolu",
+  menu: "ust", tanitim: "buyuk", arama: "yok", kampanya: "yok", duzen: "izgara", dokunma: "siki", kart: "buyuk", dugme: "dolu",
 };
+/** Dokunma alanı 22.12.2026'da eklendi: ondan önceki kayıtta ve pakette alan yoktur, başlangıç değeri sayılır. */
+export const eskiSecim = <T,>(s: T): T => (typeof s === "object" && s !== null ? { dokunma: BASLANGIC.dokunma, ...s } : s);
 
 /** Kurulan sitede bulunan bölgeler: kapatılan modülün bölgesi o sitede yoktur. */
 export const bolgeleri = (s: Secim) =>

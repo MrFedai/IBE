@@ -1,6 +1,6 @@
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import type { Gorunum } from "../canli/paket";
-import { Search } from "lucide-react";
+import { Menu, Search } from "lucide-react";
 import { BANT, DURUM_RENGI, KONULAR, METIN, RENKLER, YAZILAR, type Konu, type Oge, type Secim } from "./secenekler";
 import { Resim } from "./cizim/Resim";
 import "./site.css";
@@ -40,15 +40,22 @@ export function ModulerSite({ secim, hedef = KONULAR[secim.konu].gorevler[2].hed
   const [arananIc, setAranan] = useState("");
   const bolum = gorunum ? gorunum.bolum : bolumIc;
   const aranan = gorunum ? gorunum.aranan : arananIc;
-  useEffect(() => gorunumDegisti?.({ bolum: bolumIc, aranan: arananIc }), [bolumIc, arananIc, gorunumDegisti]);
+  const [menuIc, setMenu] = useState(false);
+  const hamburger = secim.menu === "hamburger";
+  const menuAcik = hamburger && !!(gorunum ? gorunum.menuAcik : menuIc);
+  const menuDugmesi = useRef<HTMLButtonElement>(null);
+  useEffect(() => gorunumDegisti?.({ bolum: bolumIc, aranan: arananIc, ...(menuAcik && { menuAcik }) }), [bolumIc, arananIc, menuAcik, gorunumDegisti]);
   const [durum, setDurum] = useState<string | null>(null);
   const araniyor = secim.arama === "var" && sade(aranan) !== "";
   const acik = araniyor ? undefined : konu.bolumler.find((b) => b.ad === bolum);
   const ogeler = araniyor ? ara(konu, aranan) : acik?.ogeler ?? oneCikanlar(konu);
   const baslik = araniyor ? `"${aranan.trim()}" için ${ogeler.length ? `${ogeler.length} sonuç` : "sonuç yok"}` : acik?.ad ?? ACILIS;
 
-  const bolumAc = (ad: string) => { setBolum(ad); setAranan(""); setDurum(null); bolumAcildi?.(ad); };
-  const arat = (yeni: string) => { setAranan(yeni); setDurum(null); bolumAcildi?.(sade(yeni) ? `Arama: ${yeni.trim()}` : bolum ?? ACILIS); };
+  const gorunen = (arama: string) => (sade(arama) ? `Arama: ${arama.trim()}` : bolum ?? ACILIS);
+  /** Hamburger: açılan liste sitenin üstüne gelir; ısı haritası onu ayrı görünüm sayar */
+  const menuAyarla = (ac: boolean) => { setMenu(ac); bolumAcildi?.(ac ? "Menü açık" : gorunen(aranan)); };
+  const bolumAc = (ad: string) => { setBolum(ad); setAranan(""); setDurum(null); setMenu(false); bolumAcildi?.(ad); menuDugmesi.current?.focus(); };
+  const arat = (yeni: string) => { setAranan(yeni); setDurum(null); setMenu(false); bolumAcildi?.(gorunen(yeni)); };
   const al = (o: Oge) => {
     if (o.yok) return bildir(`${o.ad}: ${konu.durumlar[1].toLocaleLowerCase("tr")}.`, false);
     bildir(`${o.ad} ${konu.oldu}`, o.ad === hedef);
@@ -64,6 +71,7 @@ export function ModulerSite({ secim, hedef = KONULAR[secim.konu].gorevler[2].hed
       data-menu={secim.menu}
       data-tanitim={secim.tanitim}
       data-duzen={secim.duzen}
+      data-dokunma={secim.dokunma}
       data-kart={secim.kart}
       data-dugme={secim.dugme}
       style={{ "--ms-ana": renk.ana, "--ms-acik": renk.acik, "--ms-metin": METIN.ana, "--ms-soluk": METIN.soluk, "--ms-bant": BANT, "--ms-var": DURUM_RENGI.var, "--ms-yok": DURUM_RENGI.yok, fontFamily: `${YAZILAR[secim.yazi].aile}, system-ui, sans-serif` } as CSSProperties}
@@ -74,10 +82,12 @@ export function ModulerSite({ secim, hedef = KONULAR[secim.konu].gorevler[2].hed
         )}
         <div className="ms-bas">
           <p className="ms-logo" data-bolge="logo"><konu.Simge aria-hidden />{konu.site}</p>
-          <nav className="ms-menu" data-bolge="menu" aria-label={`${konu.site} menüsü`}>
-            {konu.bolumler.map((b) => (
+          <nav className="ms-menu" data-bolge="menu" data-acik={menuAcik || undefined} aria-label={`${konu.site} menüsü`}
+            onKeyDown={(e) => { if (menuAcik && e.key === "Escape") { e.stopPropagation(); menuAyarla(false); menuDugmesi.current?.focus(); } }}>
+            {hamburger && <button ref={menuDugmesi} type="button" className="ms-ac" aria-label="Menü" aria-expanded={menuAcik} onClick={() => menuAyarla(!menuAcik)}><Menu aria-hidden /></button>}
+            {(!hamburger || menuAcik) && konu.bolumler.map((b) => (
               <button key={b.ad} type="button" aria-label={b.ad} aria-pressed={b === acik} data-yanlis={b.ogeler.some((o) => o.ad === hedef) ? undefined : "Görevde olmayan bölüm"} onClick={() => bolumAc(b.ad)}>
-                {secim.menu === "simge" ? <b.Simge aria-hidden /> : b.ad}
+                {(secim.menu === "simge" || secim.menu === "alt") && <b.Simge aria-hidden />}{secim.menu !== "simge" && b.ad}
               </button>
             ))}
           </nav>

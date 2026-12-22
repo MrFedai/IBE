@@ -77,7 +77,7 @@ export class Yayinci {
     this.d = d;
     this.planla();
   }
-  gorunumDegisti(g: Gorunum) { this.gorunum = { bolum: g.bolum, aranan: g.aranan.slice(0, 40) }; this.planla(); }
+  gorunumDegisti(g: Gorunum) { this.gorunum = { ...g, aranan: g.aranan.slice(0, 40) }; this.planla(); }
   bakis(n: { x: number; y: number } | null) { this.bakisNokta = n && { ...n, t: performance.now() }; this.planla(); }
 
   private tiklandi(e: MouseEvent) {
