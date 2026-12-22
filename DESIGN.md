@@ -35,6 +35,8 @@ kabuk aynı sayfa gibi durur.
 - Öğe çizimleri (`src/kur/cizim/`): düz renk, çizgisiz, en az üç doygun renk, 120 birim kare; zemin rengi çizimin kendindedir, temadan renk
   almaz. Yemeğin bir bölümü örnek sitelerin `Tabak` çizimidir. Fotoğraf ve dış kaynak yok.
 - Kampanya bandı her temada aynı sarıdır (`BANT`): dikkati görevden bilerek çeker, hareket etmez. Simgeli menü ve düğmede erişilebilir ad hep var.
+- Kurulan sitede ölçü `--dokun`, `--aralik`, `--yan`, `--simge` ile Dokunma alanından gelir. Altta: çubuk `sticky`, liste arkasından kayar. Hamburger: ☰ logonun solunda
+  (telefonda sağ üst köşe tam ekran düğmesinindir), liste aynı `data-bolge="menu"` kutusunda aşağı açılır, altındakini oynatmaz; seçince ve Esc ile kapanır.
 - Tema koyu + açık, sistem temasını izlemez (seçim `localStorage` `ibe-tema-v2`, yalnız düğmeyle yazılır). Varsayılan koyu (gece yeşili;
   kullanıcı, 22.12.2026), açık tema durur. Kabuğun teması sitelerinkini değiştirmez; Çevik'in kendi tema ve palet ayarı vardır.
 - Birincil (mürekkep / lime): birincil düğme, süren panelin kenarı. Seçili segment ve kutu lime soft (`primary-soft`); odak ayrı renk (turuncu).
@@ -102,8 +104,11 @@ Kodda eski adıyla durur (`data-sunum`, `sunum:`, `ibe-sunum`); "Sunum" yalnız 
   öğretmenin önerdiği konu seçili gelir, altındaki küçük yazı öneriyi adıyla söyler; kilit yalnız o cihazda teslimden sonra. Yöntem kartı = yöntem
   zemininde simge + ad + akış cümlesi, altında üç numaralı adım. Metinler `oyun.ts`'te, adım tek satıra sığacak kadar kısa. Üç düğme de doludur: eşit seçenek.
   16:9 projektör modunda kaydırmadan sığar; 4:3'te dikey kayar.
-- Etkinlik 2 seçim paneli üç gruptur (Görünüm, Sayfa, Ürünler); grupları çizgi ayırır, adları yalnız ekran okuyucuda (12 parça sığsın).
-  Solda ad, sağda seçenek; Yazı boyu ve Durum gösterimi yarım genişlikte, ad üstte. Modüllerde küçük kroki (dolu = modülün kendisi).
+- Etkinlik 2 seçim paneli dört risk başlığıdır (Okunabilirlik, Renk, Ekran boyu, Dikkat); kaynağı `RISKLER` (`oyun.ts`), Spiral'in risk ekranıyla aynı liste.
+  Başlık ayırıcı çizginin üstünde durur, satır yemez; kural notu başlığın satırındadır. 13 parça 9 satır: Yazı boyu + Düğme ve Düzen + Dokunma alanı
+  bir satırı paylaşır (ad üstte), Arama + Kampanya da (ad solda). Menü beş hücre tek satır. Seçenek hep görünür düğmedir, açılan liste yok.
+  Modüllerde küçük kroki (dolu = modülün kendisi); Durum gösterimi ve Tanıtım alanında adın solunda, ötekilerde üstünde (yükseklik için).
+  Üç yöntemde 1920x1080 ve 1366x768'de kaymaz; 1280x720'de 3 piksel, geri bildirimli Çevik sprintinde 24 piksel kayar (onay düğmesi hep görünür).
   Yöntemin kilitlediği parça `disabled` + kilit simgesi + %45 opaklık.
 - Gizli ihtiyaç filtreleri testte yalnız test edilen sitenin kutusundadır (`data-filtre`); üst bar ve **Görevi bırak** filtresiz. Yanıp sönme, titreme, geçiş yok.
 - Karşılaştırmada **Siteleri filtreyle gör** (`FiltreSec`): dört hap, seçilisi lime soft zeminde. Geniş ekranda başlık satırının sağında (önizlemelerin boyu

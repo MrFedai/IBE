@@ -91,7 +91,7 @@ Aynı malzeme, farklı süreç → farklı sonuç. Tasarım: `~/fai_notes/ibe/ET
    |---|---|---|
    | Gözlüğünü unutmuş | site hafif bulanık (`blur`, sabit) | Yazı boyu Büyük ve yazılı düğme |
    | Renk körü (kırmızı-yeşil) | SVG `feColorMatrix` döteranopi | Durum gösterimi: Renk + yazı |
-   | Telefonda tek el | site 390 piksel çerçevede; Solda, Izgara ve Liste masaüstü dizilişini korur, sıkışır | Menü Üstte / Simgeli ve Düzen Tek sütun |
+   | Telefonda tek el | site 390 piksel çerçevede; Solda, Izgara ve Liste masaüstü dizilişini korur, sıkışır | Menü Solda değil, Düzen Tek sütun ve Dokunma alanı Geniş |
    | Acelesi var | 30 sn sınır, kalan süre görünür; dolunca "Süre doldu" | Arama Var, Kampanya Yok, Tanıtım İnce / Yok |
 
    Her konunun öğelerinin durumu vardır (Stokta / Tükendi, Randevu var / Dolu …); görev durumu da ister.
@@ -103,7 +103,7 @@ Aynı malzeme, farklı süreç → farklı sonuç. Tasarım: `~/fai_notes/ibe/ET
    - **Şelale:** bütün seçimler baştan, "Onayla" ile kilit; ara test yok, doğrudan teslim testi. Teslimden sonra **Değişiklik iste** →
      "Bu tasarım başlangıçta onaylanmıştır…" yanıtı; istek kaydedilir, test edilmez.
    - **Spiral:** 2 tur. Tur başında risk (Okunabilirlik → yazı tipi, yazı boyu, düğme · Renk → tema rengi, durum · Ekran boyu → menü, düzen,
-     ürün kartı · Dikkat → arama, kampanya, tanıtım); turda yalnız o riskin parçaları değişir. Prototip testi, sonra **Git** ya da **Gitme** (teslim).
+     dokunma alanı, ürün kartı · Dikkat → arama, kampanya, tanıtım); turda yalnız o riskin parçaları değişir. Şartname paneli üç yöntemde de bu dört başlıkla dizilir. Prototip testi, sonra **Git** ya da **Gitme** (teslim).
    - **Çevik:** 2 sprint, sprintte en çok 2 parça değişir. Sprint sonu test, test eden 5 geri bildirimden birini seçer; takım sonraki sprintte görür.
    - Her test ekranı "bir öncekinden başka biri yapsın" diye hatırlatır, zorlamaz.
 3. **Teslim testi:** siteyi hiç görmemiş biri, aynı gizli ihtiyaçla görevi yapar. Yalnız burada isteğe bağlı ekran paylaşımı ve göz takibi:
@@ -127,11 +127,12 @@ Aynı malzeme, farklı süreç → farklı sonuç. Tasarım: `~/fai_notes/ibe/ET
    |---|---|
    | Yazı boyu | Normal · Büyük |
    | Durum gösterimi | Yalnız renk (bilinçli kusur) · Renk + yazı |
-   | Menü | Üstte · Solda · Simgeli (yalnız simge) |
+   | Menü | Üstte · Solda · Simgeli (yalnız simge) · Altta (sabit çubuk, simge + ad) · Hamburger (☰ açar; bölüme bir tık fazla, bilinçli bedel) |
    | Tanıtım alanı | Büyük (çizimli) · İnce · Yok |
    | Arama kutusu | Var · Yok (bütün öğelerde öğe ve bölüm adına göre arar) |
    | Kampanya bandı | Var · Yok (görevle ilgisizdir, tıklaması yanlış tıklama sayılır) |
    | Düzen | Izgara · Liste · Tek sütun |
+   | Dokunma alanı | Sıkı (başlangıç; düğme ve menü öğesi ~28 piksel) · Geniş (en az 44 piksel, aralıklar da geniş: ekrana daha az öğe sığar) |
    | Ürün kartı | Büyük görsel · Küçük görsel · Yalnız yazı |
    | Düğme | Dolu · Çerçeveli · Yalnız simge |
 
@@ -162,6 +163,9 @@ canlı düğmeleri görünmez, Etkinlik 2 tek cihazda tam çalışır (yedek: te
    Takımlar ayrı konu kurduysa tablo "Konu: …" başlığı yerine takım başına **Konu** satırı gösterir. Konu farklıysa görev de farklıdır:
    teslim süresi ve yanlış tıklama birebir karşılaştırılamaz (yöntemin etkisi konunun etkisinden ayrılamaz); ihtiyacın karşılandığı tur karşılaştırılır.
    Sonuçlar yalnız izleyicinin tarayıcısında durur (`ibe-izle-v1`); **Yeni oda** siler, yeni kod ve yeni ihtiyaç verir.
+
+Yayından sonra açık kalmış projektör sekmesini **yenile**: eski sekme yeni seçenekleri (Menü Altta / Hamburger, Dokunma alanı) tanımaz, o takımın kutusu
+güncellenmez. Tersi sorun değil: yeni sekme eski takım sayfasını Dokunma alanı Sıkı sayarak gösterir.
 
 - Bağlantı koparsa takım tek başına oynamayı sürdürür; izleyici o kutuda "Bağlantı koptu" yazar, dönünce son durumdan sürer
   (takım 5 sn'de bir tam durumu yeniden gönderir; ~11 sn ses gelmezse kopuk sayılır).
