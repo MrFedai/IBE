@@ -104,7 +104,8 @@ Kodda eski adıyla durur (`data-sunum`, `sunum:`, `ibe-sunum`); "Sunum" yalnız 
 - Karşılaştırmada **Siteleri filtreyle gör** (`FiltreSec`): dört hap, seçilisi lime soft zeminde. Geniş ekranda başlık satırının sağında (önizlemelerin boyu
   azalmaz), telefonda önizlemelerin hemen üstünde. Başka hiçbir ekranda yok: gizli ihtiyacı önceden ele verir. Filtre ekran karesine değil sitenin
   kendisine uygulanır, bu yüzden ısı / tıklama haritasının yerine site gelir. Açılıştaki ilk iki öğe biri uygun biri değildir: renk körlüğü örneği önizlemede görülür.
-- Karşılaştırmanın sonunda, önizlemelerden sonra ve düğmelerden önce proje boyutu sorusu (`BoyutSorusu soru`): yalnız takım cihazında, izleyicide yok.
+- Proje boyutu sorusu (`BoyutSorusu soru`): yalnız takım cihazında, izleyicide yok. ≥ 1280'de (sunum modu dışında; `yanyana:`) tablonun sağındaki yarıda, her boyut tek satır
+  (ad · yöntemler · neden); böylece ekran 1366x768'de de kaymaz, önizleme en az 10rem kalır. Daha darda önizlemelerden sonra, düğmelerden önce (sayfa kayar).
   Sonuçlar'da aynı kutu yalnız gösterir (başlığı "Etkinlik 2: …"), **Yanıtı değiştir** yalnız karşılaştırmada.
 - Sonuçlar: girişli kişi seçili açılır; hiç kaydı yoksa ve başkasının varsa "Bütün katılımcılar". Pusula'nın altında **Etkinlik 2: Yöntemi sen uygula**
   teslim tablosu (yeniden eskiye, "Bütün katılımcılar"da Kişi sütunu da var; bitmeyen testin süresi altında "Süre doldu" / "Görev bırakıldı"). Gizli ihtiyacın adı

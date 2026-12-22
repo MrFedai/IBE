@@ -61,10 +61,11 @@ function Form({ ilk, bitti }: { ilk: Taslak | BoyutYaniti; bitti: () => void }) 
   return (
     <form onSubmit={kaydet}>
       <p className="text-[0.85rem] text-muted">Takımların sürecini gördün; kendi görüşünü seç. Doğru ya da yanlış yanıt yok.</p>
-      <div className="mt-3 grid gap-x-6 gap-y-4 min-[900px]:grid-cols-3">
+      {/* ≥ 1280: kutu tablonun yanında dar durur; her boyut tek satır (ad · yöntemler · neden) */}
+      <div className="mt-3 grid gap-x-6 gap-y-4 min-[900px]:grid-cols-3 yanyana:grid-cols-1 yanyana:gap-y-2">
         {BOYUTLAR.map((b) => (
-          <fieldset key={b} className="min-w-0">
-            <legend className="mb-1.5 font-medium s18">{BOYUT_ADI[b]}</legend>
+          <div key={b} role="group" aria-labelledby={`boyut-ad-${b}`} className="min-w-0 yanyana:grid yanyana:grid-cols-[6.5rem_minmax(0,3fr)_minmax(0,2fr)] yanyana:items-center yanyana:gap-x-3">
+            <p id={`boyut-ad-${b}`} className="mb-1.5 font-medium s18 yanyana:mb-0">{BOYUT_ADI[b]}</p>
             <div className="grid grid-cols-3 gap-1.5 sunum:grid-cols-[repeat(auto-fit,minmax(6rem,1fr))]">
               {TASARIMLAR.map((y) => (
                 <label key={y} className={`dgm relative min-w-0 !px-1 has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-3 has-[:focus-visible]:outline-odak ${t[b].yontem === y ? "!border-primary-ink !bg-primary-soft font-semibold" : ""}`}>
@@ -73,11 +74,11 @@ function Form({ ilk, bitti }: { ilk: Taslak | BoyutYaniti; bitti: () => void }) 
                 </label>
               ))}
             </div>
-            <label className="mt-2 block text-[0.85rem] text-muted">
-              Neden? (isteğe bağlı)
-              <input type="text" maxLength={200} autoComplete="off" value={t[b].gerekce} onChange={(e) => yaz(b, { gerekce: e.target.value })} className="mt-1 block min-h-9 w-full rounded-[8px] border border-line2 bg-bg px-3 text-[0.95rem] text-text s18" />
+            <label className="mt-2 block text-[0.85rem] text-muted yanyana:mt-0">
+              <span className="yanyana:sr-only">Neden? (isteğe bağlı)</span>
+              <input type="text" maxLength={200} autoComplete="off" placeholder="Neden? (isteğe bağlı)" value={t[b].gerekce} onChange={(e) => yaz(b, { gerekce: e.target.value })} className="mt-1 block min-h-9 w-full rounded-[8px] border border-line2 bg-bg px-3 text-[0.95rem] text-text s18 placeholder:text-transparent yanyana:mt-0 yanyana:placeholder:text-muted" />
             </label>
-          </fieldset>
+          </div>
         ))}
       </div>
       <div className="mt-3 flex flex-wrap items-center gap-3">

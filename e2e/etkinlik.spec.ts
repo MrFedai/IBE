@@ -396,6 +396,38 @@ test("telefon ihtiyacı: Izgara ve Solda dar çerçevede sıkışır, Tek sütun
   expect(sutun).toMatchObject({ "Üstte + Izgara": 3, "Solda + Izgara": 3, "Üstte + Tek sütun": 1 });
 });
 
+// 2000x1090: kök yazı boyu genişlikle büyür, yükseklik aynı kalır (kullanıcının ekranı)
+for (const [g, y] of [[1920, 1080], [2000, 1090], [1440, 900], [1366, 768]])
+  test(`${g}x${y}: karşılaştırma kaydırmadan sığar; boyut sorusu açıkken de, yanıtlanınca da`, async ({ page }) => {
+    await page.setViewportSize({ width: g, height: y });
+    await page.goto("/#/kur");
+    for (const sonraki of ["Sıradaki takım başlasın", "Sıradaki takım başlasın", "Takımları karşılaştır"]) { // üç takım: tablo dört sütun
+      await selaleTeslim(page);
+      await dugme(page, "Siteyi ben kurmadım, başlat").click();
+      await gorevOku(page);
+      await dugme(site(page), "Ayakkabı").click();
+      await dugme(site(page), "Sepete ekle: Bez ayakkabı").click();
+      await dugme(page, sonraki).click();
+    }
+    const ekran = page.locator('[data-test="karsilastir"]');
+    const soru = page.locator('[data-test="boyut-sorusu"]');
+    const olc = () => ekran.evaluate((e) => ({ tasma: e.scrollHeight - e.clientHeight, onizleme: Math.round(e.querySelector("figure")!.getBoundingClientRect().height) }));
+    await expect(dugme(soru, "Yanıtı kaydet")).toBeVisible();
+    await cek(page, `93-karsilastirma-soru-${g}x${y}`);
+    const acik = await olc();
+    expect(acik.tasma, "soru açık").toBeLessThanOrEqual(0);
+    expect(await page.locator('[data-test="karsilastirma"]').evaluate((e) => e.parentElement!.scrollWidth - e.parentElement!.clientWidth), "tablo yana kaymaz").toBeLessThanOrEqual(0);
+    expect(acik.onizleme, "soru açık, önizleme boyu").toBeGreaterThanOrEqual(150);
+    for (const [boyut, yontem] of [["Küçük proje", "Şelale"], ["Orta proje", "Spiral"], ["Büyük proje", "Çevik"]] as const)
+      await soru.getByRole("group", { name: boyut }).getByRole("radio", { name: yontem }).check();
+    await soru.getByRole("group", { name: "Büyük proje" }).getByRole("textbox", { name: "Neden? (isteğe bağlı)" }).fill("İhtiyaçlar yolda değişir");
+    await dugme(soru, "Yanıtı kaydet").click();
+    await expect(dugme(soru, "Yanıtı değiştir")).toBeVisible();
+    await cek(page, `93-karsilastirma-yanit-${g}x${y}`);
+    expect((await olc()).tasma, "yanıtlı").toBeLessThanOrEqual(0);
+    expect(await tasma(page)).toBeLessThanOrEqual(0);
+  });
+
 for (const [g, y] of [[1920, 1080], [1366, 768], [1280, 720], [1024, 768]])
   test(`${g}x${y}: seçimler ve devretme düğmesi sığar, sol menü solda kalır`, async ({ page }) => {
     await page.setViewportSize({ width: g!, height: y! });

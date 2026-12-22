@@ -83,6 +83,14 @@
     }
   }
 }
+/* Karşılaştırma: boyut sorusu tablonun yanında. Sunum modunda yazı büyür, tablo yarım genişliğe sığmaz: orada alt alta kalır. */
+@custom-variant yanyana {
+  @media (min-width: 1280px) {
+    :root:not([data-sunum]) & {
+      @slot;
+    }
+  }
+}
 @media (min-width: 900px) {
   :root[data-sunum] {
     --punto: calc(min(100vh, 75vw) / 540);

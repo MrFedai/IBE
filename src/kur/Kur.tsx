@@ -579,12 +579,12 @@ function Karsilastir({ d, gonder }: Ozellik) {
   const haritali = d.takimlar.some((t) => t.teslim.kisi && sahneleri(t.teslim.kisi).length > 0);
   const yanitli = !!useLab().d.boyut; // dolu düğme tek: yanıtlanana dek "Yanıtı kaydet"
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-3 min-[900px]:grid min-[900px]:grid-cols-[minmax(20rem,1fr)_auto] min-[900px]:grid-rows-[auto_max-content_minmax(18rem,1fr)_auto_auto] min-[900px]:*:col-span-full">
+    <div data-test="karsilastir" className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-3 min-[900px]:grid min-[900px]:grid-cols-[minmax(20rem,1fr)_auto] min-[900px]:grid-rows-[auto_max-content_minmax(18rem,1fr)_auto_auto] min-[900px]:*:col-span-full yanyana:grid-cols-2 yanyana:grid-rows-[auto_max-content_minmax(10rem,1fr)_auto]">
       <div className="px-1 min-[900px]:!col-[1]">
         <Baslik sayfa>Gizli ihtiyaç: {ihtiyac.ad}</Baslik>
         <p className="s18"><span className="text-muted">Çözen seçim: </span>{ihtiyac.cozum}.</p>
       </div>
-      <div className="kart shrink-0 overflow-x-auto">
+      <div className="kart shrink-0 overflow-x-auto yanyana:!col-[1]">
         <KarsilastirmaTablosu takimlar={d.takimlar} ihtiyac={d.ihtiyac!} />
       </div>
       <FiltreSec secili={filtre} sec={setFiltre} not={haritali ? "Filtre seçilince haritanın yerinde site görünür." : undefined} />
@@ -604,8 +604,9 @@ function Karsilastir({ d, gonder }: Ozellik) {
           );
         })}
       </div>
-      {/* Sunumun bölüm sonu sorusu: tablo ve önizlemelerden sonra, yalnız takım cihazında (projektöre eklenmez) */}
-      <BoyutSorusu soru />
+      {/* Sunumun bölüm sonu sorusu: yalnız takım cihazında (projektöre eklenmez). Sırası önizlemelerden sonra;
+          ≥ 1280'de tablonun yanındaki boş yere geçer, yoksa ekran tek sayfaya sığmaz. */}
+      <div className="grid shrink-0 yanyana:!col-[2] yanyana:row-start-2"><BoyutSorusu soru /></div>
       <div className="flex flex-wrap items-center justify-end gap-2">
         <button type="button" className="dgm" onClick={() => gonder({ tip: "takimBastan" })}><Users aria-hidden />Başka takım da denesin</button>
         <button type="button" className={`dgm ${yanitli ? "dgm-ana" : ""}`} onClick={() => git("/")}><House aria-hidden />Etkinliklere dön</button>

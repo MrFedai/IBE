@@ -119,7 +119,7 @@ Aynı malzeme, farklı süreç → farklı sonuç. Tasarım: `~/fai_notes/ibe/ET
    tıklama, test sayısı, değişiklik sayısı, ihtiyacın karşılandığı tur (teslim edilen site karşılamıyorsa "Karşılanmadı"), takım başına ısı haritası, tıklama haritası ya da site.
    **Siteleri filtreyle gör:** Filtresiz · Bulanık görme · Renk körlüğü · Telefonda tek el; seçilen filtre bütün sitelere birden uygulanır (takım
    cihazında ve `#/izle`'de). Yalnız bu ekrandadır, Filtresiz açılır. Filtre seçilince haritanın yerinde site görünür, Filtresiz haritayı geri getirir.
-   Altında **proje boyutu sorusu** (küçük / orta / büyük proje için yöntem ve isteğe bağlı neden; görüştür, puanlanmaz): takım cihazında,
+   Tablonun yanında (dar ekranda altta) **proje boyutu sorusu** (küçük / orta / büyük proje için yöntem ve isteğe bağlı neden; görüştür, puanlanmaz): takım cihazında,
    girişteki kişinin adıyla saklanır ve Sonuçlar'da görünür. Projektördeki karşılaştırmada sorulmaz; izleyen sözlü yanıtlar.
 
    | Modül | Seçenekler |

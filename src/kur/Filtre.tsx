@@ -29,7 +29,7 @@ export function Filtre({ ihtiyac, children }: { ihtiyac: Ihtiyac | null; childre
  */
 export function FiltreSec({ secili, sec, not }: { secili: Gosterim | null; sec: (g: Gosterim | null) => void; not?: string }) {
   return (
-    <div role="group" aria-label="Siteleri filtreyle gör" data-test="filtre-sec" className="flex flex-wrap items-center gap-x-3 gap-y-1.5 px-1 min-[900px]:!col-[2] min-[900px]:row-start-1 min-[900px]:max-w-[44rem] min-[900px]:justify-end min-[900px]:self-center">
+    <div role="group" aria-label="Siteleri filtreyle gör" data-test="filtre-sec" className="flex flex-wrap items-center gap-x-3 gap-y-1.5 px-1 min-[900px]:!col-[2] min-[900px]:row-start-1 min-[900px]:justify-self-end min-[900px]:max-w-[44rem] min-[900px]:justify-end min-[900px]:self-center">
       <span aria-hidden className="text-muted s18">Siteleri filtreyle gör</span>
       <div className="flex flex-wrap gap-1.5">
         {([[null, "Filtresiz"], ...Object.entries(GOSTERIMLER)] as [Gosterim | null, string][]).map(([g, ad]) => (
