@@ -3,7 +3,9 @@ import { pusulaYerine } from "./ekranlar";
 
 // Telefonda çerçeveli sayfalar (Sunum, Pusula) ekrana sığar: alttaki düğmeler ekran dışında kalmaz, dokunulur.
 const { defaultBrowserType: _, ...se } = devices["iPhone SE"];
-test.use({ ...se });
+// Ölçek 1: Chrome 159, öykünülen 2x ekranda ayrı süreçteki çerçevenin içini yarı boyda sayar, dokunuş düğmeyi ıskalar.
+// Gerçek 2x ekranda (--force-device-scale-factor=2) sorun yok; yerleşim CSS pikseliyle ölçüldüğü için sonuç değişmez.
+test.use({ ...se, deviceScaleFactor: 1 });
 
 const SAHTE_SUNUM = `<!doctype html><meta charset="utf-8"><body style="margin:0;height:100dvh;display:flex;flex-direction:column">
 <main style="flex:1">slayt</main><button id="next" style="height:44px" onclick="this.textContent='Geçti'">İleri</button></body>`;
