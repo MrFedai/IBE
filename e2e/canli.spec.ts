@@ -175,6 +175,35 @@ test("tek telefon takımı: ince uzun site projektörde kutuyu doldurur, geniş 
   expect((await sl.locator('[data-test="izle-site"]').boundingBox())!.width).toBeGreaterThan(1500);
 });
 
+test("telefonda sayfa kayınca izleyici aynı bölümü gösterir: altta alt, yukarıda üst; ≤ 1 sn'de", async ({ page: v, context }) => {
+  await sahteAktarim(context);
+  await v.setViewportSize({ width: 1280, height: 720 });
+  const kod = await izleyiciAc(v, "gozluk");
+  const t = await context.newPage();
+  await t.setViewportSize({ width: 390, height: 844 });
+  await takimBagla(t, kod);
+  await oyunBasla(t, "Şelale");
+  await sec(t, "Yazı boyu", "Büyük");
+  await dugme(t, "Şartnameyi onayla ve kilitle").click();
+  await dugme(t, "Siteyi ben kurmadım, başlat").click();
+  await gorevOku(t);
+  await t.evaluate(() => scrollTo(0, 0));
+  const ms = kutu(v, "Şelale").locator(".ms");
+  const [ilk, son] = [ms.locator(".ms-logo"), ms.locator(".ms-liste li").last()];
+  await expect(ilk).toBeInViewport();
+  await expect(son).not.toBeInViewport({ ratio: 0.5 }); // izleyicide de kaydırılacak yer var
+
+  const enAlt = () => t.evaluate(() => { scrollTo(0, document.documentElement.scrollHeight); return scrollY; });
+  expect(await enAlt()).toBeGreaterThan(300); // kayan site değil sayfa
+  await expect(site(t).locator(".ms-liste li").last()).toBeInViewport();
+  await expect(son).toBeInViewport({ ratio: 0.95, timeout: 1000 });
+  await expect(ilk).not.toBeInViewport();
+  await t.evaluate(() => scrollTo(0, 0));
+  await expect(ilk).toBeInViewport({ timeout: 1000 });
+  await expect(son).not.toBeInViewport({ ratio: 0.5 });
+  expect(await enCokPaket(t)).toBeLessThanOrEqual(5);
+});
+
 test("telefonda site tam ekran: telefonu kaplar, izleyici kutuyu doldurmaya devam eder, küçült geri getirir", async ({ page: v, context }) => {
   await sahteAktarim(context);
   await v.setViewportSize({ width: 2000, height: 1090 });

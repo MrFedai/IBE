@@ -67,7 +67,10 @@ export class Yayinci {
     this.nabiz = window.setInterval(() => this.planla(), NABIZ_MS);
     const s = this.birak.signal;
     document.addEventListener("click", (e) => this.tiklandi(e), { capture: true, signal: s });
-    document.addEventListener("scroll", (e) => { if ((e.target as Element).closest?.("[data-yansit]")) this.planla(); }, { capture: true, passive: true, signal: s });
+    document.addEventListener("scroll", (e) => {
+      const k = yansitilan(), h = e.target as Node;
+      if (k && (k.contains(h) || h.contains(k))) this.planla(); // telefonda sitenin kendisi değil sayfa kayar
+    }, { capture: true, passive: true, signal: s });
     window.addEventListener("resize", () => this.planla(), { passive: true, signal: s });
   }
 
@@ -106,17 +109,22 @@ export class Yayinci {
   paket(): DurumPaketi {
     const kok = yansitilan();
     const ms = kok?.querySelector<HTMLElement>(".ms");
+    const testte = this.d.asama === "test";
+    // Görünen bölümün üstünde ve altında kalan: sitenin kendi kaydırması + (telefonda) sayfanın kaydırması
+    let ust = ms ? ms.scrollTop : 0, alt = ms ? ms.scrollHeight - ms.clientHeight - ms.scrollTop : 0;
     if (kok) {
       const r = kok.getBoundingClientRect();
-      if (r.width >= 100 && r.height >= 100) this.pencere = { en: Math.round(r.width), boy: Math.round(r.height) };
+      const cubuk = testte ? kok.previousElementSibling?.getBoundingClientRect().bottom ?? 0 : 0; // testte üstteki yapışkan görev çubuğu siteyi örter
+      const [bas, son] = [Math.max(r.top, 0, cubuk), Math.min(r.bottom, innerHeight)];
+      if (r.width >= 100 && son - bas >= 100) this.pencere = { en: Math.round(r.width), boy: Math.round(son - bas) };
+      ust += bas - r.top;
+      alt += r.bottom - son;
     }
-    const testte = this.d.asama === "test";
     const b = this.bakisNokta;
     const bakis = testte && kok && b && performance.now() - b.t < BAKIS_OMRU ? capaBul(kok, b.x, b.y) : null;
-    const asagi = ms ? ms.scrollHeight - ms.clientHeight : 0;
     return {
       v: 1, id: this.id, sira: ++this.sira, ...durumParcasi(this.d, this.ilk),
-      gorunum: this.gorunum, pencere: this.pencere, kaydirma: ms && asagi > 0 ? sinirla(ms.scrollTop / asagi) : 0, bakis, tik: kok ? this.tik : null,
+      gorunum: this.gorunum, pencere: this.pencere, kaydirma: ust + alt > 0 ? sinirla(ust / (ust + alt)) : 0, bakis, tik: kok ? this.tik : null,
     };
   }
 
