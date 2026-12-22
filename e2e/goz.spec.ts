@@ -45,8 +45,6 @@ async function kur(page: Page, { gercekModel = false, ret = "" } = {}) {
   await selaleTeslim(page);
 }
 
-const adi = (p: Page) => p.getByLabel("Deneyenin adı");
-
 /** Tam ayar 12 nokta (9 + 3); yalnız kontrol 3 */
 async function ayarla(p: Page, nokta = 12) {
   for (let i = 1; i <= nokta; i++) {
@@ -55,11 +53,10 @@ async function ayarla(p: Page, nokta = 12) {
   }
 }
 
-async function izinVer(p: Page, ad: string) {
-  await goz(p).check();
+async function izinVer(p: Page) {
   await ekran(p).check();
-  await p.getByLabel("Deneyenin adı").fill(ad);
-  await dugme(p, "Onaylıyorum, kamerayı aç").click();
+  await goz(p).check();
+  await dugme(p, "Onaylıyorum, ekranı paylaş ve kamerayı aç").click();
   await dugme(p, "Ayara başla").click();
 }
 
@@ -80,15 +77,16 @@ test("onay → izin → kalibrasyon → teslim testi → ısı haritası → kar
   await kur(page);
   await expect(goz(page)).not.toBeChecked();
   await expect(ekran(page)).not.toBeChecked();
-  await expect(ekran(page)).toBeDisabled(); // göz takibi yoksa ekran karesinin amacı da yok
+  await expect(page.getByRole("checkbox")).toHaveCount(2);
+  await expect(page.getByRole("checkbox").first()).toHaveAccessibleName(/^Ekran paylaşımına izin/);
+  await expect(page.locator("form").getByRole("textbox")).toHaveCount(0); // ad girişte alındı
   await expect(page.locator('[data-test="onay-metni"]')).toContainText("bu bilgisayardan çıkmaz ve kaydedilmez");
   await cek(page, "a1-onay");
 
-  await goz(page).check();
   await ekran(page).check();
-  await page.getByLabel("Deneyenin adı").fill("Ada");
+  await goz(page).check();
   await cek(page, "a2-onay-isaretli");
-  await dugme(page, "Onaylıyorum, kamerayı aç").click();
+  await dugme(page, "Onaylıyorum, ekranı paylaş ve kamerayı aç").click();
   await expect(pencere(page).getByText("Yüzün görünüyor")).toBeVisible();
   await cek(page, "a3-yuz");
   await dugme(page, "Ayara başla").click();
@@ -139,16 +137,14 @@ test("onay → izin → kalibrasyon → teslim testi → ısı haritası → kar
   await harita.getByRole("button", { name: "Ayakkabı" }).click();
   await cek(page, "a8-isi-haritasi-2");
 
-  // İkinci teslim aynı adla, ekran paylaşmadan: izin son kararla gelir, yalnız kontrol yapılır
+  // İkinci teslim, yalnız göz takibi: kutular yine işaretsiz, göz ayarı durduğu için yalnız kontrol yapılır
   await dugme(page, "Sıradaki takım başlasın").click();
   await oyunBasla(page, "Şelale");
   await page.getByRole("radiogroup", { name: "Arama kutusu" }).getByRole("radio", { name: "Var" }).check();
   await dugme(page, "Şartnameyi onayla ve kilitle").click();
-  await expect(adi(page)).toHaveValue("");
   await expect(goz(page)).not.toBeChecked();
-  await adi(page).fill("Ada");
-  await expect(ekran(page)).toBeChecked();
-  await ekran(page).uncheck();
+  await expect(ekran(page)).not.toBeChecked();
+  await goz(page).check();
   await dugme(page, "Onaylıyorum, kamerayı aç").click();
   await dugme(page, "Kontrole başla").click();
   await ayarla(page, 3);
@@ -173,27 +169,28 @@ test("onay → izin → kalibrasyon → teslim testi → ısı haritası → kar
   await expect(page.getByRole("figure", { name: "Şelale 2" })).toBeVisible();
 
   await dugme(page, "Sonuçlar").click();
-  // Deneyenler girişteki kişi değil (adlarını yazdılar): kayıtları "Bütün katılımcılar"da görünür
+  // Kayıtlar girişteki kişiye bağlı
+  await expect(page.locator('[data-test="goz-sonuclari"]').getByRole("option")).toHaveText(["Bütün testleri, ortalama (2)", "Ayla Örnek", "Ayla Örnek 2"]);
   await page.locator('[data-test="kisi-secimi"]').selectOption("hepsi");
   const bolum = page.locator('[data-test="goz-sonuclari"]');
   await bolum.scrollIntoViewIfNeeded();
-  await expect(bolum.getByRole("option")).toHaveText(["Herkes, ortalama (2 kişi)", "Ada", "Ada 2"]);
+  await expect(bolum.getByRole("option")).toHaveText(["Herkes, ortalama (2 kişi)", "Ayla Örnek", "Ayla Örnek 2"]);
   await expect(page.getByText("Henüz ölçüm yok.", { exact: false })).toBeVisible(); // örnek sitelere karışmaz
   await expect(bolum.getByRole("row", { name: "Logo" })).toContainText("2 kişi");
   await expect(bolum.getByRole("row", { name: "Arama kutusu" })).toHaveText("Arama kutusu%01 kişi"); // yalnız ikinci sitede vardı, hiç bakılmadı
   await expect(bolum.getByRole("row", { name: "Kampanya bandı" })).toHaveText("Kampanya bandıÖlçülmedi0 kişi");
   await cek(page, "b1-sonuclar-ortalama");
-  await bolum.getByLabel("Göster").selectOption({ label: "Ada" });
+  await bolum.getByLabel("Göster").selectOption({ label: "Ayla Örnek" });
   await expect(bolum.locator('[data-test="isi-haritasi"]')).toBeVisible();
   await cek(page, "b2-sonuclar-kisi");
   await page.reload(); // kareler gider, paylar kalır
   await page.locator('[data-test="kisi-secimi"]').selectOption("hepsi");
-  await bolum.getByLabel("Göster").selectOption({ label: "Ada" });
+  await bolum.getByLabel("Göster").selectOption({ label: "Ayla Örnek" });
   await expect(bolum).toContainText("Isı haritası yok");
   await expect(bolum.getByRole("row").nth(1)).toContainText("Fiyatlar");
-  await dugme(bolum, "Bu kişiyi sil").click();
-  await dugme(bolum.getByRole("dialog", { name: "Ada silinsin mi?" }), "Sil").click();
-  await expect(bolum.getByRole("option")).toHaveText(["Herkes, ortalama (1 kişi)", "Ada 2"]);
+  await dugme(bolum, "Bu kaydı sil").click();
+  await dugme(bolum.getByRole("dialog", { name: "Ayla Örnek kaydı silinsin mi?" }), "Sil").click();
+  await expect(bolum.getByRole("option")).toHaveText(["Herkes, ortalama (1 kişi)", "Ayla Örnek 2"]);
   await dugme(bolum, "Hepsini sil").click();
   await dugme(bolum.getByRole("dialog"), "Sil").click();
   await expect(bolum).toContainText("Ölçülmedi.");
@@ -215,13 +212,14 @@ test("izin vermeyen yine dener: süre ve yanlış tıklama ölçülür, bakış 
 
 test("tarayıcı kamerayı reddederse ekran da kapanır, site ölçümsüz denenir", async ({ page }) => {
   await kur(page, { ret: "getUserMedia" });
-  await goz(page).check();
   await ekran(page).check();
-  await dugme(page, "Onaylıyorum, kamerayı aç").click();
+  await goz(page).check();
+  await dugme(page, "Onaylıyorum, ekranı paylaş ve kamerayı aç").click();
   await expect(page.getByRole("alert")).toContainText("Kamera izni verilmedi.");
   await expect.poll(() => izler(page)).toEqual(["ended"]);
   await cek(page, "b3-ret");
   await goz(page).uncheck();
+  await ekran(page).uncheck();
   await dugme(page, "Siteyi ben kurmadım, başlat").click();
   await gorevOku(page);
   await dugme(page, "Görevi bırak").click();
@@ -231,9 +229,9 @@ test("tarayıcı kamerayı reddederse ekran da kapanır, site ölçümsüz denen
 test("başka sekme, pencere ya da bütün ekran paylaşılırsa hemen kapatılır", async ({ page }) => {
   await kur(page);
   await page.evaluate(() => { MediaStreamTrack.prototype.getSettings = () => ({ displaySurface: "monitor" }); });
-  await goz(page).check();
   await ekran(page).check();
-  await dugme(page, "Onaylıyorum, kamerayı aç").click();
+  await goz(page).check();
+  await dugme(page, "Onaylıyorum, ekranı paylaş ve kamerayı aç").click();
   await expect(pencere(page)).toContainText("Yalnız bu sekme paylaşılabilir; başka seçim hemen kapatıldı.");
   expect(await izler(page)).toEqual(["ended", "live"]);
   // Kamera kendiliğinden kesilirse ölçüm bırakılır
@@ -244,9 +242,9 @@ test("başka sekme, pencere ya da bütün ekran paylaşılırsa hemen kapatılı
 
 test("ekran reddedilirse göz takibi sürer, yeniden paylaşılabilir", async ({ page }) => {
   await kur(page, { ret: "getDisplayMedia" });
-  await goz(page).check();
   await ekran(page).check();
-  await dugme(page, "Onaylıyorum, kamerayı aç").click();
+  await goz(page).check();
+  await dugme(page, "Onaylıyorum, ekranı paylaş ve kamerayı aç").click();
   await expect(pencere(page)).toContainText("Ekran paylaşılmadı.");
   await expect(dugme(page, "Ekranı yeniden paylaş")).toBeVisible();
   await cek(page, "b4-ekran-ret");
@@ -258,13 +256,13 @@ test("ekran reddedilirse göz takibi sürer, yeniden paylaşılabilir", async ({
 test("yarıda bırakma: ayarda, testte ve sayfadan çıkınca akışlar kapanır, kayıt kalmaz", async ({ page }) => {
   test.setTimeout(90_000);
   await kur(page);
-  await izinVer(page, "Ece");
+  await izinVer(page);
   await dugme(page, "Nokta 1").click();
   await dugme(page, "Ölçümden vazgeç").click();
   await expect.poll(() => izler(page)).toEqual(["ended", "ended"]);
   await expect(goz(page)).toBeVisible();
 
-  await izinVer(page, "Ece");
+  await izinVer(page);
   await ayarla(page);
   await dugme(page, "Görevi başlat").click();
   await gorevOku(page);
@@ -279,7 +277,7 @@ test("yarıda bırakma: ayarda, testte ve sayfadan çıkınca akışlar kapanır
   await dugme(page, "Takımı baştan başlat").click();
   await dugme(page, "Sil ve baştan başlat").click();
   await selaleTeslim(page);
-  await izinVer(page, "Ece");
+  await izinVer(page);
   await ayarla(page);
   await dugme(page, "Görevi başlat").click();
   await gorevOku(page);
@@ -290,11 +288,10 @@ test("yarıda bırakma: ayarda, testte ve sayfadan çıkınca akışlar kapanır
   await expect(page.locator('[data-test="goz-sonuclari"]')).toContainText("Ölçülmedi.");
 });
 
-test("izin ve ayar kişi başına bir kez: yarıda kalan denemede aynı ad yalnız kontrol edilir; başka ad, büyük sapma ve pencere boyutu tam ayar ister", async ({ page }) => {
+test("izin her testte yeniden sorulur, göz ayarı girişteki kişide durur: yalnız kontrol edilir; büyük sapma, pencere boyutu ve vazgeçme tam ayar ister", async ({ page }) => {
   test.setTimeout(90_000);
   await kur(page);
-  await expect(adi(page)).toHaveValue(""); // cihazda girişli kişi takımdandır, deneyen değil
-  await izinVer(page, "Ece");
+  await izinVer(page);
   await ayarla(page);
   const yaridaBirak = async () => {
     await dugme(page, "Görevi başlat").click();
@@ -306,16 +303,9 @@ test("izin ve ayar kişi başına bir kez: yarıda kalan denemede aynı ad yaln�
   };
   await yaridaBirak();
 
-  await expect(adi(page)).toHaveValue("");
-  await expect(goz(page)).not.toBeChecked();
-  await adi(page).fill("ece ");
-  await expect(goz(page)).toBeChecked();
-  await expect(ekran(page)).toBeChecked();
-  await cek(page, "b5-onay-bilinen");
-  await adi(page).fill("Ali"); // Ece'nin kararı Ali'ye geçmez
-  await expect(goz(page)).not.toBeChecked();
+  await expect(goz(page)).not.toBeChecked(); // önceki karar taşınmaz
   await expect(ekran(page)).not.toBeChecked();
-  await adi(page).fill("Ece");
+  await goz(page).check();
   await dugme(page, "Onaylıyorum, kamerayı aç").click();
   await expect(dugme(page, "Kontrole başla")).toBeEnabled();
   await cek(page, "b6-kontrol");
@@ -330,19 +320,119 @@ test("izin ve ayar kişi başına bir kez: yarıda kalan denemede aynı ad yaln�
 
   // Pencere boyutu değişti: önceki model geçersiz
   await page.setViewportSize({ width: 1600, height: 900 });
-  await adi(page).fill("Ece");
+  await goz(page).check();
   await dugme(page, "Onaylıyorum, kamerayı aç").click();
   await expect(page.locator('[data-test="onceki-ayar"]')).toContainText("Pencere boyutu önceki ayarından beri değişti");
   await expect(dugme(page, "Ayara başla")).toBeEnabled();
-  // Kendisi vazgeçen unutulur
+  // Vazgeçenin ayarı unutulur: tam ayar
   await dugme(page, "Ölçümden vazgeç").click();
-  await adi(page).fill("Ece");
-  await expect(goz(page)).not.toBeChecked();
-  // Başka ad: tam ayar
-  await izinVer(page, "Ali");
+  await expect(pencere(page)).toHaveCount(0);
+  await izinVer(page);
   await ayarla(page);
   await expect(page.locator('[data-test="sapma"]')).toHaveText("0 piksel");
-  expect(await page.evaluate(() => JSON.stringify({ ...localStorage, ...sessionStorage }))).not.toMatch(/Ece|Ali/); // karar ve ayar yalnız bellekte
+  expect(await page.evaluate(() => Object.keys({ ...localStorage, ...sessionStorage }).filter((a) => /goz/.test(a)))).toEqual([]); // ayar yalnız bellekte
+});
+
+test("yalnız ekran paylaşımı: kamera ve ayar yok; tıklamalar kare üstünde, bakış ölçülmez; hiçbir şey dışarı ya da depoya gitmez", async ({ page }) => {
+  test.setTimeout(90_000);
+  const disari: string[] = [], model: string[] = [];
+  page.on("request", (i) => {
+    if (!/^(http:\/\/localhost:5180\/|data:|blob:)/.test(i.url())) disari.push(i.url());
+    if (/webgazer_dist|mediapipe/.test(i.url())) model.push(i.url());
+  });
+  await kur(page, { ret: "getUserMedia" }); // kamera istense hata verirdi
+  await ekran(page).check();
+  await expect(goz(page)).not.toBeChecked();
+  await cek(page, "c1-yalniz-ekran");
+  await dugme(page, "Onaylıyorum, ekranı paylaş").click();
+  await gorevOku(page);
+  await expect(pencere(page)).toHaveCount(0);
+  expect(await izler(page)).toEqual(["live"]);
+
+  await page.waitForTimeout(700); // ilk kare
+  await site(page).locator('[data-bolge="fiyat"]').first().click(); // tıklanamayan yer: yanlış
+  // Kaydırınca yeni kare: tıklama kaydırılmış karenin üstünde
+  const kaydi = await site(page).locator(".ms").evaluate((m) => { m.scrollTop = 120; return m.scrollTop; });
+  await page.waitForTimeout(700);
+  if (kaydi) await site(page).locator('[data-bolge="fiyat"]').last().click();
+  await dugme(site(page), "Ayakkabı").click();
+  await page.waitForTimeout(700);
+  await dugme(site(page), "Sepete ekle: Bez ayakkabı").click();
+
+  await expect(sonuc(page)).toContainText("Görev tamamlandı");
+  expect(await izler(page)).toEqual(["ended"]);
+  await expect(sonuc(page).getByRole("definition").last()).toHaveText("Ölçülmedi");
+  await expect(page.locator('[data-test="bakis-tablosu"]')).toHaveCount(0);
+  const harita = page.locator('[data-test="tiklama-haritasi"]');
+  await expect(page.getByRole("heading", { name: "Nereye tıkladı?" })).toBeVisible();
+  await expect(harita.getByRole("button")).toHaveText(kaydi ? ["Öne çıkanlar", "Öne çıkanlar 2", "Ayakkabı"] : ["Öne çıkanlar", "Ayakkabı"]);
+  await expect(harita.getByRole("img")).toHaveAccessibleName(kaydi ? /1 tıklama, 1 yanlış/ : /2 tıklama, 1 yanlış/);
+  await cek(page, "c2-tiklama-haritasi");
+  await harita.getByRole("button", { name: "Ayakkabı" }).click();
+  await expect(harita.getByRole("img")).toHaveAccessibleName(/1 tıklama, 0 yanlış/);
+  const mavi = await harita.getByRole("img").evaluate((t) => {
+    const k = t as HTMLCanvasElement, d = k.getContext("2d")!.getImageData(0, 0, k.width, k.height).data;
+    let n = 0;
+    for (let i = 0; i < d.length; i += 4) if (d[i] === 0x1f && d[i + 1] === 0x6f && d[i + 2] === 0xeb) n++;
+    return n;
+  });
+  expect(mavi).toBeGreaterThan(100); // nokta gerçekten çizildi
+  await cek(page, "c3-tiklama-haritasi-2");
+
+  await dugme(page, "Takımları karşılaştır").click();
+  await expect(page.getByRole("figure").locator('[data-test="tiklama-haritasi"]')).toBeVisible();
+  await expect(page.getByRole("figure")).toContainText("bakış ölçülmedi");
+  await cek(page, "c4-karsilastirma");
+  await dugme(page, "Renk körlüğü").click();
+  await expect(page.locator('[data-test="tiklama-haritasi"]')).toHaveCount(0);
+
+  await dugme(page, "Sonuçlar").click();
+  const bolum = page.locator('[data-test="goz-sonuclari"]');
+  await expect(bolum).toContainText("Bakış: Ölçülmedi.");
+  await expect(bolum.locator('[data-test="tiklama-haritasi"]')).toBeVisible();
+  await bolum.scrollIntoViewIfNeeded();
+  await cek(page, "c5-sonuclar");
+  expect(await page.evaluate(() => localStorage.getItem("ibe-goz-v1"))).toBeNull();
+  await dugme(bolum, "Bu kaydı sil").click();
+  await dugme(bolum.getByRole("dialog", { name: "Ayla Örnek kaydı silinsin mi?" }), "Sil").click();
+  await expect(bolum.locator('[data-test="tiklama-haritasi"]')).toHaveCount(0);
+  await expect(bolum).toContainText("Ölçülmedi.");
+  expect(disari).toEqual([]);
+  expect(model).toEqual([]);
+});
+
+test("yalnız ekran: reddedince ya da başka ekran seçilince test başlamaz; vazgeçince ve sayfadan çıkınca paylaşım kapanır", async ({ page }) => {
+  await kur(page);
+  await page.evaluate(() => {
+    const asil = MediaStreamTrack.prototype.getSettings;
+    MediaStreamTrack.prototype.getSettings = () => ({ displaySurface: "monitor" });
+    Object.assign(window, { __duzelt: () => { MediaStreamTrack.prototype.getSettings = asil; } });
+  });
+  await ekran(page).check();
+  await dugme(page, "Onaylıyorum, ekranı paylaş").click();
+  await expect(page.getByRole("alert")).toContainText("Yalnız bu sekme paylaşılabilir; başka seçim hemen kapatıldı.");
+  expect(await izler(page)).toEqual(["ended"]);
+  await page.evaluate(() => (window as unknown as { __duzelt: () => void }).__duzelt());
+
+  await dugme(page, "Onaylıyorum, ekranı paylaş").click(); // yeniden denenebilir
+  await gorevOku(page);
+  expect(await izler(page)).toEqual(["ended", "live"]);
+  await dugme(page, "Ölçümden vazgeç").click(); // test sürer
+  await expect.poll(() => izler(page)).toEqual(["ended", "ended"]);
+  await dugme(site(page), "Ayakkabı").click();
+  await dugme(page, "Görevi bırak").click();
+  await expect(sonuc(page)).toContainText("Deneyen ölçümden vazgeçti");
+  await expect(page.locator('[data-test="tiklama-haritasi"]')).toHaveCount(0);
+
+  await dugme(page, "Takımı baştan başlat").click();
+  await dugme(page, "Sil ve baştan başlat").click();
+  await selaleTeslim(page);
+  await ekran(page).check();
+  await dugme(page, "Onaylıyorum, ekranı paylaş").click();
+  await gorevOku(page);
+  expect((await izler(page)).at(-1)).toBe("live");
+  await dugme(page, "Sonuçlar").click();
+  await expect.poll(() => izler(page)).toEqual(["ended", "ended", "ended"]);
 });
 
 test("telefonda izin istenmez", async ({ page }) => {

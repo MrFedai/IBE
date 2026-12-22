@@ -203,11 +203,10 @@ export async function yontemiUygula(p: Page, bak: Bak) {
   await bak("spiral tur sonucu");
   await dugme(p, "Gitme: şimdi teslim et").click();
   await bak("devret, teslim");
-  await p.getByRole("checkbox", { name: /Göz takibine izin/ }).check();
   await p.getByRole("checkbox", { name: /Ekran paylaşımına izin/ }).check();
-  await p.getByLabel("Deneyenin adı").fill("Ada");
+  await p.getByRole("checkbox", { name: /Göz takibine izin/ }).check();
   await bak("devret, onaylı");
-  await dugme(p, "Onaylıyorum, kamerayı aç").click();
+  await dugme(p, "Onaylıyorum, ekranı paylaş ve kamerayı aç").click();
   await expect(p.getByText("Yüzün görünüyor")).toBeVisible();
   await bak("kalibrasyon, yüz");
   await dugme(p, "Ayara başla").click();
@@ -286,11 +285,11 @@ export async function yontemiUygula(p: Page, bak: Bak) {
   await bak("yeni ders penceresi");
   await dugme(p, "Vazgeç").click();
   await dugme(p, "Sonuçlar").click();
-  await p.locator('[data-test="kisi-secimi"]').selectOption("hepsi"); // deneyen "Ada", girişteki kişi değil
+  await p.locator('[data-test="kisi-secimi"]').selectOption("hepsi");
   const bolum = p.locator('[data-test="goz-sonuclari"]');
   await bolum.scrollIntoViewIfNeeded();
   await bak("sonuçlar, bakış ortalaması");
-  await bolum.getByLabel("Göster").selectOption({ label: "Ada" });
+  await bolum.getByLabel("Göster").selectOption({ label: "Ayla Örnek" });
   await bak("sonuçlar, bakış kişi");
 }
 
