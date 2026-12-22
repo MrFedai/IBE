@@ -230,6 +230,18 @@ describe("yöntem kuralları", () => {
     expect(karsilananTur({ ...t, turlar: [{ ...t.turlar[0]!, secim: { ...t.secim, durum: "yazi" } }, t.turlar[1]!] }, "renkkoru")).toBeNull();
   });
 
+  it("önerilen konu takımın seçimi sayılmaz; takım kendi seçince işaret kalır, yeni ders siler", () => {
+    const oneri = oynat([{ tip: "sec", secim: { konu: "haber" }, oneri: true }]);
+    expect(oneri).toMatchObject({ secim: { konu: "haber" }, konuElle: false });
+    const elle = oynat([{ tip: "sec", secim: { konu: "yemek" } }], oneri);
+    expect(elle).toMatchObject({ secim: { konu: "yemek" }, konuElle: true });
+    // Yöntem seçip baştan başlayan takımın seçimi durur; teslimden sonra öneri de elle seçim de konuyu değiştiremez
+    expect(oynat([{ tip: "basla", yontem: "cevik", ihtiyac: "acele" }, { tip: "takimBastan" }], elle)).toMatchObject({ asama: "basla", secim: { konu: "yemek" }, konuElle: true });
+    const teslim = oynat([{ tip: "basla", yontem: "selale", ihtiyac: "acele" }, { tip: "devret" }, ...test(10), { tip: "takimBitir", karsilastir: false }, { tip: "sec", secim: { konu: "saglik" }, oneri: true }], elle);
+    expect(teslim.secim.konu).toBe("yemek");
+    expect(oynat([{ tip: "karsilastirAc" }, { tip: "bastan" }], teslim).konuElle).toBeUndefined();
+  });
+
   it("gizli ihtiyaç ve konu ders boyunca sabit; takım baştan başlayınca teslim edenler kalır", () => {
     let d = oynat([...basla("selale", "gozluk"), { tip: "devret" }, ...test(10), { tip: "takimBitir", karsilastir: false }]);
     d = oynat([{ tip: "sec", secim: { konu: "haber" } }, { tip: "basla", yontem: "cevik", ihtiyac: "acele" }, { tip: "sec", secim: { boyut: "buyuk" } }, { tip: "takimBastan" }], d);

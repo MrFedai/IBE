@@ -54,10 +54,12 @@ export interface KurDurum {
   suren: { basi: number; yanlis: number; olculur: boolean } | null;
   /** Son deneme sayfadan çıkıldığı için sayılmadı */
   yarim: boolean;
+  /** Konuyu takım kendi seçti: projektörün önerdiği konu artık uygulanmaz ("Yeni ders"e dek) */
+  konuElle?: boolean;
 }
 
 export type KurEylem =
-  | { tip: "sec"; secim: Partial<Secim> }
+  | { tip: "sec"; secim: Partial<Secim>; /** konu projektörün önerisi, takımın seçimi değil */ oneri?: true }
   | { tip: "basla"; yontem: Yontem; ihtiyac: Ihtiyac }
   | { tip: "riskSec"; risk: Risk }
   | { tip: "devret" }
@@ -96,9 +98,9 @@ export function acikParcalar(d: KurDurum): Parca[] | "hepsi" | "konu" {
   return "hepsi";
 }
 
-function secimUygula(d: KurDurum, yeni: Partial<Secim>): KurDurum {
+function secimUygula(d: KurDurum, yeni: Partial<Secim>, oneri?: true): KurDurum {
   const acik = acikParcalar(d);
-  if (acik === "konu") return yeni.konu ? { ...d, ...takimSifir(yeni.konu) } : d;
+  if (acik === "konu") return yeni.konu ? { ...d, ...takimSifir(yeni.konu), konuElle: !oneri } : d;
   const { konu: _, ...parcalar } = yeni;
   const izinli = Object.fromEntries(Object.entries(parcalar).filter(([p]) => acik === "hepsi" || acik.includes(p as Parca)));
   if (d.asama === "istek") return { ...d, istek: { ...(d.istek ?? d.secim), ...izinli } };
@@ -116,7 +118,7 @@ export const takimOzeti = (d: KurDurum): Takim => {
 export function indirgeKur(d: KurDurum, e: KurEylem): KurDurum {
   switch (e.tip) {
     case "sec":
-      return secimUygula(d, e.secim);
+      return secimUygula(d, e.secim, e.oneri);
     case "basla":
       if (d.asama !== "basla") return d;
       return { ...d, asama: e.yontem === "spiral" ? "risk" : "kur", yontem: e.yontem, ihtiyac: d.ihtiyac ?? e.ihtiyac, baz: d.secim };

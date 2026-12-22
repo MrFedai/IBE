@@ -80,7 +80,7 @@ function IzleAcik({ aktarim }: { aktarim: Aktarim }) {
     return () => { k.kapat(); kanal.current = null; setBagli(false); };
   }, [aktarim, oda.kod]);
 
-  // Konu ve gizli ihtiyaç bütün takımlarda aynı olsun: bağlanınca, yeni takım gelince ve 5 sn'de bir duyurulur.
+  // Gizli ihtiyaç bütün takımlarda aynı olsun, konu öneri olarak gitsin (takım değiştirebilir): bağlanınca, yeni takım gelince ve 5 sn'de bir duyurulur.
   const sayi = Object.keys(ekipler).length;
   useEffect(() => {
     if (!bagli) return;
@@ -97,7 +97,7 @@ function IzleAcik({ aktarim }: { aktarim: Aktarim }) {
   const ad = (p: DurumPaketi) => (p.yontem ? adlar[yontemli.findIndex((e) => e.paket.id === p.id)]! : "Yeni takım");
   const secili = liste.find((e) => e.paket.id === buyuk);
   const gorunen = secili ? [secili] : liste;
-  // Yöntem seçen takım konuyu ve ihtiyacı cihazında sabitler: o andan sonra izleyicide de değişmez.
+  // Yöntem seçen takım konusunu ve ihtiyacı cihazında sabitler: o andan sonra izleyicide ihtiyaç ve önerilen konu değişmez.
   const kilitli = oda.teslimler.length > 0 || yontemli.length > 0;
   const teslimEdenler = takimAdlari(oda.teslimler.map((t) => t.takim));
 
@@ -119,7 +119,7 @@ function IzleAcik({ aktarim }: { aktarim: Aktarim }) {
       </div>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2">
         <label className="flex items-center gap-2 s18">
-          <span className="text-muted">Konu</span>
+          <span className="text-muted">Önerilen konu</span>
           <select className="dgm" value={oda.konu} disabled={kilitli} onChange={(e) => setOda((o) => ({ ...o, konu: e.target.value as KonuId }))}>
             {kimlikler(KONULAR).map((k) => <option key={k} value={k}>{KONULAR[k].ad}</option>)}
           </select>
@@ -172,6 +172,7 @@ export function asamaYazisi(p: DurumPaketi): string {
 
 function Kutu({ ad, p, koptu, buyuk, degis }: { ad: string; p: DurumPaketi; koptu: boolean; buyuk: boolean; degis: () => void }) {
   const testte = p.asama === "test";
+  const konu = KONULAR[p.secim.konu];
   const site = p.yontem && p.asama !== "basla" && p.asama !== "karsilastir";
   return (
     <figure className={`kart relative flex min-h-0 min-w-0 flex-col overflow-hidden ${testte ? "!border-primary-ink" : ""}`} data-test="izle-kutu" data-takim={p.id}>
@@ -180,6 +181,10 @@ function Kutu({ ad, p, koptu, buyuk, degis }: { ad: string; p: DurumPaketi; kopt
           <p className="font-semibold s18" data-test="izle-baslik">{!p.yontem ? ad : testte ? `${ad} takımı test ediliyor` : `${ad} takımı`}</p>
           <p className="text-[0.9rem] text-muted s18" data-test="izle-asama">{asamaYazisi(p)}</p>
         </div>
+        {/* Takımlar ayrı konu kurabilir: her kutu kendi konusunu yazar */}
+        <p className="flex shrink-0 items-center gap-1.5 rounded-full bg-surface2 px-2.5 py-1 text-[0.9rem] font-medium s18" data-test="izle-konu">
+          <konu.Simge aria-hidden className="size-4 shrink-0" /><span className="sr-only">Konu: </span>{konu.ad}
+        </p>
         <button type="button" className="dgm dgm-ikon" aria-label={`${ad}: ${buyuk ? "küçült" : "büyüt"}`} aria-pressed={buyuk} onClick={degis}>{buyuk ? <Minimize2 aria-hidden /> : <Maximize2 aria-hidden />}</button>
       </figcaption>
       {site ? <Sahne p={p} /> : <p className="grid flex-1 place-items-center p-4 text-center text-[1.1rem] s18">{asamaYazisi(p)}</p>}
