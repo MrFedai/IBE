@@ -340,7 +340,7 @@ test("yalnız ekran paylaşımı: kamera ve ayar yok; tıklamalar kare üstünde
     if (!/^(http:\/\/localhost:5180\/|data:|blob:)/.test(i.url())) disari.push(i.url());
     if (/webgazer_dist|mediapipe/.test(i.url())) model.push(i.url());
   });
-  await page.setViewportSize({ width: 1366, height: 700 }); // site kaydırılabilsin
+  await page.setViewportSize({ width: 1366, height: 660 }); // site kaydırılabilsin
   await kur(page, { ret: "getUserMedia" }); // kamera istense hata verirdi
   await ekran(page).check();
   await expect(goz(page)).not.toBeChecked();
