@@ -127,7 +127,8 @@ Kodda eski adıyla durur (`data-sunum`, `sunum:`, `ibe-sunum`); "Sunum" yalnız 
 - Canlı yansıtma: Kur üst satırında **Projektöre bağlan** (anahtar var, kod yok ya da ayrılmışsa); bağlıyken yeşil "Projektöre yansıtılıyor" (kopuksa turuncu
   "bağlantı bekleniyor") + **Ayrıl**, testte yalnız yazı. İzleyici: oda kodu kahraman (birincil renk); takımlar en çok 3 sütun yan yana,
   her kutunun aşama satırının başında konusu (simge + ad, `text` renginde; ayrı sütun değil, dar kutuda başlığı sıkıştırır; takımlar ayrı konu kurabilir), karşılaştırmada konular farklıysa tabloda **Konu** satırı,
-  test edilen kutunun kenarı birincil; site kutuyu doldurur, kutu genişliğine göre dizilir (telefon görünümü büyütülmez; `data-onizleme`: punto testinden muaf). Bakış noktası
+  test edilen kutunun kenarı birincil; masaüstü takımının sitesi kutuyu doldurur, telefon takımınınki (penceresi < 900) telefonun genişliğinde, ortada, ince çerçeveli (`data-onizleme`: punto testinden muaf).
+  Büyütülen takım ekranın tamamını kaplar (telefon boya göre, en çok 1:2 orana dek büyür); ad, aşama ve küçült düğmesi sol altta yüzer. Bakış noktası
   birincil halka (dışında zemin renginde ince ikinci halka: beyaz sitede iki temada da seçilir), son tıklama turuncu halka (1,5 sn, bir kez; yanıp sönmez). "Bağlantı koptu" kutunun altında turuncu şerit, son durum görünür kalır.
 - Tıklama haritası (**Nereye tıkladı?**): doğru mavi, yanlış kırmızı + beyaz çarpı; beyaz halka ve koyu dış çizgi her tema renginin üstünde seçtirir.
   Renkler yalnız haritada ve göstergesinde. Isı haritasıyla aynı yerlerde durur, ikisi birlikte çizilmez.

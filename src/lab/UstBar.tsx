@@ -38,7 +38,7 @@ function useSunum() {
 }
 
 /** Tarayıcı çubuklarını gizler. Esc, açık pencereyi kapatabilsin diye (destekleyen tarayıcıda) sayfaya bırakılır. */
-async function tamEkran(ac: boolean) {
+export async function tamEkran(ac: boolean) {
   try {
     if (!ac) return document.fullscreenElement ? await document.exitFullscreen() : undefined;
     if (!document.fullscreenElement) await document.documentElement.requestFullscreen();

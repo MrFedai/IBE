@@ -14,6 +14,18 @@ async function dolduruyor(k: ReturnType<Page["locator"]>) {
   expect(s.width).toBeGreaterThan(200);
 }
 
+/** Telefon takımının sitesi: `en` genişliğinde (ölçekle çarpılı), kutuda ortada, kutunun boyunda */
+async function telefonGibi(k: ReturnType<Page["locator"]>, en: number, olcek = 1) {
+  const l = k.locator('[data-test="izle-site"]');
+  await expect(async () => {
+    const [s, sahne] = [(await l.boundingBox())!, (await l.locator("..").boundingBox())!];
+    expect(Math.abs(s.width - en * olcek)).toBeLessThan(1);
+    expect(Math.abs(s.x + s.width / 2 - (sahne.x + sahne.width / 2))).toBeLessThan(2);
+    expect(Math.abs(s.height - sahne.height)).toBeLessThan(2);
+  }).toPass({ timeout: 5000 });
+  expect(await l.evaluate((e) => (e as HTMLElement).offsetWidth)).toBe(en); // büyütülse de telefonun genişliğinde dizilir
+}
+
 test("üç takım yan yana yansır: seçim ≤ 1 sn'de, testte filtre, bakış ve tıklama doğru yerde; teslimler karşılaştırılır", async ({ page: v, context }) => {
   test.setTimeout(120_000);
   await sahteAktarim(context);
@@ -157,22 +169,39 @@ for (const [g, y] of [[1920, 1080], [1366, 768], [1280, 720], [1024, 768]])
     if (y! >= 768) for (const r of await t.getByRole("radio").all()) await expect(r).toBeInViewport({ ratio: 1 });
   });
 
-test("tek telefon takımı: ince uzun site projektörde kutuyu doldurur, geniş dizilir; kutu ekrana sığar", async ({ page: v, context }) => {
+test("telefon takımı telefon gibi, masaüstü takımı kutu genişliğinde; büyütülünce ekranın tamamı, Esc geri getirir", async ({ page: v, context }) => {
   await sahteAktarim(context);
-  await v.setViewportSize({ width: 2000, height: 1090 });
+  await v.setViewportSize({ width: 1440, height: 900 });
   const kod = await izleyiciAc(v);
-  const t = await context.newPage();
+  const [t, m] = [await context.newPage(), await context.newPage()];
   await t.setViewportSize({ width: 390, height: 844 });
-  await takimBagla(t, kod);
+  await m.setViewportSize({ width: 1280, height: 720 }); // önizleme sütunu 900'den dar, yine de masaüstü
+  for (const x of [t, m]) await takimBagla(x, kod);
   await oyunBasla(t, "Şelale");
-  const sl = kutu(v, "Şelale");
-  await expect(sl.locator('[data-test="izle-site"]')).toBeVisible();
-  expect((await sl.boundingBox())!.y + (await sl.boundingBox())!.height).toBeLessThanOrEqual(1090);
-  await dolduruyor(sl);
-  // Telefonda menü iki satıra kırılabilir; projektörde geniş kutuda tek satır (telefon görünümünün büyütülmüşü değil)
-  const satir = (l: ReturnType<Page["locator"]>) => l.locator(".ms-menu button").evaluateAll((b) => new Set(b.map((e) => Math.round(e.getBoundingClientRect().top))).size);
-  expect(await satir(sl.locator('[data-test="izle-site"]'))).toBe(1);
-  expect((await sl.locator('[data-test="izle-site"]').boundingBox())!.width).toBeGreaterThan(1500);
+  await oyunBasla(m, "Çevik");
+  const [sl, cv] = [kutu(v, "Şelale"), kutu(v, "Çevik")];
+  await telefonGibi(sl, 390);
+  await dolduruyor(cv);
+
+  const ekran = { x: 0, y: 0, width: 1440, height: 900 };
+  await dugme(v, "Şelale: büyüt").click();
+  await expect.poll(() => sl.boundingBox()).toEqual(ekran);
+  await telefonGibi(sl, 390, 900 / 780);
+  await expect(sl.locator('[data-test="izle-baslik"]')).toBeInViewport({ ratio: 1 });
+  await v.keyboard.press("Escape");
+  await telefonGibi(sl, 390);
+  await expect.poll(() => v.evaluate(() => document.fullscreenElement)).toBeNull();
+
+  await dugme(v, "Çevik: büyüt").click();
+  await expect.poll(() => cv.boundingBox()).toEqual(ekran);
+  await dolduruyor(cv);
+  await dugme(v, "Çevik: küçült").click();
+  await expect(sl).toBeVisible();
+
+  // Projektör modunun site büyütmesi telefon genişliğini bozmaz
+  await v.evaluate(() => document.documentElement.toggleAttribute("data-sunum", true));
+  await telefonGibi(sl, 390);
+  await expect(sl.locator(".ms")).toHaveCSS("zoom", "1");
 });
 
 test("telefonda sayfa kayınca izleyici aynı bölümü gösterir: altta alt, yukarıda üst; ≤ 1 sn'de", async ({ page: v, context }) => {
@@ -188,23 +217,32 @@ test("telefonda sayfa kayınca izleyici aynı bölümü gösterir: altta alt, yu
   await dugme(t, "Siteyi ben kurmadım, başlat").click();
   await gorevOku(t);
   await t.evaluate(() => scrollTo(0, 0));
-  const ms = kutu(v, "Şelale").locator(".ms");
-  const [ilk, son] = [ms.locator(".ms-logo"), ms.locator(".ms-liste li").last()];
-  await expect(ilk).toBeInViewport();
-  await expect(son).not.toBeInViewport({ ratio: 0.5 }); // izleyicide de kaydırılacak yer var
+  const sl = kutu(v, "Şelale");
+  // Öğenin izleyici kutusunda görünen payı. Konumdan ölçülür: toBeInViewport arka plandaki sekmede kare beklerken takılır, 1 sn ölçülemez.
+  const pay = (oge: string) => sl.locator('[data-test="izle-site"]').evaluate((k, oge) => {
+    const [a, o] = [k.getBoundingClientRect(), [...k.querySelectorAll(oge)].at(-1)!.getBoundingClientRect()];
+    return Math.max(0, Math.min(a.bottom, o.bottom) - Math.max(a.top, o.top)) / o.height;
+  }, oge);
+  const gorunur = async (yer: "ust" | "alt") => {
+    await expect.poll(() => pay(yer === "ust" ? ".ms-logo" : ".ms-liste li"), { timeout: 1000, intervals: [50] }).toBeGreaterThan(0.95);
+    expect(await pay(yer === "ust" ? ".ms-liste li" : ".ms-logo")).toBeLessThan(0.5); // öteki uç kutunun dışında
+  };
+  await gorunur("ust");
 
   const enAlt = () => t.evaluate(() => { scrollTo(0, document.documentElement.scrollHeight); return scrollY; });
   expect(await enAlt()).toBeGreaterThan(300); // kayan site değil sayfa
-  await expect(site(t).locator(".ms-liste li").last()).toBeInViewport();
-  await expect(son).toBeInViewport({ ratio: 0.95, timeout: 1000 });
-  await expect(ilk).not.toBeInViewport();
+  await gorunur("alt");
   await t.evaluate(() => scrollTo(0, 0));
-  await expect(ilk).toBeInViewport({ timeout: 1000 });
-  await expect(son).not.toBeInViewport({ ratio: 0.5 });
+  await gorunur("ust");
+  // Tam ekranda da aynı
+  await dugme(v, "Şelale: büyüt").click();
+  await gorunur("ust");
+  await enAlt();
+  await gorunur("alt");
   expect(await enCokPaket(t)).toBeLessThanOrEqual(5);
 });
 
-test("telefonda site tam ekran: telefonu kaplar, izleyici kutuyu doldurmaya devam eder, küçült geri getirir", async ({ page: v, context }) => {
+test("telefonda site tam ekran: telefonu kaplar, izleyicide telefon gibi kalır, küçült geri getirir", async ({ page: v, context }) => {
   await sahteAktarim(context);
   await v.setViewportSize({ width: 2000, height: 1090 });
   const kod = await izleyiciAc(v);
@@ -218,14 +256,14 @@ test("telefonda site tam ekran: telefonu kaplar, izleyici kutuyu doldurmaya deva
   await t.getByRole("button", { name: "Siteyi tam ekran aç" }).click();
   const r = (await t.locator("[data-yansit]").boundingBox())!;
   expect([r.x, r.y, r.width, r.height]).toEqual([0, 0, 390, 844]);
-  await dolduruyor(sl);
+  await telefonGibi(sl, 390);
   // Tam ekranda da seçim yansır: site çalışır, menü açılır
   await dugme(t.locator("[data-yansit]"), "Giyim").click();
   await expect(sl.locator(".ms-bolum")).toHaveText("Giyim");
 
   await t.getByRole("button", { name: "Siteyi küçült" }).click();
   expect((await t.locator("[data-yansit]").boundingBox())!.height).toBeLessThan(500);
-  await dolduruyor(sl);
+  await telefonGibi(sl, 390);
   await t.getByRole("button", { name: "Siteyi tam ekran aç" }).click();
   await t.keyboard.press("Escape");
   await expect(t.getByRole("button", { name: "Siteyi tam ekran aç" })).toBeVisible();

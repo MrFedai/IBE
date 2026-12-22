@@ -157,8 +157,8 @@ canlı düğmeleri görünmez, Etkinlik 2 tek cihazda tam çalışır (yedek: te
    Telefonda site önizlemesinin sağ üstündeki simge siteyi tam ekran açar (Esc / simge kapatır).
    Her test ekranı kaplayan görev kartıyla başlar; "Görevi anladım" işaretlenince açılan "Okudum, başla" ile süre ve bakış ölçümü işler, test sırasında görev ekranda yazmaz.
    Üst çubuktaki tam ekran simgesi tarayıcının adres çubuğunu gizler (iPhone Safari desteklemez, orada çıkmaz).
-3. İzleyicide her takımın kutusu: site seçimlerden yeniden çizilir ve kutuyu doldurur (örnek siteler gibi: telefondaki ince uzun site projektörde geniş dizilir); üstünde aşama / tur; testte filtre, gezen bakış
-   noktası (göz takibi açıksa), son tıklama ve "<yöntem> takımı test ediliyor". Başlıkta takımın konusu yazar. Kutudaki simge bir takımı büyütür.
+3. İzleyicide her takımın kutusu: site seçimlerden yeniden çizilir; masaüstü takımınınki kutuyu doldurur, telefon takımınınki telefon genişliğinde durur ve öğrencinin kaydırdığı bölümü gösterir; üstünde aşama / tur; testte filtre, gezen bakış
+   noktası (göz takibi açıksa), son tıklama ve "<yöntem> takımı test ediliyor". Başlıkta takımın konusu yazar. Kutudaki simge o takımı tam ekran yapar (Esc / simge kapatır).
 4. Teslimler izleyicide birikir; **Takımları karşılaştır** 3a'daki tabloyu bütün takımlarla gösterir ve gizli ihtiyacı açıklar.
    Takımlar ayrı konu kurduysa tablo "Konu: …" başlığı yerine takım başına **Konu** satırı gösterir. Konu farklıysa görev de farklıdır:
    teslim süresi ve yanlış tıklama birebir karşılaştırılamaz (yöntemin etkisi konunun etkisinden ayrılamaz); ihtiyacın karşılandığı tur karşılaştırılır.

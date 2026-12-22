@@ -50,7 +50,6 @@ export class Yayinci {
   private gorunum: Gorunum = { bolum: null, aranan: "" };
   private bakisNokta: { x: number; y: number; t: number } | null = null;
   private tik: DurumPaketi["tik"] = null;
-  private pencere: DurumPaketi["pencere"] = null;
 
   constructor(aktarim: Aktarim, kod: string, private id: string, d: KurDurum, private degisti: (bagli: boolean) => void, private odaGeldi: (o: OdaPaketi) => void) {
     this.d = d;
@@ -111,12 +110,12 @@ export class Yayinci {
     const ms = kok?.querySelector<HTMLElement>(".ms");
     const testte = this.d.asama === "test";
     // Görünen bölümün üstünde ve altında kalan: sitenin kendi kaydırması + (telefonda) sayfanın kaydırması
-    let ust = ms ? ms.scrollTop : 0, alt = ms ? ms.scrollHeight - ms.clientHeight - ms.scrollTop : 0;
+    let boy = innerHeight, ust = ms ? ms.scrollTop : 0, alt = ms ? ms.scrollHeight - ms.clientHeight - ms.scrollTop : 0;
     if (kok) {
       const r = kok.getBoundingClientRect();
       const cubuk = testte ? kok.previousElementSibling?.getBoundingClientRect().bottom ?? 0 : 0; // testte üstteki yapışkan görev çubuğu siteyi örter
       const [bas, son] = [Math.max(r.top, 0, cubuk), Math.min(r.bottom, innerHeight)];
-      if (r.width >= 100 && son - bas >= 100) this.pencere = { en: Math.round(r.width), boy: Math.round(son - bas) };
+      if (son - bas >= 100) boy = Math.round(son - bas);
       ust += bas - r.top;
       alt += r.bottom - son;
     }
@@ -124,7 +123,7 @@ export class Yayinci {
     const bakis = testte && kok && b && performance.now() - b.t < BAKIS_OMRU ? capaBul(kok, b.x, b.y) : null;
     return {
       v: 1, id: this.id, sira: ++this.sira, ...durumParcasi(this.d, this.ilk),
-      gorunum: this.gorunum, pencere: this.pencere, kaydirma: ust + alt > 0 ? sinirla(ust / (ust + alt)) : 0, bakis, tik: kok ? this.tik : null,
+      gorunum: this.gorunum, pencere: { en: innerWidth, boy }, kaydirma: ust + alt > 0 ? sinirla(ust / (ust + alt)) : 0, bakis, tik: kok ? this.tik : null,
     };
   }
 

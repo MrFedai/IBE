@@ -6,6 +6,7 @@ import { KarsilastirmaTablosu, takimAdlari } from "../kur/Karsilastirma";
 import { ModulerSite } from "../kur/ModulerSite";
 import { IHTIYACLAR, kura, type Ihtiyac } from "../kur/oyun";
 import { KONULAR, kimlikler, type KonuId } from "../kur/secenekler";
+import { tamEkran } from "../lab/UstBar";
 import { SilDugmesi } from "../ortak/SilDugmesi";
 import { aktarimKur, type Aktarim, type Kanal } from "./aktarim";
 import { ayrilPaketi, durumPaketi, kodCoz, kodYaz, odaKodu, teslimEkle, teslimleriOku, type Capa, type DurumPaketi, type Teslim } from "./paket";
@@ -97,6 +98,25 @@ function IzleAcik({ aktarim }: { aktarim: Aktarim }) {
   const ad = (p: DurumPaketi) => (p.yontem ? adlar[yontemli.findIndex((e) => e.paket.id === p.id)]! : "Yeni takım");
   const secili = liste.find((e) => e.paket.id === buyuk);
   const gorunen = secili ? [secili] : liste;
+  // Büyütülen takım ekranın tamamında: tarayıcının tam ekranı da açılır (izin yoksa pencereyi doldurur). Esc ya da simge kapatır.
+  const tam = !!secili;
+  const bizActik = useRef(false); // üst çubuktan açılmış tam ekran, takım küçülünce açık kalır
+  const buyut = (id: string) => {
+    setBuyuk(id);
+    if (!document.fullscreenElement) { bizActik.current = true; void tamEkran(true); }
+  };
+  useEffect(() => {
+    if (!tam) return;
+    const tus = (e: KeyboardEvent) => { if (e.key === "Escape") setBuyuk(null); };
+    const cikti = () => { if (!document.fullscreenElement) setBuyuk(null); };
+    document.addEventListener("keydown", tus);
+    document.addEventListener("fullscreenchange", cikti);
+    return () => {
+      document.removeEventListener("keydown", tus);
+      document.removeEventListener("fullscreenchange", cikti);
+      if (bizActik.current) { bizActik.current = false; void tamEkran(false); }
+    };
+  }, [tam]);
   // Yöntem seçen takım konusunu ve ihtiyacı cihazında sabitler: o andan sonra izleyicide ihtiyaç ve önerilen konu değişmez.
   const kilitli = oda.teslimler.length > 0 || yontemli.length > 0;
   const teslimEdenler = takimAdlari(oda.teslimler.map((t) => t.takim));
@@ -143,7 +163,7 @@ function IzleAcik({ aktarim }: { aktarim: Aktarim }) {
           <div className="grid min-h-0 flex-1 gap-3 px-3 pb-3" style={{ gridTemplateColumns: `repeat(${Math.min(3, gorunen.length)}, minmax(0, 1fr))`, gridAutoRows: "minmax(0, 1fr)" }}>
             {gorunen.map((e) => (
               <Kutu key={e!.paket.id} ad={ad(e!.paket)} p={e!.paket} koptu={simdi - e!.son > KOPMA_MS} buyuk={buyuk === e!.paket.id}
-                degis={() => setBuyuk(buyuk === e!.paket.id ? null : e!.paket.id)} />
+                degis={() => (buyuk === e!.paket.id ? setBuyuk(null) : buyut(e!.paket.id))} />
             ))}
           </div>
         )}
@@ -175,8 +195,9 @@ function Kutu({ ad, p, koptu, buyuk, degis }: { ad: string; p: DurumPaketi; kopt
   const konu = KONULAR[p.secim.konu];
   const site = p.yontem && p.asama !== "basla" && p.asama !== "karsilastir";
   return (
-    <figure className={`kart relative flex min-h-0 min-w-0 flex-col overflow-hidden ${testte ? "!border-primary-ink" : ""}`} data-test="izle-kutu" data-takim={p.id}>
-      <figcaption className="flex items-center gap-3 border-b border-line px-3 py-1.5">
+    <figure className={`kart flex min-h-0 min-w-0 flex-col overflow-hidden ${buyuk ? "fixed inset-0 z-50 !rounded-none !border-0" : "relative"} ${testte ? "!border-primary-ink" : ""}`} data-test="izle-kutu" data-takim={p.id}>
+      {/* Tam ekranda site bütün ekranı kaplar; ad ve küçült düğmesi sol altta yüzer */}
+      <figcaption className={`flex items-center gap-3 px-3 py-1.5 ${buyuk ? "absolute bottom-2 left-2 z-10 rounded-[10px] border border-line2 bg-surface shadow-md" : "border-b border-line"}`}>
         <div className="min-w-0 flex-1">
           <p className="font-semibold s18" data-test="izle-baslik">{!p.yontem ? ad : testte ? `${ad} takımı test ediliyor` : `${ad} takımı`}</p>
           {/* Takımlar ayrı konu kurabilir: her kutu kendi konusunu yazar (ayrı sütun değil: dar kutuda başlığı sıkıştırır) */}
@@ -187,7 +208,7 @@ function Kutu({ ad, p, koptu, buyuk, degis }: { ad: string; p: DurumPaketi; kopt
         </div>
         <button type="button" className="dgm dgm-ikon" aria-label={`${ad}: ${buyuk ? "küçült" : "büyüt"}`} aria-pressed={buyuk} onClick={degis}>{buyuk ? <Minimize2 aria-hidden /> : <Maximize2 aria-hidden />}</button>
       </figcaption>
-      {site ? <Sahne p={p} /> : <p className="grid flex-1 place-items-center p-4 text-center text-[1.1rem] s18">{asamaYazisi(p)}</p>}
+      {site ? <Sahne p={p} buyuk={buyuk} /> : <p className="grid flex-1 place-items-center p-4 text-center text-[1.1rem] s18">{asamaYazisi(p)}</p>}
       {koptu && (
         <p role="status" className="absolute inset-x-0 bottom-0 flex items-center justify-center gap-2 bg-surface px-3 py-2 font-semibold text-warn s18" data-test="izle-koptu">
           <Unplug aria-hidden className="size-5 shrink-0" />Bağlantı koptu; son durum gösteriliyor
@@ -200,24 +221,28 @@ function Kutu({ ad, p, koptu, buyuk, degis }: { ad: string; p: DurumPaketi; kopt
 type Yer = { x: number; y: number } | null;
 
 /**
- * Takımın sitesi seçimlerden yeniden çizilir ve kutuyu doldurur (örnek sitelerin panelleri gibi): telefondaki ince uzun görünüm
- * projektörde kutunun genişliğine göre dizilir. Bakış ve tıklama `data-bolge`ye çapalı olduğu için düzen farklıyken de doğru öğede;
+ * Takımın sitesi seçimlerden yeniden çizilir. Masaüstü takımınki kutuyu doldurur; telefon takımınki telefonun genişliğinde, ortada
+ * (tam ekranda boya sığacak kadar büyür). Bakış ve tıklama `data-bolge`ye çapalı olduğu için boy farklıyken de doğru öğede;
  * kaydırma oranla. Testte filtre, bakış noktası ve son tıklama üstünde.
  */
-function Sahne({ p }: { p: DurumPaketi }) {
+function Sahne({ p, buyuk }: { p: DurumPaketi; buyuk: boolean }) {
   const kutu = useRef<HTMLDivElement>(null);
   const site = useRef<HTMLDivElement>(null);
-  const [boyut, setBoyut] = useState("");
+  const [boyut, setBoyut] = useState({ en: 0, boy: 0 });
   const [yer, setYer] = useState<{ bakis: Yer; tik: Yer }>({ bakis: null, tik: null });
   const [tikGorunur, setTikGorunur] = useState(false);
 
   useLayoutEffect(() => {
     const k = kutu.current!;
     // Kutu boyu değişince (büyüt, yeni takım) bakış ve tıklamanın yeri yeniden hesaplanır
-    const o = new ResizeObserver(() => setBoyut(`${k.clientWidth}x${k.clientHeight}`));
+    const o = new ResizeObserver(() => setBoyut({ en: k.clientWidth, boy: k.clientHeight }));
     o.observe(k);
     return () => o.disconnect();
   }, []);
+
+  const en = p.pencere && p.pencere.en < 900 && boyut.en ? p.pencere.en : null; // telefon takımı (Kur'un kırılımı)
+  // Kendi boyunda, dar kutuda küçülür; tam ekranda çerçeve en çok 1:2 (telefon) oranına dek büyür
+  const olcek = en ? Math.min(boyut.en / en, buyuk ? Math.max(1, boyut.boy / (2 * en)) : 1) : 1;
 
   // Tıklama bir kez, kısa süre görünür (yanıp sönmez)
   const tikNo = p.tik?.n ?? 0;
@@ -236,12 +261,14 @@ function Sahne({ p }: { p: DurumPaketi }) {
     const k = kutu.current!.getBoundingClientRect();
     const bul = (c: Capa | null): Yer => { if (!c) return null; const n = capaYeri(s, c); return { x: n.x - k.left, y: n.y - k.top }; };
     setYer({ bakis: bul(p.bakis), tik: bul(p.tik) });
-  }, [p, boyut]);
+  }, [p, boyut, olcek]);
 
   const govde = <ModulerSite key={p.secim.konu} secim={p.secim} gorunum={p.gorunum} />;
   return (
     <div ref={kutu} className="relative min-h-0 flex-1 overflow-hidden bg-surface2">
-      <div ref={site} inert data-onizleme data-test="izle-site" className="absolute inset-0 overflow-hidden">
+      <div ref={site} inert data-onizleme data-test="izle-site"
+        className={`absolute overflow-hidden ${en ? "top-0 origin-top-left ring-1 ring-line2 [&_.ms]:[scrollbar-width:none] [&_.ms]:![zoom:1]" : "inset-0"}`}
+        style={en ? { width: en, height: boyut.boy / olcek, left: "50%", marginLeft: (-en * olcek) / 2, transform: `scale(${olcek})` } : undefined}>
         {p.asama === "test" && p.ihtiyac ? <Filtre ihtiyac={p.ihtiyac}>{govde}</Filtre> : govde}
       </div>
       {yer.bakis && <span aria-hidden data-test="izle-bakis" className="pointer-events-none absolute size-8 -translate-x-1/2 -translate-y-1/2 rounded-full border-4 border-primary bg-primary-soft ring-2 ring-bg" style={{ left: yer.bakis.x, top: yer.bakis.y }} />}

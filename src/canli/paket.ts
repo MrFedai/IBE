@@ -26,8 +26,7 @@ export interface DurumPaketi {
   secim: Secim;
   ihtiyac: Ihtiyac | null;
   gorunum: Gorunum;
-  /** Sitenin alanı, CSS pikseli: izleyici aynı oranda çizer */
-  /** Takımın yansıtılan alanı (px); izleyici siteyi kendi kutusuna göre çizer, bu yalnız bilgi */
+  /** `en`: takımın tarayıcı penceresi (px; < 900 telefon, izleyici siteyi bu genişlikte çizer), `boy`: sitenin o an görünen boyu (bilgi) */
   pencere: { en: number; boy: number } | null;
   /** `.ms` kaydırması, [0, 1] */
   kaydirma: number;
