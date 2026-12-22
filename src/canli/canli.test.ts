@@ -100,7 +100,7 @@ describe("paket", () => {
 
 describe("yayıncı", () => {
   // Birim testi tarayıcısız: yayıncının okuduğu sayfa boş (yansıtılan alan yok)
-  beforeEach(() => { vi.stubGlobal("window", globalThis); vi.stubGlobal("addEventListener", () => {}); vi.stubGlobal("document", { addEventListener: () => {}, querySelector: () => null }); });
+  beforeEach(() => { vi.stubGlobal("window", globalThis); vi.stubGlobal("addEventListener", () => {}); vi.stubGlobal("innerWidth", 1280); vi.stubGlobal("innerHeight", 720); vi.stubGlobal("document", { addEventListener: () => {}, querySelector: () => null }); });
   afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
   /** Bellek içi aktarım: giden paketlerin zamanı */
   function sahte() {
