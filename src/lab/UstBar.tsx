@@ -82,6 +82,13 @@ export function UstBar({ sayfa }: { sayfa: Sayfa }) {
   const hepsiSilinir = d.gecmis.length > 0 || teslimVar;
   const calisiyor = d.etkinlik === "calisiyor";
   const adli = !!ben && sayfa !== "katil";
+  /** Telefonda durum yazısı markanın altında: düğme satırında yer tutmaz (yedi düğme tek satıra sığar) */
+  const durumUstte = telefon && !sunum;
+  const durum = etkinlik1 && (
+    <p className={`text-[0.75rem] leading-tight text-muted s12 ${durumUstte ? "" : "mr-1 text-right"}`}>
+      {d.aktif ? `${TASARIM_ADI[d.aktif]} ${calisiyor ? "sürüyor" : "duraklatıldı"}` : siradaki ? `Sırada ${TASARIM_ADI[siradaki]}` : "Üç görev de bitti"}
+    </p>
+  );
 
   const bitir = (tip: "sifirla" | "hepsiniSil") => { gonder({ tip }); if (tip === "hepsiniSil") teslimleriSil(); onay.current?.close(); git("/tasarimlar"); };
 
@@ -90,6 +97,7 @@ export function UstBar({ sayfa }: { sayfa: Sayfa }) {
       <div className={`shrink-0 ${etkinlik1 ? "sunum:hidden" : ""}`}>
         <h1 className="etiket flex items-center gap-2 s18"><span aria-hidden className="size-[1.25em] shrink-0 rounded-[50%_0] bg-primary" />İBE Laboratuvarı</h1>
         <p className="text-[0.75rem] text-muted max-[899px]:hidden sunum:hidden">Sunum ve iki etkinlik</p>
+        {durumUstte && durum}
       </div>
       {etkinlik1 && (
         <p className="order-last w-full min-w-0 text-[0.9rem] min-[1200px]:order-none min-[1200px]:w-auto min-[1200px]:flex-1 sunum:order-none sunum:w-auto sunum:flex-1 sunum:basis-[20rem] sunum:leading-tight s18">
@@ -103,24 +111,21 @@ export function UstBar({ sayfa }: { sayfa: Sayfa }) {
           <UserRound aria-hidden /><span className="max-w-[12rem] truncate max-[899px]:max-w-[7rem]">{tamAd(ben)}</span>
         </button>
       )}
-      <div className={`${adli ? "" : "ml-auto"} flex flex-wrap items-center gap-2 ${etkinlik1 ? "max-[899px]:contents" : ""}`}>
-        {etkinlik1 && (
-          <p className="mr-1 text-right text-[0.75rem] leading-tight text-muted max-[899px]:min-w-0 max-[899px]:grow max-[899px]:basis-14 s12">
-            {d.aktif ? `${TASARIM_ADI[d.aktif]} ${calisiyor ? "sürüyor" : "duraklatıldı"}` : siradaki ? `Sırada ${TASARIM_ADI[siradaki]}` : "Üç görev de bitti"}
-          </p>
-        )}
+      {/* Örnek site ekranlarında telefonda yedi düğme: aralık yalnız sığmayınca daralır (düğme en çok 2.85rem + 2 px çerçeve; 390'da öbür sayfalarla aynı) */}
+      <div className={`${adli ? "" : "ml-auto"} flex flex-wrap items-center gap-2 ${etkinlik1 ? "max-[899px]:w-full max-[899px]:gap-x-[min(0.5rem,(100%-7*2.85rem-14px)/6)]" : ""}`}>
+        {!durumUstte && durum}
         {/* Etkinliği ilk "Görevi başlat" açar; bu düğme yalnız duraklatıp sürdürür */}
         {sayfa === "lab" && d.etkinlik !== "hazir" && (
           <button type="button" className="dgm" onClick={() => { gonder({ tip: calisiyor ? "duraklat" : "etkinlikBaslat", simdi: Date.now() }); if (!calisiyor && d.aktif && !telefon) git(`/tasarim/${d.aktif}`); }}>
             {calisiyor ? <Pause aria-hidden /> : <Play aria-hidden />}
-            {calisiyor ? "Duraklat" : "Sürdür"}
+            <span className="max-[899px]:sr-only">{calisiyor ? "Duraklat" : "Sürdür"}</span>
           </button>
         )}
         {etkinlik1 && <button type="button" className="dgm" onClick={() => onay.current?.showModal()}><RotateCcw aria-hidden /><span className={kisa}>Sıfırla</span></button>}
         {sayfa !== "giris" && sayfa !== "katil" && <button type="button" className="dgm" onClick={() => git("/")}><House aria-hidden /><span className={kisa}>Etkinlikler</span></button>}
         {sayfa !== "sonuclar" && <button type="button" className="dgm" onClick={() => git("/sonuclar")}><ChartColumn aria-hidden /><span className={kisa}>Sonuçlar</span></button>}
         {sayfa !== "projeler" && <button type="button" className="dgm" onClick={() => git("/projeler")}><FolderOpen aria-hidden /><span className={kisa}>Projeler</span></button>}
-        {sayfa === "sonuclar" && <button type="button" className="dgm dgm-ana" onClick={() => git("/tasarimlar")}><Columns3 aria-hidden />Tasarımlara dön</button>}
+        {sayfa === "sonuclar" && <button type="button" className="dgm dgm-ana" onClick={() => git("/tasarimlar")}><Columns3 aria-hidden /><span className="max-[899px]:sr-only">Tasarımlara dön</span></button>}
         <button type="button" className={`dgm dgm-ikon max-[899px]:hidden ${sunum ? "!border-primary-ink !bg-primary-soft" : ""}`} aria-label="Projektör modu: büyük yazı ve tam ekran" aria-pressed={sunum} onClick={sunumDegis}><Projector aria-hidden /></button>
         {telefon && tamDestek && <button type="button" className={`dgm dgm-ikon ${tamAcik ? "!border-primary-ink !bg-primary-soft" : ""}`} aria-label={tamAcik ? "Tam ekrandan çık" : "Tam ekran"} aria-pressed={tamAcik} onClick={tamDegis}>{tamAcik ? <Minimize aria-hidden /> : <Maximize aria-hidden />}</button>}
         <button type="button" className="dgm dgm-ikon" aria-label={tema === "dark" ? "Açık temaya geç" : "Koyu temaya geç"} onClick={temaDegis}>{tema === "dark" ? <Sun aria-hidden /> : <Moon aria-hidden />}</button>

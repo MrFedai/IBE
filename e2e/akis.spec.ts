@@ -459,8 +459,10 @@ test("telefonda tam ekran düğmesi açar ve kapatır; masaüstünde yok", async
 });
 
 // Uzun ad en dar hali: ad başlığın satırında kısalır, simge düğmeleri tek satırda kalır (üçüncü satıra düşen düğme yok)
+// Dokunmatik ekran taklidi: düğmeler gerçek telefondaki gibi 44 px (index.css, `pointer: coarse`), en dar hal budur
+test.describe("telefon üst çubuğu", () => { test.use({ hasTouch: true, isMobile: true });
 for (const [g, y] of [[360, 740], [365, 960], [390, 844]] as const)
-  test(`${g}x${y}: telefonda üst çubuk iki satır; ad başlığın yanında, gezinme düğmeleri tek satırda`, async ({ page }) => {
+  test(`${g}x${y}: telefonda üst çubuk iki satır; ad başlığın yanında, gezinme düğmeleri tek satırda (örnek site ekranları dahil)`, async ({ page }) => {
     await page.setViewportSize({ width: g, height: y });
     await page.evaluate(() => {
       const k = { ...JSON.parse(localStorage.getItem("ibe-katilimci-v1")!), ad: "Abdurrahman Gazi", soyad: "Karahasanoğlu" };
@@ -480,4 +482,25 @@ for (const [g, y] of [[360, 740], [365, 960], [390, 844]] as const)
     expect(await orta(ad)).toBeLessThan(satirlar[0]!);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
     await cek(page, `ustbar-telefon-${g}`);
+
+    // Örnek site ekranları: görev sürerken yedi düğme (Duraklat dahil) yine tek satırda, durum yazısı markanın altında
+    const tekSatir = async (adlar: string[], cekim: string) => {
+      const dg = adlar.map((a) => ust.getByRole("button", { name: a, exact: true }));
+      for (const d of dg) await expect(d).toBeVisible();
+      const st = await Promise.all(dg.map(orta));
+      expect(new Set(st).size, `${cekim} düğme satırı: ${st}`).toBe(1);
+      for (const d of dg) { const k = (await d.boundingBox())!; expect(Math.min(k.width, k.height), "dokunma alanı").toBeGreaterThanOrEqual(44); }
+      expect(await orta(ad)).toBeLessThan(st[0]!);
+      expect(await orta(ust.getByText("Görev:"))).toBeGreaterThan(st[0]!);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+      await page.evaluate(() => scrollTo(0, 0));
+      await cek(page, `${cekim}-${g}`);
+    };
+    await page.goto("/#/tasarimlar");
+    await dugme(page, "Görevi başlat").filter({ visible: true }).first().click();
+    await expect(ust.getByText("Şelale sürüyor")).toBeVisible();
+    await tekSatir(["Duraklat", "Sıfırla", "Etkinlikler", "Sonuçlar", "Projeler", "Tam ekran", "Açık temaya geç"], "ustbar-ornek-lab");
+    await page.goto("/#/sonuclar");
+    await tekSatir(["Sıfırla", "Etkinlikler", "Projeler", "Tasarımlara dön", "Tam ekran", "Açık temaya geç"], "ustbar-ornek-sonuclar");
   });
+});

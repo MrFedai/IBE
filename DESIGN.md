@@ -49,7 +49,9 @@ kabuk aynı sayfa gibi durur.
 | Geniş | ≥ 900 | Üst bar + üç panel yan yana; görev metni ≥ 1200'de üst barla aynı satırda | Sayfa kaymaz |
 | Telefon | < 900 | Üst bar + üstte yapışkan Şelale / Spiral / Çevik segmenti + tek site | Sayfa kayar |
 
-- Telefonda üst bar (örnek site ekranları dışında) iki satır: marka + sağda ad (uzun ad kısalır), altında simge düğmeleri tek satır (360 px'te de). Ad, düğme grubunun dışındadır.
+- Telefonda üst bar iki satır: marka + sağda ad (uzun ad kısalır), altında simge düğmeleri tek satır (360 px'te de). Ad, düğme grubunun dışındadır.
+  Örnek site ekranlarında da öyle: Duraklat / Sürdür ve Tasarımlara dön yalnız simge (ad ekran okuyucuda), durum yazısı ("Çevik sürüyor") markanın
+  altında, Görev metni düğmelerin altında; yedi düğme sığsın diye aralık dar telefonda daralır (dokunma alanı 44 kalır).
 
 - Örnek siteler: görev metni yalnız üst çubukta, sitenin üstündeki kartta tekrarlanmaz. Kart siteyi karartmaz (perde, gradyan yok).
   Dolu düğme ekranda tek: önerilen sitenin **Görevi başlat**'ı ya da duran görevin **Sürdür**'ü. Üst çubukta yalnız **Duraklat / Sürdür**, ilk görevden sonra.
