@@ -46,7 +46,8 @@ export function App() {
 
   return (
     <CanliBaglam.Provider value={canli}>
-      <div className="flex min-h-dvh flex-col min-[900px]:h-dvh">
+      {/* Sunum ve Pusula çerçevedir: telefonda sayfa kaymasın, çerçeve ekranın kalanını doldursun (yoksa alttaki düğmeler ekran dışında kalır, parmak çerçeveyi kaydırır) */}
+      <div className={`flex min-h-dvh flex-col min-[900px]:h-dvh ${sayfa === "sunum" || sayfa === "pusula" ? "h-dvh" : ""}`}>
         <UstBar sayfa={sayfa} />
         {/* Katılım bir kez: girişsiz açılan her sayfa (projektör ekranı hariç) önce ad soyad ister, sonra oraya döner. */}
         {!ben && sayfa !== "katil" && sayfa !== "izle" && <Navigate to={`/katil?geri=${encodeURIComponent(cikistanSonra() ?? pathname)}`} replace />}
