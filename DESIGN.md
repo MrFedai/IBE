@@ -94,7 +94,8 @@ Kodda eski adıyla durur (`data-sunum`, `sunum:`, `ibe-sunum`); "Sunum" yalnız 
 - Teslim testi izinleri (Etkinlik 2): önce ekran paylaşımı, sonra göz takibi; bağımsızdır, her testte işaretsiz gelir, reddetmek de düğmeye tek tıktır.
   Düğmenin yazısı ve simgesi seçime göre değişir. Yalnız ekran seçilirse ayar ekranı açılmaz.
   Ayar tam ekran pencerededir (Esc = vazgeç), tek hareket öğretilir: bak ve tıkla.
-- Etkinlik 2 başlangıcı: konu, sitenin kendi tanıtım görseliyle seçilir (seçilinin adı lime soft zeminde; kilitliyken ötekiler soluk). Yöntem kartı = yöntem
+- Etkinlik 2 başlangıcı: konu, sitenin kendi tanıtım görseliyle seçilir (seçilinin adı lime soft zeminde; kilitliyken ötekiler soluk). Projektöre bağlıyken kilitli değildir:
+  öğretmenin önerdiği konu seçili gelir, altındaki küçük yazı öneriyi adıyla söyler; kilit yalnız o cihazda teslimden sonra. Yöntem kartı = yöntem
   zemininde simge + ad + akış cümlesi, altında üç numaralı adım. Metinler `oyun.ts`'te, adım tek satıra sığacak kadar kısa. Üç düğme de doludur: eşit seçenek.
   16:9 projektör modunda kaydırmadan sığar; 4:3'te dikey kayar.
 - Etkinlik 2 seçim paneli üç gruptur (Görünüm, Sayfa, Ürünler); grupları çizgi ayırır, adları yalnız ekran okuyucuda (12 parça sığsın).
@@ -116,6 +117,7 @@ Kodda eski adıyla durur (`data-sunum`, `sunum:`, `ibe-sunum`); "Sunum" yalnız 
 - Bölge tablosunda sitede olmayan bölge "Bu sitede yok", ortalamada kimsenin görmediği "Ölçülmedi" yazar; %0 yalnız vardı ama bakılmadı demektir.
 - Canlı yansıtma: Kur üst satırında **Projektöre bağlan** (anahtar var, kod yok ya da ayrılmışsa); bağlıyken yeşil "Projektöre yansıtılıyor" (kopuksa turuncu
   "bağlantı bekleniyor") + **Ayrıl**, testte yalnız yazı. İzleyici: oda kodu kahraman (birincil renk); takımlar en çok 3 sütun yan yana,
+  her kutunun başlığında konusu (`surface2` hap: konu simgesi + ad; takımlar ayrı konu kurabilir), karşılaştırmada konular farklıysa tabloda **Konu** satırı,
   test edilen kutunun kenarı birincil; site kutuyu doldurur, kutu genişliğine göre dizilir (telefon görünümü büyütülmez; `data-onizleme`: punto testinden muaf). Bakış noktası
   birincil halka (dışında zemin renginde ince ikinci halka: beyaz sitede iki temada da seçilir), son tıklama turuncu halka (1,5 sn, bir kez; yanıp sönmez). "Bağlantı koptu" kutunun altında turuncu şerit, son durum görünür kalır.
 - Tıklama haritası (**Nereye tıkladı?**): doğru mavi, yanlış kırmızı + beyaz çarpı; beyaz halka ve koyu dış çizgi her tema renginin üstünde seçtirir.
