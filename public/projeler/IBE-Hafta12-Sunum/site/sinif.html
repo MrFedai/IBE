@@ -1,9 +1,11 @@
-<!doctype html><html lang="tr"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-WW9fBY2rziWr2fzDtuZj7mZucmzdy6s47+uFdGFRiuU='; style-src 'unsafe-inline'; frame-src 'self' about:; connect-src 'self'; form-action 'none'; base-uri 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Sınıf raporları · Sunum ekibi</title>
-<style>*{box-sizing:border-box}body{margin:0;background:#f5f2e6;color:#192529;font:17px/1.45 "Segoe UI",sans-serif}main{max-width:1100px;padding:4vw;margin:auto}h1{font:normal clamp(35px,5vw,66px)/1 Georgia,serif;margin:.35em 0}small{font:14px Consolas,monospace}input,select,button{font:inherit;padding:.55em;border-radius:8px;border:1px solid #858f88}button{background:#192c30;color:white;cursor:pointer}label{display:block;margin:.85em 0}.surface{width:100%;position:relative;overflow:hidden;border:1px solid #75837e;background:#f5f2e6}.surface iframe,.surface canvas{position:absolute;inset:0;border:0;pointer-events:none;transform-origin:top left}.surface canvas{width:100%;height:100%}.legend{display:inline-block;width:8em;height:.8em;background:linear-gradient(90deg,transparent,#ffc844,#ff3e39)}[hidden]{display:none!important}#pick,#pw{max-width:100%;min-width:0}#info{overflow-wrap:anywhere}@media(max-width:850px){main{padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}select,input{display:block;width:100%;min-height:44px;margin-top:.4em;font-size:16px}button{min-height:44px}}.studentRow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.25em .8em;align-items:center;border-top:1px solid #b7c0b8;padding:.8em 0}.studentRow b{overflow-wrap:anywhere}.studentRow small{grid-column:1}.studentRow button{grid-column:2;grid-row:1/3}</style>
+<!doctype html><html lang="tr"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-OrFker9QWw1eWbxIiknmDLPm+XfCjxfmNWCEkFM9Oqg='; style-src 'unsafe-inline'; frame-src 'self' about:; connect-src 'self'; form-action 'none'; base-uri 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Sınıf raporları · Sunum ekibi</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#f5f2e6;color:#192529;font:17px/1.45 "Segoe UI",sans-serif}main{max-width:1100px;padding:4vw;margin:auto}h1{font:normal clamp(35px,5vw,66px)/1 Georgia,serif;margin:.35em 0}small{font:14px Consolas,monospace}input,select,button{font:inherit;padding:.55em;border-radius:8px;border:1px solid #858f88}button{background:#192c30;color:white;cursor:pointer}label{display:block;margin:.85em 0}.surface{width:100%;position:relative;overflow:hidden;border:1px solid #75837e;background:#f5f2e6}.surface iframe,.surface canvas{position:absolute;inset:0;border:0;pointer-events:none;transform-origin:top left}.surface canvas{width:100%;height:100%}.legend{display:inline-block;width:8em;height:.8em;background:linear-gradient(90deg,transparent,#ffc844,#ff3e39)}[hidden]{display:none!important}#pick,#pw{max-width:100%;min-width:0}#info{overflow-wrap:anywhere}@media(max-width:850px){main{padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}select,input{display:block;width:100%;min-height:44px;margin-top:.4em;font-size:16px}button{min-height:44px}}.studentRow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.25em .8em;align-items:center;border-top:1px solid #b7c0b8;padding:.8em 0}.studentRow b{overflow-wrap:anywhere}.studentRow small{grid-column:1}.studentRow button{grid-column:2;grid-row:1/3}main:has(#classView:not([hidden])){max-width:1600px}#classCount{font-weight:700}#classCards h2{font:normal clamp(24px,2.6vw,36px)/1.15 Georgia,serif;margin:1.4em 0 .5em}#classCards h3{font-size:16px;margin:1.2em 0 .5em}.merged{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:20px 16px;align-items:start}.merged.phone{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.mergedCard{position:relative;min-width:0}.mergedCard button{display:block;width:100%;margin-top:6px;padding:4px 0;border:0;background:none;color:inherit;text-align:left;overflow-wrap:anywhere;font-size:16px;line-height:1.35}.mergedCard button:after{content:"";position:absolute;inset:0}.mergedCard button:focus-visible{outline:0}.mergedCard button:focus-visible:after{outline:3px solid #f39340;outline-offset:3px}.mergedCard:hover .surface{border-color:#192529}.mergedCard b{display:block;color:#b3261e;font-variant-numeric:tabular-nums}#big{max-width:none;max-height:none;padding:16px;border:1px solid #75837e;border-radius:14px;background:#f5f2e6;color:inherit}#big::backdrop{background:#192529b3}#bigHead{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-bottom:12px}#bigTitle{min-width:0;overflow-wrap:anywhere}</style>
 <main><small>ALGIYI TASARLAMAK · EKİP RAPORU</small><h1>Sınıf raporları</h1>
 <form id="login"><p>Katılan öğrencilerin adlarını ve bakış raporlarını görmek için ekip parolasını girin. Bu cihazda bir kez girmeniz yeterli; tarayıcı hatırlar.</p><label>Ekip parolası <input id="teamPass" type="password" required autocomplete="current-password"></label><button>Sınıf listesini aç</button></form><p id="msg" role="status"></p>
-<section id="roster" hidden><label>Öğrenci ara <input id="search" type="search" placeholder="Ad veya soyad"></label><p id="total"></p><div id="rows"></div><p><button id="refresh">Listeyi yenile</button> <button id="lockRoster">Bu cihazda kilitle</button></p></section><section id="view" hidden><button id="return">← Sınıf listesi</button><p id="info"></p><label>Slayt ve görünüm <select id="pick"></select></label><div class="surface" id="surface"><iframe id="slide" sandbox="" title="Kaydedilen slayt düzeni"></iframe><canvas id="heat"></canvas></div>
-<p><span class="legend"></span> Düşük → yüksek göreli yoğunluk · Her görünüm kendi içinde ölçeklenir.</p><p id="measure"></p><button type="button" id="pdfMake">Tüm haritaları PDF yap</button> <a id="pdfLink" hidden>PDF’yi indir</a><p id="pdfStatus" role="status"></p><p><small>Renkler kamera tahminlerinin biriktiği bölgeleri gösterir. Boş alanlarda yeterli geçerli örnek bulunmayabilir. Bu ölçümden dikkat düzeyi veya okunan kelime çıkarılamaz.</small></p><button id="remove">Bu raporu sil</button> <button id="lock">Bu cihazda kilitle</button></section></main>
+<section id="roster" hidden><p><button id="classOpen">Toplu bakış</button></p><label>Öğrenci ara <input id="search" type="search" placeholder="Ad veya soyad"></label><p id="total"></p><div id="rows"></div><p><button id="refresh">Listeyi yenile</button> <button id="lockRoster">Bu cihazda kilitle</button></p></section><section id="view" hidden><button id="return">← Sınıf listesi</button><p id="info"></p><label>Slayt ve görünüm <select id="pick"></select></label><div class="surface" id="surface"><iframe id="slide" sandbox="" title="Kaydedilen slayt düzeni"></iframe><canvas id="heat"></canvas></div>
+<p><span class="legend"></span> Düşük → yüksek göreli yoğunluk · Her görünüm kendi içinde ölçeklenir.</p><p id="measure"></p><button type="button" id="pdfMake">Tüm haritaları PDF yap</button> <a id="pdfLink" hidden>PDF’yi indir</a><p id="pdfStatus" role="status"></p><p><small>Renkler kamera tahminlerinin biriktiği bölgeleri gösterir. Boş alanlarda yeterli geçerli örnek bulunmayabilir. Bu ölçümden dikkat düzeyi veya okunan kelime çıkarılamaz.</small></p><button id="remove">Bu raporu sil</button> <button id="lock">Bu cihazda kilitle</button></section>
+<section id="classView" hidden><button id="classBack">← Sınıf listesi</button><p id="classCount" role="status"></p><div id="classNotes" hidden><p><span class="legend"></span> Düşük → yüksek göreli yoğunluk · Her öğrenci eşit ağırlıkta, her kart kendi içinde ölçeklenir.</p><p><small>Farklı ekran boyları uygulama çerçevesine göre eşlenir; arkadaki görüntü o gruptan bir ekranın örneğidir. Kaydırma konumu kayıtta olmadığı için kaydırılan ekranlarda renkler kayabilir. Bu ölçümden dikkat düzeyi çıkarılamaz.</small></p></div><div id="classCards"></div></section></main>
+<dialog id="big" aria-labelledby="bigTitle"><div id="bigHead"><b id="bigTitle"></b><button type="button" id="bigClose">Kapat</button></div><div class="surface" id="bigSurface"></div></dialog>
 
 <script>/*!
  * html2canvas 1.4.1 <https://html2canvas.hertzen.com>
@@ -150,10 +152,14 @@ function staticMarkup(html){
  }
  return t.innerHTML
 }
-async function openRow(row){
+async function loadReport(row){
  const b=await callClass('read',row.id),d=await decode(row.key,b.iv,b.cipher);
  if(!Array.isArray(d.states)||!d.states.length)throw Error('Bu raporda görünüm bulunamadı.');
  d.css=String(d.css).replaceAll('<','');for(const s of d.states){if(!Number.isFinite(s.w)||!Number.isFinite(s.h)||s.w<1||s.h<1||s.w>16384||s.h>16384||s.grid?.length!==576)throw Error('Görünüm biçimi okunamadı.');s.html=staticMarkup(String(s.html))}
+ return d
+}
+async function openRow(row){
+ const d=await loadReport(row);
  data=d;selectedID=row.id;el('pdfLink').hidden=true;el('pdfStatus').textContent='';
  el('info').textContent=[d.fullName,d.code,d.date].filter(Boolean).join(' · ')+' · Ortalama doğrulama hatası %'+(100*d.error).toFixed(1);
  el('pick').replaceChildren(...d.states.map((s,i)=>new Option(s.title+' · Görünüm '+(i+1),i)));
@@ -168,7 +174,7 @@ function render(){const s=data.states[Number(el('pick').value)];if(!s)return;
 const frame=el('slide'),surface=el('surface');surface.style.aspectRatio=s.w+'/'+s.h;
 frame.width=s.w;frame.height=s.h;frame.style.transform='scale('+surface.clientWidth/s.w+')';
 frame.srcdoc=slideDocument(s);drawHeat(s,el('heat'));el('measure').textContent=s.count+' geçerli tahmin · '+(s.grid.reduce((a,b)=>a+b,0)/1000).toFixed(1)+' sn';}
-function slideDocument(s){return '<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src &apos;none&apos;; style-src &apos;unsafe-inline&apos;"><style>'+data.css+'*{animation:none!important;transition:none!important}</style>'+s.html}
+function slideDocument(s,css=data.css){return '<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src &apos;none&apos;; style-src &apos;unsafe-inline&apos;"><style>'+css+'*{animation:none!important;transition:none!important}</style>'+s.html}
 function drawHeat(s,c){
 c.width=480;c.height=Math.round(480*s.h/s.w);const ctx=c.getContext('2d'),img=ctx.createImageData(c.width,c.height),field=new Float32Array(c.width*c.height);let peak=0;
 s.grid.forEach((mass,i)=>{if(!mass)return;const cx=(i%32+.5)*c.width/32,cy=(Math.floor(i/32)+.5)*c.height/18,rad=Math.max(10,c.width*.072);
@@ -215,7 +221,79 @@ async function savePdf(){
 }
 el('pdfMake').onclick=savePdf;
 
-el('pick').onchange=render;window.onresize=()=>{if(data)render()};
+// Class view: every student's gaze on the same app screen, merged in the app frame's coordinates.
+const PHONE_BELOW=900;
+// The recorder stores the frame box at the end of the key: <screen state>|<top>|<height>.
+function frameOf(s){const key=String(s.key),m=/\|(-?\d+)\|(\d+)$/.exec(key);return m&&Number(m[2])?{state:key.slice(0,m.index),top:Number(m[1]),height:Number(m[2])}:{state:key,top:0,height:s.h}}
+// Grid rows are window-relative; share each one out over the frame rows it covers. Columns already match: the frame is as wide as the window.
+function frameGrid(s,f){
+ const out=Array(576).fill(0),row=y=>Math.min(18,Math.max(0,(y*s.h/18-f.top)*18/f.height));
+ Array.from(s.grid).forEach((ms,i)=>{if(!(ms>0))return;const a=row(Math.floor(i/32)),b=row(Math.floor(i/32)+1);
+  for(let k=Math.floor(a);k<b;k++)out[k*32+i%32]+=ms*(Math.min(b,k+1)-Math.max(a,k))/(b-a)});
+ return out
+}
+function mergeViews(reports){
+ const groups=new Map(),sum=a=>a.reduce((x,y)=>x+y,0);
+ for(const d of reports)for(const s of d.states){
+  const f=frameOf(s),phone=s.w<PHONE_BELOW,id=JSON.stringify([s.slide,phone,f.state]);
+  if(!groups.has(id))groups.set(id,{slide:Number(s.slide)||0,phone,people:new Map(),views:[]});
+  const g=groups.get(id),mine=g.people.get(d)||Array(576).fill(0);
+  frameGrid(s,f).forEach((ms,i)=>mine[i]+=ms);g.people.set(d,mine);
+  g.views.push({html:s.html,css:d.css,title:String(s.title),w:s.w,h:s.h,top:f.top,height:f.height});
+ }
+ return [...groups.values()].map(({slide,phone,people,views})=>{
+  const grid=Array(576).fill(0),looked=[...people.values()].filter(sum);
+  for(const p of looked){const total=sum(p);p.forEach((ms,i)=>grid[i]+=ms/total)}
+  views.sort((a,b)=>a.w/a.height-b.w/b.height);
+  return {slide,phone,grid,students:looked.length,view:views[views.length>>1]}
+ }).filter(g=>g.students).sort((a,b)=>a.slide-b.slide||a.phone-b.phone||b.students-a.students)
+}
+// Codes are new on every run, so a repeat is recognised by name; unnamed students all arrive as "Katılımcı".
+function studentOf(r){const name=r.name.trim().toLocaleLowerCase('tr');return !name||name==='katılımcı'?r.code||r.id:name}
+function fitMerged(box){const f=box.querySelector('iframe');if(f)f.style.transform='scale('+box.clientWidth/f.width+') translateY('+-box.group.view.top+'px)'}
+function showMerged(box){
+ const {view:v,grid}=box.group,frame=document.createElement('iframe'),heat=document.createElement('canvas');
+ frame.setAttribute('sandbox','');frame.setAttribute('aria-hidden','true');frame.tabIndex=-1;frame.width=v.w;frame.height=v.h;frame.srcdoc=slideDocument(v,v.css);
+ box.replaceChildren(frame,heat);drawHeat({grid,w:v.w,h:v.height},heat);fitMerged(box)
+}
+// Snapshots are full pages, so a card is drawn only when it comes near the screen.
+const nearby=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){nearby.unobserve(e.target);showMerged(e.target)}},{rootMargin:'400px'});
+function drawClass(groups){
+ const root=el('classCards');let slide=null,phone=null,wrap,n=0;
+ for(const g of groups){
+  const [name,...rest]=g.view.title.split(' · ');
+  if(g.slide!==slide){slide=g.slide;phone=null;n=0;const h=document.createElement('h2');h.textContent=name;root.append(h)}
+  if(g.phone!==phone){phone=g.phone;const h=document.createElement('h3');h.textContent=phone?'Telefon':'Bilgisayar';wrap=document.createElement('div');wrap.className=phone?'merged phone':'merged';root.append(h,wrap)}
+  const card=document.createElement('div'),box=document.createElement('div'),open=document.createElement('button'),count=document.createElement('b');
+  const label=(++n)+'. '+(rest.join(' · ')||'Görünüm');
+  card.className='mergedCard';box.className='surface';box.group=g;box.style.aspectRatio=g.view.w+'/'+g.view.height;
+  count.textContent=g.students+' öğrenci';open.append(count,label);
+  open.onclick=()=>{const big=el('bigSurface'),ratio=g.view.w/g.view.height;el('bigTitle').textContent=label+' · '+(g.phone?'Telefon':'Bilgisayar')+' · '+g.students+' öğrenci';
+   big.group=g;big.style.aspectRatio=ratio;big.style.width='min(calc(100vw - 60px),calc((100dvh - 150px)*'+ratio+'))';el('big').showModal();showMerged(big)};
+  card.append(box,open);wrap.append(card);nearby.observe(box)
+ }
+}
+let classRun=0;
+function closeClass(){classRun++;nearby.disconnect();el('classCards').replaceChildren();el('classView').hidden=true;el('roster').hidden=false;window.scrollTo(0,0)}
+async function openClass(){
+ const run=++classRun,count=el('classCount'),reports=[],seen=new Set();let failed=0;
+ el('roster').hidden=true;el('classView').hidden=false;el('classNotes').hidden=true;count.textContent='Raporlar açılıyor…';window.scrollTo(0,0);
+ try{await loadRows()}catch(e){if(run===classRun){closeClass();notice(e.message)}return}
+ const rows=entries; // newest first, as the server sends them
+ for(const [i,row] of rows.entries()){
+  if(run!==classRun)return;
+  count.textContent=(i+1)+' / '+rows.length+' rapor';
+  const who=studentOf(row);if(row.key&&seen.has(who))continue;
+  try{if(!row.key)throw Error();reports.push(await loadReport(row));seen.add(who)}catch{failed++}
+ }
+ if(run!==classRun)return;
+ count.textContent=rows.length?reports.length+' öğrenci · '+rows.length+' rapor · '+failed+' açılamadı':'Henüz tamamlanmış bir öğrenci raporu yok.';
+ if(reports.length){el('classNotes').hidden=false;drawClass(mergeViews(reports))}
+}
+el('classOpen').onclick=openClass;el('classBack').onclick=closeClass;
+el('bigClose').onclick=()=>el('big').close();el('big').onclose=()=>el('bigSurface').replaceChildren();
+
+el('pick').onchange=render;window.onresize=()=>{if(data)render();document.querySelectorAll('#classCards .surface,#bigSurface').forEach(fitMerged)};
 </script></html>
 
 
