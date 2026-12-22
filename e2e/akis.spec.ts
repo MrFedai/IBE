@@ -457,3 +457,27 @@ test("telefonda tam ekran düğmesi açar ve kapatır; masaüstünde yok", async
   await expect.poll(() => page.evaluate(() => !!document.fullscreenElement)).toBe(false);
   await expect(ac).toBeVisible();
 });
+
+// Uzun ad en dar hali: ad başlığın satırında kısalır, simge düğmeleri tek satırda kalır (üçüncü satıra düşen düğme yok)
+for (const [g, y] of [[360, 740], [365, 960], [390, 844]] as const)
+  test(`${g}x${y}: telefonda üst çubuk iki satır; ad başlığın yanında, gezinme düğmeleri tek satırda`, async ({ page }) => {
+    await page.setViewportSize({ width: g, height: y });
+    await page.evaluate(() => {
+      const k = { ...JSON.parse(localStorage.getItem("ibe-katilimci-v1")!), ad: "Abdurrahman Gazi", soyad: "Karahasanoğlu" };
+      localStorage.setItem("ibe-katilimci-v1", JSON.stringify(k));
+      localStorage.setItem("ibe-katilimcilar-v1", JSON.stringify([k]));
+    });
+    await page.goto("/#/kur");
+    await page.reload();
+    const ust = page.getByRole("banner");
+    const orta = (l: ReturnType<Page["locator"]>) => l.evaluate((e) => { const k = e.getBoundingClientRect(); return Math.round(k.top + k.height / 2); });
+    const dugmeler = ["Etkinlikler", "Sonuçlar", "Projeler", "Tam ekran", "Açık temaya geç"].map((ad) => ust.getByRole("button", { name: ad, exact: true }));
+    for (const d of dugmeler) await expect(d).toBeVisible();
+    const satirlar = await Promise.all(dugmeler.map(orta));
+    expect(new Set(satirlar).size, `gezinme düğmelerinin satırı: ${satirlar}`).toBe(1);
+    const ad = page.locator('[data-test="katilimci"]');
+    expect(Math.abs((await orta(ad)) - (await orta(ust.getByRole("heading", { level: 1 })))), "ad başlığın satırında").toBeLessThanOrEqual(12);
+    expect(await orta(ad)).toBeLessThan(satirlar[0]!);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    await cek(page, `ustbar-telefon-${g}`);
+  });

@@ -81,11 +81,12 @@ export function UstBar({ sayfa }: { sayfa: Sayfa }) {
   const kisa = `max-[899px]:sr-only ${etkinlik1 ? "sunum:sr-only" : ""}`;
   const hepsiSilinir = d.gecmis.length > 0 || teslimVar;
   const calisiyor = d.etkinlik === "calisiyor";
+  const adli = !!ben && sayfa !== "katil";
 
   const bitir = (tip: "sifirla" | "hepsiniSil") => { gonder({ tip }); if (tip === "hepsiniSil") teslimleriSil(); onay.current?.close(); git("/tasarimlar"); };
 
   return (
-    <header className={`flex flex-wrap items-center gap-x-5 gap-y-2 ${etkinlik1 ? "max-[899px]:gap-x-2" : ""} border-b border-line px-4 py-2`}>
+    <header className="flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-line px-4 py-2 max-[899px]:gap-x-2">
       <div className={`shrink-0 ${etkinlik1 ? "sunum:hidden" : ""}`}>
         <h1 className="etiket flex items-center gap-2 s18"><span aria-hidden className="size-[1.25em] shrink-0 rounded-[50%_0] bg-primary" />İBE Laboratuvarı</h1>
         <p className="text-[0.75rem] text-muted max-[899px]:hidden sunum:hidden">Sunum ve iki etkinlik</p>
@@ -95,13 +96,14 @@ export function UstBar({ sayfa }: { sayfa: Sayfa }) {
           <span className="text-muted">Görev: </span>{GOREV}
         </p>
       )}
-      {/* Telefonda örnek site ekranlarında ad, başlık satırına çıkar: üst çubuk uzamaz, site ekrana erken gelir */}
-      <div className={`ml-auto flex flex-wrap items-center gap-2 ${etkinlik1 ? "max-[899px]:contents" : ""}`}>
-        {ben && sayfa !== "katil" && (
-          <button type="button" className={`dgm ${etkinlik1 ? "max-[899px]:ml-auto" : ""}`} data-test="katilimci" aria-label={`Katılımcı: ${tamAd(ben)}. Çıkış için aç`} onClick={() => cikis.current?.showModal()}>
-            <UserRound aria-hidden /><span className="max-w-[12rem] truncate max-[899px]:max-w-[7rem]">{tamAd(ben)}</span>
-          </button>
-        )}
+      {/* Ad düğme grubunun dışında: telefonda başlığın satırında kalır, simge düğmeleri altında tek satıra sığar (üçüncü satır olmaz).
+          Geniş ekranda -mr-3 grupla arasını gap-2'ye indirir. */}
+      {adli && (
+        <button type="button" className="dgm ml-auto min-[900px]:-mr-3" data-test="katilimci" aria-label={`Katılımcı: ${tamAd(ben)}. Çıkış için aç`} onClick={() => cikis.current?.showModal()}>
+          <UserRound aria-hidden /><span className="max-w-[12rem] truncate max-[899px]:max-w-[7rem]">{tamAd(ben)}</span>
+        </button>
+      )}
+      <div className={`${adli ? "" : "ml-auto"} flex flex-wrap items-center gap-2 ${etkinlik1 ? "max-[899px]:contents" : ""}`}>
         {etkinlik1 && (
           <p className="mr-1 text-right text-[0.75rem] leading-tight text-muted max-[899px]:min-w-0 max-[899px]:grow max-[899px]:basis-14 s12">
             {d.aktif ? `${TASARIM_ADI[d.aktif]} ${calisiyor ? "sürüyor" : "duraklatıldı"}` : siradaki ? `Sırada ${TASARIM_ADI[siradaki]}` : "Üç görev de bitti"}
