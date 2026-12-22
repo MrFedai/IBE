@@ -48,3 +48,6 @@ body {
         #main-view .opt-desc { grid-area: 2 / 2 / auto / -1; }
       }
     }
+
+    /* Telefonda hızlı art arda dokunuş yakınlaştırmaya gitmesin */
+    button, a, label { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }

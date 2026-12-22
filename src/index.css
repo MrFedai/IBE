@@ -126,6 +126,17 @@
   label {
     cursor: pointer;
   }
+  /* Telefonda art arda hızlı dokunuş yakınlaştırmaya gitmesin: her dokunuş düğmeye ulaşsın (bazen basılmıyor sorunu) */
+  button,
+  a,
+  [role="button"],
+  [role="tab"],
+  select,
+  label,
+  summary {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
   :focus-visible {
     outline: 3px solid var(--odak);
     outline-offset: 3px;
