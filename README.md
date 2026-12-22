@@ -148,7 +148,7 @@ Takımlar kendi cihazında oynar; projektörde izleyici ekranı hepsini yan yana
 canlı düğmeleri görünmez, Etkinlik 2 tek cihazda tam çalışır (yedek: tek bilgisayar + projektör).
 
 1. Projektördeki bilgisayarda **`#/izle`** açılır (ya da Etkinlik 2 → **Projektöre bağlan** → **İzleyici ekranını aç**). Ekran 10 karakterlik
-   rastgele **oda kodu** üretir ve büyük yazar; **Önerilen konu** buradan seçilir (takımda seçili gelir, takım değiştirebilir), gizli ihtiyaç burada
+   rastgele **oda kodu** üretir ve büyük yazar; önerilen konu buradan seçilir (**Öneri**; takımda seçili gelir, takım değiştirebilir), gizli ihtiyaç burada
    kurayla çıkar ya da **Gizli ihtiyaç** düğmesiyle elle seçilir (çubukta değeri yazmaz; seçerken yansıtmayı kapat) ve bütün takımlara aynı gider.
 2. Kodla katılan cihaz bu odaya Etkinlik 2'de kendiliğinden bağlanır, kodu yeniden sormaz; ya da takım Etkinlik 2'de **Projektöre bağlan** deyip kodu bir kez yazar
    (sonraki sekmelerde de geçerli). Cihazda "Projektöre yansıtılıyor" ve **Ayrıl** görünür (ayrılınca gönderim hemen durur, o sekme kendiliğinden
