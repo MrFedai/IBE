@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { DOGRULAMA, KALIBRASYON, TUM_BOLGELER, payHesapla, payOrtala, sapmaBuyuk, sapmaHesapla, yogunluk, type Bolge } from "./hesap";
+import { DOGRULAMA, KALIBRASYON, TUM_BOLGELER, ayniGorunum, payHesapla, payOrtala, sapmaBuyuk, sapmaHesapla, yogunluk, type Bolge } from "./hesap";
 import { BOLGELER } from "../kur/secenekler";
 
 const pay = (p: Partial<Record<Bolge, number>>, sitede: readonly Bolge[] = BOLGELER) => payHesapla(p, sitede)!;
@@ -59,28 +59,27 @@ it("ısı haritası en uzun bakılan yerde en koyudur, uzakta boştur", () => {
   expect(yogunluk([], 800, 400, 60).izgara.every((v) => v === 0)).toBe(true);
 });
 
-describe("kişi başına bir kez", () => {
+it("göz ayarı aynı adda hatırlanır, başka adda ve adsızda yok; vazgeçen ve kaydını silen unutulur", async () => {
+  vi.stubGlobal("localStorage", { getItem: () => null, setItem: () => {}, removeItem: () => {} });
+  const { ayarOku, ayarSakla, ayarUnut } = await import("./kisi");
+  const { hepsiniSil } = await import("./kayit");
   const ayar = { model: {}, en: 1920, boy: 1080 };
-  it("izin ve ayar aynı adda hatırlanır, başka adda ve adsızda yok; vazgeçen ve kaydını silen unutulur", async () => {
-    vi.stubGlobal("localStorage", { getItem: () => null, setItem: () => {}, removeItem: () => {} });
-    const { ayarSakla, izinVerdi, kisiOku, kisiUnut } = await import("./kisi");
-    const { hepsiniSil } = await import("./kayit");
-    ayarSakla("Işıl Ak", ayar); // izin yoksa ayar da tutulmaz
-    expect(kisiOku("Işıl Ak")).toBeNull();
-    izinVerdi("Işıl Ak", true);
-    ayarSakla("Işıl Ak", ayar);
-    expect(kisiOku("  ışıl  AK ")).toEqual({ ekran: true, ayar });
-    izinVerdi("Işıl Ak", false); // son karar geçerli, ayar durur
-    expect(kisiOku("Işıl Ak")).toEqual({ ekran: false, ayar });
-    expect(kisiOku("Ada")).toBeNull();
-    izinVerdi("  ", true);
-    expect(kisiOku("")).toBeNull();
-    kisiUnut("Işıl Ak");
-    expect(kisiOku("Işıl Ak")).toBeNull();
-    izinVerdi("Ada", true);
-    hepsiniSil();
-    expect(kisiOku("Ada")).toBeNull();
-  });
+  ayarSakla("Işıl Ak", ayar);
+  expect(ayarOku("  ışıl  AK ")).toBe(ayar);
+  expect(ayarOku("Ada")).toBeNull();
+  ayarSakla("  ", ayar);
+  expect(ayarOku("")).toBeNull();
+  ayarUnut("Işıl Ak");
+  expect(ayarOku("Işıl Ak")).toBeNull();
+  ayarSakla("Ada", ayar);
+  hepsiniSil();
+  expect(ayarOku("Ada")).toBeNull();
+});
+
+it("tıklama, karesiyle aynı bölümde ve aynı kaydırmadaysa eşlenir", () => {
+  const g = { ad: "Ayakkabı", kaydirma: 100, en: 1400, boy: 800 };
+  expect(ayniGorunum(g, { ...g, kaydirma: 104 })).toBe(true);
+  for (const fark of [{ ad: "Çanta" }, { kaydirma: 140 }, { en: 1200 }, { boy: 700 }]) expect(ayniGorunum(g, { ...g, ...fark })).toBe(false);
 });
 
 describe("kayıt", () => {
@@ -95,12 +94,24 @@ describe("kayıt", () => {
 
   it("yalnız payları saklar: kare ve bakış noktası depoya yazılmaz, silince ikisi de gider", async () => {
     const { kayitEkle, kayitSil, sahneleri } = await import("./kayit");
-    const id = kayitEkle(ornek, [{ ad: "Öne çıkanlar", kaydirma: 0, en: 1, boy: 1, kare: {} as HTMLCanvasElement, noktalar: [{ x: 12345, y: 1, ms: 1 }] }]);
+    const id = kayitEkle(ornek, [{ ad: "Öne çıkanlar", kaydirma: 0, en: 1, boy: 1, kare: {} as HTMLCanvasElement, noktalar: [{ x: 12345, y: 1, ms: 1 }], tiklar: [] }]);
     expect(sahneleri(id)).toHaveLength(1);
     expect(depo.get("ibe-goz-v1")).not.toMatch(/12345|noktalar|kare/);
     kayitSil(id);
     expect(saklanan()).toEqual([]);
     expect(sahneleri(id)).toEqual([]);
+  });
+  it("tıklama haritası depoya hiç yazılmaz; bakış kaydı eklenince durur, kişi silinince gider", async () => {
+    const { kayitEkle, kisininKayitlariniSil, sahneleri, tiklamaEkle } = await import("./kayit");
+    const sahne = { ad: "Öne çıkanlar", kaydirma: 0, en: 1, boy: 1, kare: {} as HTMLCanvasElement, noktalar: [], tiklar: [{ x: 1, y: 1, yanlis: true }] };
+    const id = tiklamaEkle({ ad: "Ada", katilimci: "k-ada", konu: "haber", karesiz: 0 }, [sahne]);
+    expect(depo.size).toBe(0);
+    kayitEkle({ ...ornek, katilimci: "k-ece" }, []);
+    expect(saklanan().map((k) => k.ad)).toEqual(["Ada 2"]); // seçim listesinde ayırt edilsin
+    expect(sahneleri(id)).toHaveLength(1);
+    kisininKayitlariniSil("k-ada");
+    expect(sahneleri(id)).toEqual([]);
+    expect(saklanan()).toHaveLength(1);
   });
   it("aynı takma ad ayırt edilir, boş ad numara alır", async () => {
     const { kayitEkle } = await import("./kayit");

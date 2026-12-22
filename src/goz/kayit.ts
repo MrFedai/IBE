@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
 import { KONULAR, type KonuId } from "../kur/secenekler";
 import { hepsiniUnut } from "./kisi";
-import { TUM_BOLGELER, type Nokta, type Paylar } from "./hesap";
+import { TUM_BOLGELER, type Gorunum, type Nokta, type Paylar } from "./hesap";
 
 /** Kalıcı olan yalnız budur: deneyenin adı, kimliği ve bölge payları. */
 export interface BakisKaydi {
@@ -24,14 +24,22 @@ export interface BakisKaydi {
   pencereDegisti: boolean;
 }
 
-/** Bir bölümün ekran karesi ve üstüne düşen bakışlar. Yalnız bellekte durur; sayfa yenilenince silinir. */
-export interface Sahne {
+/** Yalnız ekran paylaşanın tıklama haritası: bakış ölçülmedi. Karesiz anlamsız olduğu için bütünüyle bellektedir, depoya yazılmaz. */
+export interface TiklamaKaydi {
+  id: string;
   ad: string;
-  kaydirma: number;
-  en: number;
-  boy: number;
+  katilimci: string | null;
+  konu: KonuId;
+  /** Karesi alınamadığı için haritada görünmeyen tıklama sayısı */
+  karesiz: number;
+}
+
+export type Tik = Nokta & { yanlis: boolean };
+/** Bir bölümün ekran karesi ve üstüne düşen bakışlar ya da tıklamalar. Yalnız bellekte durur; sayfa yenilenince silinir. */
+export interface Sahne extends Gorunum {
   kare: HTMLCanvasElement;
   noktalar: (Nokta & { ms: number })[];
+  tiklar: Tik[];
 }
 
 const ANAHTAR = "ibe-goz-v1";
@@ -42,6 +50,7 @@ const gecerli = (k: BakisKaydi | null): k is BakisKaydi =>
   !!k && typeof k.id === "string" && typeof k.ad === "string" && k.konu in KONULAR && sayi(k.yakalanan) && (k.sapma === null || sayi(k.sapma)) && !!k.paylar && sayi(k.paylar.dis) && TUM_BOLGELER.every((b) => k.paylar[b] === null || sayi(k.paylar[b]));
 
 let kayitlar: BakisKaydi[] = [];
+let tiklamalar: TiklamaKaydi[] = [];
 const sahneler = new Map<string, Sahne[]>();
 const dinleyenler = new Set<() => void>();
 
@@ -57,7 +66,7 @@ function oku(): BakisKaydi[] {
 
 function yaz(yeni: BakisKaydi[]) {
   kayitlar = yeni;
-  for (const id of sahneler.keys()) if (!yeni.some((k) => k.id === id)) sahneler.delete(id);
+  for (const id of sahneler.keys()) if (![...yeni, ...tiklamalar].some((k) => k.id === id)) sahneler.delete(id);
   try { localStorage.setItem(ANAHTAR, JSON.stringify(yeni)); } catch { /* yukarıdaki gibi */ }
   dinleyenler.forEach((f) => f());
 }
@@ -77,15 +86,26 @@ export function kayitEkle(k: Omit<BakisKaydi, "id" | "zaman">, s: Sahne[]): stri
   const once = oku();
   const id = crypto.randomUUID();
   sahneler.set(id, s);
-  yaz([...once, { ...k, ad: tekAd(k.ad, once.map((o) => o.ad)), id, zaman: Date.now() }]);
+  yaz([...once, { ...k, ad: tekAd(k.ad, [...once, ...tiklamalar].map((o) => o.ad)), id, zaman: Date.now() }]);
+  return id;
+}
+export function tiklamaEkle(k: Omit<TiklamaKaydi, "id">, s: Sahne[]): string {
+  const id = crypto.randomUUID();
+  sahneler.set(id, s);
+  tiklamalar = [...tiklamalar, { ...k, ad: tekAd(k.ad, [...oku(), ...tiklamalar].map((o) => o.ad)), id }];
+  dinleyenler.forEach((f) => f());
   return id;
 }
 /** Veri silen, bellekteki göz ayarının da gitmesini bekler. */
-const sil = (kalan: BakisKaydi[]) => { hepsiniUnut(); yaz(kalan); };
-export const kayitSil = (id: string) => sil(oku().filter((k) => k.id !== id));
-export const hepsiniSil = () => sil([]);
-/** Bir katılımcının bütün bakış kayıtları (Sonuçlar'da kişiyi silince) */
-export const kisininKayitlariniSil = (katilimci: string) => sil(oku().filter((k) => k.katilimci !== katilimci));
+function sil(kalir: (k: BakisKaydi | TiklamaKaydi) => boolean) {
+  hepsiniUnut();
+  tiklamalar = tiklamalar.filter(kalir);
+  yaz(oku().filter(kalir));
+}
+export const kayitSil = (id: string) => sil((k) => k.id !== id);
+export const hepsiniSil = () => sil(() => false);
+/** Bir katılımcının bütün bakış ve tıklama kayıtları (Sonuçlar'da kişiyi silince) */
+export const kisininKayitlariniSil = (katilimci: string) => sil((k) => k.katilimci !== katilimci);
 export const sahneleri = (id: string): Sahne[] => sahneler.get(id) ?? [];
 
 if (typeof window !== "undefined") {
@@ -93,5 +113,6 @@ if (typeof window !== "undefined") {
   window.addEventListener("storage", (e) => { if (e.key === ANAHTAR || e.key === null) { kayitlar = oku(); dinleyenler.forEach((f) => f()); } });
 }
 
-export const useKayitlar = () =>
-  useSyncExternalStore((f) => { dinleyenler.add(f); return () => dinleyenler.delete(f); }, () => kayitlar);
+const abone = (f: () => void) => { dinleyenler.add(f); return () => dinleyenler.delete(f); };
+export const useKayitlar = () => useSyncExternalStore(abone, () => kayitlar);
+export const useTiklamalar = () => useSyncExternalStore(abone, () => tiklamalar);

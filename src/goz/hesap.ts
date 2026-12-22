@@ -54,6 +54,10 @@ export const sapmaBuyuk = (sapma: number | null, genislik: number) => sapma === 
 export const KALIBRASYON: Nokta[] = [0.1, 0.5, 0.9].flatMap((y) => [0.06, 0.5, 0.94].map((x) => ({ x, y })));
 export const DOGRULAMA: Nokta[] = [{ x: 0.25, y: 0.3 }, { x: 0.75, y: 0.3 }, { x: 0.5, y: 0.72 }];
 
+/** Sitenin o an görünen hali: açık bölüm, kaydırma ve alanın boyutu */
+export interface Gorunum { ad: string; kaydirma: number; en: number; boy: number }
+export const ayniGorunum = (a: Gorunum, b: Gorunum) => a.ad === b.ad && a.en === b.en && a.boy === b.boy && Math.abs(a.kaydirma - b.kaydirma) < 8;
+
 /** Bakışları kabaca ızgaraya yayar (Gauss); değerler en yoğun hücreye göre 0–1. `yayilim`: lekenin görünen yarıçapı. */
 export function yogunluk(noktalar: (Nokta & { ms: number })[], en: number, boy: number, yayilim: number, hucre = 8) {
   const g = Math.max(1, Math.ceil(en / hucre)), y = Math.max(1, Math.ceil(boy / hucre));

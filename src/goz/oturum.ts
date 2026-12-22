@@ -1,8 +1,9 @@
-import { sapmaHesapla, payHesapla, type Bolge, type Nokta } from "./hesap";
+import { yanlisTik } from "../olcum/tik";
+import { ayniGorunum, sapmaHesapla, payHesapla, type Bolge, type Gorunum, type Nokta } from "./hesap";
 import { durdur, ekranAl, kameraAl, IzinHatasi } from "./izin";
 import { kaynakKur, type Bakis } from "./kaynak";
 import type { GozAyari } from "./kisi";
-import { kayitEkle, type BakisKaydi, type Sahne } from "./kayit";
+import { kayitEkle, tiklamaEkle, type BakisKaydi, type Sahne, type Tik } from "./kayit";
 
 const bekle = (ms: number) => new Promise((r) => setTimeout(r, ms));
 /** Yakalama akışının yeni bölümü göstermesi için pay */
@@ -12,9 +13,9 @@ const EN_AZ_BAKIS = 500;
 /** Nokta başına dolma süresi; düğmenin dolgusu da bunu kullanır */
 export const NOKTA_SURESI = 700;
 
-interface Olcum { kok: HTMLElement; basi: number; son: number; ms: Partial<Record<Bolge, number>>; bolum: string; sahne: Sahne | null; sahneler: Sahne[]; bekleyen?: number; birak: AbortController }
+interface Olcum { kok: HTMLElement; basi: number; son: number; ms: Partial<Record<Bolge, number>>; bolum: string; sahne: Sahne | null; sahneler: Sahne[]; tiklar: (Tik & Gorunum)[]; bekleyen?: number; birak: AbortController }
 
-/** Bir deneyenin izinden teste kadar süren göz takibi. Kamera ve ekran akışlarının tek sahibi budur; `kapat` ikisini de durdurur. */
+/** Bir deneyenin izinden test sonuna kadar süren ölçümü: göz takibi ya da (kamerasız, yalnız ekran paylaşılınca) tıklama haritası. Kamera ve ekran akışlarının tek sahibi budur; `kapat` ikisini de durdurur. */
 export class GozOturumu {
   sapma: number | null = null;
   /** Ekran karesi alınamıyorsa nedeni */
@@ -37,13 +38,17 @@ export class GozOturumu {
   private dogrulamalar: { hedef: Nokta; tahminler: Nokta[] }[] = [];
   private olcum: Olcum | null = null;
 
-  /** `ayar`: kişinin bu sayfa oturumunda yaptığı önceki ayar; varsa 9 nokta yeniden öğretilmez, 3 noktayla denetlenir. */
-  constructor(private ayar: GozAyari | null = null) {}
+  /** `kamerali` değilse göz takibi hiç başlamaz; paylaşılan ekranın karesi üstüne tıklamalar yazılır. `ayar`: kişinin bu sayfa oturumunda yaptığı önceki ayar; varsa 9 nokta yeniden öğretilmez, 3 noktayla denetlenir. */
+  constructor(readonly kamerali: boolean, private ayar: GozAyari | null = null) {}
 
   /** Tıklama işlenirken çağrılmalı: tarayıcı ekran paylaşımını yalnız yeni bir tıklamayla açar, o yüzden kameradan önce istenir. */
   async ac(ekranIste: boolean) {
     try {
       if (ekranIste) await this.ekraniPaylas();
+      if (!this.kamerali) {
+        if (this.ekranNotu) throw new IzinHatasi(this.ekranNotu); // ölçülecek başka şey yok
+        return;
+      }
       this.kamera = this.sahiplen(await kameraAl());
       this.kamera.getVideoTracks()[0]?.addEventListener("ended", () => { if (!this.kapandi) { this.kapat(); this.kameraKesildi(); } });
       await this.kaynak.baslat(this.kamera, (b) => this.isle(b), this.ayar?.model ?? null);
@@ -52,7 +57,7 @@ export class GozOturumu {
       this.kapat();
       if (vazgecildi || e instanceof IzinHatasi) throw e;
       console.error(e);
-      throw new IzinHatasi("Göz takibi başlatılamadı.");
+      throw new IzinHatasi(this.kamerali ? "Göz takibi başlatılamadı." : "Ekran paylaşımı açılamadı.");
     }
   }
 
@@ -142,9 +147,11 @@ export class GozOturumu {
     this.olcum?.birak.abort();
     clearTimeout(this.olcum?.bekleyen);
     const simdi = performance.now();
-    const o: Olcum = (this.olcum = { kok, basi: simdi, son: simdi, ms: {}, bolum, sahne: null, sahneler: [], birak: new AbortController() });
+    const o: Olcum = (this.olcum = { kok, basi: simdi, son: simdi, ms: {}, bolum, sahne: null, sahneler: [], tiklar: [], birak: new AbortController() });
     // Kaydırma da görüneni değiştirir: durunca yeni kare alınır, yoksa bakışlar yanlış yere düşer.
     kok.addEventListener("scroll", () => this.sahneBekle(o), { capture: true, passive: true, signal: o.birak.signal });
+    // Yakalama evresinde: tıklama bölümü değiştirmeden önce, basılan yerin görünümüyle yazılsın.
+    if (!this.kamerali) kok.addEventListener("click", (e) => this.tikYaz(o, e), { capture: true, signal: o.birak.signal });
     this.sahneBekle(o);
   }
 
@@ -154,15 +161,26 @@ export class GozOturumu {
     this.sahneBekle(this.olcum);
   }
 
+  private gorunum(o: Olcum): Gorunum {
+    const { width: en, height: boy } = o.kok.getBoundingClientRect();
+    return { ad: o.bolum, kaydirma: o.kok.querySelector(".ms")?.scrollTop ?? 0, en, boy }; // kaydırılan öğe sitenin kendisi, filtre kabı değil
+  }
+
+  /** Kare henüz alınmamış olabilir: tıklama görünümüyle tutulur, karesiyle test bitince eşlenir. */
+  private tikYaz(o: Olcum, e: MouseEvent) {
+    const hedef = e.target as Element, k = o.kok.getBoundingClientRect(), r = hedef.getBoundingClientRect();
+    const [x, y] = e.detail === 0 ? [r.x + r.width / 2, r.y + r.height / 2] : [e.clientX, e.clientY]; // klavyeyle basışın yeri yok: öğenin ortası
+    o.tiklar.push({ ...this.gorunum(o), x: x - k.x, y: y - k.y, yanlis: yanlisTik(hedef) });
+  }
+
   private sahneBekle(o: Olcum) {
     o.sahne = null;
     clearTimeout(o.bekleyen);
     o.bekleyen = window.setTimeout(() => {
-      const { width: en, height: boy } = o.kok.getBoundingClientRect();
-      const kaydirma = o.kok.firstElementChild?.scrollTop ?? 0;
-      const ayni = o.sahneler.find((s) => s.ad === o.bolum && s.en === en && s.boy === boy && Math.abs(s.kaydirma - kaydirma) < 8);
+      const g = this.gorunum(o);
+      const ayni = o.sahneler.find((s) => ayniGorunum(s, g));
       const kare = ayni || o.sahneler.length >= EN_COK_SAHNE ? null : this.kareAl(o.kok);
-      if (kare) o.sahneler.push({ ad: o.bolum, kaydirma, en, boy, kare, noktalar: [] });
+      if (kare) o.sahneler.push({ ...g, kare, noktalar: [], tiklar: [] });
       o.sahne = ayni ?? (kare ? o.sahneler.at(-1)! : null);
     }, KARE_GECIKMESI);
   }
@@ -193,12 +211,21 @@ export class GozOturumu {
     o.sahne?.noktalar.push({ x: n.x - k.x, y: n.y - k.y, ms });
   }
 
-  /** Testi kapatır, akışları durdurur ve payları saklar. Bakış yakalanamadıysa null: ölçülmedi. */
-  bitir(bilgi: Pick<BakisKaydi, "ad" | "konu" | "katilimci">, sitede: readonly Bolge[]): string | null {
+  /** Testi kapatır, akışları durdurur, payları ya da tıklama haritasını saklar. Bakış / tıklama yakalanamadıysa null: ölçülmedi. */
+  bitir(bilgi: Pick<BakisKaydi, "ad" | "konu"> & { katilimci: string | null }, sitede: readonly Bolge[]): string | null {
     const o = this.olcum;
     const { sapma, pencereDegisti } = this;
     this.kapat();
     if (!o) return null;
+    if (!this.kamerali) {
+      let karesiz = 0;
+      for (const { x, y, yanlis, ...g } of o.tiklar) {
+        const s = o.sahneler.find((s) => ayniGorunum(s, g));
+        if (s) s.tiklar.push({ x, y, yanlis }); else karesiz++;
+      }
+      const dolu = o.sahneler.filter((s) => s.tiklar.length);
+      return dolu.length ? tiklamaEkle({ ...bilgi, karesiz }, dolu) : null;
+    }
     const paylar = payHesapla(o.ms, sitede);
     const toplam = Object.values(o.ms).reduce((a, b) => a + b, 0);
     if (!paylar || toplam < EN_AZ_BAKIS) return null;

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { UserPlus } from "lucide-react";
 import { GozSonuclari } from "../goz/GozSonuclari";
-import { kisininKayitlariniSil, useKayitlar } from "../goz/kayit";
+import { kisininKayitlariniSil, useKayitlar, useTiklamalar } from "../goz/kayit";
 import { cikisYap, gorunenAd, kisiyiUnut, useKatilimci, useKatilimcilar, type Katilimci } from "../katilim/kimlik";
 import { pusulaSil, usePusulaKayitlari, type PusulaKaydi } from "../katilim/pusulaKayit";
 import { kisininTeslimleriniSil, useTeslimler } from "../kur/gecmis";
@@ -39,6 +39,7 @@ export function Sonuclar() {
   // Seçim: "hepsi", "k:<kimlik>" (girişli katılımcı) ya da "n:<no>" (kimliksiz eski kayıt)
   const pusula = usePusulaKayitlari();
   const bakislar = useKayitlar();
+  const tiklamalar = useTiklamalar();
   const teslimler = useTeslimler();
   const [secim, setSecim] = useState<string>(() => {
     if (!ben) return `n:${d.katilimciNo}`;
@@ -46,7 +47,7 @@ export function Sonuclar() {
     const sahipler = [
       ...kayitlar.filter(dolu).map((k) => k.kimlik?.id),
       ...Object.keys(pusula).filter((id) => pusula[id]!.sonuclar.length),
-      ...bakislar.map((k) => k.katilimci),
+      ...[...bakislar, ...tiklamalar].map((k) => k.katilimci),
       ...teslimler.map((k) => k.kimlik?.id),
     ];
     return sahipler.length && !sahipler.includes(ben.id) ? "hepsi" : `k:${ben.id}`;

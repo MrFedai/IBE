@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState, type Dispatch, type ReactNode } from "react";
 import { useNavigate } from "react-router";
 import { ArrowRight, Check, EyeOff, Flag, House, Lock, Maximize2, Minimize2, Play, RotateCcw, Send, Undo2, UserRound, Users } from "lucide-react";
-import { IsiHaritasi, OlcumNotu, PayTablosu } from "../goz/BakisSonucu";
+import { IsiHaritasi, OlcumNotu, PayTablosu, TiklamaHaritasi } from "../goz/BakisSonucu";
 import { Kalibrasyon } from "../goz/Kalibrasyon";
-import { kayitSil, sahneleri, useKayitlar, type BakisKaydi } from "../goz/kayit";
-import { ayarSakla, kisiOku, kisiUnut } from "../goz/kisi";
+import { kayitSil, sahneleri, useKayitlar, useTiklamalar, type BakisKaydi, type TiklamaKaydi } from "../goz/kayit";
+import { ayarOku, ayarSakla, ayarUnut } from "../goz/kisi";
 import { Onay, type OnayCevabi } from "../goz/Onay";
 import { etkinKatilimci, tamAd } from "../katilim/kimlik";
 import { GozOturumu } from "../goz/oturum";
@@ -28,7 +28,7 @@ import { ACELE_MS, GERI_BILDIRIMLER, IHTIYACLAR, RISKLER, SELALE_YANITI, SPRINT_
 import { KONULAR, MODULLER, RENKLER, YAZILAR, bolgeleri, farklar, kimlikler, parcaAdi, type KonuId, type ModulId, type Parca, type Secim } from "./secenekler";
 
 type Ozellik = { d: KurDurum; gonder: Dispatch<KurEylem> };
-/** Süren göz takibi; akışların sahibi oturumdur */
+/** Süren göz takibi ya da tıklama haritası; akışların sahibi oturumdur */
 interface Goz { oturum: GozOturumu; acilis: Promise<void>; ad: string; katilimci: string | null }
 
 /** Erken teslimde yapılmayan tur adımlardan çıkar: "tamam" görünmesin */
@@ -67,24 +67,32 @@ export function Kur({ d, gonder }: Ozellik) {
     if (d.asama !== "devret" && d.asama !== "test") { setGoz(null); setBekleyen(null); }
   }, [d.asama]);
 
+  // Yalnız ekran paylaşılıyorsa ayar ekranı yok: paylaşım açılınca doğrudan görev kartı gelir.
+  useEffect(() => {
+    if (!goz || goz.oturum.kamerali) return;
+    let gecerli = true;
+    goz.acilis.then(() => { if (gecerli) setBekleyen(true); }, (e: Error) => { if (gecerli) gozBirak(e.message); });
+    return () => { gecerli = false; };
+  }, [goz]);
+
   const gozBirak = (neden: string | null) => { setGoz(null); setGozNotu(neden); };
-  /** Kişinin kendisi vazgeçti: izni ve ayarı da unutulur, sonraki testte baştan sorulur */
-  const vazgec = (neden: string | null) => { if (goz) kisiUnut(goz.ad); gozBirak(neden); };
+  /** Kişinin kendisi vazgeçti: göz ayarı da unutulur, sonraki testte baştan yapılır */
+  const vazgec = (neden: string | null) => { if (goz) ayarUnut(goz.ad); gozBirak(neden); };
   const canli = useCanli();
-  const olc = ({ ad, ekran }: OnayCevabi) => {
+  const olc = (izin: OnayCevabi) => {
     const ben = etkinKatilimci();
-    const kendisi = !!ben && ad === tamAd(ben);
-    const oturum = new GozOturumu(kisiOku(ad)?.ayar);
+    const ad = ben ? tamAd(ben) : "";
+    const oturum = new GozOturumu(izin.goz, ayarOku(ad));
     oturum.bakisDinle = canli && ((n) => canli.bakis(n)); // projektöre yalnız nokta gider
     oturum.kameraKesildi = () => gozBirak("Kamera kapandı, bakış ölçümü bırakıldı.");
     setGozNotu(null);
-    setGoz({ oturum, ad, katilimci: kendisi ? ben.id : null, acilis: oturum.ac(ekran) });
+    setGoz({ oturum, ad, katilimci: ben?.id ?? null, acilis: oturum.ac(izin.ekran) });
   };
   const testBaslat = (olculur: boolean) => gonder({ tip: "testBaslat", simdi: Date.now(), olculur });
   const testBitir = (bitti: boolean, doldu = false) => {
     const simdi = Date.now();
     const kisi = goz?.oturum.bitir({ ad: goz.ad, katilimci: goz.katilimci, konu: d.secim.konu }, bolgeleri(d.secim)) ?? null;
-    if (goz) gozBirak(kisi ? null : "Test boyunca yüzün yeterince görünmedi.");
+    if (goz) gozBirak(kisi ? null : goz.oturum.kamerali ? "Test boyunca yüzün yeterince görünmedi." : "Tıklama haritası yok: siteye tıklanmadı ya da ekran karesi alınamadı.");
     gonder({ tip: "testBitir", simdi, bitti, doldu, kisi });
   };
   const bastanmi = d.asama === "karsilastir";
@@ -114,10 +122,10 @@ export function Kur({ d, gonder }: Ozellik) {
       {d.asama === "basla" && <Basla d={d} gonder={gonder} />}
       {d.asama === "risk" && <RiskSec d={d} gonder={gonder} />}
       {(d.asama === "kur" || d.asama === "istek" || d.asama === "ara" || d.asama === "teslim") && <Masa d={d} gonder={gonder} gozNotu={gozNotu} />}
-      {d.asama === "devret" && <Devret d={d} gonder={gonder} gozNotu={gozNotu} olc={olc} basla={(olculur) => { setGozNotu(null); setBekleyen(olculur); }} />}
-      {d.asama === "devret" && goz && bekleyen === null && <Kalibrasyon oturum={goz.oturum} acilis={goz.acilis} hazir={() => { ayarSakla(goz.ad, goz.oturum.biten); setBekleyen(true); }} vazgec={(neden) => (neden === null ? vazgec : gozBirak)(neden)} />}
+      {d.asama === "devret" && <Devret d={d} gonder={gonder} gozNotu={gozNotu} bekliyor={!!goz && !goz.oturum.kamerali} olc={olc} basla={(olculur) => { setGozNotu(null); setBekleyen(olculur); }} />}
+      {d.asama === "devret" && goz?.oturum.kamerali && bekleyen === null && <Kalibrasyon oturum={goz.oturum} acilis={goz.acilis} hazir={() => { ayarSakla(goz.ad, goz.oturum.biten); setBekleyen(true); }} vazgec={(neden) => (neden === null ? vazgec : gozBirak)(neden)} />}
       {d.asama === "devret" && bekleyen !== null && <GorevOku gorev={gorevi(d).metin} basla={() => { setBekleyen(null); testBaslat(bekleyen); }} />}
-      {d.asama === "test" && <Test d={d} gonder={gonder} goz={goz?.oturum ?? null} bitir={testBitir} gozBirak={() => vazgec("Deneyen ölçümden vazgeçti, bakış verisi silindi.")} />}
+      {d.asama === "test" && <Test d={d} gonder={gonder} goz={goz?.oturum ?? null} bitir={testBitir} gozBirak={() => vazgec("Deneyen ölçümden vazgeçti, toplanan veri silindi.")} />}
       {d.asama === "karsilastir" && <Karsilastir d={d} gonder={gonder} />}
 
       <dialog ref={onay} aria-labelledby="bastan-baslik" className="kart m-auto w-[min(28rem,92vw)] rounded-[14px] p-5 text-text backdrop:bg-black/60">
@@ -287,6 +295,7 @@ function Masa({ d, gonder, gozNotu }: Ozellik & { gozNotu: string | null }) {
   const secim = d.asama === "istek" ? d.istek ?? d.secim : d.secim;
   const test = d.asama === "teslim" ? d.teslim : d.turlar.at(-1)?.test;
   const bakis = useKayitlar().find((k) => k.id === test?.kisi);
+  const tiklama = useTiklamalar().find((k) => k.id === test?.kisi);
   const harita = d.asama === "teslim" && bakis && sahneleri(bakis.id).length > 0;
   const acik = acikParcalar(d);
   const kilitli = (p: Parca) => acik !== "hepsi" && (acik === "konu" || !acik.includes(p));
@@ -307,7 +316,7 @@ function Masa({ d, gonder, gozNotu }: Ozellik & { gozNotu: string | null }) {
     <div className="flex min-h-0 flex-1 flex-col gap-3 p-3 min-[900px]:grid min-[900px]:grid-cols-[26rem_minmax(0,1fr)] sunum:grid-cols-[27rem_minmax(0,1fr)]">
       <div className={`kart flex min-h-0 flex-col ${kuruluyor ? "overflow-hidden" : "gap-4 overflow-y-auto p-4"}`}>
         {d.asama === "ara" && <AraSonuc d={d} gonder={gonder} />}
-        {d.asama === "teslim" && <TeslimSonuc d={d} gonder={gonder} bakis={bakis} gozNotu={gozNotu} />}
+        {d.asama === "teslim" && <TeslimSonuc d={d} gonder={gonder} bakis={bakis} tiklama={tiklama} gozNotu={gozNotu} />}
         {kuruluyor && (
           <>
             <div className="flex min-h-0 flex-1 flex-col justify-between gap-3 overflow-y-auto p-4 [@media(max-height:1049px)]:gap-1.5 [@media(max-height:1049px)]:px-3 [@media(max-height:1049px)]:py-2">
@@ -345,6 +354,8 @@ function Masa({ d, gonder, gozNotu }: Ozellik & { gozNotu: string | null }) {
           <IsiHaritasi kayit={bakis} />
           <OlcumNotu kayit={bakis} />
         </div>
+      ) : d.asama === "teslim" && tiklama ? (
+        <div className="kart min-w-0 overflow-y-auto p-3"><TiklamaHaritasi kayit={tiklama} /></div>
       ) : <section aria-label="Önizleme" data-yansit data-tam={tamAcik || undefined}
         className={`kart relative min-w-0 overflow-hidden max-[899px]:sticky max-[899px]:top-0 max-[899px]:z-10 max-[899px]:order-first max-[899px]:h-[44dvh] min-[900px]:min-h-0 ${tamAcik ? "max-[899px]:!fixed max-[899px]:inset-0 max-[899px]:!z-50 max-[899px]:!h-dvh max-[899px]:rounded-none max-[899px]:border-0" : ""}`}>
         <div inert={!kuruluyor} className="h-full"><ModulerSite key={secim.konu} secim={secim} gorunumDegisti={canli?.gorunum} /></div>
@@ -397,7 +408,7 @@ function AraSonuc({ d, gonder }: Ozellik) {
   );
 }
 
-function TeslimSonuc({ d, gonder, bakis, gozNotu }: Ozellik & { bakis: BakisKaydi | undefined; gozNotu: string | null }) {
+function TeslimSonuc({ d, gonder, bakis, tiklama, gozNotu }: Ozellik & { bakis: BakisKaydi | undefined; tiklama: TiklamaKaydi | undefined; gozNotu: string | null }) {
   const istek = d.istek ? farklar(d.secim, d.istek).length : 0;
   const ilkTakim = d.takimlar.length === 0; // karşılaştıracak takım yok; karşılaştırma gizli ihtiyacı açıklar
   const bitir = (karsilastir: boolean) => {
@@ -411,7 +422,7 @@ function TeslimSonuc({ d, gonder, bakis, gozNotu }: Ozellik & { bakis: BakisKayd
         <Baslik>Teslim testi bitti</Baslik>
         <p className="mt-1 text-muted">{YONTEMLER[d.yontem!].ad} takımının sitesi: "{gorevi(d).metin}"</p>
       </div>
-      <Sonuc test={d.teslim!} bakis={bakis} gozNotu={gozNotu} />
+      <Sonuc test={d.teslim!} bakis={bakis} tiklama={tiklama} gozNotu={gozNotu} />
       {d.yontem === "selale" && (d.istek ? (
         <div role="status" className="rounded-[8px] bg-surface2 p-3" data-test="selale-yaniti">
           <p className="font-semibold s18">{SELALE_YANITI}</p>
@@ -464,7 +475,7 @@ function Modul({ modul, secim, sec, kilitli, ust }: { modul: ModulId; secim: Sec
   );
 }
 
-function Devret({ d, gonder, gozNotu, olc, basla }: Ozellik & { gozNotu: string | null; olc: (c: OnayCevabi) => void; basla: (olculur: boolean) => void }) {
+function Devret({ d, gonder, gozNotu, bekliyor, olc, basla }: Ozellik & { gozNotu: string | null; bekliyor: boolean; olc: (c: OnayCevabi) => void; basla: (olculur: boolean) => void }) {
   const telefon = useTelefon();
   return (
     <div className="grid min-h-0 flex-1 place-items-center overflow-y-auto p-4">
@@ -480,7 +491,7 @@ function Devret({ d, gonder, gozNotu, olc, basla }: Ozellik & { gozNotu: string 
           <p className="mt-1 text-[1.25rem] font-semibold s18">{gorevi(d).metin}</p>
           <p className="mt-1">{telefon ? "Telefonda ölçüm yapılmaz; siteyi yine de deneyebilirsin." : "Başlatınca süre işler, yanlış tıklamalar sayılır. Ölçülen sen değilsin, tasarım."} Ekran sana farklı görünebilir; bu, testin parçası. İstediğin an bırakabilirsin.</p>
           {telefon || !d.teslimde ? <button type="button" className="dgm dgm-ana mt-4 w-full" onClick={() => basla(!telefon)}><Play aria-hidden />Siteyi ben kurmadım, başlat</button>
-            : <Onay not={gozNotu} basla={() => basla(true)} olc={olc} />}
+            : <Onay not={gozNotu} bekliyor={bekliyor} basla={() => basla(true)} olc={olc} />}
         </div>
         {!d.teslimde && <button type="button" className="dgm mt-3" onClick={() => gonder({ tip: "kurmayaDon" })}><Undo2 aria-hidden />Kurmaya dön</button>}
       </div>
@@ -530,7 +541,7 @@ function Test({ d, gonder, goz, bitir, gozBirak }: Ozellik & { goz: GozOturumu |
 const kisaSonuc = (t: TestSonucu) =>
   `${gorevDurumu(t).toLocaleLowerCase("tr")}, ${t.sureMs === null ? "süre ve yanlış tıklama ölçülmedi" : `${sureYaz(t.sureMs)} süre, ${t.yanlis} yanlış tıklama`}`;
 
-function Sonuc({ test, bakis, gozNotu }: { test: TestSonucu; bakis: BakisKaydi | undefined; gozNotu: string | null }) {
+function Sonuc({ test, bakis, tiklama, gozNotu }: { test: TestSonucu; bakis: BakisKaydi | undefined; tiklama?: TiklamaKaydi; gozNotu: string | null }) {
   const olcutler: [string, string | number | null][] = [["Süre", test.sureMs === null ? null : sureYaz(test.sureMs)], ["Yanlış tıklama", test.yanlis]];
   if (!bakis) olcutler.push(["Bakış", null]);
   return (
@@ -550,6 +561,8 @@ function Sonuc({ test, bakis, gozNotu }: { test: TestSonucu; bakis: BakisKaydi |
           {!sahneleri(bakis.id).length && <OlcumNotu kayit={bakis} />}
           <SilDugmesi ad="Bakış verisini sil" baslik="Bakış verisi silinsin mi?" aciklama="Ad, bölge yüzdeleri ve ısı haritası geri getirilemez. Süre ve yanlış tıklama kalır." sil={() => kayitSil(bakis.id)} />
         </div>
+      ) : tiklama ? (
+        <div className="mt-3"><SilDugmesi ad="Tıklama haritasını sil" baslik="Tıklama haritası silinsin mi?" aciklama="Ekran kareleri ve tıklama noktaları geri getirilemez. Süre ve yanlış tıklama kalır." sil={() => kayitSil(tiklama.id)} /></div>
       ) : gozNotu && <p className="mt-2 text-muted">{gozNotu}</p>}
     </div>
   );
@@ -559,6 +572,7 @@ function Sonuc({ test, bakis, gozNotu }: { test: TestSonucu; bakis: BakisKaydi |
 function Karsilastir({ d, gonder }: Ozellik) {
   const git = useNavigate();
   const kayitlar = useKayitlar();
+  const tiklamalar = useTiklamalar();
   const ihtiyac = IHTIYACLAR[d.ihtiyac!];
   const adlar = takimAdlari(d.takimlar);
   const [filtre, setFiltre] = useState<Gosterim | null>(null);
@@ -573,15 +587,17 @@ function Karsilastir({ d, gonder }: Ozellik) {
       <div className="kart shrink-0 overflow-x-auto">
         <KarsilastirmaTablosu takimlar={d.takimlar} ihtiyac={d.ihtiyac!} />
       </div>
-      <FiltreSec secili={filtre} sec={setFiltre} not={haritali ? "Filtre seçilince ısı haritasının yerinde site görünür." : undefined} />
+      <FiltreSec secili={filtre} sec={setFiltre} not={haritali ? "Filtre seçilince haritanın yerinde site görünür." : undefined} />
       <div className="grid flex-1 gap-3" style={{ gridTemplateColumns: `repeat(auto-fit, minmax(min(100%, 20rem), 1fr))` }}>
         {d.takimlar.map((t, i) => {
           const bakis = kayitlar.find((k) => k.id === t.teslim.kisi);
+          const tiklama = tiklamalar.find((k) => k.id === t.teslim.kisi);
           const harita = !filtre && !!bakis && sahneleri(bakis.id).length > 0; // ekran karesine filtre uygulanmaz: filtre sitenin kendisinde gösterilir
           return (
             <figure key={i} className="kart flex min-h-0 min-w-0 flex-col overflow-hidden">
               <figcaption className="border-b border-line px-3 py-1.5 font-semibold s18">{adlar[i]}{!bakis && <span className="font-normal text-muted">: bakış ölçülmedi</span>}</figcaption>
               {harita ? <div className="space-y-2 p-2"><IsiHaritasi kayit={bakis} /></div>
+                : !filtre && tiklama ? <div className="p-2"><TiklamaHaritasi kayit={tiklama} /></div>
                 : <div inert className="h-80 [zoom:.6] sunum:[zoom:1] max-[899px]:h-[32rem] min-[900px]:h-auto min-[900px]:min-h-0 min-[900px]:flex-1"><Filtre ihtiyac={filtre}><ModulerSite secim={t.secim} /></Filtre></div>}
               {bakis && !sahneleri(bakis.id).length && <div className="p-2"><OlcumNotu kayit={bakis} /></div>}
             </figure>
