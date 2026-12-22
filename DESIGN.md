@@ -21,7 +21,7 @@ kabuk aynı sayfa gibi durur.
   Üç ayrı görünüşlü önizleme (slayt, ekran görüntüsü, site) aynı çerçevede durur. Üç kart ≥ 900'de üç sütun, altında tek sütun. Lime / mürekkep kenar yalnız sıradaki kartta.
 - **Az öğe:** ayrım boşluk ve kıl çizgiyle; üst bar ayrı yüzey değil, zeminde + alt çizgi. Sol üstte yaprak işareti (`50% 0 50% 0`) + mono marka.
   Aynı işi gören iki kontrol aynı ekranda durmaz (ör. sunum sayfasında kabuğun ve sunumun **Tam ekran**'ı).
-- **Bir kez sorulur:** ad soyad, oda kodu, göz takibi izni ve kalibrasyon kişi başına bir kez alınır; bilinen şey yeniden sorulmaz, yalnız
+- **Bir kez sorulur:** ad soyad, oda kodu ve kalibrasyon kişi başına bir kez alınır (kamera ve ekran izni her testte sorulur: deneyen değişir); bilinen şey yeniden sorulmaz, yalnız
   değiştirilebilir. Yeniden sormak ancak kişi değiştiyse (başkası deniyor) ya da ölçüm bozulduysa (pencere boyutu, kamera kesildi).
 - Siteler (Şelale, Spiral, Çevik, kurulan site) bu çizginin dışındadır; bilinçli kusurları ve kendi tokenları aynen kalır.
 
@@ -88,10 +88,11 @@ Kodda eski adıyla durur (`data-sunum`, `sunum:`, `ibe-sunum`); "Sunum" yalnız 
 - Silme geri alınmaz, önce onay penceresi sorar (Sıfırla, bakış kayıtları: `SilDugmesi`).
 - Üst bar: ad düğmesi (Çıkış yap) her ekranda, ad ekranda bir kez yazar. Sonuçlar'daki **Yeni katılımcı** da çıkıştır, örnek sitelere döner.
 - Girişte sıradaki kart (`src/giris/sira.ts`): sunum bir kez açıldıysa Etkinlik 1; Pusula'da kategori bitti ya da Etkinlik 2 başladıysa 2.
-- Bir kez sorulur: katılımdaki oda koduyla Etkinlik 2 kendiliğinden bağlanır (Ayrıl'a basılan sekme hariç). Deneyenin adı boş gelir ve ilk alandır;
-  bu sayfa oturumunda izin vermiş ad yazılınca kutular son kararla gelir, ayar 9 + 3 yerine 3 nokta (**Kontrole başla**).
+- Bir kez sorulur: katılımdaki oda koduyla Etkinlik 2 kendiliğinden bağlanır (Ayrıl'a basılan sekme hariç). Teslim testinde ad sorulmaz;
+  girişteki kişinin göz ayarı bu sayfa oturumunda duruyorsa 9 + 3 yerine 3 nokta (**Kontrole başla**).
   Büyük sapma ya da değişen pencere boyutu tam ayara döner.
-- Göz takibi izinleri (Etkinlik 2): kutular yeni kişide işaretsiz gelir, reddetmek de düğmeye tek tıktır; ekran izni göz takibi seçilmeden açılmaz.
+- Teslim testi izinleri (Etkinlik 2): önce ekran paylaşımı, sonra göz takibi; bağımsızdır, her testte işaretsiz gelir, reddetmek de düğmeye tek tıktır.
+  Düğmenin yazısı ve simgesi seçime göre değişir. Yalnız ekran seçilirse ayar ekranı açılmaz.
   Ayar tam ekran pencerededir (Esc = vazgeç), tek hareket öğretilir: bak ve tıkla.
 - Etkinlik 2 başlangıcı: konu, sitenin kendi tanıtım görseliyle seçilir (seçilinin adı lime soft zeminde; kilitliyken ötekiler soluk). Yöntem kartı = yöntem
   zemininde simge + ad + akış cümlesi, altında üç numaralı adım. Metinler `oyun.ts`'te, adım tek satıra sığacak kadar kısa. Üç düğme de doludur: eşit seçenek.
@@ -102,7 +103,7 @@ Kodda eski adıyla durur (`data-sunum`, `sunum:`, `ibe-sunum`); "Sunum" yalnız 
 - Gizli ihtiyaç filtreleri testte yalnız test edilen sitenin kutusundadır (`data-filtre`); üst bar ve **Görevi bırak** filtresiz. Yanıp sönme, titreme, geçiş yok.
 - Karşılaştırmada **Siteleri filtreyle gör** (`FiltreSec`): dört hap, seçilisi lime soft zeminde. Geniş ekranda başlık satırının sağında (önizlemelerin boyu
   azalmaz), telefonda önizlemelerin hemen üstünde. Başka hiçbir ekranda yok: gizli ihtiyacı önceden ele verir. Filtre ekran karesine değil sitenin
-  kendisine uygulanır, bu yüzden ısı haritasının yerine site gelir. Açılıştaki ilk iki öğe biri uygun biri değildir: renk körlüğü örneği önizlemede görülür.
+  kendisine uygulanır, bu yüzden ısı / tıklama haritasının yerine site gelir. Açılıştaki ilk iki öğe biri uygun biri değildir: renk körlüğü örneği önizlemede görülür.
 - Karşılaştırmanın sonunda, önizlemelerden sonra ve düğmelerden önce proje boyutu sorusu (`BoyutSorusu soru`): yalnız takım cihazında, izleyicide yok.
   Sonuçlar'da aynı kutu yalnız gösterir (başlığı "Etkinlik 2: …"), **Yanıtı değiştir** yalnız karşılaştırmada.
 - Sonuçlar: girişli kişi seçili açılır; hiç kaydı yoksa ve başkasının varsa "Bütün katılımcılar". Pusula'nın altında **Etkinlik 2: Yöntemi sen uygula**
@@ -116,6 +117,8 @@ Kodda eski adıyla durur (`data-sunum`, `sunum:`, `ibe-sunum`); "Sunum" yalnız 
   "bağlantı bekleniyor") + **Ayrıl**, testte yalnız yazı. İzleyici: oda kodu kahraman (birincil renk); takımlar en çok 3 sütun yan yana,
   test edilen kutunun kenarı birincil; site kutuyu doldurur, kutu genişliğine göre dizilir (telefon görünümü büyütülmez; `data-onizleme`: punto testinden muaf). Bakış noktası
   birincil halka (dışında zemin renginde ince ikinci halka: beyaz sitede iki temada da seçilir), son tıklama turuncu halka (1,5 sn, bir kez; yanıp sönmez). "Bağlantı koptu" kutunun altında turuncu şerit, son durum görünür kalır.
+- Tıklama haritası (**Nereye tıkladı?**): doğru mavi, yanlış kırmızı + beyaz çarpı; beyaz halka ve koyu dış çizgi her tema renginin üstünde seçtirir.
+  Renkler yalnız haritada ve göstergesinde. Isı haritasıyla aynı yerlerde durur, ikisi birlikte çizilmez.
 - Isı haritası tek renk (turuncudan koyu kırmızıya, seyrekte saydam), lekenin yarıçapı ölçülen sapma kadardır (50–250 piksel); sayılar yanındaki
   bölge tablosunda, sapma hep görünür. Turuncu yalnız haritada, yöntem rengi sayılmaz.
 

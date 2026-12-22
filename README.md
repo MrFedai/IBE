@@ -12,7 +12,7 @@ yazar (QR ya da katılım koduyla, şifresiz); girişte sunum ve iki etkinlik s�
    (`ibe-pusula-v1`). Biçimi ve yazı tipi internetten gelir.
 2. **Yöntemi sen uygula:** takımlar aynı siteyi Şelale, Spiral ya da Çevik kuralıyla kurar; test eden gizli bir ihtiyacı (bulanık görme, renk
    körlüğü, dar ekran, acele) ekran filtresiyle yaşar. Sonda takımlar karşılaştırılır ve "Küçük, orta ve büyük projede hangi yöntem daha
-   uygun?" sorulur (sunumun bölüm sonu etkinliği). Teslim testinde izin verilirse bakış da ölçülür.
+   uygun?" sorulur (sunumun bölüm sonu etkinliği). Teslim testinde izin verilirse tıklanan yerler ya da bakış da ölçülür.
    İsteğe bağlı **canlı yansıtma**: 2–3 takım kendi cihazında oynar, projektördeki izleyici ekranı (`#/izle`) hepsini yan yana gösterir.
 
 **Örnek: aynı sipariş, üç yöntem** (önceden ilk etkinlikti; artık akışta ve girişte yok): aynı site (Üniversite Yemekhane Sipariş Sistemi) ve
@@ -105,17 +105,20 @@ Aynı malzeme, farklı süreç → farklı sonuç. Tasarım: `~/fai_notes/ibe/ET
      ürün kartı · Dikkat → arama, kampanya, tanıtım); turda yalnız o riskin parçaları değişir. Prototip testi, sonra **Git** ya da **Gitme** (teslim).
    - **Çevik:** 2 sprint, sprintte en çok 2 parça değişir. Sprint sonu test, test eden 5 geri bildirimden birini seçer; takım sonraki sprintte görür.
    - Her test ekranı "bir öncekinden başka biri yapsın" diye hatırlatır, zorlamaz.
-3. **Teslim testi:** siteyi hiç görmemiş biri, aynı gizli ihtiyaçla görevi yapar. Yalnız burada isteğe bağlı göz takibi:
-   - **İsterse** göz takibine ve ekran paylaşımına ayrı ayrı izin verir (kutular işaretsiz gelir). Deneyenin adı boş gelir: deneyen, cihazda girişli
-     takım üyesi değildir, kendi adını yazar (girişteki adla aynı yazılırsa kayıt o kimliğe bağlanır). Yüzünü ortalar, 9 noktaya bakıp tıklar, 3 noktayla sapma ölçülür. Sapma büyükse yeniden ayar önerilir. Görev saati bundan sonra işler.
-   - **İzin ve ayar kişi başına bir kez:** aynı adı yazan kişide kutular son kararıyla gelir, 9 nokta yerine yalnız 3 noktalı kontrol
-     yapılır. Sapma büyükse ya da pencere boyutu değiştiyse tam ayar yapılır. Başka ad yeni kişidir. Sayfa yenilenince, kişi **Ölçümden
-     vazgeç** deyince ya da bakış kaydı silinince baştan sorulur.
+3. **Teslim testi:** siteyi hiç görmemiş biri, aynı gizli ihtiyaçla görevi yapar. Yalnız burada isteğe bağlı ekran paylaşımı ve göz takibi:
+   - Ad sorulmaz: kayıt, bu cihazda girişli kişinin adıyla ve kimliğiyle tutulur. Önce ekran paylaşımı, sonra göz takibi sorulur; ikisi birbirinden
+     bağımsızdır, her testte işaretsiz gelir (deneyen başka biri olabilir).
+   - **Yalnız ekran paylaşımı:** kamera ve ayar yok. Sitenin ekran karesi üstünde tıklanan yerler görünür (**Nereye tıkladı?**: doğru mavi, yanlış
+     kırmızı + çarpı); bakış "Ölçülmedi" yazar.
+   - **Göz takibi:** yüzünü ortalar, 9 noktaya bakıp tıklar, 3 noktayla sapma ölçülür. Sapma büyükse yeniden ayar önerilir. Görev saati bundan sonra
+     işler. Ekran da paylaşılırsa ısı haritası çizilir, paylaşılmazsa yalnız bölge tablosu çıkar.
+   - **Göz ayarı girişteki kişide durur:** sonraki testte 9 nokta yerine yalnız 3 noktalı kontrol yapılır; deneyen başkasıysa sapma büyük çıkar, tam ayar
+     önerilir. Pencere boyutu değiştiyse, sayfa yenilenince, **Ölçümden vazgeç** denince ya da bakış / tıklama kaydı silinince ayar baştan yapılır.
    - İzin vermezse siteyi yine dener; bakış "Ölçülmedi" yazar. Test sürerken **Ölçümden vazgeç** kamerayı ve paylaşımı kapatır, veriyi atar.
 4. **Karşılaştır:** bu cihazda teslim eden takımlar (takımın adı yöntemidir). Gizli ihtiyaç ve çözümü açıklanır; teslim testi, süre, yanlış
-   tıklama, test sayısı, değişiklik sayısı, ihtiyacın karşılandığı tur (teslim edilen site karşılamıyorsa "Karşılanmadı"), takım başına ısı haritası ya da site.
+   tıklama, test sayısı, değişiklik sayısı, ihtiyacın karşılandığı tur (teslim edilen site karşılamıyorsa "Karşılanmadı"), takım başına ısı haritası, tıklama haritası ya da site.
    **Siteleri filtreyle gör:** Filtresiz · Bulanık görme · Renk körlüğü · Telefonda tek el; seçilen filtre bütün sitelere birden uygulanır (takım
-   cihazında ve `#/izle`'de). Yalnız bu ekrandadır, Filtresiz açılır. Filtre seçilince ısı haritasının yerinde site görünür, Filtresiz haritayı geri getirir.
+   cihazında ve `#/izle`'de). Yalnız bu ekrandadır, Filtresiz açılır. Filtre seçilince haritanın yerinde site görünür, Filtresiz haritayı geri getirir.
    Altında **proje boyutu sorusu** (küçük / orta / büyük proje için yöntem ve isteğe bağlı neden; görüştür, puanlanmaz): takım cihazında,
    girişteki kişinin adıyla saklanır ve Sonuçlar'da görünür. Projektördeki karşılaştırmada sorulmaz; izleyen sözlü yanıtlar.
 
@@ -135,7 +138,7 @@ Aynı malzeme, farklı süreç → farklı sonuç. Tasarım: `~/fai_notes/ibe/ET
 - Telefonda (900 pikselden dar) site denenir ama ölçülmez, izin de istenmez.
 - **Sonuçlar** sayfasının altında Etkinlik 2 bölümleri: teslim geçmişi (satır = bir teslim; kamerasız test de yazılır, **Yeni ders** silmez;
   satır teslim sırasında bu cihazda girişli kişiye bağlanır, deneyenin adı yazmaz), proje boyutu yanıtı, sonra bakış: herkesin bölgeye göre ortalaması, kişi seçince o kişinin testleri (bölge dağılımı en
-  çoktan aza, sapma, izlenen ve toplam test süresi, sayfa yenilenmediyse ısı haritası), **Sil** düğmeleri. Eski kayıtlarda süre "ölçülmedi" yazar.
+  çoktan aza, sapma, izlenen ve toplam test süresi, sayfa yenilenmediyse ısı haritası ya da tıklama haritası), **Sil** düğmeleri. Eski kayıtlarda süre "ölçülmedi" yazar.
 - İyi sapma için: ışık yüze gelsin, gözlük parlamasın, baş sabit kalsın, pencere boyutu ayardan sonra değişmesin.
 
 ### Canlı yansıtma (projektör)
@@ -188,6 +191,7 @@ gönderir; izleyiciye komut veremez, izleyici gelen her paketi şemaya göre do�
 | Görev tamamlama | Tamamlayan / deneyen |
 | Memnuniyet | Görev sonunda 1–5 |
 | Bakış payı (Etkinlik 2) | Bakışın her `data-bolge`de geçen süresi / bütün bakış süresi. Hiçbirine düşmeyen "Bölge dışı". Ortalamada her kişi eşit ağırlıkta; kapatılan modülün bölgesi o sitede yoktur, bölgenin ortalamasına yalnız onu gören kişiler girer ve sayıları yazar |
+| Tıklama haritası (Etkinlik 2) | Yalnız ekran paylaşılan testte site alanındaki her tıklamanın yeri, o anki bölüm ve kaydırmanın ekran karesi üstünde. Doğru / yanlış ayrımı yanlış tıklama kuralıyla aynı; klavyeyle basış öğenin ortasına yazılır. Karesi alınamayan tıklamanın sayısı altında yazar |
 | Sapma (Etkinlik 2) | 3 doğrulama noktasında hesaplanan bakışın noktaya ortalama uzaklığı, piksel. Pencere genişliğinin %12'sini aşarsa "büyük" |
 | Geri bildirim | Şelale'de talep ve bildirim, Spiral'de prototip görüşü, Çevik'te geri bildirim |
 
@@ -213,9 +217,10 @@ Göz takibi web kamerasıyla kabaca ölçer: sapmadan yakın bölgeler birbirine
   yalnız bu cihazda durur; canlı yansıtmaya, Supabase'e ya da başka yere gönderilmez. **Bu kişiyi sil** ve **Bütün katılımcıları sil** onu da siler.
 - Göz takibi yalnız onayla açılır. Kamera görüntüsü cihazdan çıkmaz, kaydedilmez, dış adrese istek gitmez. Canlı yansıtmada
   yalnız bakış noktası (bölgeye göre yeri) gider; Supabase'e başka veri gitmez, orada saklanmaz.
-- Ekran paylaşımında yalnız bu sekme kabul edilir. Video kaydı yok: bölüm değişince ya da kaydırınca tek kare alınır. Kareler ve bakış
-  noktaları bellekte durur, sayfa yenilenince silinir. `localStorage`'da (`ibe-goz-v1`) yalnız deneyenin adı ve kimliği, konu, tarih, bölge payları, sapma ve süreler kalır.
-- Göz takibi kararı ve göz ayarı, aynı kişiden yeniden istenmesin diye bellekte adıyla tutulur; depoya yazılmaz, sayfa yenilenince silinir.
+- Ekran paylaşımında yalnız bu sekme kabul edilir. Video kaydı yok: bölüm değişince ya da kaydırınca tek kare alınır. Kareler, bakış ve
+  tıklama noktaları yalnız bellekte durur, cihazdan çıkmaz, sayfa yenilenince silinir; tıklama haritası depoya hiç yazılmaz. `localStorage`'da
+  (`ibe-goz-v1`) yalnız göz takibinin kaydı kalır: girişli kişinin adı ve kimliği, konu, tarih, bölge payları, sapma ve süreler kalır.
+- Göz takibi ve ekran izni saklanmaz, her testte sorulur. Göz ayarı girişteki adla bellekte tutulur; depoya yazılmaz, sayfa yenilenince silinir.
   Ayarda kamera karesi yoktur: öğretilen noktalar ve her birinin 10 × 6'ya küçültülmüş gri göz örneği durur. Kamera yine her testte açılıp kapanır.
 - Test bitince, vazgeçilince ya da sayfadan çıkılınca kamera ve ekran akışı kapanır.
 
@@ -259,7 +264,7 @@ src/
   kur/       Etkinlik 2: secenekler.ts (konu, yazı, renk, modüller, bölgeler) · oyun.ts (yöntem, gizli ihtiyaç, risk, filtre) ·
              durum.ts (saf indirgeyici, JSON olaylar) · Filtre.tsx · ModulerSite.tsx + site.css · Kroki.tsx (seçenek krokileri) · Kur.tsx · cizim/ (konu başına 12 öğe + 1 tanıtım çizimi)
   goz/       Etkinlik 2 göz takibi: kaynak.ts (kütüphanenin arkasında durduğu arayüz) · webgazer.ts · izin.ts (kamera, yalnız bu sekme) ·
-             oturum.ts (akışların tek sahibi) · kisi.ts (izin ve ayar, bellekte) · hesap.ts (pay, ortalama, sapma) · kayit.ts (saklama) · onay, kalibrasyon, ısı haritası ekranları
+             oturum.ts (akışların tek sahibi) · kisi.ts (göz ayarı, bellekte) · hesap.ts (pay, ortalama, sapma) · kayit.ts (saklama) · onay, kalibrasyon, ısı ve tıklama haritası ekranları
   canli/     canlı yansıtma: paket.ts (şema, doğrulama, oda kodu) · aktarim.ts (Supabase Realtime broadcast; testte bellek içi) ·
              yayin.ts (takım cihazı: hız sınırı, bakış / tıklama çapası) · Baglan.tsx (bağlan, Ayrıl) · Izle.tsx (izleyici, #/izle)
   projeler/  davetlilerin projelerini gösteren sayfa

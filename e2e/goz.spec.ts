@@ -340,6 +340,7 @@ test("yalnız ekran paylaşımı: kamera ve ayar yok; tıklamalar kare üstünde
     if (!/^(http:\/\/localhost:5180\/|data:|blob:)/.test(i.url())) disari.push(i.url());
     if (/webgazer_dist|mediapipe/.test(i.url())) model.push(i.url());
   });
+  await page.setViewportSize({ width: 1366, height: 700 }); // site kaydırılabilsin
   await kur(page, { ret: "getUserMedia" }); // kamera istense hata verirdi
   await ekran(page).check();
   await expect(goz(page)).not.toBeChecked();
@@ -350,12 +351,16 @@ test("yalnız ekran paylaşımı: kamera ve ayar yok; tıklamalar kare üstünde
   expect(await izler(page)).toEqual(["live"]);
 
   await page.waitForTimeout(700); // ilk kare
-  await site(page).locator('[data-bolge="fiyat"]').first().click(); // tıklanamayan yer: yanlış
-  // Kaydırınca yeni kare: tıklama kaydırılmış karenin üstünde
-  const kaydi = await site(page).locator(".ms").evaluate((m) => { m.scrollTop = 120; return m.scrollTop; });
+  const kutu = (await site(page).boundingBox())!;
+  const bosaTikla = () => page.mouse.click(kutu.x + kutu.width / 4, kutu.y + kutu.height / 2); // tıklanamayan yer: yanlış
+  await bosaTikla();
+  // Kaydırınca yeni kare alınır, tıklama onun üstüne yazılır; karesi alınamadan geçilen yerdeki tıklama ayrıca sayılır
+  expect(await site(page).locator(".ms").evaluate((m) => { m.scrollTop = 60; (m as HTMLElement).click(); m.scrollTop = 120; return m.scrollTop; })).toBe(120);
   await page.waitForTimeout(700);
-  if (kaydi) await site(page).locator('[data-bolge="fiyat"]').last().click();
+  await bosaTikla();
+  await site(page).locator(".ms").evaluate((m) => { m.scrollTop = 0; });
   await dugme(site(page), "Ayakkabı").click();
+  await dugme(site(page), "Sepete ekle: Bez ayakkabı").scrollIntoViewIfNeeded();
   await page.waitForTimeout(700);
   await dugme(site(page), "Sepete ekle: Bez ayakkabı").click();
 
@@ -365,9 +370,12 @@ test("yalnız ekran paylaşımı: kamera ve ayar yok; tıklamalar kare üstünde
   await expect(page.locator('[data-test="bakis-tablosu"]')).toHaveCount(0);
   const harita = page.locator('[data-test="tiklama-haritasi"]');
   await expect(page.getByRole("heading", { name: "Nereye tıkladı?" })).toBeVisible();
-  await expect(harita.getByRole("button")).toHaveText(kaydi ? ["Öne çıkanlar", "Öne çıkanlar 2", "Ayakkabı"] : ["Öne çıkanlar", "Ayakkabı"]);
-  await expect(harita.getByRole("img")).toHaveAccessibleName(kaydi ? /1 tıklama, 1 yanlış/ : /2 tıklama, 1 yanlış/);
+  await expect(harita.getByRole("button")).toHaveText(["Öne çıkanlar", "Öne çıkanlar 2", "Ayakkabı"]);
+  await expect(harita.getByRole("img")).toHaveAccessibleName(/2 tıklama, 1 yanlış/);
+  await expect(page.getByText("1 tıklama haritada yok", { exact: false })).toBeVisible();
   await cek(page, "c2-tiklama-haritasi");
+  await harita.getByRole("button", { name: "Öne çıkanlar 2" }).click();
+  await expect(harita.getByRole("img")).toHaveAccessibleName(/1 tıklama, 1 yanlış/);
   await harita.getByRole("button", { name: "Ayakkabı" }).click();
   await expect(harita.getByRole("img")).toHaveAccessibleName(/1 tıklama, 0 yanlış/);
   const mavi = await harita.getByRole("img").evaluate((t) => {

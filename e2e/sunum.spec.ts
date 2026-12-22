@@ -146,7 +146,7 @@ test("bakış büyütülmüş sitede doğru bölgeye düşer, ısı haritasında
   await selaleTeslim(page, "renkkoru", [["Tanıtım alanı", "Yok"]]);
   await page.getByRole("checkbox", { name: /Göz takibine izin/ }).check();
   await page.getByRole("checkbox", { name: /Ekran paylaşımına izin/ }).check();
-  await dugme(page, "Onaylıyorum, kamerayı aç").click();
+  await dugme(page, "Onaylıyorum, ekranı paylaş ve kamerayı aç").click();
   await dugme(page, "Ayara başla").click();
   await ayarla(page);
   await dugme(page, "Görevi başlat").click();

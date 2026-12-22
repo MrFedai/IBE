@@ -125,7 +125,7 @@ function lekeCiz(c: CanvasRenderingContext2D, { kare, en, boy, noktalar }: Sahne
 }
 
 function tiklariCiz(c: CanvasRenderingContext2D, { kare, en, tiklar }: Sahne) {
-  const r = kare.width * 0.011; // kareyle küçülür: yan yana karşılaştırmada da seçilir
+  const r = kare.width * 0.008; // kareyle küçülür: yan yana karşılaştırmada da seçilir
   const olcek = kare.width / en;
   for (const t of tiklar) {
     const x = t.x * olcek, y = t.y * olcek;

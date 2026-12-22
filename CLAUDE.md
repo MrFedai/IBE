@@ -15,7 +15,7 @@ Durum notu: `~/fai_notes/ibe/DURUM.md` (oturum başında oku, sonunda güncelle)
 - `npm` PATH'te yoksa Node `~/dev/gradle/nodejs/node-*/bin` altında; `calistir.sh` kendisi bulur.
 - README "Güvenlik sınırları" korunur: yanıp sönme yok, kaçan düğme ve reklam yok, şifre kuralları sağlanabilir,
   sitelerdeki ad / öğrenci numarası / şifre saklanmaz; katılımdaki ad soyad cihazda (`src/katilim/`); yalnız Hafta 12 sunumuna (Netlify, bakış raporu için) iletilir. Göz takibi onaysız açılmaz; kamera görüntüsü
-  cihazdan çıkmaz, ekran karesi yalnız bellekte; akışlar test bitince, vazgeçince, sayfadan çıkınca kapanır (`src/goz/oturum.ts`).
+  cihazdan çıkmaz; ekran karesi, tıklama haritası ve bakış noktaları yalnız bellekte; akışlar test bitince, vazgeçince, sayfadan çıkınca kapanır (`src/goz/oturum.ts`).
 - Etkinlik 2 canlı yansıtması (`src/canli/`): yalnız Supabase Realtime broadcast, tablo / sunucuda kayıt yok; görüntü ve ad gitmez.
   Anahtar `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` yayının ortam değişkeni, depoya yazılmaz; yoksa canlı öğe görünmez. e2e gerçek
   Supabase'e bağlanmaz (`sahteAktarim`, BroadcastChannel). Gelen paket `paket.ts` şemasıyla doğrulanır.
