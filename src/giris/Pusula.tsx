@@ -37,14 +37,14 @@ export function Pusula({ gizli }: { gizli: boolean }) {
 
   return (
     <main className={gizli ? "hidden" : "flex min-h-0 flex-1 flex-col"}>
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-2">
-        <h2 className="text-[1.15rem] font-bold s18">Etkinlik 1: Tasarım Pusulası</h2>
-        <div className="flex flex-wrap gap-2">
-          <button type="button" className="dgm" onClick={() => gosterim.current?.requestFullscreen?.().catch(() => {})}><Maximize2 aria-hidden />Tam ekran</button>
-          <button type="button" className="dgm dgm-ana" onClick={() => git("/kur")}>Sıradaki: Etkinlik 2<ArrowRight aria-hidden /></button>
+      <div className="flex items-center justify-between gap-2 border-b border-line px-3 py-1.5 min-[900px]:flex-wrap min-[900px]:px-4 min-[900px]:py-2">
+        <h2 className="min-w-0 truncate text-[1rem] font-bold s18 min-[900px]:text-[1.15rem]"><span className="max-[899px]:hidden">Etkinlik 1: </span>Tasarım Pusulası</h2>
+        <div className="flex shrink-0 gap-2">
+          <button type="button" className="dgm" aria-label="Tam ekran" onClick={() => gosterim.current?.requestFullscreen?.().catch(() => {})}><Maximize2 aria-hidden /><span className="max-[899px]:hidden">Tam ekran</span></button>
+          <button type="button" className="dgm dgm-ana" onClick={() => git("/kur")} aria-label="Sıradaki: Etkinlik 2">Sıradaki<span className="max-[899px]:hidden">: Etkinlik 2</span><ArrowRight aria-hidden /></button>
         </div>
       </div>
-      <div ref={gosterim} className="flex min-h-[75dvh] flex-1 flex-col bg-surface min-[900px]:min-h-0 sunum:[&>iframe]:[zoom:calc(var(--punto)/1px)]">
+      <div ref={gosterim} className="flex min-h-0 flex-1 flex-col bg-surface sunum:[&>iframe]:[zoom:calc(var(--punto)/1px)]">
         {varMi ? <Gosterim yol={adres(KLASOR, "index.html")} dosya="index.html" /> : <p className="m-auto p-6 text-muted">Tasarım Pusulası bu kopyada yok: <code>public/projeler/{KLASOR}/</code></p>}
       </div>
     </main>
